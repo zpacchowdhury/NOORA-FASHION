@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>NOORAA | Customers</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f7f5f0;
+  --white:#fff;
+  --gold:#b99a62;
+  --dark:#292821;
+  --muted:#89877f;
+  --line:#eeeae1;
+  --green:#27845b;
+  --red:#c75c52;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,sans-serif;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;
+  background:#fff;
+  border-right:1px solid var(--line);
+  padding:25px 17px;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  overflow:auto;
+}
+.brand{
+  font-family:Georgia,serif;
+  font-size:27px;
+  letter-spacing:4px;
+  padding:8px 12px 30px;
+}
+.brand span{color:var(--gold)}
+.nav-title{
+  font-size:10px;
+  color:#aaa;
+  letter-spacing:2px;
+  padding:12px;
+}
+.nav a{
+  display:block;
+  padding:13px 14px;
+  margin:5px 0;
+  color:#777;
+  text-decoration:none;
+  border-radius:9px;
+  font-size:14px;
+}
+.nav a:hover,.nav a.active{
+  background:#f7f3e9;
+  color:#9a7842;
+}
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  padding:30px;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+  gap:15px;
+}
+.top small{color:var(--muted)}
+.top h2{margin:5px 0;font-family:Georgia,serif;font-weight:500}
+.admin-pill{
+  background:white;
+  padding:10px 15px;
+  border-radius:30px;
+  font-size:12px;
+  border:1px solid var(--line);
+}
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+}
+.heading h1{
+  font-family:Georgia,serif;
+  font-weight:500;
+  margin:0 0 7px;
+}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-bottom:25px;
+}
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:22px;
+}
+.card small{color:var(--muted);font-size:12px}
+.card h2{font-size:27px;margin:13px 0 5px}
+.card p{font-size:11px;color:var(--muted);margin:0}
+.panel{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  overflow:hidden;
+}
+.panel-head{
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+}
+.panel-head h3{margin:0;font-size:16px}
+.search{
+  width:270px;
+  max-width:100%;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  outline:none;
+  font-size:13px;
+}
+.search:focus{border-color:var(--gold)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{
+  padding:16px 19px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+th{
+  color:var(--muted);
+  font-weight:500;
+  background:#fcfbf8;
+}
+td strong{font-size:13px}
+.avatar{
+  width:35px;height:35px;
+  border-radius:50%;
+  background:#f3eddf;
+  color:#9a7842;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-right:9px;
+  font-weight:bold;
+}
+.person{display:flex;align-items:center}
+.email{color:var(--muted);font-size:11px;margin-top:4px}
+.view-btn{
+  border:1px solid #e9dfca;
+  color:#967644;
+  background:#fbf9f4;
+  border-radius:6px;
+  padding:8px 12px;
+  cursor:pointer;
+}
+.view-btn:hover{background:#f1e9d9}
+.empty,.loading{
+  padding:45px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+.error{
+  color:var(--red);
+  padding:20px;
+  font-size:13px;
+}
+.modal-bg{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0007;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.modal{
+  width:100%;
+  max-width:430px;
+  background:white;
+  border-radius:14px;
+  padding:25px;
+}
+.modal h2{font-family:Georgia,serif;font-weight:500}
+.modal-row{
+  padding:13px 0;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+.modal-row span{color:var(--muted);display:block;margin-bottom:5px}
+.close{
+  float:right;
+  border:0;
+  background:#f5f2eb;
+  padding:8px 12px;
+  border-radius:7px;
+  cursor:pointer;
+}
+.bottom-nav{display:none}
+@media(max-width:850px){
+  .sidebar{display:none}
+  .main{margin:0;width:100%;padding:20px 15px 90px}
+  .stats{grid-template-columns:1fr 1fr}
+  .bottom-nav{
+    display:flex;
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:white;
+    border-top:1px solid var(--line);
+    justify-content:space-around;
+    padding:12px 3px;
+    z-index:5;
+  }
+  .bottom-nav a{
+    text-decoration:none;
+    color:#777;
+    font-size:10px;
+    text-align:center;
+  }
+  .bottom-nav a.active{color:#a38450}
+  .heading h1{font-size:25px}
+}
+@media(max-width:420px){
+  .stats{grid-template-columns:1fr}
+  .card{padding:17px}
+  .top{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">NOOR<span>AA</span></div>
+
+  <div class="nav-title">MAIN MENU</div>
+  <nav class="nav">
+    <a href="admin.html">▦ &nbsp; Overview</a>
+    <a href="admin-add-product.html">＋ &nbsp; Add Product</a>
+    <a href="admin-products.html">◇ &nbsp; Products</a>
+    <a href="admin-orders.html">▤ &nbsp; Orders</a>
+    <a class="active" href="admin-customers.html">♙ &nbsp; Customers</a>
+    <a href="admin-reports.html">▥ &nbsp; Reports</a>
+    <a href="admin-settings.html">⚙ &nbsp; Settings</a>
+  </nav>
+
+  <div class="nav-title">STORE</div>
+  <nav class="nav">
+    <a href="index.html">↗ &nbsp; Visit Store</a>
+  </nav>
+</aside>
+
+<main class="main">
+
+  <div class="top">
+    <div>
+      <small>NOORAA ADMINISTRATION</small>
+      <h2>Customers</h2>
+    </div>
+    <div class="admin-pill">♙ &nbsp; Administrator</div>
+  </div>
+
+  <div class="heading">
+    <div>
+      <h1>Customer Management</h1>
+      <p>View and manage your customer information.</p>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="card">
+      <small>Total Customers</small>
+      <h2 id="totalCustomers">—</h2>
+      <p>Registered customer accounts</p>
+    </div>
+
+    <div class="card">
+      <small>Customers With Orders</small>
+      <h2 id="activeCustomers">—</h2>
+      <p>Customers who placed orders</p>
+    </div>
+
+    <div class="card">
+      <small>Total Customer Spending</small>
+      <h2 id="totalSpent">—</h2>
+      <p>Excluding cancelled orders</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h3>All Customers</h3>
+      <input
+        class="search"
+        id="search"
+        type="search"
+        placeholder="Search name, email or phone..."
+      >
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CUSTOMER</th>
+            <th>PHONE</th>
+            <th>ORDERS</th>
+            <th>TOTAL SPENT</th>
+            <th>DETAILS</th>
+          </tr>
+        </thead>
+        <tbody id="customerRows">
+          <tr><td colspan="5" class="loading">Loading customers...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="message"></div>
+  </section>
+
+</main>
+</div>
+
+<nav class="bottom-nav">
+  <a href="admin.html">▦<br>Home</a>
+  <a href="admin-products.html">◇<br>Products</a>
+  <a href="admin-orders.html">▤<br>Orders</a>
+  <a class="active" href="admin-customers.html">♙<br>Customers</a>
+</nav>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">✕</button>
+    <h2>Customer Details</h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "";
+const token = localStorage.getItem("nooraa-token");
+
+let customers = [];
+
+const $ = id => document.getElementById(id);
+
+const money = value =>
+  "৳" + Number(value || 0).toLocaleString("en-BD");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function api(path) {
+  const response = await fetch(API_BASE + path, {
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
+}
+
+function renderCustomers(list) {
+  const rows = $("customerRows");
+
+  if (!list.length) {
+    rows.innerHTML =
+      '<tr><td colspan="5" class="empty">No customers found.</td></tr>';
+    return;
+  }
+
+  rows.innerHTML = list.map(customer => {
+    const initial = escapeHTML(
+      (customer.name || "C").trim().charAt(0).toUpperCase()
+    );
+
+    return `
+      <tr>
+        <td>
+          <div class="person">
+            <span class="avatar">${initial}</span>
+            <div>
+              <strong>${escapeHTML(customer.name)}</strong>
+              <div class="email">${escapeHTML(customer.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td>${escapeHTML(customer.phone || "—")}</td>
+        <td>${Number(customer.total_orders || 0)}</td>
+        <td><strong>${money(customer.total_spent)}</strong></td>
+        <td>
+          <button class="view-btn"
+            onclick="showCustomer(${Number(customer.id)})">
+            View
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function showCustomer(id) {
+  const customer = customers.find(c => Number(c.id) === Number(id));
+  if (!customer) return;
+
+  $("modalContent").innerHTML = `
+    <div class="modal-row">
+      <span>Customer Name</span>
+      <strong>${escapeHTML(customer.name)}</strong>
+    </div>
+    <div class="modal-row">
+      <span>Email Address</span>
+      ${escapeHTML(customer.email)}
+    </div>
+    <div class="modal-row">
+      <span>Phone Number</span>
+      ${escapeHTML(customer.phone || "Not provided")}
+    </div>
+    <div class="modal-row">
+      <span>Total Orders</span>
+      ${Number(customer.total_orders || 0)}
+    </div>
+    <div class="modal-row">
+      <span>Total Spending (excluding cancelled)</span>
+      <strong>${money(customer.total_spent)}</strong>
+    </div>
+  `;
+
+  $("modalBg").style.display = "flex";
+}
+
+function closeModal() {
+  $("modalBg").style.display = "none";
+}
+
+$("modalBg").addEventListener("click", event => {
+  if (event.target === $("modalBg")) closeModal();
+});
+
+$("search").addEventListener("input", event => {
+  const q = event.target.value.toLowerCase().trim();
+
+  const filtered = customers.filter(c =>
+    [c.name, c.email, c.phone]
+      .some(value => String(value || "").toLowerCase().includes(q))
+  );
+
+  renderCustomers(filtered);
+});
+
+async function loadCustomers() {
+  if (!token) {
+    location.href = "index.html";
+    return;
+  }
+
+  try {
+    // Verify admin login
+    const me = await api("/api/me");
+
+    if (me.user?.role !== "admin") {
+      throw new Error("Admin access required. Please login as Admin.");
+    }
+
+    // Load customers
+    const data = await api("/api/admin/customers");
+
+    customers = Array.isArray(data.customers)
+      ? data.customers
+      : [];
+
+    $("totalCustomers").textContent = customers.length;
+
+    $("activeCustomers").textContent =
+      customers.filter(c => Number(c.total_orders || 0) > 0).length;
+
+    const total = customers.reduce(
+      (sum, c) => sum + Number(c.total_spent || 0),
+      0
+    );
+
+    $("totalSpent").textContent = money(total);
+
+    renderCustomers(customers);
+
+  } catch (error) {
+    $("customerRows").innerHTML = "";
+    $("message").innerHTML =
+      `<div class="error">${escapeHTML(error.message)}</div>`;
+
+    if (
+      error.message.toLowerCase().includes("login") ||
+      error.message.toLowerCase().includes("admin access")
+    ) {
+      setTimeout(() => {
+        location.href = "index.html";
+      }, 2500);
+    }
+  }
+}
+
+loadCustomers();
+</script>
+
+</body>
+</html>
