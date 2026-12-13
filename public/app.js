@@ -1,5 +1,5 @@
 // Cloudflare Worker deploy করার পর নিচে আপনার Worker URL বসান।
-const API_BASE = "https://nooraa-api.zpacchowdhury.workers.dev";
+const API_BASE = "";
 let products=[], categories=[], cart=JSON.parse(localStorage.getItem("nooraa-cart")||"[]");
 let token=localStorage.getItem("nooraa-token"), currentUser=null, authMode="login", lang="en";
 const $=id=>document.getElementById(id);
