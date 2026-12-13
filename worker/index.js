@@ -723,19 +723,85 @@ export default {
           }, 201, headers);
         }
 
-        // ADMIN ORDERS
+        // ADMIN ORDERS WITH PRODUCT DETAILS
         if (
           path === "/api/admin/orders" &&
           request.method === "GET"
         ) {
           const result = await env.DB.prepare(
-            `SELECT id,order_code,customer_name,phone,
-            total,status,created_at
+            `SELECT
+              id,
+              order_code,
+              customer_name,
+              phone,
+              address,
+              district,
+              payment_method,
+              subtotal,
+              delivery_fee,
+              total,
+              status,
+              created_at
             FROM orders
-            ORDER BY id DESC LIMIT 200`
+            ORDER BY id DESC
+            LIMIT 200`
           ).all();
 
-          return json(result.results, 200, headers);
+          const orders = result.results;
+
+          if (orders.length === 0) {
+            return json([], 200, headers);
+          }
+
+          const ids = orders.map(order => order.id);
+          const placeholders = ids.map(() => "?").join(",");
+
+          const itemResult = await env.DB.prepare(
+            `SELECT
+              order_id,
+              product_id,
+              product_name,
+              unit_price,
+              quantity,
+              (unit_price * quantity) AS subtotal
+            FROM order_items
+            WHERE order_id IN (${placeholders})
+            ORDER BY order_id DESC`
+          ).bind(...ids).all();
+
+          const itemsByOrder = new Map();
+
+          for (const item of itemResult.results) {
+            if (!itemsByOrder.has(item.order_id)) {
+              itemsByOrder.set(item.order_id, []);
+            }
+
+            itemsByOrder.get(item.order_id).push({
+              product_id: item.product_id,
+              product_name: item.product_name,
+              unit_price: item.unit_price,
+              quantity: item.quantity,
+              subtotal: item.subtotal
+            });
+          }
+
+          const detailedOrders = orders.map(order => ({
+            id: order.id,
+            order_code: order.order_code,
+            customer_name: order.customer_name,
+            phone: order.phone,
+            address: order.address,
+            district: order.district,
+            payment_method: order.payment_method,
+            subtotal: order.subtotal,
+            delivery_fee: order.delivery_fee,
+            total: order.total,
+            status: order.status,
+            created_at: order.created_at,
+            items: itemsByOrder.get(order.id) || []
+          }));
+
+          return json(detailedOrders, 200, headers);
         }
 
         // UPDATE ORDER STATUS
@@ -763,36 +829,8 @@ export default {
             }, 400, headers);
           }
 
-          await env.DB.prepare(
+          const result = await env.DB.prepare(
             "UPDATE orders SET status=? WHERE id=?"
           ).bind(
             b.status,
-            Number(statusMatch[1])
-          ).run();
-
-          return json({
-            ok: true
-          }, 200, headers);
-        }
-      }
-
-      return json({
-        error: "Not found"
-      }, 404, headers);
-
-    } catch (e) {
-      console.error("NOORAA API ERROR:", e);
-
-      const errorMessage = String(
-        e?.message || e || "Unknown error"
-      );
-
-      return json({
-        error: env.DEBUG_ERRORS === "true"
-          ? "DEBUG ERROR: " + errorMessage
-          : "Server error"
-      }, 500, headers);
-    }
-  }
-};
-  
+   
