@@ -687,7 +687,7 @@ if ($("profileForm")) {
   };
 }
 
-/* MY ORDERS WITH TRACKING TIMELINE */
+/* MY ORDERS WITH TRACKING + CUSTOMER CANCELLATION */
 
 async function loadMyOrders() {
   if (!$("myOrdersList")) return;
@@ -722,6 +722,7 @@ async function loadMyOrders() {
       const items = Array.isArray(order.items) ? order.items : [];
       const status = String(order.status || "pending").toLowerCase();
       const cancelled = status === "cancelled";
+      const pending = status === "pending";
       const currentRank = statusRank[status] ?? 0;
 
       const tracking = cancelled
@@ -748,6 +749,7 @@ async function loadMyOrders() {
 
       return `
         <article class="dashboard-order">
+
           <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
 
           <p>
@@ -776,9 +778,60 @@ async function loadMyOrders() {
           ${order.address
             ? `<p>Address: ${escapeHTML(order.address)}</p>`
             : ""}
+
+          ${pending ? `
+            <button
+              type="button"
+              class="cancel-order-btn"
+              data-cancel-order="${Number(order.id)}"
+            >
+              Cancel Order
+            </button>
+          ` : ""}
+
         </article>
       `;
     }).join("");
+
+    /* CUSTOMER CANCEL ORDER */
+
+    document.querySelectorAll("[data-cancel-order]").forEach(button => {
+      button.onclick = async () => {
+        const orderId = Number(button.dataset.cancelOrder);
+
+        if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+          return toast("Invalid Order ID");
+        }
+
+        if (!confirm(
+          "আপনি কি নিশ্চিত যে এই অর্ডারটি Cancel করতে চান?"
+        )) {
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Cancelling...";
+
+        try {
+          const result = await api(
+            "/api/my-orders/" + orderId + "/cancel",
+            {
+              method: "PATCH"
+            }
+          );
+
+          toast(result.message || "Order cancelled successfully");
+
+          await loadMyOrders();
+
+        } catch (error) {
+          toast(error.message);
+
+          button.disabled = false;
+          button.textContent = "Cancel Order";
+        }
+      };
+    });
 
   } catch (error) {
     $("myOrdersList").innerHTML =
