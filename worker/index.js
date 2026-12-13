@@ -406,7 +406,6 @@ export default {
       // AUTHENTICATION
       const tokenUser = await auth(request, env);
 
-      // All routes below require a valid token.
       let currentUser = null;
 
       if (tokenUser) {
@@ -672,6 +671,93 @@ export default {
         }
 
         return json(orders, 200, headers);
+      }
+
+      // CUSTOMER CANCEL OWN PENDING ORDER
+      const cancelOrderMatch = path.match(
+        /^\/api\/my-orders\/(\d+)\/cancel$/
+      );
+
+      if (cancelOrderMatch && request.method === "PATCH") {
+        if (!customerOnly(currentUser)) {
+          return json({
+            error: "Customer access required"
+          }, 403, headers);
+        }
+
+        const orderId = Number(cancelOrderMatch[1]);
+
+        if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+          return json({
+            error: "Invalid order ID"
+          }, 400, headers);
+        }
+
+        // Cancel only this customer's pending order.
+        const cancelledOrder = await env.DB.prepare(
+          `UPDATE orders
+           SET status='cancelled'
+           WHERE id=? AND user_id=? AND status='pending'
+           RETURNING id,order_code`
+        ).bind(
+          orderId,
+          currentUser.id
+        ).first();
+
+        if (!cancelledOrder) {
+          const existingOrder = await env.DB.prepare(
+            `SELECT id,status
+             FROM orders
+             WHERE id=? AND user_id=?`
+          ).bind(
+            orderId,
+            currentUser.id
+          ).first();
+
+          if (!existingOrder) {
+            return json({
+              error: "অর্ডারটি পাওয়া যায়নি।"
+            }, 404, headers);
+          }
+
+          return json({
+            error: existingOrder.status === "cancelled"
+              ? "অর্ডারটি ইতিমধ্যে Cancel করা হয়েছে।"
+              : "শুধু Pending অর্ডার Cancel করা যাবে।"
+          }, 409, headers);
+        }
+
+        // Restore stock for cancelled order items.
+        const orderItems = await env.DB.prepare(
+          `SELECT product_id,quantity
+           FROM order_items
+           WHERE order_id=?`
+        ).bind(orderId).all();
+
+        const stockUpdates = (orderItems.results || [])
+          .filter(item => item.product_id && item.quantity > 0)
+          .map(item =>
+            env.DB.prepare(
+              `UPDATE products
+               SET stock=stock+?
+               WHERE id=?`
+            ).bind(
+              item.quantity,
+              item.product_id
+            )
+          );
+
+        if (stockUpdates.length) {
+          await env.DB.batch(stockUpdates);
+        }
+
+        return json({
+          ok: true,
+          message: "অর্ডার সফলভাবে Cancel হয়েছে।",
+          orderId: cancelledOrder.id,
+          orderCode: cancelledOrder.order_code,
+          status: "cancelled"
+        }, 200, headers);
       }
 
       // LIST CUSTOMER ADDRESSES
@@ -970,7 +1056,7 @@ export default {
           return json(orders, 200, headers);
         }
 
-        // UPDATE ORDER STATUS
+        // ADMIN UPDATE ORDER STATUS
         const statusMatch = path.match(/^\/api\/admin\/orders\/(\d+)$/);
 
         if (statusMatch && request.method === "PATCH") {
