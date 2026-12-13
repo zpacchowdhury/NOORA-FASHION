@@ -693,26 +693,19 @@ export default {
           }, 400, headers);
         }
 
-        // Cancel only this customer's pending order.
         const cancelledOrder = await env.DB.prepare(
           `UPDATE orders
            SET status='cancelled'
            WHERE id=? AND user_id=? AND status='pending'
            RETURNING id,order_code`
-        ).bind(
-          orderId,
-          currentUser.id
-        ).first();
+        ).bind(orderId, currentUser.id).first();
 
         if (!cancelledOrder) {
           const existingOrder = await env.DB.prepare(
             `SELECT id,status
              FROM orders
              WHERE id=? AND user_id=?`
-          ).bind(
-            orderId,
-            currentUser.id
-          ).first();
+          ).bind(orderId, currentUser.id).first();
 
           if (!existingOrder) {
             return json({
@@ -727,7 +720,6 @@ export default {
           }, 409, headers);
         }
 
-        // Restore stock for cancelled order items.
         const orderItems = await env.DB.prepare(
           `SELECT product_id,quantity
            FROM order_items
@@ -741,10 +733,7 @@ export default {
               `UPDATE products
                SET stock=stock+?
                WHERE id=?`
-            ).bind(
-              item.quantity,
-              item.product_id
-            )
+            ).bind(item.quantity, item.product_id)
           );
 
         if (stockUpdates.length) {
@@ -1015,6 +1004,151 @@ export default {
             ok: true,
             message: "Product created."
           }, 201, headers);
+        }
+
+        // EDIT PRODUCT
+        const editProductMatch = path.match(
+          /^\/api\/admin\/products\/(\d+)$/
+        );
+
+        if (editProductMatch && request.method === "PATCH") {
+          const productId = Number(editProductMatch[1]);
+
+          if (!Number.isSafeInteger(productId) || productId <= 0) {
+            return json({ error: "Invalid product ID." }, 400, headers);
+          }
+
+          const existing = await env.DB.prepare(
+            "SELECT id FROM products WHERE id=?"
+          ).bind(productId).first();
+
+          if (!existing) {
+            return json({ error: "Product not found." }, 404, headers);
+          }
+
+          const b = await body(request);
+
+          const nameEn = String(b.nameEn || "").trim();
+          const nameBn = String(b.nameBn || "").trim();
+          const descriptionEn = String(b.descriptionEn || "");
+          const descriptionBn = String(b.descriptionBn || "");
+          const imageUrl = String(b.imageUrl || "").trim();
+          const price = Number(b.price);
+          const stock = Number(b.stock);
+
+          const comparePrice =
+            b.comparePrice === "" || b.comparePrice == null
+              ? null
+              : Number(b.comparePrice);
+
+          if (
+            !nameEn ||
+            !nameBn ||
+            !Number.isFinite(price) ||
+            price < 0 ||
+            !Number.isSafeInteger(stock) ||
+            stock < 0 ||
+            (
+              comparePrice !== null &&
+              (!Number.isFinite(comparePrice) || comparePrice < 0)
+            )
+          ) {
+            return json({
+              error: "সঠিক Product Name, Price এবং Stock দিন।"
+            }, 400, headers);
+          }
+
+          let categoryId = null;
+
+          if (b.categoryId !== "" && b.categoryId != null) {
+            categoryId = Number(b.categoryId);
+
+            if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+              return json({
+                error: "Invalid category."
+              }, 400, headers);
+            }
+
+            const category = await env.DB.prepare(
+              "SELECT id FROM categories WHERE id=?"
+            ).bind(categoryId).first();
+
+            if (!category) {
+              return json({
+                error: "Category not found."
+              }, 404, headers);
+            }
+          }
+
+          await env.DB.prepare(
+            `UPDATE products
+             SET category_id=?,
+                 name_en=?,
+                 name_bn=?,
+                 description_en=?,
+                 description_bn=?,
+                 price=?,
+                 compare_price=?,
+                 image_url=?,
+                 stock=?
+             WHERE id=?`
+          ).bind(
+            categoryId,
+            nameEn,
+            nameBn,
+            descriptionEn,
+            descriptionBn,
+            price,
+            comparePrice,
+            imageUrl,
+            stock,
+            productId
+          ).run();
+
+          return json({
+            ok: true,
+            message: "Product updated successfully.",
+            productId
+          }, 200, headers);
+        }
+
+        // DELETE PRODUCT (SOFT DELETE)
+        const deleteProductMatch = path.match(
+          /^\/api\/admin\/products\/(\d+)$/
+        );
+
+        if (deleteProductMatch && request.method === "DELETE") {
+          const productId = Number(deleteProductMatch[1]);
+
+          if (!Number.isSafeInteger(productId) || productId <= 0) {
+            return json({ error: "Invalid product ID." }, 400, headers);
+          }
+
+          const existing = await env.DB.prepare(
+            "SELECT id,active FROM products WHERE id=?"
+          ).bind(productId).first();
+
+          if (!existing) {
+            return json({
+              error: "Product not found."
+            }, 404, headers);
+          }
+
+          if (Number(existing.active) === 0) {
+            return json({
+              error: "Product already deleted."
+            }, 409, headers);
+          }
+
+          await env.DB.prepare(
+            "UPDATE products SET active=0 WHERE id=?"
+          ).bind(productId).run();
+
+          return json({
+            ok: true,
+            message: "Product deleted successfully.",
+            productId
+          }, 200, headers);
         }
 
         // ADMIN ORDERS
