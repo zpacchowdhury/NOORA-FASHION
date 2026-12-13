@@ -949,6 +949,37 @@ export default {
           return json({ error: "Admin access required" }, 403, headers);
         }
 
+        // ADMIN CUSTOMER LIST
+        if (path === "/api/admin/customers" && request.method === "GET") {
+          const result = await env.DB.prepare(
+            `SELECT
+               u.id,
+               u.name,
+               u.email,
+               u.phone,
+               COUNT(o.id) AS total_orders,
+               COALESCE(
+                 SUM(
+                   CASE
+                     WHEN o.status != 'cancelled' THEN o.total
+                     ELSE 0
+                   END
+                 ), 0
+               ) AS total_spent
+             FROM users u
+             LEFT JOIN orders o ON o.user_id = u.id
+             WHERE u.role = 'customer'
+             GROUP BY u.id, u.name, u.email, u.phone
+             ORDER BY u.id DESC
+             LIMIT 500`
+          ).all();
+
+          return json({
+            ok: true,
+            customers: result.results || []
+          }, 200, headers);
+        }
+
         // ADMIN SUMMARY
         if (path === "/api/admin/summary" && request.method === "GET") {
           const [orders, customers, products, sales] = await Promise.all([
