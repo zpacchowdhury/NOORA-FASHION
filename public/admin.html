@@ -74,6 +74,24 @@ button:disabled {
 .save {padding:8px 11px;background:var(--green)}
 .view {background:var(--blue);padding:8px 11px}
 
+.edit-product-btn {
+  background:var(--blue);
+  padding:8px 11px;
+  margin:3px;
+}
+
+.delete-product-btn {
+  background:var(--red);
+  padding:8px 11px;
+  margin:3px;
+}
+
+.product-actions {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
 main {
   max-width:1250px;
   margin:26px auto;
@@ -172,7 +190,7 @@ textarea {min-height:75px;resize:vertical}
 table {
   width:100%;
   border-collapse:collapse;
-  min-width:760px;
+  min-width:850px;
 }
 
 th,td {
@@ -420,7 +438,7 @@ th {
 
         <div class="field">
           <label>Stock Quantity *</label>
-          <input id="stock" type="number" min="0" required value="10">
+          <input id="stock" type="number" min="0" step="1" required value="10">
         </div>
 
         <div class="field">
@@ -460,10 +478,11 @@ th {
             <th>Price</th>
             <th>Stock</th>
             <th>Category</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="productsBody">
-          <tr><td colspan="5">Loading...</td></tr>
+          <tr><td colspan="6">Loading...</td></tr>
         </tbody>
       </table>
     </div>
@@ -507,6 +526,78 @@ th {
 </div>
 </main>
 
+<!-- EDIT PRODUCT MODAL -->
+
+<div class="modal" id="editProductModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Edit Product</h2>
+      <button class="close" id="closeEditProduct">✕</button>
+    </div>
+
+    <form id="editProductForm">
+      <input type="hidden" id="editProductId">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Product Name (English) *</label>
+          <input id="editNameEn" required maxlength="150">
+        </div>
+
+        <div class="field">
+          <label>Product Name (বাংলা) *</label>
+          <input id="editNameBn" required maxlength="150">
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="editCategoryId">
+            <option value="">No Category</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Product Image URL</label>
+          <input id="editImageUrl" type="url">
+        </div>
+
+        <div class="field">
+          <label>Price (BDT) *</label>
+          <input id="editPrice" type="number" min="0" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label>Previous Price (BDT)</label>
+          <input id="editComparePrice" type="number" min="0" step="0.01">
+        </div>
+
+        <div class="field">
+          <label>Stock Quantity *</label>
+          <input id="editStock" type="number" min="0" step="1" required>
+        </div>
+
+        <div class="field">
+          <label>Description (English)</label>
+          <textarea id="editDescriptionEn"></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Description (বাংলা)</label>
+          <textarea id="editDescriptionBn"></textarea>
+        </div>
+
+      </div>
+
+      <button class="primary" id="updateProductBtn" type="submit">
+        Save Changes
+      </button>
+
+      <div id="editProductMessage" class="message"></div>
+    </form>
+  </div>
+</div>
+
 <!-- ORDER DETAILS MODAL -->
 
 <div class="modal" id="orderModal">
@@ -529,6 +620,7 @@ const $ = id => document.getElementById(id);
 
 let categories = [];
 let allOrders = [];
+let allProducts = [];
 
 const statuses = [
   "pending",
@@ -631,7 +723,7 @@ async function loadCategories() {
     ?data
     :(data.categories||[]);
 
-  $("categoryId").innerHTML=
+  const options =
     '<option value="">No Category</option>'+
     categories.map(category=>`
       <option value="${Number(category.id)}">
@@ -641,6 +733,9 @@ async function loadCategories() {
           :""}
       </option>
     `).join("");
+
+  $("categoryId").innerHTML=options;
+  $("editCategoryId").innerHTML=options;
 }
 
 /* SUMMARY */
@@ -658,21 +753,21 @@ async function loadSummary() {
 
 async function loadProducts() {
   $("productsBody").innerHTML=
-    '<tr><td colspan="5">Loading products...</td></tr>';
+    '<tr><td colspan="6">Loading products...</td></tr>';
 
   const data=await api("/api/products");
 
-  const products=Array.isArray(data)
+  allProducts=Array.isArray(data)
     ?data
     :(data.products||[]);
 
-  if(!products.length) {
+  if(!allProducts.length) {
     $("productsBody").innerHTML=
-      '<tr><td colspan="5">No products found.</td></tr>';
+      '<tr><td colspan="6">No products found.</td></tr>';
     return;
   }
 
-  $("productsBody").innerHTML=products.map(product=>`
+  $("productsBody").innerHTML=allProducts.map(product=>`
     <tr>
       <td>
         <img class="product-img"
@@ -680,16 +775,40 @@ async function loadProducts() {
           onerror="this.style.display='none'"
           alt="">
       </td>
+
       <td>
         <b>${escapeHTML(product.name_en)}</b>
         <br>
         <small>${escapeHTML(product.name_bn||"")}</small>
       </td>
+
       <td>${money(product.price)}</td>
       <td>${Number(product.stock||0)}</td>
       <td>${escapeHTML(product.category_en||"No Category")}</td>
+
+      <td>
+        <div class="product-actions">
+          <button class="edit-product-btn"
+            data-edit-product="${Number(product.id)}">
+            Edit
+          </button>
+
+          <button class="delete-product-btn"
+            data-delete-product="${Number(product.id)}">
+            Delete
+          </button>
+        </div>
+      </td>
     </tr>
   `).join("");
+
+  document.querySelectorAll("[data-edit-product]").forEach(button=>{
+    button.onclick=()=>openEditProduct(button.dataset.editProduct);
+  });
+
+  document.querySelectorAll("[data-delete-product]").forEach(button=>{
+    button.onclick=()=>deleteProduct(button.dataset.deleteProduct,button);
+  });
 }
 
 /* ADD PRODUCT */
@@ -717,7 +836,8 @@ $("productForm").onsubmit=async event=>{
       throw new Error("সঠিক Stock Quantity দিন।");
     }
 
-    if(compare!==""&&Number(compare)<0) {
+    if(compare!==""&&
+       (!Number.isFinite(Number(compare))||Number(compare)<0)) {
       throw new Error("Previous Price সঠিকভাবে দিন।");
     }
 
@@ -768,6 +888,172 @@ $("productForm").onsubmit=async event=>{
     button.textContent="+ Add Product";
   }
 };
+
+/* EDIT PRODUCT */
+
+function openEditProduct(id) {
+  const product=allProducts.find(
+    item=>Number(item.id)===Number(id)
+  );
+
+  if(!product) {
+    alert("Product not found.");
+    return;
+  }
+
+  $("editProductId").value=product.id;
+  $("editNameEn").value=product.name_en||"";
+  $("editNameBn").value=product.name_bn||"";
+  $("editImageUrl").value=product.image_url||"";
+  $("editPrice").value=product.price??"";
+  $("editComparePrice").value=product.compare_price??"";
+  $("editStock").value=Number(product.stock||0);
+  $("editDescriptionEn").value=product.description_en||"";
+  $("editDescriptionBn").value=product.description_bn||"";
+
+  $("editCategoryId").value=
+    product.category_id?String(product.category_id):"";
+
+  clearMessage("editProductMessage");
+  $("editProductModal").classList.add("open");
+}
+
+$("closeEditProduct").onclick=()=>{
+  $("editProductModal").classList.remove("open");
+};
+
+$("editProductModal").onclick=event=>{
+  if(event.target===$("editProductModal")) {
+    $("editProductModal").classList.remove("open");
+  }
+};
+
+$("editProductForm").onsubmit=async event=>{
+  event.preventDefault();
+  clearMessage("editProductMessage");
+
+  const button=$("updateProductBtn");
+  button.disabled=true;
+  button.textContent="Saving...";
+
+  try {
+    const id=$("editProductId").value;
+    const image=$("editImageUrl").value.trim();
+    const price=Number($("editPrice").value);
+    const stock=Number($("editStock").value);
+    const compare=$("editComparePrice").value;
+
+    if(!Number.isFinite(price)||price<0) {
+      throw new Error("সঠিক Product Price দিন।");
+    }
+
+    if(!Number.isInteger(stock)||stock<0) {
+      throw new Error("সঠিক Stock Quantity দিন।");
+    }
+
+    if(compare!==""&&
+       (!Number.isFinite(Number(compare))||Number(compare)<0)) {
+      throw new Error("সঠিক Previous Price দিন।");
+    }
+
+    if(image) {
+      const url=new URL(image);
+      if(!["http:","https:"].includes(url.protocol)) {
+        throw new Error("সঠিক Image URL দিন।");
+      }
+    }
+
+    const productData={
+      nameEn:$("editNameEn").value.trim(),
+      nameBn:$("editNameBn").value.trim(),
+      categoryId:$("editCategoryId").value
+        ?Number($("editCategoryId").value)
+        :null,
+      price,
+      comparePrice:compare===""?null:Number(compare),
+      stock,
+      imageUrl:image,
+      descriptionEn:$("editDescriptionEn").value.trim(),
+      descriptionBn:$("editDescriptionBn").value.trim()
+    };
+
+    if(!productData.nameEn||!productData.nameBn) {
+      throw new Error("English ও বাংলা Product Name দিন।");
+    }
+
+    const result=await api(
+      "/api/admin/products/"+encodeURIComponent(id),
+      {
+        method:"PATCH",
+        body:JSON.stringify(productData)
+      }
+    );
+
+    $("editProductModal").classList.remove("open");
+
+    message(
+      "globalMessage",
+      result.message||"Product updated successfully!",
+      "success"
+    );
+
+    await Promise.all([loadProducts(),loadSummary()]);
+
+  } catch(error) {
+    message("editProductMessage",error.message);
+
+  } finally {
+    button.disabled=false;
+    button.textContent="Save Changes";
+  }
+};
+
+/* DELETE PRODUCT - SOFT DELETE */
+
+async function deleteProduct(id,button) {
+  const product=allProducts.find(
+    item=>Number(item.id)===Number(id)
+  );
+
+  if(!product) {
+    alert("Product not found.");
+    return;
+  }
+
+  const confirmed=confirm(
+    "আপনি কি এই Product Hide করতে চান?\n\n"+
+    (product.name_en||"Product")+
+    "\n\nএটি Homepage থেকে সরানো হবে। পুরোনো Order Details থাকবে।"
+  );
+
+  if(!confirmed)return;
+
+  const oldText=button.textContent;
+  button.disabled=true;
+  button.textContent="Deleting...";
+
+  try {
+    const result=await api(
+      "/api/admin/products/"+encodeURIComponent(id),
+      {
+        method:"DELETE"
+      }
+    );
+
+    message(
+      "globalMessage",
+      result.message||"Product hidden successfully!",
+      "success"
+    );
+
+    await Promise.all([loadProducts(),loadSummary()]);
+
+  } catch(error) {
+    alert(error.message);
+    button.disabled=false;
+    button.textContent=oldText;
+  }
+}
 
 /* ORDER STATUS LABEL */
 
