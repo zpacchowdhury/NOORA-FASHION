@@ -20,6 +20,7 @@ body{
  border-radius:14px;
  box-shadow:0 5px 20px #0001;
 }
+h2{text-align:center}
 input,button{
  width:100%;
  padding:13px;
@@ -34,7 +35,12 @@ button{
  cursor:pointer;
 }
 button:disabled{opacity:.6}
-#result{overflow-wrap:anywhere}
+#result{
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+ padding:10px;
+ border-radius:8px;
+}
 </style>
 </head>
 <body>
@@ -84,9 +90,20 @@ form.addEventListener("submit", async function(e){
    })
   });
 
-  const data = await response.json();
+  const raw = await response.text();
+  let data = {};
+
+  try {
+   data = JSON.parse(raw);
+  } catch(parseError) {
+   data = {error: raw || "Empty server response"};
+  }
 
   if (!response.ok) {
+   result.textContent =
+    "HTTP Error: " + response.status +
+    "\n" + (data.error || data.message || "Admin creation failed.");
+  } else if (data.ok === false || data.error) {
    result.textContent =
     data.error || data.message || "Admin creation failed.";
   } else {
@@ -97,7 +114,7 @@ form.addEventListener("submit", async function(e){
 
  } catch(error) {
   result.textContent =
-   "Connection error. Please check Pages Functions.";
+   "Connection error: " + error.message;
  } finally {
   button.disabled = false;
  }
