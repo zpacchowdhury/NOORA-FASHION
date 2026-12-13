@@ -777,16 +777,17 @@ export default {
         error: "Not found"
       }, 404, headers);
 
+    
     } catch (e) {
       console.error("NOORAA API ERROR:", e);
 
+      const errorMessage = String(e?.message || e || "Unknown error");
+
       return json({
-        error: "Server error",
-        detail: env.DEBUG_ERRORS === "true"
-          ? String(e.message || e)
-          : undefined
+        error: env.DEBUG_ERRORS === "true"
+          ? "DEBUG ERROR: " + errorMessage
+          : "Server error"
       }, 500, headers);
     }
   }
 };
-               
