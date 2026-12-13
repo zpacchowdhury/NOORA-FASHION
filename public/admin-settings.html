@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>NOORAA | Settings</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292821;font-family:Arial,sans-serif}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid #e9e5dc;padding:25px 17px}
+.logo{font-size:25px;letter-spacing:4px;font-weight:bold;margin:8px 10px 35px;color:#9a7844}
+.nav a{display:block;text-decoration:none;color:#77766f;padding:13px 14px;border-radius:10px;margin:5px 0;font-size:14px}
+.nav a:hover,.nav a.active{background:#f5f0e7;color:#96723d}
+.main{margin-left:230px;padding:30px;max-width:1200px}
+h1{font-size:27px;margin:0 0 7px}
+.sub{color:#89877f;font-size:13px;margin-bottom:26px}
+.panel{background:white;border:1px solid #eee9df;border-radius:15px;padding:24px;margin-bottom:20px}
+.panel h2{font-size:17px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+label{display:block;font-size:12px;color:#77746b;margin-bottom:8px}
+input{width:100%;padding:13px;border:1px solid #e7e2d9;border-radius:9px;font-size:14px;outline:none;background:#fff}
+input:focus{border-color:#ad8d59}
+button{border:0;border-radius:9px;padding:13px 18px;background:#a88752;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#87683a}
+.danger{background:#a8453e}
+.danger:hover{background:#87342e}
+.message{display:none;padding:12px;border-radius:9px;margin:12px 0;font-size:13px}
+.success{background:#edf7ed;color:#286333}
+.error{background:#fff0ed;color:#a43d35}
+.hint{font-size:12px;color:#89877f;margin-top:10px;line-height:1.5}
+.mobile-nav{display:none}
+@media(max-width:900px){
+.sidebar{display:none}
+.main{margin:0;padding:22px 14px 90px}
+.grid{grid-template-columns:1fr}
+.panel{padding:19px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;justify-content:space-around;padding:12px 4px;z-index:10}
+.mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
+.mobile-nav a.active{color:#987644;font-weight:bold}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="logo">NOORAA</div>
+<nav class="nav">
+<a href="admin.html">▦ Dashboard</a>
+<a href="admin-add-product.html">＋ Add Product</a>
+<a href="admin-products.html">◇ Products</a>
+<a href="admin-orders.html">▤ Orders</a>
+<a href="admin-customers.html">♙ Customers</a>
+<a href="admin-reports.html">▥ Reports</a>
+<a class="active" href="admin-settings.html">⚙ Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+<h1>Settings</h1>
+<div class="sub">Manage your administrator account and store information</div>
+
+<section class="panel">
+<h2>Administrator Profile</h2>
+<div class="grid">
+<div class="field">
+<label>Admin Name</label>
+<input id="adminName" type="text" placeholder="Admin name">
+</div>
+<div class="field">
+<label>Admin Email</label>
+<input id="adminEmail" type="email" placeholder="Admin email" readonly>
+</div>
+</div>
+<div id="profileMessage" class="message"></div>
+<button onclick="saveProfile()">Save Profile</button>
+<p class="hint">Your email is displayed from your account and cannot be changed here.</p>
+</section>
+
+<section class="panel">
+<h2>Change Password</h2>
+<div class="grid">
+<div class="field">
+<label>Current Password</label>
+<input id="currentPassword" type="password" placeholder="Current password">
+</div>
+<div class="field">
+<label>New Password</label>
+<input id="newPassword" type="password" placeholder="At least 8 characters">
+</div>
+</div>
+<div class="field">
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password" placeholder="Confirm new password">
+</div>
+<div id="passwordMessage" class="message"></div>
+<button onclick="changePassword()">Update Password</button>
+<p class="hint">Password change requires a backend endpoint. This page will check whether that endpoint is available before sending your request.</p>
+</section>
+
+<section class="panel">
+<h2>Store Information</h2>
+<div class="grid">
+<div class="field">
+<label>Store Name</label>
+<input id="storeName" type="text" value="NOORAA">
+</div>
+<div class="field">
+<label>Store Currency</label>
+<input type="text" value="BDT (৳)" readonly>
+</div>
+<div class="field">
+<label>Contact Email</label>
+<input id="storeEmail" type="email" placeholder="Store contact email">
+</div>
+<div class="field">
+<label>Contact Phone</label>
+<input id="storePhone" type="tel" placeholder="Store phone number">
+</div>
+</div>
+<div id="storeMessage" class="message"></div>
+<button onclick="saveStore()">Save Store Information</button>
+<p class="hint">Store information is currently saved in this browser only. It is not yet connected to a shared server setting.</p>
+</section>
+
+<section class="panel">
+<h2>Account Security</h2>
+<p class="hint">When you finish using the Admin Panel, sign out to protect your account.</p>
+<button class="danger" onclick="logout()">Logout</button>
+</section>
+</main>
+
+<nav class="mobile-nav">
+<a href="admin.html">▦<br>Home</a>
+<a href="admin-products.html">◇<br>Products</a>
+<a href="admin-orders.html">▤<br>Orders</a>
+<a href="admin-customers.html">♙<br>Customers</a>
+<a class="active" href="admin-settings.html">⚙<br>Settings</a>
+</nav>
+
+<script>
+const token=localStorage.getItem("nooraa-token");
+const $=id=>document.getElementById(id);
+
+function showMessage(id,message,type){
+const el=$(id);
+el.textContent=message;
+el.className="message "+type;
+el.style.display="block";
+}
+
+async function api(url,options={}){
+const response=await fetch(url,{
+...options,
+headers:{
+"Authorization":"Bearer "+token,
+"Content-Type":"application/json",
+...(options.headers||{})
+}
+});
+const data=await response.json();
+if(!response.ok||data.ok===false){
+throw new Error(data.error||data.message||"Request failed");
+}
+return data;
+}
+
+async function init(){
+if(!token){
+location.href="index.html";
+return;
+}
+try{
+const data=await api("/api/me");
+const user=data.user||data;
+if(user.role!=="admin"){
+throw new Error("Admin access required.");
+}
+$("adminName").value=user.name||"";
+$("adminEmail").value=user.email||"";
+}catch(error){
+showMessage("profileMessage",error.message,"error");
+}
+}
+
+async function saveProfile(){
+const name=$("adminName").value.trim();
+if(!name){
+showMessage("profileMessage","Please enter admin name.","error");
+return;
+}
+try{
+await api("/api/customer/profile",{
+method:"PUT",
+body:JSON.stringify({name})
+});
+showMessage("profileMessage","Profile updated successfully.","success");
+}catch(error){
+showMessage("profileMessage","Profile update unavailable: "+error.message,"error");
+}
+}
+
+async function changePassword(){
+const current=$("currentPassword").value;
+const next=$("newPassword").value;
+const confirm=$("confirmPassword").value;
+
+if(!current||!next||!confirm){
+showMessage("passwordMessage","Please fill in all password fields.","error");
+return;
+}
+if(next.length<8){
+showMessage("passwordMessage","New password must be at least 8 characters.","error");
+return;
+}
+if(next!==confirm){
+showMessage("passwordMessage","New passwords do not match.","error");
+return;
+}
+try{
+await api("/api/customer/password",{
+method:"PUT",
+body:JSON.stringify({
+current_password:current,
+new_password:next
+})
+});
+showMessage("passwordMessage","Password updated successfully.","success");
+$("currentPassword").value="";
+$("newPassword").value="";
+$("confirmPassword").value="";
+}catch(error){
+showMessage("passwordMessage","Password update unavailable: "+error.message,"error");
+}
+}
+
+function saveStore(){
+const settings={
+name:$("storeName").value.trim(),
+email:$("storeEmail").value.trim(),
+phone:$("storePhone").value.trim()
+};
+localStorage.setItem("nooraa-store-settings",JSON.stringify(settings));
+showMessage("storeMessage","Store information saved in this browser.","success");
+}
+
+function loadStore(){
+try{
+const settings=JSON.parse(localStorage.getItem("nooraa-store-settings")||"{}");
+$("storeName").value=settings.name||"NOORAA";
+$("storeEmail").value=settings.email||"";
+$("storePhone").value=settings.phone||"";
+}catch(e){}
+}
+
+function logout(){
+if(!confirm("Are you sure you want to logout?"))return;
+localStorage.removeItem("nooraa-token");
+location.href="index.html";
+}
+
+loadStore();
+init();
+</script>
+</body>
+</html>
