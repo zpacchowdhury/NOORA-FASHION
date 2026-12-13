@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>NOORAA | Order Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#25231f;font-family:Arial,sans-serif}
+header{height:75px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-size:24px;font-weight:800;letter-spacing:5px}
+.brand span{font-size:12px;color:#ad9166;letter-spacing:3px;margin-left:10px}
+.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:12px;padding:13px 18px;font-weight:bold}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+aside{width:225px;background:#fff;padding:25px 15px;border-right:1px solid #eee}
+.nav{display:block;text-decoration:none;color:#777;padding:15px;border-radius:12px;margin-bottom:7px;font-size:14px}
+.nav.active,.nav:hover{background:#f5f0e4;color:#96784b;font-weight:bold}
+main{flex:1;padding:30px;max-width:1250px;width:100%;margin:auto;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:3px;color:#ad9166;font-weight:bold}
+h1{font-size:31px;margin:12px 0}
+.subtitle{color:#888;margin-bottom:25px}
+.panel{background:white;border:1px solid #ece9e2;border-radius:17px;padding:20px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat{background:white;border:1px solid #eee9e0;border-radius:15px;padding:17px}
+.stat small{color:#999;font-size:12px}
+.stat strong{display:block;font-size:26px;margin-top:9px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+input,select{padding:12px 13px;border:1px solid #e5e1d9;border-radius:10px;background:white;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#b99a6c}
+.search{flex:1;min-width:170px}
+.btn{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:bold}
+.primary{background:#b99a6c;color:white}
+.secondary{background:#f2eee5;color:#66553b}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{text-align:left;padding:15px 11px;border-bottom:1px solid #f0eee9;font-size:13px;vertical-align:middle}
+th{color:#9a896e;font-size:11px;letter-spacing:1px}
+.status{display:inline-block;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:bold;text-transform:capitalize;background:#f2eee5;color:#77664c}
+.status.pending{background:#fff5df;color:#987027}
+.status.confirmed{background:#e9f2ff;color:#386a9e}
+.status.shipped{background:#eee9ff;color:#6852a3}
+.status.delivered{background:#e8f5e9;color:#387744}
+.status.cancelled{background:#fff0ed;color:#b34c40}
+.message{padding:13px;border-radius:10px;margin:12px 0;display:none}
+.error{background:#fff0ed;color:#a33}
+.success{background:#edf7ed;color:#286b38}
+#loading{text-align:center;padding:30px;color:#888}
+.actions{display:flex;gap:7px}
+.actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{margin:0 0 18px}
+.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{background:#faf9f6;padding:13px;border-radius:10px;overflow-wrap:anywhere}
+.detail small{display:block;color:#999;margin-bottom:6px}
+.detail strong{font-size:14px}
+.full{grid-column:1/-1}
+.items-table{min-width:0}
+.items-table th,.items-table td{padding:10px 6px}
+.modal-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.mobile-nav{display:none}
+@media(max-width:760px){
+ header{height:65px;padding:0 14px}
+ .brand{font-size:20px;letter-spacing:3px}
+ .brand span{font-size:10px;margin-left:4px}
+ aside{display:none}
+ .layout{display:block}
+ main{padding:22px 13px 100px}
+ h1{font-size:27px}
+ .stats{grid-template-columns:1fr 1fr;gap:9px}
+ .stat{padding:13px}
+ .stat strong{font-size:22px}
+ .panel{padding:14px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;z-index:10;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+ .mobile-nav a{text-decoration:none;color:#777;font-size:10px;text-align:center;padding:6px 3px}
+ .mobile-nav a.active{color:#96784b;background:#f5f0e4;border-radius:9px}
+ .mobile-nav span{display:block;font-size:18px;margin-bottom:3px}
+ .detail-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">NOORAA <span>ADMIN</span></div>
+  <button class="logout" onclick="logout()">Logout ↗</button>
+</header>
+
+<div class="layout">
+
+<aside>
+  <a class="nav" href="admin.html">⌂ &nbsp; Overview</a>
+  <a class="nav" href="admin-add-product.html">＋ &nbsp; Add Product</a>
+  <a class="nav" href="admin-products.html">▦ &nbsp; Products</a>
+  <a class="nav active" href="admin-orders.html">▤ &nbsp; Orders</a>
+  <a class="nav" href="admin-customers.html">♙ &nbsp; Customers</a>
+  <a class="nav" href="admin-reports.html">▥ &nbsp; Reports</a>
+  <a class="nav" href="admin-settings.html">⚙ &nbsp; Settings</a>
+</aside>
+
+<main>
+  <div class="eyebrow">STORE MANAGEMENT</div>
+  <h1>Order Management</h1>
+  <p class="subtitle">View customer orders and manage delivery status.</p>
+
+  <section class="stats">
+    <div class="stat"><small>Total Orders</small><strong id="totalCount">0</strong></div>
+    <div class="stat"><small>Pending</small><strong id="pendingCount">0</strong></div>
+    <div class="stat"><small>Processing</small><strong id="processingCount">0</strong></div>
+    <div class="stat"><small>Delivered</small><strong id="deliveredCount">0</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input id="search" class="search" placeholder="Search order or customer..." oninput="renderOrders()">
+      <select id="statusFilter" onchange="renderOrders()">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="btn secondary" onclick="loadOrders()">↻ Refresh</button>
+    </div>
+    <div id="message" class="message"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar" style="margin-bottom:15px">
+      <strong>All Customer Orders</strong>
+      <span id="count" style="color:#999;font-size:13px">0 orders</span>
+    </div>
+
+    <div id="loading">Loading orders...</div>
+
+    <div class="table-wrap">
+      <table id="ordersTable" style="display:none">
+        <thead>
+          <tr>
+            <th>ORDER</th>
+            <th>CUSTOMER</th>
+            <th>DATE</th>
+            <th>TOTAL</th>
+            <th>PAYMENT</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="admin.html"><span>⌂</span>Overview</a>
+  <a href="admin-add-product.html"><span>＋</span>Add</a>
+  <a href="admin-products.html"><span>▦</span>Products</a>
+  <a class="active" href="admin-orders.html"><span>▤</span>Orders</a>
+  <a href="admin-customers.html"><span>♙</span>Customers</a>
+</nav>
+
+<!-- ORDER DETAILS MODAL -->
+<div class="modal" id="detailsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Order Details</h2>
+      <button class="close" onclick="closeDetails()">×</button>
+    </div>
+
+    <div id="detailsContent"></div>
+
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "";
+const token = localStorage.getItem("nooraa-token");
+const $ = id => document.getElementById(id);
+
+let orders = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function money(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD");
+}
+
+function showMessage(text, type="error") {
+  const el = $("message");
+  el.className = "message " + type;
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+async function api(path, options={}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Request failed");
+  }
+
+  return data;
+}
+
+async function checkAdmin() {
+  if (!token) {
+    location.href = "admin.html";
+    return false;
+  }
+
+  try {
+    const data = await api("/api/me");
+    const user = data.user || data;
+
+    if (user.role !== "admin") {
+      location.href = "admin.html";
+      return false;
+    }
+    return true;
+  } catch(error) {
+    localStorage.removeItem("nooraa-token");
+    location.href = "admin.html";
+    return false;
+  }
+}
+
+function logout() {
+  localStorage.removeItem("nooraa-token");
+  location.href = "admin.html";
+}
+
+function getStatus(order) {
+  return String(order.status || "pending").toLowerCase();
+}
+
+function updateStats() {
+  $("totalCount").textContent = orders.length;
+  $("pendingCount").textContent =
+    orders.filter(o => getStatus(o) === "pending").length;
+  $("processingCount").textContent =
+    orders.filter(o => ["confirmed","shipped"].includes(getStatus(o))).length;
+  $("deliveredCount").textContent =
+    orders.filter(o => getStatus(o) === "delivered").length;
+}
+
+async function loadOrders() {
+  $("loading").style.display = "block";
+  $("loading").textContent = "Loading orders...";
+  $("ordersTable").style.display = "none";
+  $("message").style.display = "none";
+
+  try {
+    const data = await api("/api/admin/orders");
+    orders = Array.isArray(data) ? data : (data.orders || []);
+    updateStats();
+    renderOrders();
+    $("loading").style.display = "none";
+    $("ordersTable").style.display = "table";
+  } catch(error) {
+    $("loading").textContent = "Could not load orders: " + error.message;
+  }
+}
+
+function renderOrders() {
+  const query = $("search").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+
+  const filtered = orders.filter(o => {
+    const customer = String(o.customer_name || o.customerName || "").toLowerCase();
+    const code = String(o.order_code || o.orderCode || o.id || "").toLowerCase();
+    const matchesSearch = customer.includes(query) || code.includes(query);
+    const matchesStatus = status === "all" || getStatus(o) === status;
+    return matchesSearch && matchesStatus;
+  });
+
+  $("count").textContent = filtered.length + " orders";
+
+  if (!filtered.length) {
+    $("orderRows").innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:35px;color:#999">No orders found.</td></tr>';
+    return;
+  }
+
+  $("orderRows").innerHTML = filtered.map(o => {
+    const id = Number(o.id);
+    const code = o.order_code || o.orderCode || ("#" + id);
+    const customer = o.customer_name || o.customerName || "Customer";
+    const date = o.created_at ? new Date(o.created_at).toLocaleDateString() : "—";
+    const statusValue = getStatus(o);
+    const payment = o.payment_method || o.paymentMethod || "—";
+
+    return `
+      <tr>
+        <td><strong>${escapeHTML(code)}</strong></td>
+        <td>${escapeHTML(customer)}</td>
+        <td>${escapeHTML(date)}</td>
+        <td><strong>${money(o.total)}</strong></td>
+        <td>${escapeHTML(payment)}</td>
+        <td><span class="status ${escapeHTML(statusValue)}">${escapeHTML(statusValue)}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn secondary" onclick="viewOrder(${id})">Details</button>
+            <button class="btn primary" onclick="changeStatus(${id})">Status</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function viewOrder(id) {
+  const o = orders.find(item => Number(item.id) === Number(id));
+  if (!o) return;
+
+  const items = Array.isArray(o.items) ? o.items : [];
+  const code = o.order_code || o.orderCode || ("#" + o.id);
+  const customer = o.customer_name || o.customerName || "—";
+  const phone = o.phone || "—";
+  const address = [o.address, o.district].filter(Boolean).join(", ") || "—";
+  const status = getStatus(o);
+  const payment = o.payment_method || o.paymentMethod || "—";
+  const date = o.created_at ? new Date(o.created_at).toLocaleString() : "—";
+
+  const itemRows = items.length ? items.map(item => `
+    <tr>
+      <td>${escapeHTML(item.product_name || item.name || "Product")}</td>
+      <td>${Number(item.quantity || 0)}</td>
+      <td>${money(item.unit_price || item.price)}</td>
+      <td>${money(Number(item.quantity || 0) * Number(item.unit_price || item.price || 0))}</td>
+    </tr>
+  `).join("") : '<tr><td colspan="4">No item details available.</td></tr>';
+
+  $("detailsContent").innerHTML = `
+    <div class="detail-grid">
+      <div class="detail"><small>Order Number</small><strong>${escapeHTML(code)}</strong></div>
+      <div class="detail"><small>Order Status</small><strong>${escapeHTML(status)}</strong></div>
+      <div class="detail"><small>Customer Name</small><strong>${escapeHTML(customer)}</strong></div>
+      <div class="detail"><small>Phone</small><strong>${escapeHTML(phone)}</strong></div>
+      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
+      <div class="detail"><small>Payment Method</small><strong>${escapeHTML(payment)}</strong></div>
+      <div class="detail"><small>Order Date</small><strong>${escapeHTML(date)}</strong></div>
+    </div>
+
+    <h3 style="margin:23px 0 10px">Ordered Products</h3>
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead><tr><th>PRODUCT</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+    </div>
+
+    <div style="text-align:right;margin-top:17px;line-height:2">
+      <div>Subtotal: ${money(o.subtotal)}</div>
+      <div>Delivery: ${money(o.delivery_fee)}</div>
+      <strong style="font-size:19px">Grand Total: ${money(o.total)}</strong>
+    </div>
+
+    <div style="margin-top:18px">
+      <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">CHANGE ORDER STATUS</label>
+      <select id="detailStatus" style="width:100%">
+        ${["pending","confirmed","shipped","delivered","cancelled"].map(s =>
+          `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
+        ).join("")}
+      </select>
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="saveStatus(${Number(o.id)}, 'detailStatus')">Update Order Status</button>
+      <div id="detailMessage" class="message"></div>
+    </div>
+  `;
+
+  $("detailsModal").classList.add("show");
+}
+
+function closeDetails() {
+  $("detailsModal").classList.remove("show");
+}
+
+async function changeStatus(id) {
+  const o = orders.find(item => Number(item.id) === Number(id));
+  if (!o) return;
+
+  const current = getStatus(o);
+  const next = prompt(
+    "Enter new status:\npending / confirmed / shipped / delivered / cancelled",
+    current
+  );
+
+  if (next === null) return;
+
+  const status = next.trim().toLowerCase();
+  const allowed = ["pending","confirmed","shipped","delivered","cancelled"];
+
+  if (!allowed.includes(status)) {
+    showMessage("Invalid status. Please enter a valid status.");
+    return;
+  }
+
+  await updateOrderStatus(id, status);
+}
+
+async function saveStatus(id, selectId) {
+  const status = $(selectId).value;
+  try {
+    await updateOrderStatus(id, status);
+    $("detailMessage").className = "message success";
+    $("detailMessage").textContent = "Order status updated.";
+    $("detailMessage").style.display = "block";
+  } catch(error) {
+    $("detailMessage").className = "message error";
+    $("detailMessage").textContent = error.message;
+    $("detailMessage").style.display = "block";
+  }
+}
+
+async function updateOrderStatus(id, status) {
+  try {
+    await api("/api/admin/orders/" + id, {
+      method:"PATCH",
+      body:JSON.stringify({status})
+    });
+
+    showMessage("Order status updated successfully.", "success");
+    await loadOrders();
+
+    const updated = orders.find(o => Number(o.id) === Number(id));
+    if (updated && $("detailsModal").classList.contains("show")) {
+      viewOrder(id);
+    }
+
+  } catch(error) {
+    showMessage(error.message);
+    throw error;
+  }
+}
+
+(async function init() {
+  const allowed = await checkAdmin();
+  if (allowed) await loadOrders();
+})();
+</script>
+
+</body>
+</html>
