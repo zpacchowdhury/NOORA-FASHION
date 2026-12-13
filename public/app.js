@@ -8,6 +8,8 @@ let token = localStorage.getItem("nooraa-token");
 let currentUser = null;
 let authMode = "login";
 let lang = "en";
+let dashboardTab = "profile";
+let wishlistIds = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -46,8 +48,10 @@ async function api(path, opts = {}) {
     if (response.status === 401) {
       token = null;
       currentUser = null;
+      wishlistIds.clear();
       localStorage.removeItem("nooraa-token");
       updateAccountButton();
+      renderProducts();
     }
     throw new Error(data.error || "Request failed");
   }
@@ -94,6 +98,7 @@ function updateAccountButton() {
 }
 
 /* LOAD PRODUCTS AND CATEGORIES */
+
 async function load() {
   try {
     const result = await Promise.all([
@@ -144,6 +149,8 @@ function renderCategories() {
   });
 }
 
+/* PRODUCT DISPLAY + WISHLIST HEART */
+
 function renderProducts(list = products) {
   if (!$("productGrid")) return;
 
@@ -162,32 +169,55 @@ function renderProducts(list = products) {
     $("resultCount").textContent = sorted.length + " products";
   }
 
-  $("productGrid").innerHTML = sorted.map(product => `
-    <article class="product-card">
-      <div class="product-image">
-        <img
-          src="${escapeHTML(product.image_url || imgFallback)}"
-          alt="${escapeHTML(product.name_en || "Product")}"
-          loading="lazy"
-          onerror="this.src='${imgFallback}'"
-        >
-        <button class="quick-add" data-add="${Number(product.id)}">
-          ADD TO BAG +
-        </button>
-      </div>
-      <div class="product-info">
-        <h3>${escapeHTML(t(product.name_en, product.name_bn))}</h3>
-        <p class="price">
-          ${money(product.price)}
-          ${product.compare_price ? `<s>${money(product.compare_price)}</s>` : ""}
-        </p>
-        <p>${Number(product.stock) > 0 ? "In stock" : "Out of stock"}</p>
-      </div>
-    </article>
-  `).join("") || '<p class="loading">No products found.</p>';
+  $("productGrid").innerHTML = sorted.map(product => {
+    const id = Number(product.id);
+    const saved = wishlistIds.has(id);
+
+    return `
+      <article class="product-card">
+        <div class="product-image">
+
+          <img
+            src="${escapeHTML(product.image_url || imgFallback)}"
+            alt="${escapeHTML(product.name_en || "Product")}"
+            loading="lazy"
+            onerror="this.src='${imgFallback}'"
+          >
+
+          <button
+            type="button"
+            class="wishlist-heart ${saved ? "active" : ""}"
+            data-wishlist-toggle="${id}"
+            aria-label="${saved ? "Remove from wishlist" : "Add to wishlist"}"
+            aria-pressed="${saved ? "true" : "false"}"
+          >${saved ? "♥" : "♡"}</button>
+
+          <button class="quick-add" data-add="${id}">
+            ADD TO BAG +
+          </button>
+
+        </div>
+
+        <div class="product-info">
+          <h3>${escapeHTML(t(product.name_en, product.name_bn))}</h3>
+          <p class="price">
+            ${money(product.price)}
+            ${product.compare_price ? `<s>${money(product.compare_price)}</s>` : ""}
+          </p>
+          <p>${Number(product.stock) > 0 ? "In stock" : "Out of stock"}</p>
+        </div>
+      </article>
+    `;
+  }).join("") || '<p class="loading">No products found.</p>';
 
   document.querySelectorAll("[data-add]").forEach(button => {
     button.onclick = () => addCart(Number(button.dataset.add));
+  });
+
+  document.querySelectorAll("[data-wishlist-toggle]").forEach(button => {
+    button.onclick = () => {
+      toggleWishlist(Number(button.dataset.wishlistToggle));
+    };
   });
 }
 
@@ -215,6 +245,7 @@ function addCart(id) {
 }
 
 /* SHOPPING CART */
+
 function renderCart() {
   if (!$("cartItems")) return;
 
@@ -266,6 +297,7 @@ function closeModal(id) {
 }
 
 /* LOGIN / REGISTER */
+
 function setAuth(mode) {
   authMode = mode;
 
@@ -346,7 +378,9 @@ if ($("authForm")) {
 
       updateAccountButton();
       closeModal("authModal");
+      await loadWishlistIds();
       toast("Welcome to NOORAA");
+
     } catch (error) {
       if ($("authMessage")) $("authMessage").textContent = error.message;
     }
@@ -354,6 +388,7 @@ if ($("authForm")) {
 }
 
 /* CART DRAWER */
+
 if ($("cartBtn")) {
   $("cartBtn").onclick = () => {
     $("cartDrawer")?.classList.add("open");
@@ -366,6 +401,7 @@ document.querySelectorAll("[data-close]").forEach(button => {
 });
 
 /* CHECKOUT */
+
 if ($("checkoutBtn")) {
   $("checkoutBtn").onclick = async () => {
     if (!cart.length) return toast("আপনার Cart খালি");
@@ -394,6 +430,7 @@ if ($("checkoutBtn")) {
 }
 
 /* PLACE ORDER */
+
 if ($("checkoutForm")) {
   $("checkoutForm").onsubmit = async event => {
     event.preventDefault();
@@ -434,6 +471,7 @@ if ($("checkoutForm")) {
 }
 
 /* SEARCH */
+
 if ($("searchInput")) {
   $("searchInput").oninput = () => {
     const query = $("searchInput").value.toLowerCase();
@@ -446,11 +484,13 @@ if ($("searchInput")) {
 }
 
 /* SORT */
+
 if ($("sortSelect")) {
   $("sortSelect").onchange = () => renderProducts();
 }
 
 /* LANGUAGE */
+
 if ($("langBtn")) {
   $("langBtn").onclick = () => {
     lang = lang === "en" ? "bn" : "en";
@@ -469,7 +509,6 @@ if ($("langBtn")) {
 }
 
 /* CUSTOMER DASHBOARD */
-let dashboardTab = "profile";
 
 function showDashboardTab(tab) {
   dashboardTab = tab;
@@ -530,6 +569,7 @@ document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
 });
 
 /* PROFILE */
+
 async function loadProfile() {
   try {
     const data = await api("/api/me");
@@ -578,6 +618,7 @@ if ($("profileForm")) {
 }
 
 /* MY ORDERS */
+
 async function loadMyOrders() {
   if (!$("myOrdersList")) return;
 
@@ -621,6 +662,7 @@ async function loadMyOrders() {
 }
 
 /* SAVED ADDRESSES */
+
 function resetAddressForm() {
   $("addressForm")?.reset();
   if ($("addressId")) $("addressId").value = "";
@@ -729,7 +771,81 @@ if ($("addressCancel")) {
   $("addressCancel").onclick = resetAddressForm;
 }
 
-/* WISHLIST */
+/* WISHLIST - LOAD SAVED IDS */
+
+async function loadWishlistIds() {
+  if (!token) {
+    wishlistIds.clear();
+    renderProducts();
+    return;
+  }
+
+  try {
+    const data = await api("/api/wishlist");
+    const items = unwrap(data, "wishlist");
+
+    wishlistIds = new Set(
+      items.map(item => {
+        const product = item.product || item;
+        return Number(
+          product.product_id ||
+          product.productId ||
+          product.id
+        );
+      }).filter(id => id > 0)
+    );
+
+    renderProducts();
+  } catch (error) {
+    console.error("Wishlist loading error:", error);
+  }
+}
+
+/* WISHLIST - HOMEPAGE ADD / REMOVE */
+
+async function toggleWishlist(id) {
+  if (!token) {
+    setAuth("login");
+    openModal("authModal");
+    toast("Wishlist ব্যবহার করতে Login করুন");
+    return;
+  }
+
+  const product = products.find(item => Number(item.id) === id);
+  if (!product) return toast("Product not found");
+
+  const alreadySaved = wishlistIds.has(id);
+
+  try {
+    if (alreadySaved) {
+      await api("/api/wishlist/" + id, {
+        method: "DELETE"
+      });
+
+      wishlistIds.delete(id);
+      toast("Removed from wishlist");
+    } else {
+      await api("/api/wishlist", {
+        method: "POST",
+        body: JSON.stringify({ productId: id })
+      });
+
+      wishlistIds.add(id);
+      toast("Added to wishlist ❤️");
+    }
+
+    renderProducts();
+
+    if (dashboardTab === "wishlist") {
+      loadWishlist();
+    }
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+/* DASHBOARD WISHLIST */
+
 async function loadWishlist() {
   if (!$("myWishlistList")) return;
 
@@ -739,9 +855,24 @@ async function loadWishlist() {
     const data = await api("/api/wishlist");
     const items = unwrap(data, "wishlist");
 
+    wishlistIds = new Set(
+      items.map(item => {
+        const product = item.product || item;
+        return Number(
+          product.product_id ||
+          product.productId ||
+          product.id
+        );
+      }).filter(id => id > 0)
+    );
+
     $("myWishlistList").innerHTML = items.map(item => {
       const product = item.product || item;
-      const id = Number(product.product_id || product.productId || product.id);
+      const id = Number(
+        product.product_id ||
+        product.productId ||
+        product.id
+      );
 
       return `
         <article class="dashboard-wishlist-item">
@@ -756,12 +887,18 @@ async function loadWishlist() {
       `;
     }).join("") || "<p>Your wishlist is empty.</p>";
 
+    renderProducts();
+
     document.querySelectorAll("[data-wishlist-remove]").forEach(button => {
       button.onclick = async () => {
         try {
-          await api("/api/wishlist/" + Number(button.dataset.wishlistRemove), {
+          const id = Number(button.dataset.wishlistRemove);
+
+          await api("/api/wishlist/" + id, {
             method: "DELETE"
           });
+
+          wishlistIds.delete(id);
           toast("Removed from wishlist");
           loadWishlist();
         } catch (error) {
@@ -780,6 +917,7 @@ async function loadWishlist() {
 }
 
 /* CHANGE PASSWORD */
+
 if ($("passwordForm")) {
   $("passwordForm").onsubmit = async event => {
     event.preventDefault();
@@ -816,21 +954,27 @@ if ($("passwordForm")) {
 }
 
 /* LOGOUT */
+
 if ($("dashboardLogout")) {
   $("dashboardLogout").onclick = () => {
     if (!confirm("আপনি কি Logout করতে চান?")) return;
 
     token = null;
     currentUser = null;
+    wishlistIds.clear();
+
     localStorage.removeItem("nooraa-token");
 
     closeModal("dashboardModal");
     updateAccountButton();
+    renderProducts();
+
     toast("You have logged out");
   };
 }
 
 /* RESTORE LOGIN SESSION */
+
 async function restoreSession() {
   if (!token) {
     updateAccountButton();
@@ -847,15 +991,19 @@ async function restoreSession() {
     }
 
     updateAccountButton();
+    await loadWishlistIds();
   } catch (error) {
     token = null;
     currentUser = null;
+    wishlistIds.clear();
     localStorage.removeItem("nooraa-token");
     updateAccountButton();
+    renderProducts();
   }
 }
 
 /* START WEBSITE */
+
 saveCart();
 renderCart();
 updateAccountButton();
