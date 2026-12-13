@@ -21,13 +21,19 @@ const money = n =>
 const imgFallback =
   "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700";
 
+/* TOAST */
+
 function toast(message) {
   const el = $("toast");
   if (!el) return;
+
   el.textContent = message;
   el.classList.add("show");
+
   setTimeout(() => el.classList.remove("show"), 2400);
 }
+
+/* API */
 
 async function api(path, opts = {}) {
   const headers = {
@@ -35,7 +41,9 @@ async function api(path, opts = {}) {
     ...(opts.headers || {})
   };
 
-  if (token) headers.Authorization = "Bearer " + token;
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
 
   const response = await fetch(API_BASE + path, {
     ...opts,
@@ -49,7 +57,9 @@ async function api(path, opts = {}) {
       token = null;
       currentUser = null;
       wishlistIds.clear();
+
       localStorage.removeItem("nooraa-token");
+
       updateAccountButton();
       renderProducts();
     }
@@ -65,6 +75,8 @@ function unwrap(data, key) {
   if (Array.isArray(data?.[key])) return data[key];
   return [];
 }
+
+/* HELPERS */
 
 function saveCart() {
   localStorage.setItem("nooraa-cart", JSON.stringify(cart));
@@ -155,7 +167,7 @@ function renderCategories() {
   });
 }
 
-/* PRODUCT DISPLAY + WISHLIST HEART */
+/* PRODUCT DISPLAY + WISHLIST */
 
 function renderProducts(list = products) {
   if (!$("productGrid")) return;
@@ -675,7 +687,6 @@ if ($("profileForm")) {
   };
 }
 
-
 /* MY ORDERS WITH TRACKING TIMELINE */
 
 async function loadMyOrders() {
@@ -714,9 +725,7 @@ async function loadMyOrders() {
       const currentRank = statusRank[status] ?? 0;
 
       const tracking = cancelled
-        ? `<div class="tracking-cancelled">
-             ✕ Order Cancelled
-           </div>`
+        ? `<div class="tracking-cancelled">✕ Order Cancelled</div>`
         : `
           <div class="order-tracking">
             <div class="tracking-line">
@@ -726,8 +735,7 @@ async function loadMyOrders() {
 
             <div class="tracking-steps">
               ${steps.map((step, index) => `
-                <div class="tracking-step
-                  ${index <= currentRank ? "completed" : ""}">
+                <div class="tracking-step ${index <= currentRank ? "completed" : ""}">
                   <span class="tracking-dot">
                     ${index <= currentRank ? "✓" : index + 1}
                   </span>
@@ -751,55 +759,6 @@ async function loadMyOrders() {
 
           ${tracking}
 
-          <p>Date: ${escapeHTML(order.created_at || "")}</p>
-
-          <div class="order-products">
-            ${items.map(item => `
-              <p>
-                ${escapeHTML(item.product_name || item.name || "Product")}
-                × ${Number(item.quantity || 1)}
-                — ${money(item.unit_price || item.price)}
-              </p>
-            `).join("") || "<p>Order item details unavailable.</p>"}
-          </div>
-
-          <p><b>Total: ${money(order.total)}</b></p>
-
-          ${order.address
-            ? `<p>Address: ${escapeHTML(order.address)}</p>`
-            : ""}
-        </article>
-      `;
-    }).join("");
-
-  } catch (error) {
-    $("myOrdersList").innerHTML =
-      `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-{
-  if (!$("myOrdersList")) return;
-
-  $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
-
-  try {
-    const data = await api("/api/my-orders");
-    const orders = unwrap(data, "orders");
-
-    if (!orders.length) {
-      $("myOrdersList").innerHTML =
-        "<p>You have not placed any orders yet.</p>";
-      return;
-    }
-
-    $("myOrdersList").innerHTML = orders.map(order => {
-      const items = Array.isArray(order.items) ? order.items : [];
-
-      return `
-        <article class="dashboard-order">
-          <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
-
-          <p>Status: <b>${escapeHTML(order.status || "pending")}</b></p>
           <p>Date: ${escapeHTML(order.created_at || "")}</p>
 
           <div class="order-products">
@@ -1096,17 +1055,11 @@ async function loadWishlist() {
 
             <p>${money(product.price)}</p>
 
-            <button
-              type="button"
-              data-wishlist-remove="${id}"
-            >
+            <button type="button" data-wishlist-remove="${id}">
               Remove
             </button>
 
-            <button
-              type="button"
-              data-wishlist-add="${id}"
-            >
+            <button type="button" data-wishlist-add="${id}">
               Add to Bag
             </button>
           </div>
