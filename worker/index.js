@@ -22,6 +22,7 @@ const fromB64 = (s) => {
   return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 };
 
+// PASSWORD HASH
 async function hashPassword(password, salt) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -35,7 +36,7 @@ async function hashPassword(password, salt) {
     {
       name: "PBKDF2",
       salt,
-      iterations: 150000,
+      iterations: 100000,
       hash: "SHA-256"
     },
     key,
@@ -45,6 +46,7 @@ async function hashPassword(password, salt) {
   return b64(bits);
 }
 
+// JWT SIGN
 async function sign(payload, secret) {
   const header = b64(
     enc.encode(JSON.stringify({
@@ -74,6 +76,7 @@ async function sign(payload, secret) {
   return `${header}.${body}.${signature}`;
 }
 
+// JWT VERIFY
 async function verify(token, secret) {
   try {
     const parts = token.split(".");
@@ -112,6 +115,7 @@ async function verify(token, secret) {
   }
 }
 
+// CORS
 function cors(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = env.ALLOWED_ORIGIN || "";
@@ -412,7 +416,7 @@ export default {
         const cat = url.searchParams.get("category") || "";
 
         let sql = `
-          SELECT p.*, 
+          SELECT p.*,
           c.name_en AS category_en,
           c.name_bn AS category_bn
           FROM products p
@@ -494,7 +498,6 @@ export default {
 
         requireDB(env);
 
-        // Combine repeated product IDs
         const quantities = new Map();
 
         for (const item of b.items) {
@@ -514,7 +517,8 @@ export default {
 
           quantities.set(
             id,
-            (quantities.get(id) || 0) + Math.min(20, Math.floor(qty))
+            (quantities.get(id) || 0) +
+            Math.min(20, Math.floor(qty))
           );
         }
 
@@ -573,7 +577,6 @@ export default {
         ).run();
 
         const orderId = result.meta.last_row_id;
-
         const statements = [];
 
         for (const item of normalized) {
@@ -777,11 +780,12 @@ export default {
         error: "Not found"
       }, 404, headers);
 
-    
     } catch (e) {
       console.error("NOORAA API ERROR:", e);
 
-      const errorMessage = String(e?.message || e || "Unknown error");
+      const errorMessage = String(
+        e?.message || e || "Unknown error"
+      );
 
       return json({
         error: env.DEBUG_ERRORS === "true"
@@ -791,3 +795,4 @@ export default {
     }
   }
 };
+  
