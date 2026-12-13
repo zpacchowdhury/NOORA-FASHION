@@ -33,9 +33,7 @@ async function api(path, opts = {}) {
     ...(opts.headers || {})
   };
 
-  if (token) {
-    headers.Authorization = "Bearer " + token;
-  }
+  if (token) headers.Authorization = "Bearer " + token;
 
   const response = await fetch(API_BASE + path, {
     ...opts,
@@ -47,12 +45,20 @@ async function api(path, opts = {}) {
   if (!response.ok) {
     if (response.status === 401) {
       token = null;
+      currentUser = null;
       localStorage.removeItem("nooraa-token");
+      updateAccountButton();
     }
     throw new Error(data.error || "Request failed");
   }
 
   return data;
+}
+
+function unwrap(data, key) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.[key])) return data[key];
+  return [];
 }
 
 function saveCart() {
@@ -80,6 +86,14 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function updateAccountButton() {
+  if (!$("accountBtn")) return;
+  $("accountBtn").textContent = currentUser
+    ? (lang === "bn" ? "আমার অ্যাকাউন্ট" : "My account")
+    : (lang === "bn" ? "লগইন" : "Login");
+}
+
+/* LOAD PRODUCTS AND CATEGORIES */
 async function load() {
   try {
     const result = await Promise.all([
@@ -87,13 +101,8 @@ async function load() {
       api("/api/products")
     ]);
 
-    categories = Array.isArray(result[0])
-      ? result[0]
-      : result[0].categories || [];
-
-    products = Array.isArray(result[1])
-      ? result[1]
-      : result[1].products || [];
+    categories = unwrap(result[0], "categories");
+    products = unwrap(result[1], "products");
 
     renderCategories();
     renderProducts();
@@ -128,10 +137,8 @@ function renderCategories() {
   document.querySelectorAll("[data-category]").forEach(element => {
     element.onclick = () => {
       const slug = element.dataset.category;
-
       renderProducts(products.filter(product =>
-        product.slug === slug ||
-        product.category_slug === slug
+        product.slug === slug || product.category_slug === slug
       ));
     };
   });
@@ -168,14 +175,11 @@ function renderProducts(list = products) {
           ADD TO BAG +
         </button>
       </div>
-
       <div class="product-info">
         <h3>${escapeHTML(t(product.name_en, product.name_bn))}</h3>
         <p class="price">
           ${money(product.price)}
-          ${product.compare_price
-            ? `<s>${money(product.compare_price)}</s>`
-            : ""}
+          ${product.compare_price ? `<s>${money(product.compare_price)}</s>` : ""}
         </p>
         <p>${Number(product.stock) > 0 ? "In stock" : "Out of stock"}</p>
       </div>
@@ -202,10 +206,7 @@ function addCart(id) {
       Number(product.stock)
     );
   } else {
-    cart.push({
-      productId: id,
-      quantity: 1
-    });
+    cart.push({ productId: id, quantity: 1 });
   }
 
   saveCart();
@@ -213,6 +214,7 @@ function addCart(id) {
   toast("Added to your bag");
 }
 
+/* SHOPPING CART */
 function renderCart() {
   if (!$("cartItems")) return;
 
@@ -227,7 +229,7 @@ function renderCart() {
       <div class="cart-row">
         <img src="${escapeHTML(product.image_url || imgFallback)}" alt="">
         <div>
-          <b>${escapeHTML(product.name_en || "Product")}</b>
+          <b>${escapeHTML(t(product.name_en, product.name_bn))}</b>
           <p>${money(product.price)} × ${Number(item.quantity)}</p>
           <button data-remove="${Number(product.id)}">Remove</button>
         </div>
@@ -240,21 +242,15 @@ function renderCart() {
     const product = products.find(
       p => Number(p.id) === Number(item.productId)
     );
-
-    return sum +
-      (Number(product?.price || 0) * Number(item.quantity || 0));
+    return sum + Number(product?.price || 0) * Number(item.quantity || 0);
   }, 0);
 
-  if ($("cartTotal")) {
-    $("cartTotal").textContent = money(total);
-  }
+  if ($("cartTotal")) $("cartTotal").textContent = money(total);
 
   document.querySelectorAll("[data-remove]").forEach(button => {
     button.onclick = () => {
       const id = Number(button.dataset.remove);
-
       cart = cart.filter(item => Number(item.productId) !== id);
-
       saveCart();
       renderCart();
     };
@@ -269,6 +265,7 @@ function closeModal(id) {
   $(id)?.classList.remove("open");
 }
 
+/* LOGIN / REGISTER */
 function setAuth(mode) {
   authMode = mode;
 
@@ -291,17 +288,19 @@ function setAuth(mode) {
         : "Already have an account? Sign in";
   }
 
-  if ($("authMessage")) {
-    $("authMessage").textContent = "";
+  if ($("authMessage")) $("authMessage").textContent = "";
+}
+
+function openAccount() {
+  if (currentUser) {
+    openDashboard();
+  } else {
+    setAuth("login");
+    openModal("authModal");
   }
 }
 
-if ($("accountBtn")) {
-  $("accountBtn").onclick = () => {
-    setAuth("login");
-    openModal("authModal");
-  };
-}
+if ($("accountBtn")) $("accountBtn").onclick = openAccount;
 
 if ($("switchAuth")) {
   $("switchAuth").onclick = () => {
@@ -309,7 +308,6 @@ if ($("switchAuth")) {
   };
 }
 
-/* LOGIN AND REGISTER */
 if ($("authForm")) {
   $("authForm").onsubmit = async event => {
     event.preventDefault();
@@ -339,31 +337,23 @@ if ($("authForm")) {
 
       token = data.token;
       currentUser = data.user;
-
       localStorage.setItem("nooraa-token", token);
 
-      /* ADMIN LOGIN REDIRECT */
       if (currentUser.role === "admin") {
         window.location.href = "/admin.html";
         return;
       }
 
-      if ($("accountBtn")) {
-        $("accountBtn").textContent = "My account";
-      }
-
+      updateAccountButton();
       closeModal("authModal");
       toast("Welcome to NOORAA");
-
     } catch (error) {
-      if ($("authMessage")) {
-        $("authMessage").textContent = error.message;
-      }
+      if ($("authMessage")) $("authMessage").textContent = error.message;
     }
   };
 }
 
-/* CART */
+/* CART DRAWER */
 if ($("cartBtn")) {
   $("cartBtn").onclick = () => {
     $("cartDrawer")?.classList.add("open");
@@ -378,9 +368,7 @@ document.querySelectorAll("[data-close]").forEach(button => {
 /* CHECKOUT */
 if ($("checkoutBtn")) {
   $("checkoutBtn").onclick = async () => {
-    if (!cart.length) {
-      return toast("আপনার Cart খালি");
-    }
+    if (!cart.length) return toast("আপনার Cart খালি");
 
     if (!token) {
       $("cartDrawer")?.classList.remove("open");
@@ -394,9 +382,8 @@ if ($("checkoutBtn")) {
       const me = await api("/api/me");
       const user = me.user || me;
 
-      if ($("coName")) {
-        $("coName").value = user.name || "";
-      }
+      if ($("coName")) $("coName").value = user.name || "";
+      if ($("coPhone")) $("coPhone").value = user.phone || "";
     } catch (error) {
       return toast(error.message);
     }
@@ -427,22 +414,17 @@ if ($("checkoutForm")) {
       cart = [];
       saveCart();
       renderCart();
-
       closeModal("checkoutModal");
 
-      if ($("checkoutMessage")) {
-        $("checkoutMessage").textContent = "";
-      }
+      if ($("checkoutMessage")) $("checkoutMessage").textContent = "";
 
       toast("Order placed: " + result.orderCode);
 
       alert(
         "ধন্যবাদ! আপনার Order ID: " +
         result.orderCode +
-        " | মোট: " +
-        money(result.total)
+        " | মোট: " + money(result.total)
       );
-
     } catch (error) {
       if ($("checkoutMessage")) {
         $("checkoutMessage").textContent = error.message;
@@ -457,11 +439,8 @@ if ($("searchInput")) {
     const query = $("searchInput").value.toLowerCase();
 
     renderProducts(products.filter(product =>
-      (
-        (product.name_en || "") +
-        " " +
-        (product.name_bn || "")
-      ).toLowerCase().includes(query)
+      ((product.name_en || "") + " " + (product.name_bn || ""))
+        .toLowerCase().includes(query)
     ));
   };
 }
@@ -476,21 +455,50 @@ if ($("langBtn")) {
   $("langBtn").onclick = () => {
     lang = lang === "en" ? "bn" : "en";
 
-    $("langBtn").textContent =
-      lang === "en" ? "বাংলা" : "English";
+    $("langBtn").textContent = lang === "en" ? "বাংলা" : "English";
 
     document.querySelectorAll("[data-en]").forEach(element => {
       element.textContent = element.dataset[lang] || element.dataset.en;
     });
 
+    updateAccountButton();
     renderCategories();
     renderProducts();
+    renderCart();
   };
 }
 
-/* RESTORE EXISTING LOGIN SESSION */
-async function restoreSession() {
-  if (!token) return;
+/* CUSTOMER DASHBOARD */
+let dashboardTab = "profile";
+
+function showDashboardTab(tab) {
+  dashboardTab = tab;
+
+  document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.dashboardTab === tab
+    );
+  });
+
+  ["profile", "orders", "addresses", "wishlist", "security"].forEach(name => {
+    const panel = $("dashboard-" + name);
+    if (panel) panel.classList.toggle("hidden", name !== tab);
+  });
+
+  if (tab === "profile") loadProfile();
+  if (tab === "orders") loadMyOrders();
+  if (tab === "addresses") loadAddresses();
+  if (tab === "wishlist") loadWishlist();
+}
+
+async function openDashboard() {
+  if (!token) {
+    currentUser = null;
+    updateAccountButton();
+    setAuth("login");
+    return openModal("authModal");
+  }
 
   try {
     const data = await api("/api/me");
@@ -501,19 +509,355 @@ async function restoreSession() {
       return;
     }
 
-    if ($("accountBtn")) {
-      $("accountBtn").textContent = "My account";
+    if ($("dashboardUserName")) {
+      $("dashboardUserName").textContent = currentUser.name || "Customer";
     }
+
+    if ($("dashboardUserEmail")) {
+      $("dashboardUserEmail").textContent = currentUser.email || "";
+    }
+
+    updateAccountButton();
+    showDashboardTab(dashboardTab);
+    openModal("dashboardModal");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+  button.onclick = () => showDashboardTab(button.dataset.dashboardTab);
+});
+
+/* PROFILE */
+async function loadProfile() {
+  try {
+    const data = await api("/api/me");
+    currentUser = data.user || data;
+
+    if ($("profileName")) $("profileName").value = currentUser.name || "";
+    if ($("profileEmail")) $("profileEmail").value = currentUser.email || "";
+    if ($("profilePhone")) $("profilePhone").value = currentUser.phone || "";
+
+    if ($("dashboardUserName")) {
+      $("dashboardUserName").textContent = currentUser.name || "Customer";
+    }
+    if ($("dashboardUserEmail")) {
+      $("dashboardUserEmail").textContent = currentUser.email || "";
+    }
+  } catch (error) {
+    if ($("profileMessage")) $("profileMessage").textContent = error.message;
+  }
+}
+
+if ($("profileForm")) {
+  $("profileForm").onsubmit = async event => {
+    event.preventDefault();
+
+    try {
+      const data = await api("/api/profile", {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: $("profileName").value.trim(),
+          phone: $("profilePhone").value.trim()
+        })
+      });
+
+      currentUser = data.user || data;
+      if ($("profileMessage")) {
+        $("profileMessage").textContent = "Profile updated successfully.";
+      }
+      if ($("dashboardUserName")) {
+        $("dashboardUserName").textContent = currentUser.name || "";
+      }
+      toast("Profile updated");
+    } catch (error) {
+      if ($("profileMessage")) $("profileMessage").textContent = error.message;
+    }
+  };
+}
+
+/* MY ORDERS */
+async function loadMyOrders() {
+  if (!$("myOrdersList")) return;
+
+  $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
+
+  try {
+    const data = await api("/api/my-orders");
+    const orders = unwrap(data, "orders");
+
+    if (!orders.length) {
+      $("myOrdersList").innerHTML = "<p>You have not placed any orders yet.</p>";
+      return;
+    }
+
+    $("myOrdersList").innerHTML = orders.map(order => {
+      const items = Array.isArray(order.items) ? order.items : [];
+
+      return `
+        <article class="dashboard-order">
+          <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
+          <p>Status: <b>${escapeHTML(order.status || "pending")}</b></p>
+          <p>Date: ${escapeHTML(order.created_at || "")}</p>
+          <div class="order-products">
+            ${items.map(item => `
+              <p>
+                ${escapeHTML(item.product_name || item.name || "Product")}
+                × ${Number(item.quantity || 1)}
+                — ${money(item.unit_price || item.price)}
+              </p>
+            `).join("") || "<p>Order item details unavailable.</p>"}
+          </div>
+          <p><b>Total: ${money(order.total)}</b></p>
+          ${order.address ? `<p>Address: ${escapeHTML(order.address)}</p>` : ""}
+        </article>
+      `;
+    }).join("");
+  } catch (error) {
+    $("myOrdersList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+/* SAVED ADDRESSES */
+function resetAddressForm() {
+  $("addressForm")?.reset();
+  if ($("addressId")) $("addressId").value = "";
+  if ($("addressSubmit")) $("addressSubmit").textContent = "Save Address";
+  if ($("addressCancel")) $("addressCancel").classList.add("hidden");
+}
+
+async function loadAddresses() {
+  if (!$("myAddressesList")) return;
+
+  $("myAddressesList").innerHTML = "<p>Loading addresses...</p>";
+
+  try {
+    const data = await api("/api/addresses");
+    const addresses = unwrap(data, "addresses");
+
+    $("myAddressesList").innerHTML = addresses.map(address => `
+      <article class="dashboard-address">
+        <b>${escapeHTML(address.label || "Address")}</b>
+        ${Number(address.is_default) ? "<span>Default</span>" : ""}
+        <p>${escapeHTML(address.customer_name || "")}</p>
+        <p>${escapeHTML(address.phone || "")}</p>
+        <p>${escapeHTML(address.district || "")}</p>
+        <p>${escapeHTML(address.address || "")}</p>
+        <button type="button" data-edit-address="${Number(address.id)}">Edit</button>
+        <button type="button" data-delete-address="${Number(address.id)}">Delete</button>
+      </article>
+    `).join("") || "<p>No saved addresses yet.</p>";
+
+    document.querySelectorAll("[data-edit-address]").forEach(button => {
+      button.onclick = () => {
+        const address = addresses.find(
+          item => Number(item.id) === Number(button.dataset.editAddress)
+        );
+        if (!address) return;
+
+        $("addressId").value = address.id;
+        $("addressLabel").value = address.label || "Home";
+        $("addressName").value = address.customer_name || "";
+        $("addressPhone").value = address.phone || "";
+        $("addressDistrict").value = address.district || "";
+        $("addressText").value = address.address || "";
+        $("addressDefault").checked = Number(address.is_default) === 1;
+
+        if ($("addressSubmit")) $("addressSubmit").textContent = "Update Address";
+        $("addressCancel")?.classList.remove("hidden");
+        $("addressForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+
+    document.querySelectorAll("[data-delete-address]").forEach(button => {
+      button.onclick = async () => {
+        if (!confirm("আপনি কি এই ঠিকানাটি মুছে ফেলতে চান?")) return;
+
+        try {
+          await api("/api/addresses/" + Number(button.dataset.deleteAddress), {
+            method: "DELETE"
+          });
+          toast("Address deleted");
+          loadAddresses();
+        } catch (error) {
+          toast(error.message);
+        }
+      };
+    });
+  } catch (error) {
+    $("myAddressesList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+if ($("addressForm")) {
+  $("addressForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const id = $("addressId").value;
+    const body = {
+      label: $("addressLabel").value,
+      customerName: $("addressName").value.trim(),
+      phone: $("addressPhone").value.trim(),
+      district: $("addressDistrict").value.trim(),
+      address: $("addressText").value.trim(),
+      isDefault: $("addressDefault").checked
+    };
+
+    try {
+      await api(id ? "/api/addresses/" + Number(id) : "/api/addresses", {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(body)
+      });
+
+      if ($("addressMessage")) {
+        $("addressMessage").textContent = "Address saved successfully.";
+      }
+
+      resetAddressForm();
+      loadAddresses();
+      toast("Address saved");
+    } catch (error) {
+      if ($("addressMessage")) $("addressMessage").textContent = error.message;
+    }
+  };
+}
+
+if ($("addressCancel")) {
+  $("addressCancel").onclick = resetAddressForm;
+}
+
+/* WISHLIST */
+async function loadWishlist() {
+  if (!$("myWishlistList")) return;
+
+  $("myWishlistList").innerHTML = "<p>Loading wishlist...</p>";
+
+  try {
+    const data = await api("/api/wishlist");
+    const items = unwrap(data, "wishlist");
+
+    $("myWishlistList").innerHTML = items.map(item => {
+      const product = item.product || item;
+      const id = Number(product.product_id || product.productId || product.id);
+
+      return `
+        <article class="dashboard-wishlist-item">
+          <img src="${escapeHTML(product.image_url || imgFallback)}" alt="">
+          <div>
+            <b>${escapeHTML(t(product.name_en || product.product_name, product.name_bn))}</b>
+            <p>${money(product.price)}</p>
+            <button type="button" data-wishlist-remove="${id}">Remove</button>
+            <button type="button" data-wishlist-add="${id}">Add to Bag</button>
+          </div>
+        </article>
+      `;
+    }).join("") || "<p>Your wishlist is empty.</p>";
+
+    document.querySelectorAll("[data-wishlist-remove]").forEach(button => {
+      button.onclick = async () => {
+        try {
+          await api("/api/wishlist/" + Number(button.dataset.wishlistRemove), {
+            method: "DELETE"
+          });
+          toast("Removed from wishlist");
+          loadWishlist();
+        } catch (error) {
+          toast(error.message);
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-wishlist-add]").forEach(button => {
+      button.onclick = () => addCart(Number(button.dataset.wishlistAdd));
+    });
+  } catch (error) {
+    $("myWishlistList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+/* CHANGE PASSWORD */
+if ($("passwordForm")) {
+  $("passwordForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const currentPassword = $("currentPassword").value;
+    const newPassword = $("newPassword").value;
+    const confirmPassword = $("confirmPassword").value;
+
+    if (newPassword.length < 8) {
+      $("passwordMessage").textContent =
+        "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।";
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      $("passwordMessage").textContent =
+        "নতুন Password এবং Confirm Password মিলছে না।";
+      return;
+    }
+
+    try {
+      await api("/api/password", {
+        method: "PATCH",
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+
+      $("passwordForm").reset();
+      $("passwordMessage").textContent = "Password changed successfully.";
+      toast("Password updated");
+    } catch (error) {
+      $("passwordMessage").textContent = error.message;
+    }
+  };
+}
+
+/* LOGOUT */
+if ($("dashboardLogout")) {
+  $("dashboardLogout").onclick = () => {
+    if (!confirm("আপনি কি Logout করতে চান?")) return;
+
+    token = null;
+    currentUser = null;
+    localStorage.removeItem("nooraa-token");
+
+    closeModal("dashboardModal");
+    updateAccountButton();
+    toast("You have logged out");
+  };
+}
+
+/* RESTORE LOGIN SESSION */
+async function restoreSession() {
+  if (!token) {
+    updateAccountButton();
+    return;
+  }
+
+  try {
+    const data = await api("/api/me");
+    currentUser = data.user || data;
+
+    if (currentUser.role === "admin") {
+      window.location.href = "/admin.html";
+      return;
+    }
+
+    updateAccountButton();
   } catch (error) {
     token = null;
     currentUser = null;
     localStorage.removeItem("nooraa-token");
+    updateAccountButton();
   }
 }
 
 /* START WEBSITE */
 saveCart();
 renderCart();
+updateAccountButton();
 load();
 restoreSession();
-         
