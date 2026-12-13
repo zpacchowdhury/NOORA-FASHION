@@ -9,37 +9,50 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f6f8;color:#222;font-family:Arial,sans-serif}
-header{background:#fff;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
 .logo{font-size:23px;font-weight:bold;letter-spacing:2px}
-.logo span{font-size:12px;color:#888;letter-spacing:1px}
+.logo span{font-size:12px;color:#888}
 button{border:0;padding:11px 15px;border-radius:6px;background:#222;color:white;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .logout{background:#b42318}
+.refresh{background:#555}
 main{max-width:1150px;margin:25px auto;padding:0 15px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font-size:25px;margin:8px 0}
+h2{font-size:19px;margin:0 0 17px}
+h3{font-size:17px}
 .muted{color:#777;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
-.card,.panel{background:#fff;border:1px solid #eee;border-radius:10px;padding:19px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}
+.card,.panel{background:white;border:1px solid #eee;border-radius:10px;padding:19px}
 .card small{color:#777}
 .card strong{display:block;font-size:27px;margin-top:10px}
 .panel{margin-top:18px}
-.panel h2{font-size:19px;margin:0 0 16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;color:#555}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;background:white;font-size:14px}
+textarea{min-height:75px;resize:vertical}
+.primary{background:#222;margin-top:15px}
+.message{padding:12px;border-radius:6px;margin:13px 0;display:none;font-size:14px}
+.success{background:#e8f7ed;color:#176b35}
+.error{background:#fff0f0;color:#b42318}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:680px}
-th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
 th{background:#fafafa}
-select{padding:9px;border:1px solid #ddd;border-radius:5px;background:white}
-.save{padding:9px 12px;margin-left:5px}
-.refresh{background:#555}
-.message{padding:12px;border-radius:6px;background:#fff4e5;color:#8a4b08;margin:15px 0;display:none}
-.loading{text-align:center;padding:35px;color:#777}
+.product-img{width:48px;height:48px;object-fit:cover;border-radius:5px}
+.save{padding:8px 11px;margin-left:5px}
+.loading{text-align:center;padding:25px;color:#777}
 .hidden{display:none!important}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){
- header{padding:14px}
+ header{padding:13px}
  .logo{font-size:19px}
- main{margin:17px auto}
- .card{padding:15px}
+ main{margin:16px auto}
+ .card,.panel{padding:14px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
  .card strong{font-size:23px}
 }
 </style>
@@ -54,69 +67,173 @@ select{padding:9px;border:1px solid #ddd;border-radius:5px;background:white}
 
 <main>
 
-  <div id="loading" class="loading">Checking Admin Login...</div>
+<div id="loading" class="loading">Checking Admin Login...</div>
 
-  <div id="dashboard" class="hidden">
+<div id="dashboard" class="hidden">
 
-    <div class="top">
-      <div>
-        <h1>Admin Dashboard</h1>
-        <p class="muted">Welcome, <b id="adminName">Admin</b></p>
+  <div class="top">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="muted">Welcome, <b id="adminName">Admin</b></p>
+    </div>
+    <button class="refresh" id="refreshBtn">Refresh Data</button>
+  </div>
+
+  <div id="globalMessage" class="message"></div>
+
+  <!-- DASHBOARD SUMMARY -->
+  <section class="cards">
+    <div class="card">
+      <small>Total Orders</small>
+      <strong id="totalOrders">0</strong>
+    </div>
+    <div class="card">
+      <small>Total Products</small>
+      <strong id="totalProducts">0</strong>
+    </div>
+    <div class="card">
+      <small>Total Customers</small>
+      <strong id="totalUsers">0</strong>
+    </div>
+    <div class="card">
+      <small>Total Sales</small>
+      <strong id="totalRevenue">৳0</strong>
+    </div>
+  </section>
+
+  <!-- ADD PRODUCT -->
+  <section class="panel">
+    <h2>Add New Product</h2>
+
+    <form id="productForm">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Product Name (English) *</label>
+          <input id="nameEn" required maxlength="150"
+                 placeholder="Example: Men's T-Shirt">
+        </div>
+
+        <div class="field">
+          <label>Product Name (বাংলা) *</label>
+          <input id="nameBn" required maxlength="150"
+                 placeholder="উদাহরণ: পুরুষদের টি-শার্ট">
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="categoryId">
+            <option value="">No Category</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Product Image URL</label>
+          <input id="imageUrl" type="url"
+                 placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="field">
+          <label>Price (BDT) *</label>
+          <input id="price" type="number" min="0" step="0.01"
+                 required placeholder="1200">
+        </div>
+
+        <div class="field">
+          <label>Previous Price (BDT)</label>
+          <input id="comparePrice" type="number" min="0"
+                 step="0.01" placeholder="1500">
+        </div>
+
+        <div class="field">
+          <label>Stock Quantity *</label>
+          <input id="stock" type="number" min="0"
+                 step="1" required value="10">
+        </div>
+
+        <div class="field">
+          <label>Description (English)</label>
+          <textarea id="descriptionEn"
+                    placeholder="Product details"></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Description (বাংলা)</label>
+          <textarea id="descriptionBn"
+                    placeholder="পণ্যের বিবরণ"></textarea>
+        </div>
+
       </div>
-      <button class="refresh" id="refreshBtn">Refresh Data</button>
+
+      <button class="primary" id="addProductBtn" type="submit">
+        + Add Product
+      </button>
+
+      <div id="productMessage" class="message"></div>
+    </form>
+  </section>
+
+  <!-- PRODUCT LIST -->
+  <section class="panel">
+    <div class="section-title">
+      <h2>Product Management</h2>
+      <button class="refresh" id="refreshProductsBtn">
+        Refresh Products
+      </button>
     </div>
 
-    <div id="message" class="message"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody id="productsBody">
+          <tr><td colspan="5">Loading products...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <section class="cards">
-      <div class="card">
-        <small>Total Orders</small>
-        <strong id="totalOrders">0</strong>
-      </div>
-
-      <div class="card">
-        <small>Total Products</small>
-        <strong id="totalProducts">0</strong>
-      </div>
-
-      <div class="card">
-        <small>Total Users</small>
-        <strong id="totalUsers">0</strong>
-      </div>
-
-      <div class="card">
-        <small>Total Revenue</small>
-        <strong id="totalRevenue">৳0</strong>
-      </div>
-    </section>
-
-    <section class="panel">
+  <!-- ORDER LIST -->
+  <section class="panel">
+    <div class="section-title">
       <h2>Customer Orders</h2>
+      <button class="refresh" id="refreshOrdersBtn">
+        Refresh Orders
+      </button>
+    </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Update Status</th>
-            </tr>
-          </thead>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody">
+          <tr><td colspan="6">Loading orders...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-          <tbody id="ordersBody">
-            <tr><td colspan="5">Loading orders...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <p class="muted" style="text-align:center;margin:25px 0">
+    NOORAA Admin Panel
+  </p>
 
-    <p class="muted" style="text-align:center;margin:25px 0">
-      NOORAA Admin Panel
-    </p>
-
-  </div>
+</div>
 </main>
 
 <script>
@@ -127,41 +244,43 @@ const token = localStorage.getItem("nooraa-token");
 
 const $ = id => document.getElementById(id);
 
+let categories = [];
+
 function money(value) {
   return "৳" + Number(value || 0).toLocaleString("en-BD");
 }
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[char]);
 }
 
-function showMessage(message) {
-  const box = $("message");
-  box.textContent = message;
+function message(id, text, type="error") {
+  const box = $(id);
+  box.textContent = text;
+  box.className = "message " + type;
   box.style.display = "block";
 }
 
-function hideMessage() {
-  $("message").textContent = "";
-  $("message").style.display = "none";
+function clearMessage(id) {
+  const box = $(id);
+  box.textContent = "";
+  box.style.display = "none";
 }
 
-async function api(path, options = {}) {
-  if (!token) {
-    throw new Error("Please login again.");
-  }
+async function api(path, options={}) {
+  if (!token) throw new Error("Please login again.");
 
   const response = await fetch(API_BASE + path, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + token,
       ...(options.headers || {})
     }
   });
@@ -181,22 +300,6 @@ function logout() {
 }
 
 $("logoutBtn").onclick = logout;
-
-function getNumber(object, keys) {
-  for (const key of keys) {
-    if (object && object[key] !== undefined && object[key] !== null) {
-      return Number(object[key]) || 0;
-    }
-  }
-  return 0;
-}
-
-function getOrders(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data.orders)) return data.orders;
-  if (Array.isArray(data.results)) return data.results;
-  return [];
-}
 
 /* VERIFY ADMIN */
 async function checkAdmin() {
@@ -228,138 +331,235 @@ async function checkAdmin() {
   }
 }
 
-/* LOAD SUMMARY AND ORDERS */
-async function loadDashboard() {
-  hideMessage();
+/* LOAD CATEGORIES */
+async function loadCategories() {
+  const data = await api("/api/categories");
 
-  $("ordersBody").innerHTML =
-    '<tr><td colspan="5">Loading orders...</td></tr>';
+  categories = Array.isArray(data)
+    ? data
+    : (data.categories || []);
+
+  $("categoryId").innerHTML =
+    '<option value="">No Category</option>' +
+    categories.map(category => `
+      <option value="${Number(category.id)}">
+        ${escapeHTML(category.name_en)}
+        ${category.name_bn
+          ? " / " + escapeHTML(category.name_bn)
+          : ""}
+      </option>
+    `).join("");
+}
+
+/* LOAD SUMMARY */
+async function loadSummary() {
+  const data = await api("/api/admin/summary");
+
+  $("totalOrders").textContent = Number(data.orders || 0);
+  $("totalProducts").textContent = Number(data.products || 0);
+  $("totalUsers").textContent = Number(data.customers || 0);
+  $("totalRevenue").textContent = money(data.sales || 0);
+}
+
+/* LOAD PRODUCTS */
+async function loadProducts() {
+  $("productsBody").innerHTML =
+    '<tr><td colspan="5">Loading products...</td></tr>';
+
+  const data = await api("/api/products");
+
+  const products = Array.isArray(data)
+    ? data
+    : (data.products || []);
+
+  if (!products.length) {
+    $("productsBody").innerHTML =
+      '<tr><td colspan="5">No products found. Add your first product above.</td></tr>';
+    return;
+  }
+
+  $("productsBody").innerHTML = products.map(product => `
+    <tr>
+      <td>
+        <img class="product-img"
+          src="${escapeHTML(product.image_url || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=100")}"
+          onerror="this.style.display='none'"
+          alt="">
+      </td>
+      <td>
+        <b>${escapeHTML(product.name_en)}</b>
+        <br>
+        <small>${escapeHTML(product.name_bn || "")}</small>
+      </td>
+      <td>${money(product.price)}</td>
+      <td>${Number(product.stock || 0)}</td>
+      <td>${escapeHTML(product.category_en || "No Category")}</td>
+    </tr>
+  `).join("");
+}
+
+/* ADD PRODUCT */
+$("productForm").onsubmit = async event => {
+  event.preventDefault();
+
+  clearMessage("productMessage");
+
+  const button = $("addProductBtn");
+  button.disabled = true;
+  button.textContent = "Adding Product...";
 
   try {
-    const [summaryData, ordersData] = await Promise.all([
-      api("/api/admin/summary"),
-      api("/api/admin/orders")
-    ]);
+    const nameEn = $("nameEn").value.trim();
+    const nameBn = $("nameBn").value.trim();
+    const price = Number($("price").value);
+    const comparePrice = $("comparePrice").value;
+    const stock = Number($("stock").value);
+    const imageUrl = $("imageUrl").value.trim();
 
-    const summary = summaryData.summary || summaryData;
-
-    $("totalOrders").textContent = getNumber(summary, [
-      "totalOrders",
-      "total_orders",
-      "orders"
-    ]);
-
-    $("totalProducts").textContent = getNumber(summary, [
-      "totalProducts",
-      "total_products",
-      "products"
-    ]);
-
-    $("totalUsers").textContent = getNumber(summary, [
-      "totalUsers",
-      "total_users",
-      "users"
-    ]);
-
-    $("totalRevenue").textContent = money(getNumber(summary, [
-      "totalRevenue",
-      "total_revenue",
-      "revenue"
-    ]));
-
-    const orders = getOrders(ordersData);
-
-    if (!orders.length) {
-      $("ordersBody").innerHTML =
-        '<tr><td colspan="5">No orders found.</td></tr>';
-      return;
+    if (!nameEn || !nameBn) {
+      throw new Error("English এবং বাংলা Product Name দিন।");
     }
 
-    $("ordersBody").innerHTML = orders.map(order => {
-      const id = order.id ?? order.order_id ?? "";
-      const customer =
-        order.customer_name ||
-        order.customerName ||
-        order.name ||
-        order.email ||
-        "Customer";
+    if (!Number.isFinite(price) || price < 0) {
+      throw new Error("সঠিক Product Price দিন।");
+    }
 
-      const total =
-        order.total ??
-        order.total_amount ??
-        order.amount ??
-        0;
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("সঠিক Stock Quantity দিন।");
+    }
 
-      const status = String(order.status || "pending").toLowerCase();
+    if (comparePrice !== "" &&
+        (!Number.isFinite(Number(comparePrice)) ||
+         Number(comparePrice) < 0)) {
+      throw new Error("Previous Price সঠিকভাবে দিন।");
+    }
 
-      const statuses = [
-        "pending",
-        "confirmed",
-        "processing",
-        "shipped",
-        "delivered",
-        "cancelled"
-      ];
+    if (imageUrl) {
+      const parsed = new URL(imageUrl);
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error("Image URL অবশ্যই HTTP বা HTTPS হতে হবে।");
+      }
+    }
 
-      const options = statuses.map(value => `
-        <option value="${value}" ${status === value ? "selected" : ""}>
-          ${value.charAt(0).toUpperCase() + value.slice(1)}
-        </option>
-      `).join("");
+    const productData = {
+      nameEn,
+      nameBn,
+      categoryId: $("categoryId").value
+        ? Number($("categoryId").value)
+        : null,
+      price,
+      comparePrice: comparePrice === ""
+        ? null
+        : Number(comparePrice),
+      stock,
+      imageUrl,
+      descriptionEn: $("descriptionEn").value.trim(),
+      descriptionBn: $("descriptionBn").value.trim()
+    };
 
-      return `
-        <tr>
-          <td>${escapeHTML(id)}</td>
-          <td>${escapeHTML(customer)}</td>
-          <td>${money(total)}</td>
-          <td>${escapeHTML(status)}</td>
-          <td>
-            <select id="status-${escapeHTML(id)}">
-              ${options}
-            </select>
-            <button class="save" data-update="${escapeHTML(id)}">
-              Save
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    document.querySelectorAll("[data-update]").forEach(button => {
-      button.onclick = () => updateOrder(button.dataset.update, button);
+    const result = await api("/api/admin/products", {
+      method: "POST",
+      body: JSON.stringify(productData)
     });
 
-  } catch (error) {
-    showMessage(error.message);
+    message(
+      "productMessage",
+      result.message || "Product successfully added!",
+      "success"
+    );
 
-    $("ordersBody").innerHTML =
-      '<tr><td colspan="5">Could not load orders.</td></tr>';
+    $("productForm").reset();
+    $("stock").value = "10";
+
+    await Promise.all([
+      loadProducts(),
+      loadSummary()
+    ]);
+
+  } catch (error) {
+    message("productMessage", error.message, "error");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "+ Add Product";
   }
+};
+
+/* LOAD ORDERS */
+async function loadOrders() {
+  $("ordersBody").innerHTML =
+    '<tr><td colspan="6">Loading orders...</td></tr>';
+
+  const data = await api("/api/admin/orders");
+
+  const orders = Array.isArray(data)
+    ? data
+    : (data.orders || data.results || []);
+
+  if (!orders.length) {
+    $("ordersBody").innerHTML =
+      '<tr><td colspan="6">No orders found.</td></tr>';
+    return;
+  }
+
+  const statuses = [
+    "pending",
+    "confirmed",
+    "shipped",
+    "delivered",
+    "cancelled"
+  ];
+
+  $("ordersBody").innerHTML = orders.map(order => {
+    const id = Number(order.id);
+    const status = String(order.status || "pending").toLowerCase();
+
+    return `
+      <tr>
+        <td>${escapeHTML(order.order_code || id)}</td>
+        <td>${escapeHTML(order.customer_name || "Customer")}</td>
+        <td>${escapeHTML(order.phone || "")}</td>
+        <td>${money(order.total)}</td>
+        <td>${escapeHTML(status)}</td>
+        <td>
+          <select id="status-${id}">
+            ${statuses.map(value => `
+              <option value="${value}"
+                ${status === value ? "selected" : ""}>
+                ${value}
+              </option>
+            `).join("")}
+          </select>
+          <button class="save" data-update="${id}">Save</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-update]").forEach(button => {
+    button.onclick = () => updateOrder(button.dataset.update, button);
+  });
 }
 
 /* UPDATE ORDER STATUS */
 async function updateOrder(id, button) {
   const select = $("status-" + id);
-
   if (!select) return;
 
-  const newStatus = select.value;
   button.disabled = true;
   button.textContent = "Saving...";
 
   try {
-    await api(
-      "/api/admin/orders/" + encodeURIComponent(id),
-      {
-        method: "PATCH",
-        body: JSON.stringify({
-          status: newStatus
-        })
-      }
-    );
+    await api("/api/admin/orders/" + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: select.value
+      })
+    });
 
     alert("Order status updated successfully.");
-    await loadDashboard();
+
+    await loadOrders();
 
   } catch (error) {
     alert(error.message);
@@ -368,18 +568,57 @@ async function updateOrder(id, button) {
   }
 }
 
-$("refreshBtn").onclick = loadDashboard;
+/* REFRESH BUTTONS */
+$("refreshBtn").onclick = refreshAll;
+$("refreshProductsBtn").onclick = async () => {
+  try {
+    await loadProducts();
+    alert("Products refreshed.");
+  } catch(error) {
+    alert(error.message);
+  }
+};
+$("refreshOrdersBtn").onclick = async () => {
+  try {
+    await loadOrders();
+    alert("Orders refreshed.");
+  } catch(error) {
+    alert(error.message);
+  }
+};
 
-/* START ADMIN DASHBOARD */
+async function refreshAll() {
+  clearMessage("globalMessage");
+
+  try {
+    await Promise.all([
+      loadSummary(),
+      loadProducts(),
+      loadOrders()
+    ]);
+  } catch(error) {
+    message("globalMessage", error.message, "error");
+  }
+}
+
+/* START */
 (async function start() {
   const allowed = await checkAdmin();
-
   if (!allowed) return;
 
   $("loading").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 
-  await loadDashboard();
+  try {
+    await Promise.all([
+      loadCategories(),
+      loadSummary(),
+      loadProducts(),
+      loadOrders()
+    ]);
+  } catch(error) {
+    message("globalMessage", error.message, "error");
+  }
 })();
 </script>
 
