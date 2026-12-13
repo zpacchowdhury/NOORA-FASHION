@@ -4,56 +4,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f2">
 <title>NOORAA | Admin Dashboard</title>
 
 <style>
+:root {
+  --bg:#f7f6f2;
+  --white:#fff;
+  --ink:#24231f;
+  --muted:#85837c;
+  --line:#e9e6df;
+  --accent:#bd7654;
+  --green:#238653;
+  --red:#b42318;
+  --blue:#4267a5;
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f5f6f8;color:#222;font-family:Arial,sans-serif}
-header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
-.logo{font-size:23px;font-weight:bold;letter-spacing:2px}
-.logo span{font-size:12px;color:#888}
-button{border:0;padding:11px 15px;border-radius:6px;background:#222;color:white;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.logout{background:#b42318}
-.refresh{background:#555}
-main{max-width:1150px;margin:25px auto;padding:0 15px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{font-size:25px;margin:8px 0}
-h2{font-size:19px;margin:0 0 17px}
-h3{font-size:17px}
-.muted{color:#777;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}
-.card,.panel{background:white;border:1px solid #eee;border-radius:10px;padding:19px}
-.card small{color:#777}
-.card strong{display:block;font-size:27px;margin-top:10px}
-.panel{margin-top:18px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.field{display:flex;flex-direction:column;gap:7px}
-.field.full{grid-column:1/-1}
-label{font-size:13px;font-weight:bold;color:#555}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;background:white;font-size:14px}
-textarea{min-height:75px;resize:vertical}
-.primary{background:#222;margin-top:15px}
-.message{padding:12px;border-radius:6px;margin:13px 0;display:none;font-size:14px}
-.success{background:#e8f7ed;color:#176b35}
-.error{background:#fff0f0;color:#b42318}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
-th{background:#fafafa}
-.product-img{width:48px;height:48px;object-fit:cover;border-radius:5px}
-.save{padding:8px 11px;margin-left:5px}
-.loading{text-align:center;padding:25px;color:#777}
-.hidden{display:none!important}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:600px){
- header{padding:13px}
- .logo{font-size:19px}
- main{margin:16px auto}
- .card,.panel{padding:14px}
- .form-grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .card strong{font-size:23px}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  background:white;
+  padding:16px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+
+.logo span {
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+button {
+  border:0;
+  padding:11px 15px;
+  border-radius:6px;
+  background:var(--ink);
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.logout {background:var(--red)}
+.refresh {background:#555}
+.primary {background:var(--accent)}
+.save {padding:8px 11px;background:var(--green)}
+.view {background:var(--blue);padding:8px 11px}
+
+main {
+  max-width:1250px;
+  margin:26px auto;
+  padding:0 16px;
+}
+
+.hidden {display:none!important}
+
+.muted {
+  color:var(--muted);
+  font-size:14px;
+}
+
+h1 {font-size:26px;margin:8px 0}
+h2 {font-size:19px;margin:0 0 17px}
+h3 {font-size:16px}
+
+.top,.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:14px;
+  margin:23px 0;
+}
+
+.card,.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:19px;
+}
+
+.card small {color:var(--muted)}
+.card strong {
+  display:block;
+  font-size:27px;
+  margin-top:10px;
+}
+
+.panel {margin-top:19px}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.field.full {grid-column:1/-1}
+
+label {
+  font-size:13px;
+  font-weight:bold;
+  color:#555;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  background:white;
+  font-size:14px;
+  color:var(--ink);
+}
+
+textarea {min-height:75px;resize:vertical}
+
+.primary {margin-top:15px}
+
+.message {
+  padding:12px;
+  border-radius:6px;
+  margin:13px 0;
+  display:none;
+  font-size:14px;
+}
+
+.success {background:#e8f7ed;color:#176b35}
+.error {background:#fff0f0;color:#b42318}
+
+.table-wrap {overflow-x:auto}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+}
+
+th,td {
+  padding:13px 10px;
+  text-align:left;
+  border-bottom:1px solid #eee;
+  font-size:13px;
+  vertical-align:middle;
+}
+
+th {
+  background:#faf9f6;
+  color:#666;
+  font-size:12px;
+  text-transform:uppercase;
+}
+
+.product-img {
+  width:48px;
+  height:48px;
+  object-fit:cover;
+  border-radius:5px;
+}
+
+.loading {
+  text-align:center;
+  padding:25px;
+  color:#777;
+}
+
+.status {
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+
+.pending {background:#fff2d6;color:#996500}
+.confirmed {background:#e5edff;color:#345a9d}
+.shipped {background:#eee7ff;color:#6743a0}
+.delivered {background:#e2f5e8;color:#237345}
+.cancelled {background:#ffe5e5;color:#b42318}
+
+.filters {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+.filters input {flex:1;min-width:180px}
+.filters select {max-width:200px}
+
+.order-card {
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:15px;
+  margin:12px 0;
+  background:#fff;
+}
+
+.order-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.order-info {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+  margin:15px 0;
+}
+
+.order-info div {
+  background:#faf9f6;
+  padding:11px;
+  border-radius:6px;
+}
+
+.order-info small {
+  color:var(--muted);
+  display:block;
+  margin-bottom:5px;
+}
+
+.order-items {
+  border-top:1px solid var(--line);
+  padding-top:12px;
+  margin-top:12px;
+}
+
+.order-item {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  font-size:13px;
+}
+
+.order-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.order-actions select {
+  max-width:190px;
+}
+
+.modal {
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:30;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal.open {display:flex}
+
+.modal-box {
+  background:white;
+  width:100%;
+  max-width:650px;
+  max-height:85vh;
+  overflow:auto;
+  padding:22px;
+  border-radius:12px;
+}
+
+.modal-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.close {
+  background:#eee;
+  color:#222;
+}
+
+@media(max-width:600px) {
+  header {padding:13px}
+  .logo {font-size:19px}
+  main {margin:16px auto}
+  .card,.panel {padding:14px}
+  .form-grid {grid-template-columns:1fr}
+  .field.full {grid-column:auto}
+  .card strong {font-size:23px}
+  h1 {font-size:23px}
 }
 </style>
 </head>
@@ -76,12 +354,11 @@ th{background:#fafafa}
       <h1>Admin Dashboard</h1>
       <p class="muted">Welcome, <b id="adminName">Admin</b></p>
     </div>
-    <button class="refresh" id="refreshBtn">Refresh Data</button>
+    <button class="refresh" id="refreshBtn">↻ Refresh Data</button>
   </div>
 
   <div id="globalMessage" class="message"></div>
 
-  <!-- DASHBOARD SUMMARY -->
   <section class="cards">
     <div class="card">
       <small>Total Orders</small>
@@ -102,23 +379,21 @@ th{background:#fafafa}
   </section>
 
   <!-- ADD PRODUCT -->
+
   <section class="panel">
     <h2>Add New Product</h2>
 
     <form id="productForm">
-
       <div class="form-grid">
 
         <div class="field">
           <label>Product Name (English) *</label>
-          <input id="nameEn" required maxlength="150"
-                 placeholder="Example: Men's T-Shirt">
+          <input id="nameEn" required maxlength="150">
         </div>
 
         <div class="field">
           <label>Product Name (বাংলা) *</label>
-          <input id="nameBn" required maxlength="150"
-                 placeholder="উদাহরণ: পুরুষদের টি-শার্ট">
+          <input id="nameBn" required maxlength="150">
         </div>
 
         <div class="field">
@@ -130,38 +405,32 @@ th{background:#fafafa}
 
         <div class="field">
           <label>Product Image URL</label>
-          <input id="imageUrl" type="url"
-                 placeholder="https://example.com/image.jpg">
+          <input id="imageUrl" type="url">
         </div>
 
         <div class="field">
           <label>Price (BDT) *</label>
-          <input id="price" type="number" min="0" step="0.01"
-                 required placeholder="1200">
+          <input id="price" type="number" min="0" step="0.01" required>
         </div>
 
         <div class="field">
           <label>Previous Price (BDT)</label>
-          <input id="comparePrice" type="number" min="0"
-                 step="0.01" placeholder="1500">
+          <input id="comparePrice" type="number" min="0" step="0.01">
         </div>
 
         <div class="field">
           <label>Stock Quantity *</label>
-          <input id="stock" type="number" min="0"
-                 step="1" required value="10">
+          <input id="stock" type="number" min="0" required value="10">
         </div>
 
         <div class="field">
           <label>Description (English)</label>
-          <textarea id="descriptionEn"
-                    placeholder="Product details"></textarea>
+          <textarea id="descriptionEn"></textarea>
         </div>
 
         <div class="field full">
           <label>Description (বাংলা)</label>
-          <textarea id="descriptionBn"
-                    placeholder="পণ্যের বিবরণ"></textarea>
+          <textarea id="descriptionBn"></textarea>
         </div>
 
       </div>
@@ -174,13 +443,12 @@ th{background:#fafafa}
     </form>
   </section>
 
-  <!-- PRODUCT LIST -->
+  <!-- PRODUCTS -->
+
   <section class="panel">
     <div class="section-title">
       <h2>Product Management</h2>
-      <button class="refresh" id="refreshProductsBtn">
-        Refresh Products
-      </button>
+      <button class="refresh" id="refreshProductsBtn">Refresh Products</button>
     </div>
 
     <div class="table-wrap">
@@ -195,37 +463,40 @@ th{background:#fafafa}
           </tr>
         </thead>
         <tbody id="productsBody">
-          <tr><td colspan="5">Loading products...</td></tr>
+          <tr><td colspan="5">Loading...</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- ORDER LIST -->
+  <!-- ORDER MANAGEMENT -->
+
   <section class="panel">
     <div class="section-title">
-      <h2>Customer Orders</h2>
-      <button class="refresh" id="refreshOrdersBtn">
-        Refresh Orders
-      </button>
+      <div>
+        <h2>Order Management</h2>
+        <p class="muted">Manage customer orders and delivery status.</p>
+      </div>
+      <button class="refresh" id="refreshOrdersBtn">Refresh Orders</button>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Phone</th>
-            <th>Total</th>
-            <th>Status</th>
-            <th>Update</th>
-          </tr>
-        </thead>
-        <tbody id="ordersBody">
-          <tr><td colspan="6">Loading orders...</td></tr>
-        </tbody>
-      </table>
+    <div class="filters">
+      <input id="orderSearch" placeholder="Search Order ID, Customer, Phone...">
+
+      <select id="statusFilter">
+        <option value="">All Orders</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+
+    <div id="ordersCount" class="muted"></div>
+
+    <div id="ordersList">
+      <div class="loading">Loading orders...</div>
     </div>
   </section>
 
@@ -236,6 +507,18 @@ th{background:#fafafa}
 </div>
 </main>
 
+<!-- ORDER DETAILS MODAL -->
+
+<div class="modal" id="orderModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Order Details</h2>
+      <button class="close" id="closeOrderModal">✕</button>
+    </div>
+    <div id="orderDetails"></div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -245,6 +528,15 @@ const token = localStorage.getItem("nooraa-token");
 const $ = id => document.getElementById(id);
 
 let categories = [];
+let allOrders = [];
+
+const statuses = [
+  "pending",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "cancelled"
+];
 
 function money(value) {
   return "৳" + Number(value || 0).toLocaleString("en-BD");
@@ -260,70 +552,69 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function message(id, text, type="error") {
-  const box = $(id);
-  box.textContent = text;
-  box.className = "message " + type;
-  box.style.display = "block";
+function message(id,text,type="error") {
+  const box=$(id);
+  box.textContent=text;
+  box.className="message "+type;
+  box.style.display="block";
 }
 
 function clearMessage(id) {
-  const box = $(id);
-  box.textContent = "";
-  box.style.display = "none";
+  const box=$(id);
+  box.textContent="";
+  box.style.display="none";
 }
 
-async function api(path, options={}) {
-  if (!token) throw new Error("Please login again.");
+async function api(path,options={}) {
+  if(!token) throw new Error("Please login again.");
 
-  const response = await fetch(API_BASE + path, {
+  const response=await fetch(API_BASE+path,{
     ...options,
-    headers: {
+    headers:{
       "Content-Type":"application/json",
-      "Authorization":"Bearer " + token,
-      ...(options.headers || {})
+      "Authorization":"Bearer "+token,
+      ...(options.headers||{})
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data=await response.json().catch(()=>({}));
 
-  if (!response.ok) {
-    throw new Error(data.error || "Request failed");
+  if(!response.ok) {
+    throw new Error(data.error||"Request failed");
   }
 
   return data;
 }
 
+/* AUTH */
+
 function logout() {
   localStorage.removeItem("nooraa-token");
-  window.location.href = "/";
+  window.location.href="/";
 }
 
-$("logoutBtn").onclick = logout;
+$("logoutBtn").onclick=logout;
 
-/* VERIFY ADMIN */
 async function checkAdmin() {
-  if (!token) {
+  if(!token) {
     window.location.replace("/");
     return false;
   }
 
   try {
-    const data = await api("/api/me");
-    const user = data.user || data;
+    const data=await api("/api/me");
+    const user=data.user||data;
 
-    if (user.role !== "admin") {
+    if(user.role!=="admin") {
       alert("Admin access required.");
       window.location.replace("/");
       return false;
     }
 
-    $("adminName").textContent =
-      user.name || user.email || "Admin";
-
+    $("adminName").textContent=user.name||user.email||"Admin";
     return true;
 
-  } catch (error) {
+  } catch(error) {
     localStorage.removeItem("nooraa-token");
     alert("Login expired. Please login again.");
     window.location.replace("/");
@@ -331,246 +622,428 @@ async function checkAdmin() {
   }
 }
 
-/* LOAD CATEGORIES */
+/* CATEGORIES */
+
 async function loadCategories() {
-  const data = await api("/api/categories");
+  const data=await api("/api/categories");
 
-  categories = Array.isArray(data)
-    ? data
-    : (data.categories || []);
+  categories=Array.isArray(data)
+    ?data
+    :(data.categories||[]);
 
-  $("categoryId").innerHTML =
-    '<option value="">No Category</option>' +
-    categories.map(category => `
+  $("categoryId").innerHTML=
+    '<option value="">No Category</option>'+
+    categories.map(category=>`
       <option value="${Number(category.id)}">
         ${escapeHTML(category.name_en)}
         ${category.name_bn
-          ? " / " + escapeHTML(category.name_bn)
-          : ""}
+          ?" / "+escapeHTML(category.name_bn)
+          :""}
       </option>
     `).join("");
 }
 
-/* LOAD SUMMARY */
-async function loadSummary() {
-  const data = await api("/api/admin/summary");
+/* SUMMARY */
 
-  $("totalOrders").textContent = Number(data.orders || 0);
-  $("totalProducts").textContent = Number(data.products || 0);
-  $("totalUsers").textContent = Number(data.customers || 0);
-  $("totalRevenue").textContent = money(data.sales || 0);
+async function loadSummary() {
+  const data=await api("/api/admin/summary");
+
+  $("totalOrders").textContent=Number(data.orders||0);
+  $("totalProducts").textContent=Number(data.products||0);
+  $("totalUsers").textContent=Number(data.customers||0);
+  $("totalRevenue").textContent=money(data.sales||0);
 }
 
-/* LOAD PRODUCTS */
+/* PRODUCTS */
+
 async function loadProducts() {
-  $("productsBody").innerHTML =
+  $("productsBody").innerHTML=
     '<tr><td colspan="5">Loading products...</td></tr>';
 
-  const data = await api("/api/products");
+  const data=await api("/api/products");
 
-  const products = Array.isArray(data)
-    ? data
-    : (data.products || []);
+  const products=Array.isArray(data)
+    ?data
+    :(data.products||[]);
 
-  if (!products.length) {
-    $("productsBody").innerHTML =
-      '<tr><td colspan="5">No products found. Add your first product above.</td></tr>';
+  if(!products.length) {
+    $("productsBody").innerHTML=
+      '<tr><td colspan="5">No products found.</td></tr>';
     return;
   }
 
-  $("productsBody").innerHTML = products.map(product => `
+  $("productsBody").innerHTML=products.map(product=>`
     <tr>
       <td>
         <img class="product-img"
-          src="${escapeHTML(product.image_url || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=100")}"
+          src="${escapeHTML(product.image_url||"")}"
           onerror="this.style.display='none'"
           alt="">
       </td>
       <td>
         <b>${escapeHTML(product.name_en)}</b>
         <br>
-        <small>${escapeHTML(product.name_bn || "")}</small>
+        <small>${escapeHTML(product.name_bn||"")}</small>
       </td>
       <td>${money(product.price)}</td>
-      <td>${Number(product.stock || 0)}</td>
-      <td>${escapeHTML(product.category_en || "No Category")}</td>
+      <td>${Number(product.stock||0)}</td>
+      <td>${escapeHTML(product.category_en||"No Category")}</td>
     </tr>
   `).join("");
 }
 
 /* ADD PRODUCT */
-$("productForm").onsubmit = async event => {
-  event.preventDefault();
 
+$("productForm").onsubmit=async event=>{
+  event.preventDefault();
   clearMessage("productMessage");
 
-  const button = $("addProductBtn");
-  button.disabled = true;
-  button.textContent = "Adding Product...";
+  const button=$("addProductBtn");
+  button.disabled=true;
+  button.textContent="Adding Product...";
 
   try {
-    const nameEn = $("nameEn").value.trim();
-    const nameBn = $("nameBn").value.trim();
-    const price = Number($("price").value);
-    const comparePrice = $("comparePrice").value;
-    const stock = Number($("stock").value);
-    const imageUrl = $("imageUrl").value.trim();
+    const compare=$("comparePrice").value;
+    const image=$("imageUrl").value.trim();
 
-    if (!nameEn || !nameBn) {
-      throw new Error("English এবং বাংলা Product Name দিন।");
-    }
+    const price=Number($("price").value);
+    const stock=Number($("stock").value);
 
-    if (!Number.isFinite(price) || price < 0) {
+    if(price<0||!Number.isFinite(price)) {
       throw new Error("সঠিক Product Price দিন।");
     }
 
-    if (!Number.isInteger(stock) || stock < 0) {
+    if(!Number.isInteger(stock)||stock<0) {
       throw new Error("সঠিক Stock Quantity দিন।");
     }
 
-    if (comparePrice !== "" &&
-        (!Number.isFinite(Number(comparePrice)) ||
-         Number(comparePrice) < 0)) {
+    if(compare!==""&&Number(compare)<0) {
       throw new Error("Previous Price সঠিকভাবে দিন।");
     }
 
-    if (imageUrl) {
-      const parsed = new URL(imageUrl);
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        throw new Error("Image URL অবশ্যই HTTP বা HTTPS হতে হবে।");
+    if(image) {
+      const url=new URL(image);
+      if(!["http:","https:"].includes(url.protocol)) {
+        throw new Error("সঠিক Image URL দিন।");
       }
     }
 
-    const productData = {
-      nameEn,
-      nameBn,
-      categoryId: $("categoryId").value
-        ? Number($("categoryId").value)
-        : null,
+    const productData={
+      nameEn:$("nameEn").value.trim(),
+      nameBn:$("nameBn").value.trim(),
+      categoryId:$("categoryId").value
+        ?Number($("categoryId").value)
+        :null,
       price,
-      comparePrice: comparePrice === ""
-        ? null
-        : Number(comparePrice),
+      comparePrice:compare===""
+        ?null
+        :Number(compare),
       stock,
-      imageUrl,
-      descriptionEn: $("descriptionEn").value.trim(),
-      descriptionBn: $("descriptionBn").value.trim()
+      imageUrl:image,
+      descriptionEn:$("descriptionEn").value.trim(),
+      descriptionBn:$("descriptionBn").value.trim()
     };
 
-    const result = await api("/api/admin/products", {
-      method: "POST",
-      body: JSON.stringify(productData)
+    const result=await api("/api/admin/products",{
+      method:"POST",
+      body:JSON.stringify(productData)
     });
 
     message(
       "productMessage",
-      result.message || "Product successfully added!",
+      result.message||"Product successfully added!",
       "success"
     );
 
     $("productForm").reset();
-    $("stock").value = "10";
+    $("stock").value="10";
 
-    await Promise.all([
-      loadProducts(),
-      loadSummary()
-    ]);
+    await Promise.all([loadProducts(),loadSummary()]);
 
-  } catch (error) {
-    message("productMessage", error.message, "error");
+  } catch(error) {
+    message("productMessage",error.message);
 
   } finally {
-    button.disabled = false;
-    button.textContent = "+ Add Product";
+    button.disabled=false;
+    button.textContent="+ Add Product";
   }
 };
 
+/* ORDER STATUS LABEL */
+
+function statusLabel(status) {
+  const labels={
+    pending:"Pending",
+    confirmed:"Confirmed",
+    shipped:"Shipped",
+    delivered:"Delivered",
+    cancelled:"Cancelled"
+  };
+
+  return labels[status]||status;
+}
+
 /* LOAD ORDERS */
+
 async function loadOrders() {
-  $("ordersBody").innerHTML =
-    '<tr><td colspan="6">Loading orders...</td></tr>';
+  $("ordersList").innerHTML=
+    '<div class="loading">Loading orders...</div>';
 
-  const data = await api("/api/admin/orders");
+  const data=await api("/api/admin/orders");
 
-  const orders = Array.isArray(data)
-    ? data
-    : (data.orders || data.results || []);
+  allOrders=Array.isArray(data)
+    ?data
+    :(data.orders||data.results||[]);
 
-  if (!orders.length) {
-    $("ordersBody").innerHTML =
-      '<tr><td colspan="6">No orders found.</td></tr>';
+  renderOrders();
+}
+
+/* ORDER FILTER */
+
+function renderOrders() {
+  const search=($("orderSearch").value||"").toLowerCase();
+  const filter=$("statusFilter").value;
+
+  const filtered=allOrders.filter(order=>{
+    const text=[
+      order.order_code,
+      order.id,
+      order.customer_name,
+      order.phone,
+      order.address,
+      order.district
+    ].join(" ").toLowerCase();
+
+    return text.includes(search)&&
+      (!filter||String(order.status||"pending").toLowerCase()===filter);
+  });
+
+  $("ordersCount").textContent=
+    filtered.length+" orders found";
+
+  if(!filtered.length) {
+    $("ordersList").innerHTML=
+      '<div class="loading">No matching orders found.</div>';
     return;
   }
 
-  const statuses = [
-    "pending",
-    "confirmed",
-    "shipped",
-    "delivered",
-    "cancelled"
-  ];
-
-  $("ordersBody").innerHTML = orders.map(order => {
-    const id = Number(order.id);
-    const status = String(order.status || "pending").toLowerCase();
+  $("ordersList").innerHTML=filtered.map(order=>{
+    const id=Number(order.id);
+    const status=String(order.status||"pending").toLowerCase();
+    const items=Array.isArray(order.items)?order.items:[];
 
     return `
-      <tr>
-        <td>${escapeHTML(order.order_code || id)}</td>
-        <td>${escapeHTML(order.customer_name || "Customer")}</td>
-        <td>${escapeHTML(order.phone || "")}</td>
-        <td>${money(order.total)}</td>
-        <td>${escapeHTML(status)}</td>
-        <td>
+      <article class="order-card">
+
+        <div class="order-head">
+          <div>
+            <b>Order #${escapeHTML(order.order_code||id)}</b>
+            <p class="muted">
+              ${escapeHTML(order.created_at||"")}
+            </p>
+          </div>
+
+          <span class="status ${escapeHTML(status)}">
+            ${escapeHTML(statusLabel(status))}
+          </span>
+        </div>
+
+        <div class="order-info">
+          <div>
+            <small>Customer</small>
+            <b>${escapeHTML(order.customer_name||"Customer")}</b>
+          </div>
+
+          <div>
+            <small>Phone</small>
+            <b>${escapeHTML(order.phone||"Not provided")}</b>
+          </div>
+
+          <div>
+            <small>Total Amount</small>
+            <b>${money(order.total)}</b>
+          </div>
+
+          <div>
+            <small>Payment Method</small>
+            <b>${escapeHTML(order.payment_method||"Not specified")}</b>
+          </div>
+        </div>
+
+        <div class="order-items">
+          <b>Ordered Products (${items.length})</b>
+
+          ${items.map(item=>`
+            <div class="order-item">
+              <span>
+                ${escapeHTML(item.product_name||"Product")}
+                × ${Number(item.quantity||1)}
+              </span>
+              <b>${money(
+                Number(item.unit_price||0)*
+                Number(item.quantity||1)
+              )}</b>
+            </div>
+          `).join("")||'<p class="muted">Product details unavailable.</p>'}
+        </div>
+
+        <div class="order-actions">
           <select id="status-${id}">
-            ${statuses.map(value => `
+            ${statuses.map(value=>`
               <option value="${value}"
-                ${status === value ? "selected" : ""}>
-                ${value}
+                ${status===value?"selected":""}>
+                ${statusLabel(value)}
               </option>
             `).join("")}
           </select>
-          <button class="save" data-update="${id}">Save</button>
-        </td>
-      </tr>
+
+          <button class="save" data-update="${id}">
+            Update Status
+          </button>
+
+          <button class="view" data-view="${id}">
+            View Details
+          </button>
+        </div>
+
+      </article>
     `;
   }).join("");
 
-  document.querySelectorAll("[data-update]").forEach(button => {
-    button.onclick = () => updateOrder(button.dataset.update, button);
+  document.querySelectorAll("[data-update]").forEach(button=>{
+    button.onclick=()=>updateOrder(button.dataset.update,button);
+  });
+
+  document.querySelectorAll("[data-view]").forEach(button=>{
+    button.onclick=()=>showOrderDetails(button.dataset.view);
   });
 }
 
-/* UPDATE ORDER STATUS */
-async function updateOrder(id, button) {
-  const select = $("status-" + id);
-  if (!select) return;
+/* UPDATE STATUS */
 
-  button.disabled = true;
-  button.textContent = "Saving...";
+async function updateOrder(id,button) {
+  const select=$("status-"+id);
+  if(!select)return;
+
+  const oldText=button.textContent;
+  button.disabled=true;
+  button.textContent="Saving...";
 
   try {
-    await api("/api/admin/orders/" + encodeURIComponent(id), {
-      method: "PATCH",
-      body: JSON.stringify({
-        status: select.value
-      })
+    await api("/api/admin/orders/"+encodeURIComponent(id),{
+      method:"PATCH",
+      body:JSON.stringify({status:select.value})
     });
 
-    alert("Order status updated successfully.");
+    await Promise.all([loadOrders(),loadSummary()]);
 
-    await loadOrders();
+    message(
+      "globalMessage",
+      "Order status updated successfully.",
+      "success"
+    );
 
-  } catch (error) {
+  } catch(error) {
     alert(error.message);
-    button.disabled = false;
-    button.textContent = "Save";
+
+  } finally {
+    button.disabled=false;
+    button.textContent=oldText;
   }
 }
 
-/* REFRESH BUTTONS */
-$("refreshBtn").onclick = refreshAll;
-$("refreshProductsBtn").onclick = async () => {
+/* ORDER DETAILS */
+
+function showOrderDetails(id) {
+  const order=allOrders.find(
+    item=>Number(item.id)===Number(id)
+  );
+
+  if(!order)return;
+
+  const items=Array.isArray(order.items)?order.items:[];
+
+  $("orderDetails").innerHTML=`
+    <h3>Order #${escapeHTML(order.order_code||order.id)}</h3>
+
+    <div class="order-info">
+      <div>
+        <small>Customer</small>
+        <b>${escapeHTML(order.customer_name||"")}</b>
+      </div>
+
+      <div>
+        <small>Phone</small>
+        <b>${escapeHTML(order.phone||"")}</b>
+      </div>
+
+      <div>
+        <small>District</small>
+        <b>${escapeHTML(order.district||"")}</b>
+      </div>
+
+      <div>
+        <small>Payment</small>
+        <b>${escapeHTML(order.payment_method||"")}</b>
+      </div>
+    </div>
+
+    <p><b>Delivery Address</b></p>
+    <p>${escapeHTML(order.address||"Not provided")}</p>
+
+    <hr>
+
+    <h3>Products</h3>
+
+    ${items.map(item=>`
+      <div class="order-item">
+        <span>
+          ${escapeHTML(item.product_name||"Product")}
+          × ${Number(item.quantity||1)}
+        </span>
+        <b>${money(
+          Number(item.unit_price||0)*
+          Number(item.quantity||1)
+        )}</b>
+      </div>
+    `).join("")||"<p>No product details available.</p>"}
+
+    <hr>
+
+    <p>Subtotal: <b>${money(order.subtotal)}</b></p>
+    <p>Delivery Fee: <b>${money(order.delivery_fee)}</b></p>
+    <h3>Total: ${money(order.total)}</h3>
+
+    <p>Status:
+      <span class="status ${escapeHTML(order.status||"pending")}">
+        ${escapeHTML(statusLabel(order.status||"pending"))}
+      </span>
+    </p>
+  `;
+
+  $("orderModal").classList.add("open");
+}
+
+$("closeOrderModal").onclick=()=>{
+  $("orderModal").classList.remove("open");
+};
+
+$("orderModal").onclick=event=>{
+  if(event.target===$("orderModal")) {
+    $("orderModal").classList.remove("open");
+  }
+};
+
+/* SEARCH AND FILTER */
+
+$("orderSearch").oninput=renderOrders;
+$("statusFilter").onchange=renderOrders;
+
+/* REFRESH */
+
+$("refreshBtn").onclick=refreshAll;
+
+$("refreshProductsBtn").onclick=async()=>{
   try {
     await loadProducts();
     alert("Products refreshed.");
@@ -578,10 +1051,11 @@ $("refreshProductsBtn").onclick = async () => {
     alert(error.message);
   }
 };
-$("refreshOrdersBtn").onclick = async () => {
+
+$("refreshOrdersBtn").onclick=async()=>{
   try {
     await loadOrders();
-    alert("Orders refreshed.");
+    await loadSummary();
   } catch(error) {
     alert(error.message);
   }
@@ -597,14 +1071,15 @@ async function refreshAll() {
       loadOrders()
     ]);
   } catch(error) {
-    message("globalMessage", error.message, "error");
+    message("globalMessage",error.message);
   }
 }
 
 /* START */
+
 (async function start() {
-  const allowed = await checkAdmin();
-  if (!allowed) return;
+  const allowed=await checkAdmin();
+  if(!allowed)return;
 
   $("loading").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
@@ -617,7 +1092,7 @@ async function refreshAll() {
       loadOrders()
     ]);
   } catch(error) {
-    message("globalMessage", error.message, "error");
+    message("globalMessage",error.message);
   }
 })();
 </script>
