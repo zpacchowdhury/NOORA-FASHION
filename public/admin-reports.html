@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>NOORAA | Sales Reports</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292821;font-family:Arial,sans-serif}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid #e9e5dc;padding:25px 17px;z-index:5}
+.logo{font-size:25px;letter-spacing:4px;font-weight:bold;margin:8px 10px 35px;color:#9a7844}
+.nav a{display:block;text-decoration:none;color:#77766f;padding:13px 14px;border-radius:10px;margin:5px 0;font-size:14px}
+.nav a:hover,.nav a.active{background:#f5f0e7;color:#96723d}
+.main{margin-left:230px;padding:30px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}
+h1{font-size:27px;margin:0 0 7px}
+.sub{color:#89877f;font-size:13px}
+button{border:0;border-radius:9px;padding:12px 17px;background:#a88752;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#87683a}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.card{background:#fff;border:1px solid #eee9df;border-radius:15px;padding:21px}
+.card small{color:#8b887e;font-size:12px}
+.value{font-size:27px;font-weight:bold;margin-top:12px;color:#37352e;word-break:break-word}
+.panel{background:white;border:1px solid #eee9df;border-radius:15px;padding:22px;margin-bottom:20px}
+.panel h2{font-size:17px;margin:0 0 20px}
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.status{background:#faf9f6;border-radius:11px;padding:17px}
+.status span{font-size:12px;color:#858178}
+.status strong{display:block;font-size:23px;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #f0eee8;font-size:13px}
+th{color:#888478;font-weight:600;background:#fbfaf7}
+.pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#f2eee6;color:#8a7048;font-size:11px}
+.chart{display:flex;align-items:end;gap:10px;height:190px;padding:15px 4px 0;border-bottom:1px solid #eee}
+.barbox{flex:1;min-width:0;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}
+.bar{width:min(35px,80%);background:#b79a6b;border-radius:6px 6px 0 0;min-height:3px}
+.barbox small{font-size:10px;color:#89867d;white-space:nowrap}
+.note{font-size:12px;color:#8a877e;margin-top:14px}
+.empty{text-align:center;padding:30px;color:#888}
+.error{color:#a43d35;background:#fff0ed;padding:13px;border-radius:10px;margin-bottom:15px;display:none}
+.mobile-nav{display:none}
+@media(max-width:900px){
+.sidebar{display:none}
+.main{margin:0;padding:20px 14px 90px}
+.cards{grid-template-columns:repeat(2,1fr);gap:10px}
+.card{padding:16px}
+.value{font-size:22px}
+.status-grid{grid-template-columns:repeat(2,1fr)}
+.top{align-items:flex-start}
+h1{font-size:23px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;justify-content:space-around;padding:12px 4px;z-index:10}
+.mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
+.mobile-nav a.active{color:#987644;font-weight:bold}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="logo">NOORAA</div>
+  <nav class="nav">
+    <a href="admin.html">▦ Dashboard</a>
+    <a href="admin-add-product.html">＋ Add Product</a>
+    <a href="admin-products.html">◇ Products</a>
+    <a href="admin-orders.html">▤ Orders</a>
+    <a href="admin-customers.html">♙ Customers</a>
+    <a class="active" href="admin-reports.html">▥ Reports</a>
+    <a href="admin-settings.html">⚙ Settings</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div>
+      <h1>Sales Reports</h1>
+      <div class="sub">Business performance and order analytics</div>
+    </div>
+    <button onclick="loadReports()">↻ Refresh</button>
+  </div>
+
+  <div class="error" id="error"></div>
+
+  <section class="cards">
+    <div class="card">
+      <small>Total Sales</small>
+      <div class="value" id="sales">৳0</div>
+    </div>
+    <div class="card">
+      <small>Total Orders</small>
+      <div class="value" id="orders">0</div>
+    </div>
+    <div class="card">
+      <small>Total Customers</small>
+      <div class="value" id="customers">0</div>
+    </div>
+    <div class="card">
+      <small>Total Products</small>
+      <div class="value" id="products">0</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Order Status Overview</h2>
+    <div class="status-grid">
+      <div class="status"><span>Pending</span><strong id="pending">0</strong></div>
+      <div class="status"><span>Confirmed</span><strong id="confirmed">0</strong></div>
+      <div class="status"><span>Delivered</span><strong id="delivered">0</strong></div>
+      <div class="status"><span>Cancelled</span><strong id="cancelled">0</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Recent Order Activity</h2>
+    <div class="chart" id="chart">
+      <div class="empty">Loading report...</div>
+    </div>
+    <div class="note">Chart is based on the recent orders returned by the server.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Recent Orders</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="orderRows">
+          <tr><td colspan="5" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">This table shows up to 200 recent orders.</div>
+  </section>
+</main>
+
+<nav class="mobile-nav">
+  <a href="admin.html">▦<br>Home</a>
+  <a href="admin-products.html">◇<br>Products</a>
+  <a href="admin-orders.html">▤<br>Orders</a>
+  <a href="admin-customers.html">♙<br>Customers</a>
+  <a class="active" href="admin-reports.html">▥<br>Reports</a>
+</nav>
+
+<script>
+const API = "";
+const token = localStorage.getItem("nooraa-token");
+
+const money = n => "৳" + Number(n || 0).toLocaleString("en-BD");
+
+async function request(url){
+  const response = await fetch(API + url,{
+    headers:{"Authorization":"Bearer " + token}
+  });
+  const data = await response.json();
+  if(!response.ok || data.ok === false){
+    throw new Error(data.error || data.message || "Request failed");
+  }
+  return data;
+}
+
+function getNumber(obj, keys){
+  for(const key of keys){
+    if(obj && obj[key] !== undefined && obj[key] !== null){
+      return Number(obj[key]) || 0;
+    }
+  }
+  return 0;
+}
+
+function statusName(status){
+  return String(status || "pending").toLowerCase().trim();
+}
+
+function showChart(orders){
+  const chart = document.getElementById("chart");
+  const days = {};
+
+  orders.forEach(order => {
+    const date = order.created_at || order.createdAt || order.date;
+    if(!date) return;
+    const d = new Date(date);
+    if(isNaN(d)) return;
+    const key = d.toLocaleDateString("en",{month:"short",day:"numeric"});
+    days[key] = (days[key] || 0) + 1;
+  });
+
+  const entries = Object.entries(days).slice(-7);
+
+  if(!entries.length){
+    chart.innerHTML = '<div class="empty">No order activity available yet.</div>';
+    return;
+  }
+
+  const max = Math.max(...entries.map(x=>x[1]),1);
+  chart.innerHTML = entries.map(([day,count])=>`
+    <div class="barbox">
+      <small>${count}</small>
+      <div class="bar" style="height:${Math.max(4,count/max*125)}px"></div>
+      <small>${day}</small>
+    </div>
+  `).join("");
+}
+
+function showOrders(orders){
+  const body = document.getElementById("orderRows");
+
+  if(!orders.length){
+    body.innerHTML='<tr><td colspan="5" class="empty">No orders found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = orders.slice(0,200).map(o=>{
+    const date = o.created_at || o.createdAt || o.date;
+    const formattedDate = date ? new Date(date).toLocaleDateString() : "—";
+    const status = statusName(o.status);
+
+    return `
+      <tr>
+        <td>#${o.id ?? "—"}</td>
+        <td>${escapeHTML(o.customer_name || o.name || o.email || "Customer")}</td>
+        <td>${formattedDate}</td>
+        <td>${money(o.total)}</td>
+        <td><span class="pill">${escapeHTML(status)}</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadReports(){
+  const errorBox = document.getElementById("error");
+  errorBox.style.display="none";
+
+  try{
+    if(!token){
+      location.href="index.html";
+      return;
+    }
+
+    const me = await request("/api/me");
+    const user = me.user || me;
+    if(user.role !== "admin"){
+      throw new Error("Admin access required.");
+    }
+
+    const [summaryData, orderData] = await Promise.all([
+      request("/api/admin/summary"),
+      request("/api/admin/orders")
+    ]);
+
+    const summary = summaryData.summary || summaryData;
+    const orders = orderData.orders || [];
+
+    document.getElementById("sales").textContent = money(
+      getNumber(summary,["total_sales","totalSales","sales","revenue"])
+    );
+
+    document.getElementById("orders").textContent =
+      getNumber(summary,["total_orders","totalOrders","orders_count","orders"]);
+
+    document.getElementById("customers").textContent =
+      getNumber(summary,["total_customers","totalCustomers","customers_count","customers"]);
+
+    document.getElementById("products").textContent =
+      getNumber(summary,["total_products","totalProducts","products_count","products"]);
+
+    const counts = {pending:0,confirmed:0,delivered:0,cancelled:0};
+
+    orders.forEach(o=>{
+      const s = statusName(o.status);
+      if(counts[s] !== undefined) counts[s]++;
+    });
+
+    document.getElementById("pending").textContent=counts.pending;
+    document.getElementById("confirmed").textContent=counts.confirmed;
+    document.getElementById("delivered").textContent=counts.delivered;
+    document.getElementById("cancelled").textContent=counts.cancelled;
+
+    showChart(orders);
+    showOrders(orders);
+
+  }catch(error){
+    errorBox.textContent=error.message || "Could not load reports.";
+    errorBox.style.display="block";
+  }
+}
+
+loadReports();
+</script>
+
+</body>
+</html>
