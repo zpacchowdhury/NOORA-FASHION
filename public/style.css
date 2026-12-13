@@ -2254,3 +2254,315 @@ select:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* ==================================
+   NOORAA CUSTOMER DASHBOARD
+   PREMIUM LUXURY DESIGN
+================================== */
+
+#dashboardModal .modal-content {
+  background: #faf8f3;
+  border: 1px solid #e7dcc7;
+  border-radius: 22px;
+  max-width: 1050px;
+  width: 95%;
+  padding: 26px;
+  box-shadow: 0 25px 80px rgba(60,45,20,.15);
+}
+
+#dashboardModal h2,
+#dashboardModal h3,
+#dashboardModal h4 {
+  color: #29251f;
+  letter-spacing: -.3px;
+}
+
+#dashboardModal button {
+  transition: .25s ease;
+}
+
+#dashboardModal [data-dashboard-tab] {
+  background: #fff;
+  color: #716653;
+  border: 1px solid #e9e1d3;
+  border-radius: 12px;
+  padding: 12px 17px;
+  font-weight: 600;
+  margin: 4px;
+}
+
+#dashboardModal [data-dashboard-tab].active {
+  background: #b99a65;
+  color: white;
+  border-color: #b99a65;
+  box-shadow: 0 5px 16px rgba(185,154,101,.25);
+}
+
+#dashboardModal [data-dashboard-tab]:hover {
+  border-color: #b99a65;
+  transform: translateY(-2px);
+}
+
+#dashboardUserName {
+  font-size: 23px;
+  font-weight: 700;
+  color: #332b20;
+}
+
+#dashboardUserEmail {
+  color: #877b69;
+  font-size: 14px;
+}
+
+#dashboard-profile,
+#dashboard-orders,
+#dashboard-addresses,
+#dashboard-wishlist,
+#dashboard-security {
+  background: #fff;
+  border: 1px solid #eee6d9;
+  border-radius: 18px;
+  padding: 22px;
+  margin-top: 18px;
+  box-shadow: 0 8px 25px rgba(60,45,20,.035);
+  animation: nooraaDashboardIn .35s ease;
+}
+
+@keyframes nooraaDashboardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#dashboardModal input,
+#dashboardModal select,
+#dashboardModal textarea {
+  width: 100%;
+  background: #fcfaf6;
+  border: 1px solid #e8dfd0;
+  border-radius: 11px;
+  padding: 13px 14px;
+  color: #393329;
+  outline: none;
+}
+
+#dashboardModal input:focus,
+#dashboardModal select:focus,
+#dashboardModal textarea:focus {
+  border-color: #b99a65;
+  box-shadow: 0 0 0 3px rgba(185,154,101,.12);
+}
+
+#dashboardModal form button[type="submit"],
+#dashboardModal #addressSubmit {
+  background: #b99a65;
+  color: white;
+  border: 0;
+  border-radius: 11px;
+  padding: 13px 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#dashboardModal form button[type="submit"]:hover,
+#dashboardModal #addressSubmit:hover {
+  background: #947344;
+  transform: translateY(-1px);
+}
+
+.dashboard-order,
+.dashboard-address,
+.dashboard-wishlist-item {
+  background: #fdfbf7;
+  border: 1px solid #ece3d5;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+.dashboard-order h4 {
+  font-size: 17px;
+  margin-top: 0;
+}
+
+.dashboard-order p,
+.dashboard-address p {
+  color: #756b5d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dashboard-order > p b {
+  color: #927346;
+}
+
+.order-tracking {
+  margin: 25px 0;
+  padding: 12px 0;
+}
+
+.tracking-line {
+  background: #e9e1d5;
+  height: 5px;
+  border-radius: 10px;
+}
+
+.tracking-progress {
+  background: #b99a65;
+  height: 5px;
+  border-radius: 10px;
+}
+
+.tracking-dot {
+  background: #eee7dc;
+  color: #8a7c66;
+  border: 2px solid #e1d5c3;
+}
+
+.tracking-step.completed .tracking-dot {
+  background: #b99a65;
+  border-color: #b99a65;
+  color: white;
+}
+
+.tracking-step small {
+  color: #827663;
+  font-size: 11px;
+}
+
+.tracking-cancelled {
+  background: #fff0ed;
+  color: #b34d40;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.cancel-order-btn {
+  background: #fff;
+  color: #b34d40;
+  border: 1px solid #e5b9b1;
+  padding: 10px 17px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.cancel-order-btn:hover {
+  background: #fff0ed;
+}
+
+.dashboard-address button,
+.dashboard-wishlist-item button {
+  border: 1px solid #dfd2bd;
+  background: white;
+  color: #927346;
+  border-radius: 9px;
+  padding: 9px 13px;
+  margin: 5px 5px 0 0;
+  cursor: pointer;
+}
+
+.dashboard-address button:hover,
+.dashboard-wishlist-item button:hover {
+  background: #b99a65;
+  color: white;
+}
+
+.dashboard-wishlist-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dashboard-wishlist-item img {
+  width: 95px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.dashboard-wishlist-item b {
+  color: #393329;
+}
+
+.dashboard-wishlist-item p {
+  color: #a1814e;
+  font-weight: 700;
+}
+
+#dashboardLogout {
+  background: #fff;
+  border: 1px solid #dfc9c2;
+  color: #a44f45;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#dashboardLogout:hover {
+  background: #fff0ed;
+}
+
+#profileMessage,
+#addressMessage,
+#passwordMessage {
+  color: #8a7046;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* MOBILE DASHBOARD */
+
+@media(max-width:650px) {
+  #dashboardModal .modal-content {
+    width: 96%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 15px;
+    border-radius: 18px;
+  }
+
+  #dashboardModal [data-dashboard-tab] {
+    padding: 10px 12px;
+    font-size: 12px;
+    margin: 3px 2px;
+  }
+
+  #dashboard-profile,
+  #dashboard-orders,
+  #dashboard-addresses,
+  #dashboard-wishlist,
+  #dashboard-security {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .dashboard-order,
+  .dashboard-address {
+    padding: 13px;
+  }
+
+  .dashboard-wishlist-item {
+    gap: 11px;
+    align-items: flex-start;
+  }
+
+  .dashboard-wishlist-item img {
+    width: 75px;
+    height: 90px;
+  }
+
+  .tracking-step small {
+    font-size: 9px;
+  }
+
+  #dashboardUserName {
+    font-size: 19px;
+  }
+}
