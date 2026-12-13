@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>NOORAA | Products Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#25231f;font-family:Arial,sans-serif}
+header{height:78px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-size:25px;font-weight:800;letter-spacing:5px}
+.brand span{font-size:12px;color:#ad9166;letter-spacing:3px;margin-left:12px}
+button,a{font:inherit}
+.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:13px;padding:14px 20px;font-weight:bold;text-decoration:none}
+.layout{display:flex;min-height:calc(100vh - 78px)}
+aside{width:225px;background:white;padding:25px 15px;border-right:1px solid #eee}
+.nav{display:block;text-decoration:none;color:#777;padding:15px;border-radius:12px;margin-bottom:7px;font-size:14px}
+.nav.active,.nav:hover{background:#f5f0e4;color:#96784b;font-weight:bold}
+main{flex:1;padding:32px;min-width:0;max-width:1200px;margin:auto;width:100%}
+.eyebrow{font-size:12px;letter-spacing:3px;color:#ad9166;font-weight:bold}
+h1{font-size:32px;margin:12px 0}
+.subtitle{color:#888;margin-bottom:25px}
+.panel{background:white;border:1px solid #ece9e2;border-radius:18px;padding:22px;margin-bottom:22px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+input{padding:13px 14px;border:1px solid #e5e1d9;border-radius:11px;font-size:14px;outline:none;background:#fff}
+input:focus{border-color:#b99a6c}
+.search{flex:1;min-width:180px}
+.btn{border:0;border-radius:11px;padding:12px 17px;cursor:pointer;font-weight:bold}
+.primary{background:#b99a6c;color:white}
+.secondary{background:#f2eee5;color:#66553b}
+.danger{background:#fff0ed;color:#b34c40}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:15px 12px;border-bottom:1px solid #f0eee9;font-size:14px}
+th{color:#9a896e;font-size:12px;letter-spacing:1px}
+.product{display:flex;align-items:center;gap:12px;min-width:180px}
+.product img{width:52px;height:52px;object-fit:cover;border-radius:10px;background:#f3f0e9}
+.product strong{display:block}
+.product small{display:block;color:#999;margin-top:5px}
+.actions{display:flex;gap:7px}
+.actions button{padding:9px 12px;font-size:12px}
+.status{color:#54805c;background:#edf6ed;padding:6px 9px;border-radius:20px;font-size:12px}
+.empty{text-align:center;padding:35px;color:#999}
+.message{padding:13px;border-radius:10px;margin:12px 0;display:none}
+.error{background:#fff0ed;color:#a33}
+.success{background:#edf7ed;color:#286b38}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{margin:0 0 18px}
+.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:12px;color:#88795f;margin-bottom:7px}
+.field input{width:100%}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.form-actions button{flex:1}
+#loading{text-align:center;padding:30px;color:#888}
+.mobile-nav{display:none}
+@media(max-width:760px){
+ header{height:65px;padding:0 15px}
+ .brand{font-size:20px;letter-spacing:3px}
+ .brand span{font-size:10px;margin-left:5px}
+ .layout{display:block}
+ aside{display:none}
+ main{padding:23px 15px 100px}
+ h1{font-size:28px}
+ .panel{padding:15px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;z-index:10;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
+ .mobile-nav a{text-decoration:none;color:#777;font-size:10px;text-align:center;padding:7px 4px}
+ .mobile-nav a.active{color:#96784b;background:#f5f0e4;border-radius:10px}
+ .mobile-nav span{display:block;font-size:19px;margin-bottom:4px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">NOORAA <span>ADMIN</span></div>
+  <button class="logout" onclick="logout()">Logout ↗</button>
+</header>
+
+<div class="layout">
+
+<aside>
+  <a class="nav" href="admin.html">⌂ &nbsp; Overview</a>
+  <a class="nav" href="admin-add-product.html">＋ &nbsp; Add Product</a>
+  <a class="nav active" href="admin-products.html">▦ &nbsp; Products</a>
+  <a class="nav" href="admin-orders.html">▤ &nbsp; Orders</a>
+  <a class="nav" href="admin-customers.html">♙ &nbsp; Customers</a>
+  <a class="nav" href="admin-reports.html">▥ &nbsp; Reports</a>
+  <a class="nav" href="admin-settings.html">⚙ &nbsp; Settings</a>
+</aside>
+
+<main>
+  <div class="eyebrow">STORE MANAGEMENT</div>
+  <h1>Products Management</h1>
+  <p class="subtitle">Manage, edit and organize your store products.</p>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="Search product name..." oninput="renderProducts()">
+      <a class="btn primary" href="admin-add-product.html" style="text-decoration:none">＋ Add Product</a>
+      <button class="btn secondary" onclick="loadProducts()">↻ Refresh</button>
+    </div>
+    <div id="message" class="message"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar" style="margin-bottom:15px">
+      <strong>All Products</strong>
+      <span id="count" style="color:#999;font-size:13px">0 products</span>
+    </div>
+    <div id="loading">Loading products...</div>
+    <div class="table-wrap">
+      <table id="productTable" style="display:none">
+        <thead>
+          <tr>
+            <th>PRODUCT</th>
+            <th>CATEGORY</th>
+            <th>PRICE</th>
+            <th>STOCK</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="productRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="admin.html"><span>⌂</span>Overview</a>
+  <a href="admin-add-product.html"><span>＋</span>Add Product</a>
+  <a class="active" href="admin-products.html"><span>▦</span>Products</a>
+  <a href="admin-orders.html"><span>▤</span>Orders</a>
+  <a href="admin-customers.html"><span>♙</span>Customers</a>
+  <a href="admin-reports.html"><span>▥</span>Reports</a>
+  <a href="admin-settings.html"><span>⚙</span>Settings</a>
+</nav>
+
+<!-- EDIT MODAL -->
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Edit Product</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <div id="editMessage" class="message"></div>
+
+    <form id="editForm">
+      <input type="hidden" id="editId">
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Product Name (English)</label>
+          <input id="nameEn" required>
+        </div>
+        <div class="field">
+          <label>Product Name (Bangla)</label>
+          <input id="nameBn">
+        </div>
+        <div class="field">
+          <label>Category ID</label>
+          <input id="categoryId" type="number" min="1">
+        </div>
+        <div class="field">
+          <label>Price (BDT)</label>
+          <input id="price" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="field">
+          <label>Compare Price (BDT)</label>
+          <input id="comparePrice" type="number" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label>Stock</label>
+          <input id="stock" type="number" min="0" step="1" required>
+        </div>
+        <div class="field full">
+          <label>Image URL</label>
+          <input id="imageUrl" type="url">
+        </div>
+        <div class="field full">
+          <label>Description (English)</label>
+          <input id="descriptionEn">
+        </div>
+        <div class="field full">
+          <label>Description (Bangla)</label>
+          <input id="descriptionBn">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary" id="saveButton">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_BASE = "";
+const token = localStorage.getItem("nooraa-token");
+
+let products = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function money(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD");
+}
+
+function showMessage(text, type="error", target="message") {
+  const el = $(target);
+  el.className = "message " + type;
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+async function api(path, options={}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Request failed");
+  }
+
+  return data;
+}
+
+async function checkAdmin() {
+  if (!token) {
+    location.href = "admin.html";
+    return false;
+  }
+
+  try {
+    const data = await api("/api/me");
+    const user = data.user || data;
+
+    if (user.role !== "admin") {
+      location.href = "admin.html";
+      return false;
+    }
+    return true;
+  } catch (error) {
+    localStorage.removeItem("nooraa-token");
+    location.href = "admin.html";
+    return false;
+  }
+}
+
+function logout() {
+  localStorage.removeItem("nooraa-token");
+  location.href = "admin.html";
+}
+
+async function loadProducts() {
+  $("loading").style.display = "block";
+  $("loading").textContent = "Loading products...";
+  $("productTable").style.display = "none";
+
+  try {
+    const data = await api("/api/products");
+    products = Array.isArray(data) ? data : (data.products || []);
+    renderProducts();
+    $("loading").style.display = "none";
+    $("productTable").style.display = "table";
+  } catch (error) {
+    $("loading").textContent = "Could not load products: " + error.message;
+  }
+}
+
+function renderProducts() {
+  const query = $("search").value.trim().toLowerCase();
+
+  const filtered = products.filter(p =>
+    String(p.name_en || "").toLowerCase().includes(query) ||
+    String(p.name_bn || "").toLowerCase().includes(query)
+  );
+
+  $("count").textContent = filtered.length + " products";
+
+  if (!filtered.length) {
+    $("productRows").innerHTML =
+      '<tr><td colspan="6" class="empty">No products found.</td></tr>';
+    return;
+  }
+
+  $("productRows").innerHTML = filtered.map(p => `
+    <tr>
+      <td>
+        <div class="product">
+          <img src="${escapeHTML(p.image_url || "")}"
+               onerror="this.style.display='none'"
+               alt="">
+          <div>
+            <strong>${escapeHTML(p.name_en)}</strong>
+            <small>${escapeHTML(p.name_bn || "")}</small>
+          </div>
+        </div>
+      </td>
+      <td>${escapeHTML(p.category_en || p.category_id || "—")}</td>
+      <td>${money(p.price)}</td>
+      <td>${Number(p.stock || 0)}</td>
+      <td><span class="status">Active</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn secondary" onclick="openEdit(${Number(p.id)})">Edit</button>
+          <button class="btn danger" onclick="deleteProduct(${Number(p.id)})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openEdit(id) {
+  const p = products.find(item => Number(item.id) === Number(id));
+  if (!p) return;
+
+  $("editId").value = p.id;
+  $("nameEn").value = p.name_en || "";
+  $("nameBn").value = p.name_bn || "";
+  $("categoryId").value = p.category_id || "";
+  $("price").value = p.price ?? "";
+  $("comparePrice").value = p.compare_price ?? "";
+  $("stock").value = p.stock ?? 0;
+  $("imageUrl").value = p.image_url || "";
+  $("descriptionEn").value = p.description_en || "";
+  $("descriptionBn").value = p.description_bn || "";
+
+  $("editMessage").style.display = "none";
+  $("editModal").classList.add("show");
+}
+
+function closeModal() {
+  $("editModal").classList.remove("show");
+}
+
+$("editForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const id = $("editId").value;
+  const button = $("saveButton");
+
+  const payload = {
+    nameEn: $("nameEn").value.trim(),
+    nameBn: $("nameBn").value.trim(),
+    categoryId: $("categoryId").value ? Number($("categoryId").value) : null,
+    price: Number($("price").value),
+    comparePrice: $("comparePrice").value === "" ? null : Number($("comparePrice").value),
+    stock: Number($("stock").value),
+    imageUrl: $("imageUrl").value.trim(),
+    descriptionEn: $("descriptionEn").value.trim(),
+    descriptionBn: $("descriptionBn").value.trim()
+  };
+
+  if (!payload.nameEn || payload.price < 0 || payload.stock < 0 ||
+      !Number.isInteger(payload.stock)) {
+    showMessage("Please check product name, price and stock.", "error", "editMessage");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    await api("/api/admin/products/" + id, {
+      method:"PATCH",
+      body:JSON.stringify(payload)
+    });
+
+    closeModal();
+    showMessage("Product updated successfully.", "success");
+    await loadProducts();
+
+  } catch (error) {
+    showMessage(error.message, "error", "editMessage");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Changes";
+  }
+});
+
+async function deleteProduct(id) {
+  const p = products.find(item => Number(item.id) === Number(id));
+  if (!p) return;
+
+  if (!confirm("Are you sure you want to hide this product from the store?")) {
+    return;
+  }
+
+  try {
+    await api("/api/admin/products/" + id, {
+      method:"DELETE"
+    });
+
+    showMessage("Product deleted successfully.", "success");
+    await loadProducts();
+
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+(async function init() {
+  const allowed = await checkAdmin();
+  if (allowed) await loadProducts();
+})();
+</script>
+
+</body>
+</html>
