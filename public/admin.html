@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOORAA | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#222;font-family:Arial,sans-serif}
+header{background:#fff;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:23px;font-weight:bold;letter-spacing:2px}
+.logo span{font-size:12px;color:#888;letter-spacing:1px}
+button{border:0;padding:11px 15px;border-radius:6px;background:#222;color:white;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.logout{background:#b42318}
+main{max-width:1150px;margin:25px auto;padding:0 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:25px;margin:8px 0}
+.muted{color:#777;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+.card,.panel{background:#fff;border:1px solid #eee;border-radius:10px;padding:19px}
+.card small{color:#777}
+.card strong{display:block;font-size:27px;margin-top:10px}
+.panel{margin-top:18px}
+.panel h2{font-size:19px;margin:0 0 16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+th{background:#fafafa}
+select{padding:9px;border:1px solid #ddd;border-radius:5px;background:white}
+.save{padding:9px 12px;margin-left:5px}
+.refresh{background:#555}
+.message{padding:12px;border-radius:6px;background:#fff4e5;color:#8a4b08;margin:15px 0;display:none}
+.loading{text-align:center;padding:35px;color:#777}
+.hidden{display:none!important}
+@media(max-width:600px){
+ header{padding:14px}
+ .logo{font-size:19px}
+ main{margin:17px auto}
+ .card{padding:15px}
+ .card strong{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NOORAA <span>ADMIN</span></div>
+  <button class="logout" id="logoutBtn">Logout</button>
+</header>
+
+<main>
+
+  <div id="loading" class="loading">Checking Admin Login...</div>
+
+  <div id="dashboard" class="hidden">
+
+    <div class="top">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Welcome, <b id="adminName">Admin</b></p>
+      </div>
+      <button class="refresh" id="refreshBtn">Refresh Data</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <section class="cards">
+      <div class="card">
+        <small>Total Orders</small>
+        <strong id="totalOrders">0</strong>
+      </div>
+
+      <div class="card">
+        <small>Total Products</small>
+        <strong id="totalProducts">0</strong>
+      </div>
+
+      <div class="card">
+        <small>Total Users</small>
+        <strong id="totalUsers">0</strong>
+      </div>
+
+      <div class="card">
+        <small>Total Revenue</small>
+        <strong id="totalRevenue">৳0</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Customer Orders</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Update Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="ordersBody">
+            <tr><td colspan="5">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="muted" style="text-align:center;margin:25px 0">
+      NOORAA Admin Panel
+    </p>
+
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const API_BASE = "";
+const token = localStorage.getItem("nooraa-token");
+
+const $ = id => document.getElementById(id);
+
+function money(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function showMessage(message) {
+  const box = $("message");
+  box.textContent = message;
+  box.style.display = "block";
+}
+
+function hideMessage() {
+  $("message").textContent = "";
+  $("message").style.display = "none";
+}
+
+async function api(path, options = {}) {
+  if (!token) {
+    throw new Error("Please login again.");
+  }
+
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
+}
+
+function logout() {
+  localStorage.removeItem("nooraa-token");
+  window.location.href = "/";
+}
+
+$("logoutBtn").onclick = logout;
+
+function getNumber(object, keys) {
+  for (const key of keys) {
+    if (object && object[key] !== undefined && object[key] !== null) {
+      return Number(object[key]) || 0;
+    }
+  }
+  return 0;
+}
+
+function getOrders(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data.orders)) return data.orders;
+  if (Array.isArray(data.results)) return data.results;
+  return [];
+}
+
+/* VERIFY ADMIN */
+async function checkAdmin() {
+  if (!token) {
+    window.location.replace("/");
+    return false;
+  }
+
+  try {
+    const data = await api("/api/me");
+    const user = data.user || data;
+
+    if (user.role !== "admin") {
+      alert("Admin access required.");
+      window.location.replace("/");
+      return false;
+    }
+
+    $("adminName").textContent =
+      user.name || user.email || "Admin";
+
+    return true;
+
+  } catch (error) {
+    localStorage.removeItem("nooraa-token");
+    alert("Login expired. Please login again.");
+    window.location.replace("/");
+    return false;
+  }
+}
+
+/* LOAD SUMMARY AND ORDERS */
+async function loadDashboard() {
+  hideMessage();
+
+  $("ordersBody").innerHTML =
+    '<tr><td colspan="5">Loading orders...</td></tr>';
+
+  try {
+    const [summaryData, ordersData] = await Promise.all([
+      api("/api/admin/summary"),
+      api("/api/admin/orders")
+    ]);
+
+    const summary = summaryData.summary || summaryData;
+
+    $("totalOrders").textContent = getNumber(summary, [
+      "totalOrders",
+      "total_orders",
+      "orders"
+    ]);
+
+    $("totalProducts").textContent = getNumber(summary, [
+      "totalProducts",
+      "total_products",
+      "products"
+    ]);
+
+    $("totalUsers").textContent = getNumber(summary, [
+      "totalUsers",
+      "total_users",
+      "users"
+    ]);
+
+    $("totalRevenue").textContent = money(getNumber(summary, [
+      "totalRevenue",
+      "total_revenue",
+      "revenue"
+    ]));
+
+    const orders = getOrders(ordersData);
+
+    if (!orders.length) {
+      $("ordersBody").innerHTML =
+        '<tr><td colspan="5">No orders found.</td></tr>';
+      return;
+    }
+
+    $("ordersBody").innerHTML = orders.map(order => {
+      const id = order.id ?? order.order_id ?? "";
+      const customer =
+        order.customer_name ||
+        order.customerName ||
+        order.name ||
+        order.email ||
+        "Customer";
+
+      const total =
+        order.total ??
+        order.total_amount ??
+        order.amount ??
+        0;
+
+      const status = String(order.status || "pending").toLowerCase();
+
+      const statuses = [
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled"
+      ];
+
+      const options = statuses.map(value => `
+        <option value="${value}" ${status === value ? "selected" : ""}>
+          ${value.charAt(0).toUpperCase() + value.slice(1)}
+        </option>
+      `).join("");
+
+      return `
+        <tr>
+          <td>${escapeHTML(id)}</td>
+          <td>${escapeHTML(customer)}</td>
+          <td>${money(total)}</td>
+          <td>${escapeHTML(status)}</td>
+          <td>
+            <select id="status-${escapeHTML(id)}">
+              ${options}
+            </select>
+            <button class="save" data-update="${escapeHTML(id)}">
+              Save
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-update]").forEach(button => {
+      button.onclick = () => updateOrder(button.dataset.update, button);
+    });
+
+  } catch (error) {
+    showMessage(error.message);
+
+    $("ordersBody").innerHTML =
+      '<tr><td colspan="5">Could not load orders.</td></tr>';
+  }
+}
+
+/* UPDATE ORDER STATUS */
+async function updateOrder(id, button) {
+  const select = $("status-" + id);
+
+  if (!select) return;
+
+  const newStatus = select.value;
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    await api(
+      "/api/admin/orders/" + encodeURIComponent(id),
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: newStatus
+        })
+      }
+    );
+
+    alert("Order status updated successfully.");
+    await loadDashboard();
+
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+    button.textContent = "Save";
+  }
+}
+
+$("refreshBtn").onclick = loadDashboard;
+
+/* START ADMIN DASHBOARD */
+(async function start() {
+  const allowed = await checkAdmin();
+
+  if (!allowed) return;
+
+  $("loading").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  await loadDashboard();
+})();
+</script>
+
+</body>
+</html>
