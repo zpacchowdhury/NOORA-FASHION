@@ -675,9 +675,109 @@ if ($("profileForm")) {
   };
 }
 
-/* MY ORDERS */
+
+/* MY ORDERS WITH TRACKING TIMELINE */
 
 async function loadMyOrders() {
+  if (!$("myOrdersList")) return;
+
+  $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
+
+  try {
+    const data = await api("/api/my-orders");
+    const orders = unwrap(data, "orders");
+
+    if (!orders.length) {
+      $("myOrdersList").innerHTML =
+        "<p>You have not placed any orders yet.</p>";
+      return;
+    }
+
+    const steps = [
+      { key: "pending", label: "Order Placed" },
+      { key: "confirmed", label: "Confirmed" },
+      { key: "shipped", label: "Shipped" },
+      { key: "delivered", label: "Delivered" }
+    ];
+
+    const statusRank = {
+      pending: 0,
+      confirmed: 1,
+      shipped: 2,
+      delivered: 3
+    };
+
+    $("myOrdersList").innerHTML = orders.map(order => {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const status = String(order.status || "pending").toLowerCase();
+      const cancelled = status === "cancelled";
+      const currentRank = statusRank[status] ?? 0;
+
+      const tracking = cancelled
+        ? `<div class="tracking-cancelled">
+             ✕ Order Cancelled
+           </div>`
+        : `
+          <div class="order-tracking">
+            <div class="tracking-line">
+              <div class="tracking-progress"
+                   style="width:${(currentRank / 3) * 100}%"></div>
+            </div>
+
+            <div class="tracking-steps">
+              ${steps.map((step, index) => `
+                <div class="tracking-step
+                  ${index <= currentRank ? "completed" : ""}">
+                  <span class="tracking-dot">
+                    ${index <= currentRank ? "✓" : index + 1}
+                  </span>
+                  <small>${step.label}</small>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+      return `
+        <article class="dashboard-order">
+          <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
+
+          <p>
+            Status:
+            <b class="${cancelled ? "status-cancelled" : ""}">
+              ${escapeHTML(status.toUpperCase())}
+            </b>
+          </p>
+
+          ${tracking}
+
+          <p>Date: ${escapeHTML(order.created_at || "")}</p>
+
+          <div class="order-products">
+            ${items.map(item => `
+              <p>
+                ${escapeHTML(item.product_name || item.name || "Product")}
+                × ${Number(item.quantity || 1)}
+                — ${money(item.unit_price || item.price)}
+              </p>
+            `).join("") || "<p>Order item details unavailable.</p>"}
+          </div>
+
+          <p><b>Total: ${money(order.total)}</b></p>
+
+          ${order.address
+            ? `<p>Address: ${escapeHTML(order.address)}</p>`
+            : ""}
+        </article>
+      `;
+    }).join("");
+
+  } catch (error) {
+    $("myOrdersList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+{
   if (!$("myOrdersList")) return;
 
   $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
