@@ -1281,3 +1281,26 @@ footer .brand {
   }
 }
 
+
+.cancel-order-btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 11px 20px;
+  background: #fff;
+  color: #c62828;
+  border: 1px solid #c62828;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-order-btn:hover {
+  background: #c62828;
+  color: #fff;
+}
+
+.cancel-order-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
