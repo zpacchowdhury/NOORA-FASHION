@@ -1,3 +1,58 @@
+
+/* =================================
+   NOORAA UNIVERSAL POPUP SYSTEM
+================================= */
+
+function showNooraaPopup({
+  title = "NOORAA",
+  message = "",
+  icon = "✦",
+  buttons = []
+} = {}) {
+  const popup = document.getElementById("nooraaPopup");
+  if (!popup) return;
+
+  document.getElementById("nooraaPopupTitle").textContent = title;
+  document.getElementById("nooraaPopupIcon").textContent = icon;
+
+  document.getElementById("nooraaPopupContent").textContent = message;
+
+  const actions = document.getElementById("nooraaPopupActions");
+  actions.innerHTML = "";
+
+  buttons.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.text;
+    button.className = "primary-btn";
+
+    button.addEventListener("click", () => {
+      if (typeof item.onClick === "function") item.onClick();
+    });
+
+    actions.appendChild(button);
+  });
+
+  popup.classList.add("show");
+  popup.setAttribute("aria-hidden", "false");
+}
+
+function closeNooraaPopup() {
+  const popup = document.getElementById("nooraaPopup");
+  if (!popup) return;
+
+  popup.classList.remove("show");
+  popup.setAttribute("aria-hidden", "true");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const closeButton = document.getElementById("nooraaPopupClose");
+
+  if (closeButton) {
+    closeButton.addEventListener("click", closeNooraaPopup);
+  }
+});
+
 const API_BASE = "";
 
 let products = [];
