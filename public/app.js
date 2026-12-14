@@ -1117,57 +1117,6 @@ function showOrderSuccess(orderCode, total) {
   });
 }
 
-  document.getElementById("nooraaOrderSuccess")?.remove();
-
-  const overlay = document.createElement("div");
-  overlay.id = "nooraaOrderSuccess";
-  overlay.className = "nooraa-success-overlay";
-
-  overlay.innerHTML = `
-    <div class="nooraa-success-card">
-
-      <div class="nooraa-success-icon">✓</div>
-
-      <h2>Order Confirmed</h2>
-
-      <p>
-        Thank you for shopping with NOORAA.
-        Your order has been placed successfully.
-      </p>
-
-      <div class="nooraa-success-order">
-
-        <div class="nooraa-success-row">
-          <span>Order ID</span>
-          <strong>${escapeHTML(orderCode)}</strong>
-        </div>
-
-        <div class="nooraa-success-row nooraa-success-total">
-          <span>Total Amount</span>
-          <strong>${money(total)}</strong>
-        </div>
-
-      </div>
-
-      <button type="button" class="nooraa-success-button">
-        CONTINUE SHOPPING
-      </button>
-
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  overlay.querySelector("button").onclick = () => {
-    overlay.classList.remove("open");
-
-    setTimeout(() => overlay.remove(), 250);
-  };
-
-  requestAnimationFrame(() => {
-    overlay.classList.add("open");
-  });
-}
 /* =====================================================
    TOAST
 ===================================================== */
@@ -2886,7 +2835,6 @@ async function toggleWishlist(id) {
   }
 }
 
-}
 
 /* =====================================================
    DASHBOARD WISHLIST
