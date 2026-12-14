@@ -2022,15 +2022,12 @@ if ($("profileForm")) {
 
 async function loadMyOrders() {
   console.log("NOORAA LOAD MY ORDERS CALLED");
-alert("MY ORDERS FUNCTION STARTED");
   const box = $("ordersList");
-alert("ORDERS BOX: " + (box ? "FOUND" : "NOT FOUND"));
   if (!box) return;
 
   box.innerHTML = `
-  <div class="loading">NOORAA TEST 12345</div>
+  <div class="loading">Loading your orders...</div>
 `;
-alert("TEST HTML UPDATED");
   try {
     const data = await Promise.race([
       api("/api/my-orders"),
@@ -2038,7 +2035,7 @@ alert("TEST HTML UPDATED");
       new Promise((_, reject) => {
         setTimeout(() => {
           reject(
-            new Error("Request timed out after 15 seconds. Please check your connection or API.")
+            new Error("Request timed out after 10 seconds. Please check your connection or API.")
           );
         }, 15000);
       })
