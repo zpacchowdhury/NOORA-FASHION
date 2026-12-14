@@ -12,6 +12,8 @@ let dashboardTab = "profile";
 let wishlistIds = new Set();
 let galleryIndexes = new Map();
 
+/* BASIC HELPER */
+
 const $ = id => document.getElementById(id);
 
 const money = n =>
@@ -22,7 +24,463 @@ const money = n =>
 const imgFallback =
   "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700";
 
-/* TOAST */
+/* =====================================================
+   PRODUCT GALLERY: FULLSCREEN ZOOM + SWIPE + ANIMATION
+===================================================== */
+
+/* GALLERY CSS */
+
+(function addGalleryStyles() {
+  if ($("nooraa-gallery-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "nooraa-gallery-style";
+
+  style.textContent = `
+    .product-image [data-gallery-image] {
+      cursor: zoom-in;
+      transition: opacity .22s ease, transform .28s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .product-image [data-gallery-image].gallery-changing {
+      opacity: .25;
+      transform: scale(.975);
+    }
+
+    .nooraa-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(12, 11, 10, .96);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+      touch-action: pan-y;
+    }
+
+    .nooraa-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nooraa-lightbox-content {
+      position: relative;
+      width: 100%;
+      max-width: 950px;
+      height: 100%;
+      max-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nooraa-lightbox-image {
+      display: block;
+      max-width: 100%;
+      max-height: 85vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 5px;
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: nooraaZoomIn .28s ease;
+    }
+
+    @keyframes nooraaZoomIn {
+      from {
+        opacity: 0;
+        transform: scale(.94);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .nooraa-lightbox-close,
+    .nooraa-lightbox-prev,
+    .nooraa-lightbox-next {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 50%;
+      background: rgba(255,255,255,.13);
+      color: #fff;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nooraa-lightbox-close:hover,
+    .nooraa-lightbox-prev:hover,
+    .nooraa-lightbox-next:hover {
+      background: rgba(255,255,255,.3);
+      transform: scale(1.08);
+    }
+
+    .nooraa-lightbox-close {
+      top: 12px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 29px;
+      line-height: 1;
+    }
+
+    .nooraa-lightbox-prev,
+    .nooraa-lightbox-next {
+      top: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 30px;
+      transform: translateY(-50%);
+    }
+
+    .nooraa-lightbox-prev {
+      left: 10px;
+    }
+
+    .nooraa-lightbox-next {
+      right: 10px;
+    }
+
+    .nooraa-lightbox-prev:hover,
+    .nooraa-lightbox-next:hover {
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .nooraa-lightbox-count {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: rgba(0,0,0,.55);
+      color: white;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 600px) {
+      .nooraa-lightbox {
+        padding: 10px;
+      }
+
+      .nooraa-lightbox-content {
+        max-height: 92vh;
+      }
+
+      .nooraa-lightbox-image {
+        max-height: 78vh;
+        max-width: 94vw;
+      }
+
+      .nooraa-lightbox-prev,
+      .nooraa-lightbox-next {
+        width: 39px;
+        height: 39px;
+        font-size: 25px;
+        background: rgba(0,0,0,.35);
+      }
+
+      .nooraa-lightbox-prev {
+        left: 3px;
+      }
+
+      .nooraa-lightbox-next {
+        right: 3px;
+      }
+
+      .nooraa-lightbox-close {
+        top: 5px;
+        right: 5px;
+        width: 40px;
+        height: 40px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+/* CREATE LIGHTBOX HTML */
+
+(function createGalleryLightbox() {
+  if ($("nooraaLightbox")) return;
+
+  const lightbox = document.createElement("div");
+
+  lightbox.id = "nooraaLightbox";
+  lightbox.className = "nooraa-lightbox";
+  lightbox.setAttribute("role", "dialog");
+  lightbox.setAttribute("aria-modal", "true");
+  lightbox.setAttribute("aria-label", "Product image viewer");
+
+  lightbox.innerHTML = `
+    <div class="nooraa-lightbox-content">
+
+      <button
+        type="button"
+        class="nooraa-lightbox-close"
+        data-lightbox-close
+        aria-label="Close image viewer"
+      >×</button>
+
+      <button
+        type="button"
+        class="nooraa-lightbox-prev"
+        data-lightbox-prev
+        aria-label="Previous image"
+      >‹</button>
+
+      <img
+        id="nooraaLightboxImage"
+        class="nooraa-lightbox-image"
+        src=""
+        alt="Product image"
+      >
+
+      <button
+        type="button"
+        class="nooraa-lightbox-next"
+        data-lightbox-next
+        aria-label="Next image"
+      >›</button>
+
+      <div
+        id="nooraaLightboxCount"
+        class="nooraa-lightbox-count"
+      >1 / 1</div>
+
+    </div>
+  `;
+
+  document.body.appendChild(lightbox);
+})();
+
+/* LIGHTBOX STATE */
+
+let lightboxProductId = null;
+let lightboxIndex = 0;
+let lightboxTouchStartX = 0;
+let lightboxTouchStartY = 0;
+
+/* SHOW LIGHTBOX IMAGE */
+
+function showLightboxImage() {
+  const product = products.find(
+    item => Number(item.id) === Number(lightboxProductId)
+  );
+
+  if (!product) return;
+
+  const images = getProductImages(product);
+
+  if (!images.length) return;
+
+  lightboxIndex =
+    (lightboxIndex + images.length) % images.length;
+
+  const image = $("nooraaLightboxImage");
+  const count = $("nooraaLightboxCount");
+
+  if (image) {
+    image.style.animation = "none";
+    image.src = images[lightboxIndex];
+
+    image.alt =
+      product.name_en ||
+      product.name_bn ||
+      "Product image";
+
+    image.onload = () => {
+      image.style.animation = "";
+    };
+
+    image.onerror = () => {
+      image.src = imgFallback;
+    };
+  }
+
+  if (count) {
+    count.textContent =
+      (lightboxIndex + 1) + " / " + images.length;
+  }
+
+  const prev = document.querySelector("[data-lightbox-prev]");
+  const next = document.querySelector("[data-lightbox-next]");
+
+  if (prev) prev.style.display = images.length > 1 ? "flex" : "none";
+  if (next) next.style.display = images.length > 1 ? "flex" : "none";
+}
+
+/* OPEN LIGHTBOX */
+
+function openProductLightbox(productId) {
+  const product = products.find(
+    item => Number(item.id) === Number(productId)
+  );
+
+  if (!product) return;
+
+  lightboxProductId = Number(productId);
+  lightboxIndex = galleryIndexes.get(lightboxProductId) || 0;
+
+  showLightboxImage();
+
+  $("nooraaLightbox")?.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+/* CLOSE LIGHTBOX */
+
+function closeProductLightbox() {
+  $("nooraaLightbox")?.classList.remove("open");
+  document.body.style.overflow = "";
+
+  lightboxProductId = null;
+}
+
+/* CHANGE LIGHTBOX IMAGE */
+
+function moveLightboxImage(direction) {
+  if (lightboxProductId === null) return;
+
+  const product = products.find(
+    item => Number(item.id) === Number(lightboxProductId)
+  );
+
+  if (!product) return;
+
+  const images = getProductImages(product);
+
+  if (images.length <= 1) return;
+
+  lightboxIndex =
+    (lightboxIndex + direction + images.length) % images.length;
+
+  galleryIndexes.set(lightboxProductId, lightboxIndex);
+
+  showLightboxImage();
+
+  /* Also update the homepage gallery */
+
+  const mainImage = document.querySelector(
+    `[data-gallery-image="${lightboxProductId}"]`
+  );
+
+  if (mainImage) {
+    mainImage.src = images[lightboxIndex];
+  }
+
+  document.querySelectorAll(
+    `[data-gallery-thumb="${lightboxProductId}"]`
+  ).forEach(button => {
+    const active =
+      Number(button.dataset.imageIndex) === lightboxIndex;
+
+    button.style.borderColor = active ? "#b99a62" : "#ddd";
+  });
+}
+
+/* LIGHTBOX BUTTON EVENTS */
+
+(function setupLightboxEvents() {
+  const lightbox = $("nooraaLightbox");
+
+  if (!lightbox) return;
+
+  lightbox.addEventListener("click", event => {
+    if (
+      event.target === lightbox ||
+      event.target.closest("[data-lightbox-close]")
+    ) {
+      closeProductLightbox();
+      return;
+    }
+
+    if (event.target.closest("[data-lightbox-prev]")) {
+      moveLightboxImage(-1);
+      return;
+    }
+
+    if (event.target.closest("[data-lightbox-next]")) {
+      moveLightboxImage(1);
+    }
+  });
+
+  /* MOBILE SWIPE */
+
+  lightbox.addEventListener("touchstart", event => {
+    if (!lightbox.classList.contains("open")) return;
+
+    const touch = event.touches[0];
+
+    lightboxTouchStartX = touch.clientX;
+    lightboxTouchStartY = touch.clientY;
+
+  }, { passive: true });
+
+  lightbox.addEventListener("touchend", event => {
+    if (!lightbox.classList.contains("open")) return;
+
+    const touch = event.changedTouches[0];
+
+    const differenceX =
+      touch.clientX - lightboxTouchStartX;
+
+    const differenceY =
+      touch.clientY - lightboxTouchStartY;
+
+    /* Only horizontal swipe */
+
+    if (
+      Math.abs(differenceX) > 50 &&
+      Math.abs(differenceX) > Math.abs(differenceY) * 1.2
+    ) {
+      if (differenceX < 0) {
+        moveLightboxImage(1);
+      } else {
+        moveLightboxImage(-1);
+      }
+    }
+
+  }, { passive: true });
+})();
+
+/* KEYBOARD CONTROLS */
+
+document.addEventListener("keydown", event => {
+  const lightbox = $("nooraaLightbox");
+
+  if (!lightbox?.classList.contains("open")) return;
+
+  if (event.key === "Escape") {
+    closeProductLightbox();
+  }
+
+  if (event.key === "ArrowRight") {
+    moveLightboxImage(1);
+  }
+
+  if (event.key === "ArrowLeft") {
+    moveLightboxImage(-1);
+  }
+});
+
+/* =====================================================
+   TOAST
+===================================================== */
 
 function toast(message) {
   const el = $("toast");
@@ -34,7 +492,9 @@ function toast(message) {
   setTimeout(() => el.classList.remove("show"), 2400);
 }
 
-/* API */
+/* =====================================================
+   API
+===================================================== */
 
 async function api(path, opts = {}) {
   const headers = {
@@ -77,7 +537,9 @@ function unwrap(data, key) {
   return [];
 }
 
-/* HELPERS */
+/* =====================================================
+   HELPERS
+===================================================== */
 
 function saveCart() {
   localStorage.setItem("nooraa-cart", JSON.stringify(cart));
@@ -112,7 +574,9 @@ function updateAccountButton() {
     : (lang === "bn" ? "লগইন" : "Login");
 }
 
-/* PRODUCT GALLERY IMAGES */
+/* =====================================================
+   PRODUCT GALLERY IMAGES
+===================================================== */
 
 function getProductImages(product) {
   let images = [];
@@ -142,7 +606,9 @@ function getProductImages(product) {
   return images.length ? images : [imgFallback];
 }
 
-/* LOAD PRODUCTS AND CATEGORIES */
+/* =====================================================
+   LOAD PRODUCTS AND CATEGORIES
+===================================================== */
 
 async function load() {
   try {
@@ -168,7 +634,9 @@ async function load() {
   }
 }
 
-/* CATEGORIES */
+/* =====================================================
+   CATEGORIES
+===================================================== */
 
 function renderCategories() {
   if (!$("categoryList")) return;
@@ -200,7 +668,9 @@ function renderCategories() {
   });
 }
 
-/* PRODUCT DISPLAY + GALLERY + WISHLIST */
+/* =====================================================
+   PRODUCT DISPLAY + GALLERY + WISHLIST
+===================================================== */
 
 function renderProducts(list = products) {
   if (!$("productGrid")) return;
@@ -236,6 +706,7 @@ function renderProducts(list = products) {
 
           <img
             data-gallery-image="${id}"
+            data-gallery-zoom="${id}"
             src="${escapeHTML(images[index])}"
             alt="${escapeHTML(product.name_en || "Product")}"
             loading="lazy"
@@ -321,7 +792,7 @@ function renderProducts(list = products) {
     };
   });
 
-  /* GALLERY IMAGE CHANGE */
+  /* CHANGE GALLERY IMAGE */
 
   function changeGalleryImage(id, nextIndex) {
     const product = products.find(item => Number(item.id) === id);
@@ -339,7 +810,20 @@ function renderProducts(list = products) {
     );
 
     if (mainImage) {
-      mainImage.src = images[index];
+      mainImage.classList.add("gallery-changing");
+
+      setTimeout(() => {
+        mainImage.src = images[index];
+
+        mainImage.onload = () => {
+          mainImage.classList.remove("gallery-changing");
+        };
+
+        mainImage.onerror = () => {
+          mainImage.src = imgFallback;
+          mainImage.classList.remove("gallery-changing");
+        };
+      }, 110);
     }
 
     document.querySelectorAll(`[data-gallery-thumb="${id}"]`)
@@ -349,6 +833,8 @@ function renderProducts(list = products) {
       });
   }
 
+  /* PREVIOUS IMAGE */
+
   document.querySelectorAll("[data-gallery-prev]").forEach(button => {
     button.onclick = () => {
       const id = Number(button.dataset.galleryPrev);
@@ -356,12 +842,16 @@ function renderProducts(list = products) {
     };
   });
 
+  /* NEXT IMAGE */
+
   document.querySelectorAll("[data-gallery-next]").forEach(button => {
     button.onclick = () => {
       const id = Number(button.dataset.galleryNext);
       changeGalleryImage(id, (galleryIndexes.get(id) || 0) + 1);
     };
   });
+
+  /* THUMBNAIL CLICK */
 
   document.querySelectorAll("[data-gallery-thumb]").forEach(button => {
     button.onclick = () => {
@@ -371,9 +861,19 @@ function renderProducts(list = products) {
       );
     };
   });
+
+  /* MAIN IMAGE CLICK = FULLSCREEN ZOOM */
+
+  document.querySelectorAll("[data-gallery-zoom]").forEach(image => {
+    image.onclick = () => {
+      openProductLightbox(Number(image.dataset.galleryZoom));
+    };
+  });
 }
 
-/* ADD TO CART */
+/* =====================================================
+   ADD TO CART
+===================================================== */
 
 function addCart(id) {
   const product = products.find(item => Number(item.id) === id);
@@ -398,7 +898,9 @@ function addCart(id) {
   toast("Added to your bag");
 }
 
-/* SHOPPING CART */
+/* =====================================================
+   SHOPPING CART
+===================================================== */
 
 function renderCart() {
   if (!$("cartItems")) return;
@@ -449,7 +951,9 @@ function renderCart() {
   });
 }
 
-/* MODALS */
+/* =====================================================
+   MODALS
+===================================================== */
 
 function openModal(id) {
   $(id)?.classList.add("open");
@@ -459,7 +963,9 @@ function closeModal(id) {
   $(id)?.classList.remove("open");
 }
 
-/* LOGIN / REGISTER */
+/* =====================================================
+   LOGIN / REGISTER
+===================================================== */
 
 function setAuth(mode) {
   authMode = mode;
@@ -559,7 +1065,9 @@ if ($("authForm")) {
   };
 }
 
-/* CART DRAWER */
+/* =====================================================
+   CART DRAWER
+===================================================== */
 
 if ($("cartBtn")) {
   $("cartBtn").onclick = () => {
@@ -572,7 +1080,9 @@ document.querySelectorAll("[data-close]").forEach(button => {
   button.onclick = () => closeModal(button.dataset.close);
 });
 
-/* CHECKOUT */
+/* =====================================================
+   CHECKOUT
+===================================================== */
 
 if ($("checkoutBtn")) {
   $("checkoutBtn").onclick = async () => {
@@ -604,7 +1114,9 @@ if ($("checkoutBtn")) {
   };
 }
 
-/* PLACE ORDER */
+/* =====================================================
+   PLACE ORDER
+===================================================== */
 
 if ($("checkoutForm")) {
   $("checkoutForm").onsubmit = async event => {
@@ -649,7 +1161,9 @@ if ($("checkoutForm")) {
   };
 }
 
-/* SEARCH */
+/* =====================================================
+   SEARCH
+===================================================== */
 
 if ($("searchInput")) {
   $("searchInput").oninput = () => {
@@ -663,13 +1177,17 @@ if ($("searchInput")) {
   };
 }
 
-/* SORT */
+/* =====================================================
+   SORT
+===================================================== */
 
 if ($("sortSelect")) {
   $("sortSelect").onchange = () => renderProducts();
 }
 
-/* LANGUAGE */
+/* =====================================================
+   LANGUAGE
+===================================================== */
 
 if ($("langBtn")) {
   $("langBtn").onclick = () => {
@@ -688,7 +1206,9 @@ if ($("langBtn")) {
   };
 }
 
-/* CUSTOMER DASHBOARD */
+/* =====================================================
+   CUSTOMER DASHBOARD
+===================================================== */
 
 function showDashboardTab(tab) {
   dashboardTab = tab;
@@ -752,7 +1272,9 @@ document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
   button.onclick = () => showDashboardTab(button.dataset.dashboardTab);
 });
 
-/* PROFILE */
+/* =====================================================
+   PROFILE
+===================================================== */
 
 async function loadProfile() {
   try {
@@ -819,7 +1341,9 @@ if ($("profileForm")) {
   };
 }
 
-/* MY ORDERS WITH TRACKING + CUSTOMER CANCELLATION */
+/* =====================================================
+   MY ORDERS WITH TRACKING + CUSTOMER CANCELLATION
+===================================================== */
 
 async function loadMyOrders() {
   if (!$("myOrdersList")) return;
@@ -969,7 +1493,9 @@ async function loadMyOrders() {
   }
 }
 
-/* SAVED ADDRESSES */
+/* =====================================================
+   SAVED ADDRESSES
+===================================================== */
 
 function resetAddressForm() {
   $("addressForm")?.reset();
@@ -1109,7 +1635,9 @@ if ($("addressCancel")) {
   $("addressCancel").onclick = resetAddressForm;
 }
 
-/* WISHLIST - LOAD SAVED IDS */
+/* =====================================================
+   WISHLIST - LOAD SAVED IDS
+===================================================== */
 
 async function loadWishlistIds() {
   if (!token) {
@@ -1141,7 +1669,9 @@ async function loadWishlistIds() {
   }
 }
 
-/* WISHLIST - HOMEPAGE ADD / REMOVE */
+/* =====================================================
+   WISHLIST - HOMEPAGE ADD / REMOVE
+===================================================== */
 
 async function toggleWishlist(id) {
   if (!token) {
@@ -1189,7 +1719,9 @@ async function toggleWishlist(id) {
   }
 }
 
-/* DASHBOARD WISHLIST */
+/* =====================================================
+   DASHBOARD WISHLIST
+===================================================== */
 
 async function loadWishlist() {
   if (!$("myWishlistList")) return;
@@ -1285,7 +1817,9 @@ async function loadWishlist() {
   }
 }
 
-/* CHANGE PASSWORD */
+/* =====================================================
+   CHANGE PASSWORD
+===================================================== */
 
 if ($("passwordForm")) {
   $("passwordForm").onsubmit = async event => {
@@ -1329,7 +1863,9 @@ if ($("passwordForm")) {
   };
 }
 
-/* LOGOUT */
+/* =====================================================
+   LOGOUT
+===================================================== */
 
 if ($("dashboardLogout")) {
   $("dashboardLogout").onclick = () => {
@@ -1350,7 +1886,9 @@ if ($("dashboardLogout")) {
   };
 }
 
-/* RESTORE LOGIN SESSION */
+/* =====================================================
+   RESTORE LOGIN SESSION
+===================================================== */
 
 async function restoreSession() {
   if (!token) {
@@ -1384,7 +1922,9 @@ async function restoreSession() {
   }
 }
 
-/* START WEBSITE */
+/* =====================================================
+   START WEBSITE
+===================================================== */
 
 saveCart();
 renderCart();
