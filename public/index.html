@@ -1,4 +1,4 @@
-Writing
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -257,7 +257,7 @@ Writing
       <button type="button" data-dashboard-tab="security">Security</button>
     </div>
 
-    <!-- LOGOUT: ALWAYS VISIBLE IN DASHBOARD -->
+    <!-- LOGOUT -->
 
     <div class="dashboard-logout">
       <button type="button" id="dashboardLogout" class="switch-btn">
@@ -299,7 +299,9 @@ Writing
         View your order history, purchased products and delivery status.
       </p>
 
-      <div id="myOrdersList">
+      <!-- IMPORTANT: ID MUST MATCH app.js -->
+
+      <div id="ordersList">
         <p class="loading">Loading your orders...</p>
       </div>
 
