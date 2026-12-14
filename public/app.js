@@ -1,3 +1,4 @@
+alert("NOORAA APP JS LOADED");
 const API_BASE = "";
 
 let products = [];
