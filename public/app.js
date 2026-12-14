@@ -2022,6 +2022,8 @@ if ($("profileForm")) {
 ========================= */
 
 async function loadMyOrders() {
+  console.log("NOORAA LOAD MY ORDERS CALLED");
+alert("MY ORDERS FUNCTION STARTED");
   const box = $("ordersList");
 
   if (!box) return;
