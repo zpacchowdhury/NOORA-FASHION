@@ -2021,8 +2021,6 @@ if ($("profileForm")) {
 ========================= */
 
 async function loadMyOrders() {
-
-async function loadMyOrders() {
   const box = $("ordersList");
 
   if (!box) return;
@@ -2338,9 +2336,10 @@ function showOrderDetails(order) {
           {
             method: "POST",
             body: JSON.stringify({
-              reason,
-              other_reason: reason === "Other" ? other : ""
-            })
+  reason,
+  other_reason: reason === "Other" ? other : "",
+  otherReason: reason === "Other" ? other : ""
+})
           }
         );
 
