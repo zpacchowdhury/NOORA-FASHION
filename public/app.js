@@ -2026,8 +2026,8 @@ async function loadMyOrders() {
   if (!box) return;
 
   box.innerHTML = `
-    <div class="loading">Loading orders...</div>
-  `;
+  <div class="loading">NOORAA TEST 12345</div>
+`;
 
   try {
     const data = await Promise.race([
