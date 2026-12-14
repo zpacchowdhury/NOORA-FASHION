@@ -52,7 +52,7 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{background:#fff;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
+.modal-box{background:#fff;width:100%;max-width:750px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .modal-head h2{margin:0 0 18px}
 .close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px}
@@ -61,8 +61,9 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .detail small{display:block;color:#999;margin-bottom:6px}
 .detail strong{font-size:14px}
 .full{grid-column:1/-1}
-.items-table{min-width:0}
-.items-table th,.items-table td{padding:10px 6px}
+.items-table{min-width:620px}
+.items-table th,.items-table td{padding:10px 7px}
+.option-tag{display:inline-block;background:#f5f0e4;color:#806b49;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:bold;white-space:nowrap}
 .modal-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .mobile-nav{display:none}
 @media(max-width:760px){
@@ -83,6 +84,7 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
  .mobile-nav span{display:block;font-size:18px;margin-bottom:3px}
  .detail-grid{grid-template-columns:1fr}
  .full{grid-column:auto}
+ .modal-box{padding:16px}
 }
 </style>
 </head>
@@ -170,7 +172,6 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   <a href="admin-customers.html"><span>♙</span>Customers</a>
 </nav>
 
-<!-- ORDER DETAILS MODAL -->
 <div class="modal" id="detailsModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -348,14 +349,23 @@ function viewOrder(id) {
   const payment = o.payment_method || o.paymentMethod || "—";
   const date = o.created_at ? new Date(o.created_at).toLocaleString() : "—";
 
-  const itemRows = items.length ? items.map(item => `
-    <tr>
-      <td>${escapeHTML(item.product_name || item.name || "Product")}</td>
-      <td>${Number(item.quantity || 0)}</td>
-      <td>${money(item.unit_price || item.price)}</td>
-      <td>${money(Number(item.quantity || 0) * Number(item.unit_price || item.price || 0))}</td>
-    </tr>
-  `).join("") : '<tr><td colspan="4">No item details available.</td></tr>';
+  const itemRows = items.length ? items.map(item => {
+    const size = item.selected_size || item.selectedSize || item.size || "";
+    const color = item.selected_color || item.selectedColor || item.color || "";
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(item.product_name || item.name || "Product")}</strong>
+        </td>
+        <td>${size ? `<span class="option-tag">${escapeHTML(size)}</span>` : "—"}</td>
+        <td>${color ? `<span class="option-tag">${escapeHTML(color)}</span>` : "—"}</td>
+        <td>${Number(item.quantity || 0)}</td>
+        <td>${money(item.unit_price || item.price)}</td>
+        <td>${money(Number(item.quantity || 0) * Number(item.unit_price || item.price || 0))}</td>
+      </tr>
+    `;
+  }).join("") : '<tr><td colspan="6">No item details available.</td></tr>';
 
   $("detailsContent").innerHTML = `
     <div class="detail-grid">
@@ -371,7 +381,16 @@ function viewOrder(id) {
     <h3 style="margin:23px 0 10px">Ordered Products</h3>
     <div class="table-wrap">
       <table class="items-table">
-        <thead><tr><th>PRODUCT</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead>
+        <thead>
+          <tr>
+            <th>PRODUCT</th>
+            <th>SIZE</th>
+            <th>COLOR</th>
+            <th>QTY</th>
+            <th>PRICE</th>
+            <th>TOTAL</th>
+          </tr>
+        </thead>
         <tbody>${itemRows}</tbody>
       </table>
     </div>
