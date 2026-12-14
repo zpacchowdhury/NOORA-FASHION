@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 let products = [];
@@ -12,7 +11,16 @@ let dashboardTab = "profile";
 let wishlistIds = new Set();
 let galleryIndexes = new Map();
 
-/* BASIC HELPER */
+/* PRODUCT DETAIL STATE */
+let detailProductId = null;
+let detailImageIndex = 0;
+let detailQuantity = 1;
+let detailSelectedSize = "";
+let detailSelectedColor = "";
+let detailTouchStartX = 0;
+let detailTouchStartY = 0;
+
+/* BASIC HELPERS */
 
 const $ = id => document.getElementById(id);
 
@@ -24,11 +32,25 @@ const money = n =>
 const imgFallback =
   "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700";
 
+function t(en, bn) {
+  return lang === "bn" ? (bn || en || "") : (en || bn || "");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
 /* =====================================================
-   PRODUCT GALLERY: FULLSCREEN ZOOM + SWIPE + ANIMATION
+   PRODUCT GALLERY + PRODUCT DETAILS PANEL
 ===================================================== */
 
-/* GALLERY CSS */
+/* GALLERY AND DETAIL PANEL CSS */
 
 (function addGalleryStyles() {
   if ($("nooraa-gallery-style")) return;
@@ -55,12 +77,13 @@ const imgFallback =
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(12, 11, 10, .96);
+      padding: 18px;
+      background: rgba(12, 11, 10, .82);
       opacity: 0;
       visibility: hidden;
       transition: opacity .25s ease, visibility .25s ease;
-      touch-action: pan-y;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .nooraa-lightbox.open {
@@ -68,144 +91,282 @@ const imgFallback =
       visibility: visible;
     }
 
-    .nooraa-lightbox-content {
+    .nooraa-detail-panel {
       position: relative;
       width: 100%;
-      max-width: 950px;
-      height: 100%;
-      max-height: 90vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      max-width: 1050px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      color: #25231f;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      box-shadow: 0 20px 70px rgba(0,0,0,.3);
+      animation: nooraaPanelIn .25s ease;
     }
 
-    .nooraa-lightbox-image {
-      display: block;
-      max-width: 100%;
-      max-height: 85vh;
-      width: auto;
-      height: auto;
+    @keyframes nooraaPanelIn {
+      from { opacity: 0; transform: translateY(15px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nooraa-detail-gallery {
+      position: relative;
+      padding: 22px;
+      background: #f7f5f0;
+      min-width: 0;
+    }
+
+    .nooraa-detail-main-image {
+      width: 100%;
+      height: 490px;
       object-fit: contain;
-      border-radius: 5px;
+      display: block;
       user-select: none;
       -webkit-user-drag: none;
-      animation: nooraaZoomIn .28s ease;
+      border-radius: 7px;
+      transition: opacity .2s ease, transform .2s ease;
+      touch-action: pan-y;
     }
 
-    @keyframes nooraaZoomIn {
-      from {
-        opacity: 0;
-        transform: scale(.94);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .nooraa-lightbox-close,
-    .nooraa-lightbox-prev,
-    .nooraa-lightbox-next {
-      position: absolute;
-      z-index: 2;
+    .nooraa-detail-thumbnails {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255,255,255,.35);
-      border-radius: 50%;
-      background: rgba(255,255,255,.13);
-      color: #fff;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 13px 2px 5px;
+    }
+
+    .nooraa-detail-thumb {
+      flex: 0 0 65px;
+      width: 65px;
+      height: 72px;
+      padding: 0;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      background: white;
       cursor: pointer;
-      transition: background .2s ease, transform .2s ease;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    .nooraa-lightbox-close:hover,
-    .nooraa-lightbox-prev:hover,
-    .nooraa-lightbox-next:hover {
-      background: rgba(255,255,255,.3);
-      transform: scale(1.08);
+    .nooraa-detail-thumb.active {
+      border-color: #b99a62;
     }
 
-    .nooraa-lightbox-close {
+    .nooraa-detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nooraa-detail-arrow {
+      position: absolute;
+      top: 45%;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.9);
+      color: #222;
+      font-size: 27px;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 2px 12px rgba(0,0,0,.12);
+    }
+
+    .nooraa-detail-prev { left: 29px; }
+    .nooraa-detail-next { right: 29px; }
+
+    .nooraa-detail-info {
+      padding: 38px 32px;
+      min-width: 0;
+    }
+
+    .nooraa-detail-close {
+      position: absolute;
+      z-index: 5;
       top: 12px;
       right: 12px;
-      width: 44px;
-      height: 44px;
-      font-size: 29px;
-      line-height: 1;
+      width: 39px;
+      height: 39px;
+      border: 0;
+      border-radius: 50%;
+      background: #f0eee9;
+      color: #222;
+      font-size: 26px;
+      cursor: pointer;
     }
 
-    .nooraa-lightbox-prev,
-    .nooraa-lightbox-next {
-      top: 50%;
-      width: 46px;
-      height: 46px;
-      font-size: 30px;
-      transform: translateY(-50%);
+    .nooraa-detail-title {
+      margin: 0 35px 12px 0;
+      font-size: 25px;
+      line-height: 1.35;
+      font-weight: 600;
     }
 
-    .nooraa-lightbox-prev {
-      left: 10px;
+    .nooraa-detail-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #9b7840;
+      margin: 12px 0;
     }
 
-    .nooraa-lightbox-next {
-      right: 10px;
+    .nooraa-detail-price s {
+      color: #999;
+      font-size: 16px;
+      font-weight: 400;
+      margin-left: 7px;
     }
 
-    .nooraa-lightbox-prev:hover,
-    .nooraa-lightbox-next:hover {
-      transform: translateY(-50%) scale(1.08);
-    }
-
-    .nooraa-lightbox-count {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 7px 14px;
-      border-radius: 20px;
-      background: rgba(0,0,0,.55);
-      color: white;
+    .nooraa-detail-stock {
       font-size: 13px;
-      letter-spacing: 1px;
+      margin: 10px 0 18px;
+      color: #36804b;
     }
 
-    @media (max-width: 600px) {
+    .nooraa-detail-description {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+      margin: 15px 0 22px;
+    }
+
+    .nooraa-option-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 19px 0 10px;
+    }
+
+    .nooraa-option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nooraa-option-btn {
+      min-width: 42px;
+      padding: 9px 13px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .nooraa-option-btn.active {
+      border-color: #a8874e;
+      background: #f7f1e6;
+      color: #7c5c28;
+      font-weight: 700;
+    }
+
+    .nooraa-quantity {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 42px;
+    }
+
+    .nooraa-quantity button {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      background: #f5f3ef;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .nooraa-quantity span {
+      min-width: 43px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .nooraa-detail-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 23px;
+    }
+
+    .nooraa-add-basket {
+      flex: 1;
+      min-height: 48px;
+      border: 0;
+      border-radius: 5px;
+      background: #b99a62;
+      color: white;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+    }
+
+    .nooraa-add-basket:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .nooraa-detail-wishlist {
+      width: 50px;
+      min-width: 50px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #fff;
+      color: #a33;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .nooraa-detail-hint {
+      color: #a33;
+      font-size: 12px;
+      min-height: 17px;
+      margin-top: 8px;
+    }
+
+    @media(max-width:700px) {
       .nooraa-lightbox {
-        padding: 10px;
+        padding: 7px;
+        align-items: flex-start;
       }
 
-      .nooraa-lightbox-content {
-        max-height: 92vh;
+      .nooraa-detail-panel {
+        display: block;
+        max-height: 96vh;
+        border-radius: 9px;
+        margin: auto 0;
       }
 
-      .nooraa-lightbox-image {
-        max-height: 78vh;
-        max-width: 94vw;
+      .nooraa-detail-gallery {
+        padding: 12px;
       }
 
-      .nooraa-lightbox-prev,
-      .nooraa-lightbox-next {
-        width: 39px;
-        height: 39px;
-        font-size: 25px;
-        background: rgba(0,0,0,.35);
+      .nooraa-detail-main-image {
+        height: min(48vh, 360px);
       }
 
-      .nooraa-lightbox-prev {
-        left: 3px;
+      .nooraa-detail-info {
+        padding: 20px 17px 25px;
       }
 
-      .nooraa-lightbox-next {
-        right: 3px;
+      .nooraa-detail-title {
+        font-size: 21px;
       }
 
-      .nooraa-lightbox-close {
-        top: 5px;
-        right: 5px;
-        width: 40px;
-        height: 40px;
+      .nooraa-detail-price {
+        font-size: 22px;
+      }
+
+      .nooraa-detail-prev { left: 17px; }
+      .nooraa-detail-next { right: 17px; }
+
+      .nooraa-detail-close {
+        position: sticky;
+        float: right;
+        top: 7px;
+        margin-bottom: -39px;
       }
     }
   `;
@@ -213,151 +374,238 @@ const imgFallback =
   document.head.appendChild(style);
 })();
 
-/* CREATE LIGHTBOX HTML */
+/* CREATE PRODUCT DETAIL PANEL */
 
-(function createGalleryLightbox() {
+(function createProductDetailPanel() {
   if ($("nooraaLightbox")) return;
 
-  const lightbox = document.createElement("div");
+  const panel = document.createElement("div");
 
-  lightbox.id = "nooraaLightbox";
-  lightbox.className = "nooraa-lightbox";
-  lightbox.setAttribute("role", "dialog");
-  lightbox.setAttribute("aria-modal", "true");
-  lightbox.setAttribute("aria-label", "Product image viewer");
+  panel.id = "nooraaLightbox";
+  panel.className = "nooraa-lightbox";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Product details");
 
-  lightbox.innerHTML = `
-    <div class="nooraa-lightbox-content">
+  panel.innerHTML = `
+    <div class="nooraa-detail-panel">
 
       <button
         type="button"
-        class="nooraa-lightbox-close"
-        data-lightbox-close
-        aria-label="Close image viewer"
+        class="nooraa-detail-close"
+        data-detail-close
+        aria-label="Close"
       >×</button>
 
-      <button
-        type="button"
-        class="nooraa-lightbox-prev"
-        data-lightbox-prev
-        aria-label="Previous image"
-      >‹</button>
+      <section class="nooraa-detail-gallery">
 
-      <img
-        id="nooraaLightboxImage"
-        class="nooraa-lightbox-image"
-        src=""
-        alt="Product image"
-      >
+        <button
+          type="button"
+          class="nooraa-detail-arrow nooraa-detail-prev"
+          data-detail-prev
+          aria-label="Previous image"
+        >‹</button>
 
-      <button
-        type="button"
-        class="nooraa-lightbox-next"
-        data-lightbox-next
-        aria-label="Next image"
-      >›</button>
+        <img
+          id="nooraaDetailImage"
+          class="nooraa-detail-main-image"
+          src=""
+          alt="Product"
+        >
 
-      <div
-        id="nooraaLightboxCount"
-        class="nooraa-lightbox-count"
-      >1 / 1</div>
+        <button
+          type="button"
+          class="nooraa-detail-arrow nooraa-detail-next"
+          data-detail-next
+          aria-label="Next image"
+        >›</button>
 
+        <div
+          id="nooraaDetailThumbnails"
+          class="nooraa-detail-thumbnails"
+        ></div>
+
+      </section>
+
+      <section class="nooraa-detail-info">
+
+        <h2 id="nooraaDetailTitle" class="nooraa-detail-title"></h2>
+
+        <div id="nooraaDetailPrice" class="nooraa-detail-price"></div>
+
+        <div id="nooraaDetailStock" class="nooraa-detail-stock"></div>
+
+        <div
+          id="nooraaDetailDescription"
+          class="nooraa-detail-description"
+        ></div>
+
+        <div id="nooraaDetailSizeArea">
+          <div class="nooraa-option-title">Select Size</div>
+          <div id="nooraaDetailSizes" class="nooraa-option-list"></div>
+        </div>
+
+        <div id="nooraaDetailColorArea">
+          <div class="nooraa-option-title">Select Color</div>
+          <div id="nooraaDetailColors" class="nooraa-option-list"></div>
+        </div>
+
+        <div class="nooraa-option-title">Quantity</div>
+
+        <div class="nooraa-quantity">
+          <button type="button" data-detail-qty="minus">−</button>
+          <span id="nooraaDetailQuantity">1</span>
+          <button type="button" data-detail-qty="plus">+</button>
+        </div>
+
+        <div id="nooraaDetailHint" class="nooraa-detail-hint"></div>
+
+        <div class="nooraa-detail-actions">
+
+          <button
+            type="button"
+            id="nooraaDetailWishlist"
+            class="nooraa-detail-wishlist"
+            aria-label="Wishlist"
+          >♡</button>
+
+          <button
+            type="button"
+            id="nooraaDetailAdd"
+            class="nooraa-add-basket"
+          >ADD TO BASKET</button>
+
+        </div>
+
+      </section>
     </div>
   `;
 
-  document.body.appendChild(lightbox);
+  document.body.appendChild(panel);
 })();
 
-/* LIGHTBOX STATE */
+/* PRODUCT OPTIONS READER */
 
-let lightboxProductId = null;
-let lightboxIndex = 0;
-let lightboxTouchStartX = 0;
-let lightboxTouchStartY = 0;
+function readProductOptions(value) {
+  if (Array.isArray(value)) {
+    return value.map(item => String(item).trim()).filter(Boolean);
+  }
 
-/* SHOW LIGHTBOX IMAGE */
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed)
+        ? parsed.map(item => String(item).trim()).filter(Boolean)
+        : [];
+    } catch {
+      return [];
+    }
+  }
 
-function showLightboxImage() {
+  return [];
+}
+
+function getProductSizes(product) {
+  return readProductOptions(product.sizes || product.sizes_json);
+}
+
+function getProductColors(product) {
+  return readProductOptions(product.colors || product.colors_json);
+}
+
+/* PRODUCT GALLERY IMAGES */
+
+function getProductImages(product) {
+  let images = [];
+
+  if (Array.isArray(product.images)) {
+    images = product.images;
+  } else if (product.images_json) {
+    try {
+      const parsed = JSON.parse(product.images_json);
+      if (Array.isArray(parsed)) images = parsed;
+    } catch (error) {
+      console.warn("Invalid product gallery JSON:", error);
+    }
+  }
+
+  images = images
+    .filter(url =>
+      typeof url === "string" &&
+      /^https?:\/\//i.test(url.trim())
+    )
+    .map(url => url.trim());
+
+  if (!images.length && product.image_url) {
+    images = [product.image_url];
+  }
+
+  return images.length ? images : [imgFallback];
+}
+
+/* SHOW DETAIL IMAGE */
+
+function showDetailImage() {
   const product = products.find(
-    item => Number(item.id) === Number(lightboxProductId)
+    item => Number(item.id) === Number(detailProductId)
   );
 
   if (!product) return;
 
   const images = getProductImages(product);
 
-  if (!images.length) return;
+  detailImageIndex =
+    (detailImageIndex + images.length) % images.length;
 
-  lightboxIndex =
-    (lightboxIndex + images.length) % images.length;
-
-  const image = $("nooraaLightboxImage");
-  const count = $("nooraaLightboxCount");
+  const image = $("nooraaDetailImage");
 
   if (image) {
-    image.style.animation = "none";
-    image.src = images[lightboxIndex];
-
-    image.alt =
-      product.name_en ||
-      product.name_bn ||
-      "Product image";
+    image.style.opacity = ".3";
+    image.src = images[detailImageIndex];
 
     image.onload = () => {
-      image.style.animation = "";
+      image.style.opacity = "1";
     };
 
     image.onerror = () => {
       image.src = imgFallback;
+      image.style.opacity = "1";
     };
   }
 
-  if (count) {
-    count.textContent =
-      (lightboxIndex + 1) + " / " + images.length;
+  if ($("nooraaDetailThumbnails")) {
+    $("nooraaDetailThumbnails").innerHTML = images.map((url, index) => `
+      <button
+        type="button"
+        class="nooraa-detail-thumb ${index === detailImageIndex ? "active" : ""}"
+        data-detail-thumb="${index}"
+        aria-label="Image ${index + 1}"
+      >
+        <img src="${escapeHTML(url)}" alt="">
+      </button>
+    `).join("");
+
+    document.querySelectorAll("[data-detail-thumb]").forEach(button => {
+      button.onclick = () => {
+        detailImageIndex = Number(button.dataset.detailThumb);
+        showDetailImage();
+      };
+    });
   }
 
-  const prev = document.querySelector("[data-lightbox-prev]");
-  const next = document.querySelector("[data-lightbox-next]");
+  const showArrows = images.length > 1;
 
-  if (prev) prev.style.display = images.length > 1 ? "flex" : "none";
-  if (next) next.style.display = images.length > 1 ? "flex" : "none";
+  document.querySelectorAll("[data-detail-prev], [data-detail-next]")
+    .forEach(button => {
+      button.style.display = showArrows ? "flex" : "none";
+    });
 }
 
-/* OPEN LIGHTBOX */
+/* MOVE DETAIL IMAGE */
 
-function openProductLightbox(productId) {
+function moveDetailImage(direction) {
   const product = products.find(
-    item => Number(item.id) === Number(productId)
-  );
-
-  if (!product) return;
-
-  lightboxProductId = Number(productId);
-  lightboxIndex = galleryIndexes.get(lightboxProductId) || 0;
-
-  showLightboxImage();
-
-  $("nooraaLightbox")?.classList.add("open");
-  document.body.style.overflow = "hidden";
-}
-
-/* CLOSE LIGHTBOX */
-
-function closeProductLightbox() {
-  $("nooraaLightbox")?.classList.remove("open");
-  document.body.style.overflow = "";
-
-  lightboxProductId = null;
-}
-
-/* CHANGE LIGHTBOX IMAGE */
-
-function moveLightboxImage(direction) {
-  if (lightboxProductId === null) return;
-
-  const product = products.find(
-    item => Number(item.id) === Number(lightboxProductId)
+    item => Number(item.id) === Number(detailProductId)
   );
 
   if (!product) return;
@@ -366,118 +614,295 @@ function moveLightboxImage(direction) {
 
   if (images.length <= 1) return;
 
-  lightboxIndex =
-    (lightboxIndex + direction + images.length) % images.length;
+  detailImageIndex =
+    (detailImageIndex + direction + images.length) % images.length;
 
-  galleryIndexes.set(lightboxProductId, lightboxIndex);
-
-  showLightboxImage();
-
-  /* Also update the homepage gallery */
+  galleryIndexes.set(detailProductId, detailImageIndex);
+  showDetailImage();
 
   const mainImage = document.querySelector(
-    `[data-gallery-image="${lightboxProductId}"]`
+    `[data-gallery-image="${detailProductId}"]`
   );
 
   if (mainImage) {
-    mainImage.src = images[lightboxIndex];
+    mainImage.src = images[detailImageIndex];
   }
 
   document.querySelectorAll(
-    `[data-gallery-thumb="${lightboxProductId}"]`
+    `[data-gallery-thumb="${detailProductId}"]`
   ).forEach(button => {
-    const active =
-      Number(button.dataset.imageIndex) === lightboxIndex;
-
-    button.style.borderColor = active ? "#b99a62" : "#ddd";
+    button.style.borderColor =
+      Number(button.dataset.imageIndex) === detailImageIndex
+        ? "#b99a62"
+        : "#ddd";
   });
 }
 
-/* LIGHTBOX BUTTON EVENTS */
+/* OPEN PRODUCT DETAILS */
 
-(function setupLightboxEvents() {
-  const lightbox = $("nooraaLightbox");
+function openProductLightbox(productId) {
+  const product = products.find(
+    item => Number(item.id) === Number(productId)
+  );
 
-  if (!lightbox) return;
+  if (!product) return;
 
-  lightbox.addEventListener("click", event => {
+  detailProductId = Number(productId);
+  detailImageIndex = galleryIndexes.get(detailProductId) || 0;
+  detailQuantity = 1;
+  detailSelectedSize = "";
+  detailSelectedColor = "";
+
+  const sizes = getProductSizes(product);
+  const colors = getProductColors(product);
+  const stock = Math.max(0, Number(product.stock || 0));
+
+  $("nooraaDetailTitle").textContent =
+    t(product.name_en, product.name_bn) || product.name || "Product";
+
+  $("nooraaDetailPrice").innerHTML =
+    `${money(product.price)}
+    ${product.compare_price
+      ? `<s>${money(product.compare_price)}</s>`
+      : ""}`;
+
+  $("nooraaDetailStock").textContent =
+    stock > 0
+      ? (lang === "bn" ? `স্টকে আছে: ${stock}টি` : `In stock: ${stock}`)
+      : (lang === "bn" ? "স্টকে নেই" : "Out of stock");
+
+  $("nooraaDetailDescription").textContent =
+    t(product.description_en, product.description_bn) ||
+    product.description ||
+    (lang === "bn" ? "এই পণ্যের বিস্তারিত তথ্য নেই।" : "No product description available.");
+
+  $("nooraaDetailSizeArea").style.display =
+    sizes.length ? "block" : "none";
+
+  $("nooraaDetailColorArea").style.display =
+    colors.length ? "block" : "none";
+
+  $("nooraaDetailSizes").innerHTML = sizes.map(size => `
+    <button
+      type="button"
+      class="nooraa-option-btn"
+      data-detail-size="${escapeHTML(size)}"
+    >${escapeHTML(size)}</button>
+  `).join("");
+
+  $("nooraaDetailColors").innerHTML = colors.map(color => `
+    <button
+      type="button"
+      class="nooraa-option-btn"
+      data-detail-color="${escapeHTML(color)}"
+    >${escapeHTML(color)}</button>
+  `).join("");
+
+  document.querySelectorAll("[data-detail-size]").forEach(button => {
+    button.onclick = () => {
+      detailSelectedSize = button.dataset.detailSize;
+
+      document.querySelectorAll("[data-detail-size]").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      $("nooraaDetailHint").textContent = "";
+    };
+  });
+
+  document.querySelectorAll("[data-detail-color]").forEach(button => {
+    button.onclick = () => {
+      detailSelectedColor = button.dataset.detailColor;
+
+      document.querySelectorAll("[data-detail-color]").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      $("nooraaDetailHint").textContent = "";
+    };
+  });
+
+  $("nooraaDetailQuantity").textContent = "1";
+
+  $("nooraaDetailAdd").disabled = stock < 1;
+
+  $("nooraaDetailAdd").textContent =
+    stock > 0
+      ? (lang === "bn" ? "ব্যাগে যোগ করুন" : "ADD TO BASKET")
+      : (lang === "bn" ? "স্টকে নেই" : "OUT OF STOCK");
+
+  updateDetailWishlistButton();
+
+  showDetailImage();
+
+  $("nooraaLightbox").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+/* CLOSE PRODUCT DETAILS */
+
+function closeProductLightbox() {
+  $("nooraaLightbox")?.classList.remove("open");
+  document.body.style.overflow = "";
+  detailProductId = null;
+}
+
+/* QUANTITY CONTROL */
+
+function changeDetailQuantity(direction) {
+  const product = products.find(
+    item => Number(item.id) === Number(detailProductId)
+  );
+
+  if (!product) return;
+
+  const stock = Math.max(0, Number(product.stock || 0));
+
+  if (direction > 0) {
+    detailQuantity = Math.min(detailQuantity + 1, stock, 20);
+  } else {
+    detailQuantity = Math.max(1, detailQuantity - 1);
+  }
+
+  $("nooraaDetailQuantity").textContent = String(detailQuantity);
+}
+
+/* UPDATE DETAIL WISHLIST BUTTON */
+
+function updateDetailWishlistButton() {
+  const button = $("nooraaDetailWishlist");
+
+  if (!button || detailProductId === null) return;
+
+  const saved = wishlistIds.has(Number(detailProductId));
+
+  button.textContent = saved ? "♥" : "♡";
+  button.style.color = saved ? "#c03955" : "#a33";
+}
+
+/* DETAIL WISHLIST ACTION */
+
+async function toggleDetailWishlist() {
+  if (detailProductId === null) return;
+
+  const id = Number(detailProductId);
+
+  await toggleWishlist(id);
+
+  updateDetailWishlistButton();
+}
+
+/* ADD SELECTED VARIANT TO BASKET */
+
+function addSelectedProductToBasket() {
+  const product = products.find(
+    item => Number(item.id) === Number(detailProductId)
+  );
+
+  if (!product) return;
+
+  const sizes = getProductSizes(product);
+  const colors = getProductColors(product);
+
+  if (sizes.length && !detailSelectedSize) {
+    $("nooraaDetailHint").textContent =
+      lang === "bn" ? "অনুগ্রহ করে Size নির্বাচন করুন।" : "Please select a size.";
+    return;
+  }
+
+  if (colors.length && !detailSelectedColor) {
+    $("nooraaDetailHint").textContent =
+      lang === "bn" ? "অনুগ্রহ করে Color নির্বাচন করুন।" : "Please select a color.";
+    return;
+  }
+
+  addCartVariant(
+    Number(product.id),
+    detailQuantity,
+    detailSelectedSize,
+    detailSelectedColor
+  );
+
+  closeProductLightbox();
+}
+
+/* DETAIL PANEL EVENTS */
+
+(function setupProductDetailEvents() {
+  const panel = $("nooraaLightbox");
+
+  if (!panel) return;
+
+  panel.addEventListener("click", event => {
     if (
-      event.target === lightbox ||
-      event.target.closest("[data-lightbox-close]")
+      event.target === panel ||
+      event.target.closest("[data-detail-close]")
     ) {
       closeProductLightbox();
       return;
     }
 
-    if (event.target.closest("[data-lightbox-prev]")) {
-      moveLightboxImage(-1);
+    if (event.target.closest("[data-detail-prev]")) {
+      moveDetailImage(-1);
       return;
     }
 
-    if (event.target.closest("[data-lightbox-next]")) {
-      moveLightboxImage(1);
+    if (event.target.closest("[data-detail-next]")) {
+      moveDetailImage(1);
     }
   });
 
-  /* MOBILE SWIPE */
+  document.querySelectorAll("[data-detail-qty]").forEach(button => {
+    button.onclick = () => {
+      changeDetailQuantity(
+        button.dataset.detailQty === "plus" ? 1 : -1
+      );
+    };
+  });
 
-  lightbox.addEventListener("touchstart", event => {
-    if (!lightbox.classList.contains("open")) return;
+  $("nooraaDetailAdd").onclick = addSelectedProductToBasket;
+  $("nooraaDetailWishlist").onclick = toggleDetailWishlist;
 
+  const image = $("nooraaDetailImage");
+
+  image?.addEventListener("touchstart", event => {
     const touch = event.touches[0];
-
-    lightboxTouchStartX = touch.clientX;
-    lightboxTouchStartY = touch.clientY;
-
+    detailTouchStartX = touch.clientX;
+    detailTouchStartY = touch.clientY;
   }, { passive: true });
 
-  lightbox.addEventListener("touchend", event => {
-    if (!lightbox.classList.contains("open")) return;
-
+  image?.addEventListener("touchend", event => {
     const touch = event.changedTouches[0];
 
-    const differenceX =
-      touch.clientX - lightboxTouchStartX;
-
-    const differenceY =
-      touch.clientY - lightboxTouchStartY;
-
-    /* Only horizontal swipe */
+    const dx = touch.clientX - detailTouchStartX;
+    const dy = touch.clientY - detailTouchStartY;
 
     if (
-      Math.abs(differenceX) > 50 &&
-      Math.abs(differenceX) > Math.abs(differenceY) * 1.2
+      Math.abs(dx) > 50 &&
+      Math.abs(dx) > Math.abs(dy) * 1.2
     ) {
-      if (differenceX < 0) {
-        moveLightboxImage(1);
-      } else {
-        moveLightboxImage(-1);
-      }
+      moveDetailImage(dx < 0 ? 1 : -1);
     }
-
   }, { passive: true });
 })();
 
 /* KEYBOARD CONTROLS */
 
 document.addEventListener("keydown", event => {
-  const lightbox = $("nooraaLightbox");
-
-  if (!lightbox?.classList.contains("open")) return;
+  if (!$("nooraaLightbox")?.classList.contains("open")) return;
 
   if (event.key === "Escape") {
     closeProductLightbox();
   }
 
   if (event.key === "ArrowRight") {
-    moveLightboxImage(1);
+    moveDetailImage(1);
   }
 
   if (event.key === "ArrowLeft") {
-    moveLightboxImage(-1);
+    moveDetailImage(-1);
   }
 });
-
 /* =====================================================
    TOAST
 ===================================================== */
@@ -538,7 +963,7 @@ function unwrap(data, key) {
 }
 
 /* =====================================================
-   HELPERS
+   GENERAL HELPERS
 ===================================================== */
 
 function saveCart() {
@@ -552,58 +977,12 @@ function saveCart() {
   }
 }
 
-function t(en, bn) {
-  return lang === "bn" ? (bn || en || "") : (en || bn || "");
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
 function updateAccountButton() {
   if (!$("accountBtn")) return;
 
   $("accountBtn").textContent = currentUser
     ? (lang === "bn" ? "আমার অ্যাকাউন্ট" : "My account")
     : (lang === "bn" ? "লগইন" : "Login");
-}
-
-/* =====================================================
-   PRODUCT GALLERY IMAGES
-===================================================== */
-
-function getProductImages(product) {
-  let images = [];
-
-  if (Array.isArray(product.images)) {
-    images = product.images;
-  } else if (product.images_json) {
-    try {
-      const parsed = JSON.parse(product.images_json);
-      if (Array.isArray(parsed)) images = parsed;
-    } catch (error) {
-      console.warn("Invalid product gallery JSON:", error);
-    }
-  }
-
-  images = images
-    .filter(url =>
-      typeof url === "string" &&
-      /^https?:\/\//i.test(url.trim())
-    )
-    .map(url => url.trim());
-
-  if (!images.length && product.image_url) {
-    images = [product.image_url];
-  }
-
-  return images.length ? images : [imgFallback];
 }
 
 /* =====================================================
@@ -631,6 +1010,8 @@ async function load() {
       $("productGrid").innerHTML =
         '<p class="loading">API সংযোগ হয়নি। Worker URL ও D1 setup পরীক্ষা করুন।</p>';
     }
+
+    console.error("Website loading error:", error);
   }
 }
 
@@ -778,10 +1159,12 @@ function renderProducts(list = products) {
     `;
   }).join("") || '<p class="loading">No products found.</p>';
 
-  /* ADD TO CART */
+  /* ADD TO BAG = OPEN PRODUCT DETAILS */
 
   document.querySelectorAll("[data-add]").forEach(button => {
-    button.onclick = () => addCart(Number(button.dataset.add));
+    button.onclick = () => {
+      openProductLightbox(Number(button.dataset.add));
+    };
   });
 
   /* WISHLIST */
@@ -862,7 +1245,7 @@ function renderProducts(list = products) {
     };
   });
 
-  /* MAIN IMAGE CLICK = FULLSCREEN ZOOM */
+  /* MAIN IMAGE CLICK = OPEN DETAILS */
 
   document.querySelectorAll("[data-gallery-zoom]").forEach(image => {
     image.onclick = () => {
@@ -872,30 +1255,59 @@ function renderProducts(list = products) {
 }
 
 /* =====================================================
-   ADD TO CART
+   ADD TO CART WITH SIZE AND COLOR
 ===================================================== */
 
-function addCart(id) {
-  const product = products.find(item => Number(item.id) === id);
+function addCartVariant(id, quantity = 1, selectedSize = "", selectedColor = "") {
+  const product = products.find(item => Number(item.id) === Number(id));
 
-  if (!product || Number(product.stock) < 1) {
+  if (!product) {
+    return toast("Product not found");
+  }
+
+  const stock = Number(product.stock || 0);
+
+  if (stock < 1) {
     return toast("পণ্যটি স্টকে নেই");
   }
 
-  const item = cart.find(row => Number(row.productId) === id);
+  const amount = Math.max(1, Math.min(20, Number(quantity) || 1));
 
-  if (item) {
-    item.quantity = Math.min(
-      Number(item.quantity) + 1,
-      Number(product.stock)
-    );
+  const sameItem = cart.find(row =>
+    Number(row.productId) === id &&
+    String(row.selectedSize || "") === String(selectedSize || "") &&
+    String(row.selectedColor || "") === String(selectedColor || "")
+  );
+
+  const alreadyInCart = sameItem
+    ? Number(sameItem.quantity || 0)
+    : 0;
+
+  if (alreadyInCart + amount > stock) {
+    return toast("স্টকে পর্যাপ্ত পণ্য নেই");
+  }
+
+  if (sameItem) {
+    sameItem.quantity = alreadyInCart + amount;
   } else {
-    cart.push({ productId: id, quantity: 1 });
+    cart.push({
+      productId: id,
+      quantity: amount,
+      selectedSize: selectedSize || "",
+      selectedColor: selectedColor || ""
+    });
   }
 
   saveCart();
   renderCart();
-  toast("Added to your bag");
+
+  toast(lang === "bn" ? "ব্যাগে যোগ হয়েছে" : "Added to your bag");
+}
+
+/* OLD FUNCTION COMPATIBILITY */
+
+function addCart(id) {
+  openProductLightbox(Number(id));
 }
 
 /* =====================================================
@@ -905,24 +1317,52 @@ function addCart(id) {
 function renderCart() {
   if (!$("cartItems")) return;
 
-  $("cartItems").innerHTML = cart.map(item => {
+  $("cartItems").innerHTML = cart.map((item, index) => {
     const product = products.find(
       p => Number(p.id) === Number(item.productId)
     );
 
     if (!product) return "";
 
+    const options = [];
+
+    if (item.selectedSize) {
+      options.push("Size: " + escapeHTML(item.selectedSize));
+    }
+
+    if (item.selectedColor) {
+      options.push("Color: " + escapeHTML(item.selectedColor));
+    }
+
     return `
       <div class="cart-row">
-        <img src="${escapeHTML(getProductImages(product)[0])}" alt="">
+
+        <img
+          src="${escapeHTML(getProductImages(product)[0])}"
+          alt=""
+        >
 
         <div>
           <b>${escapeHTML(t(product.name_en, product.name_bn))}</b>
-          <p>${money(product.price)} × ${Number(item.quantity)}</p>
-          <button data-remove="${Number(product.id)}">Remove</button>
+
+          ${options.length
+            ? `<p style="font-size:12px;color:#777">${options.join(" · ")}</p>`
+            : ""}
+
+          <p>
+            ${money(product.price)} × ${Number(item.quantity)}
+          </p>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" data-cart-minus="${index}">−</button>
+            <span>${Number(item.quantity)}</span>
+            <button type="button" data-cart-plus="${index}">+</button>
+            <button type="button" data-remove="${index}">Remove</button>
+          </div>
         </div>
 
         <b>${money(Number(product.price) * Number(item.quantity))}</b>
+
       </div>
     `;
   }).join("") || "<p>Your bag is currently empty.</p>";
@@ -941,9 +1381,53 @@ function renderCart() {
 
   document.querySelectorAll("[data-remove]").forEach(button => {
     button.onclick = () => {
-      const id = Number(button.dataset.remove);
+      const index = Number(button.dataset.remove);
 
-      cart = cart.filter(item => Number(item.productId) !== id);
+      if (!Number.isInteger(index) || index < 0) return;
+
+      cart.splice(index, 1);
+
+      saveCart();
+      renderCart();
+    };
+  });
+
+  document.querySelectorAll("[data-cart-minus]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.cartMinus);
+      const item = cart[index];
+
+      if (!item) return;
+
+      item.quantity = Number(item.quantity) - 1;
+
+      if (item.quantity <= 0) {
+        cart.splice(index, 1);
+      }
+
+      saveCart();
+      renderCart();
+    };
+  });
+
+  document.querySelectorAll("[data-cart-plus]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.cartPlus);
+      const item = cart[index];
+
+      if (!item) return;
+
+      const product = products.find(
+        p => Number(p.id) === Number(item.productId)
+      );
+
+      const stock = Number(product?.stock || 0);
+
+      if (Number(item.quantity) >= stock) {
+        return toast("স্টকে পর্যাপ্ত পণ্য নেই");
+      }
+
+      item.quantity = Number(item.quantity) + 1;
 
       saveCart();
       renderCart();
@@ -1203,9 +1687,12 @@ if ($("langBtn")) {
     renderCategories();
     renderProducts();
     renderCart();
+
+    if (detailProductId !== null) {
+      openProductLightbox(detailProductId);
+    }
   };
 }
-
 /* =====================================================
    CUSTOMER DASHBOARD
 ===================================================== */
@@ -1424,6 +1911,12 @@ async function loadMyOrders() {
               <p>
                 ${escapeHTML(item.product_name || item.name || "Product")}
                 × ${Number(item.quantity || 1)}
+                ${item.selected_size
+                  ? " · Size: " + escapeHTML(item.selected_size)
+                  : ""}
+                ${item.selected_color
+                  ? " · Color: " + escapeHTML(item.selected_color)
+                  : ""}
                 — ${money(item.unit_price || item.price)}
               </p>
             `).join("") || "<p>Order item details unavailable.</p>"}
@@ -1714,6 +2207,8 @@ async function toggleWishlist(id) {
       await loadWishlist();
     }
 
+    updateDetailWishlistButton();
+
   } catch (error) {
     toast(error.message);
   }
@@ -1807,7 +2302,7 @@ async function loadWishlist() {
 
     document.querySelectorAll("[data-wishlist-add]").forEach(button => {
       button.onclick = () => {
-        addCart(Number(button.dataset.wishlistAdd));
+        openProductLightbox(Number(button.dataset.wishlistAdd));
       };
     });
 
