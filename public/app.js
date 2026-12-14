@@ -10,6 +10,7 @@ let authMode = "login";
 let lang = "en";
 let dashboardTab = "profile";
 let wishlistIds = new Set();
+let galleryIndexes = new Map();
 
 const $ = id => document.getElementById(id);
 
@@ -111,6 +112,36 @@ function updateAccountButton() {
     : (lang === "bn" ? "লগইন" : "Login");
 }
 
+/* PRODUCT GALLERY IMAGES */
+
+function getProductImages(product) {
+  let images = [];
+
+  if (Array.isArray(product.images)) {
+    images = product.images;
+  } else if (product.images_json) {
+    try {
+      const parsed = JSON.parse(product.images_json);
+      if (Array.isArray(parsed)) images = parsed;
+    } catch (error) {
+      console.warn("Invalid product gallery JSON:", error);
+    }
+  }
+
+  images = images
+    .filter(url =>
+      typeof url === "string" &&
+      /^https?:\/\//i.test(url.trim())
+    )
+    .map(url => url.trim());
+
+  if (!images.length && product.image_url) {
+    images = [product.image_url];
+  }
+
+  return images.length ? images : [imgFallback];
+}
+
 /* LOAD PRODUCTS AND CATEGORIES */
 
 async function load() {
@@ -122,6 +153,8 @@ async function load() {
 
     categories = unwrap(result[0], "categories");
     products = unwrap(result[1], "products");
+
+    galleryIndexes.clear();
 
     renderCategories();
     renderProducts();
@@ -167,7 +200,7 @@ function renderCategories() {
   });
 }
 
-/* PRODUCT DISPLAY + WISHLIST */
+/* PRODUCT DISPLAY + GALLERY + WISHLIST */
 
 function renderProducts(list = products) {
   if (!$("productGrid")) return;
@@ -190,13 +223,20 @@ function renderProducts(list = products) {
   $("productGrid").innerHTML = sorted.map(product => {
     const id = Number(product.id);
     const saved = wishlistIds.has(id);
+    const images = getProductImages(product);
+
+    let index = galleryIndexes.get(id) || 0;
+    index = Math.min(index, images.length - 1);
+    galleryIndexes.set(id, index);
 
     return `
       <article class="product-card">
-        <div class="product-image">
+
+        <div class="product-image" style="position:relative">
 
           <img
-            src="${escapeHTML(product.image_url || imgFallback)}"
+            data-gallery-image="${id}"
+            src="${escapeHTML(images[index])}"
             alt="${escapeHTML(product.name_en || "Product")}"
             loading="lazy"
             onerror="this.src='${imgFallback}'"
@@ -206,15 +246,51 @@ function renderProducts(list = products) {
             type="button"
             class="wishlist-heart ${saved ? "active" : ""}"
             data-wishlist-toggle="${id}"
-            aria-label="${saved ? "Remove from wishlist" : "Add to wishlist"}"
+            aria-label="Toggle wishlist"
             aria-pressed="${saved ? "true" : "false"}"
           >${saved ? "♥" : "♡"}</button>
+
+          ${images.length > 1 ? `
+            <button
+              type="button"
+              data-gallery-prev="${id}"
+              aria-label="Previous image"
+              style="position:absolute;left:8px;top:45%;z-index:3;border:0;border-radius:50%;width:32px;height:32px;background:#fff;color:#222;font-size:20px;cursor:pointer"
+            >‹</button>
+
+            <button
+              type="button"
+              data-gallery-next="${id}"
+              aria-label="Next image"
+              style="position:absolute;right:8px;top:45%;z-index:3;border:0;border-radius:50%;width:32px;height:32px;background:#fff;color:#222;font-size:20px;cursor:pointer"
+            >›</button>
+          ` : ""}
 
           <button class="quick-add" data-add="${id}">
             ADD TO BAG +
           </button>
 
         </div>
+
+        ${images.length > 1 ? `
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:9px 5px">
+            ${images.map((url, imageIndex) => `
+              <button
+                type="button"
+                data-gallery-thumb="${id}"
+                data-image-index="${imageIndex}"
+                aria-label="View image ${imageIndex + 1}"
+                style="padding:0;border:2px solid ${index === imageIndex ? "#b99a62" : "#ddd"};border-radius:5px;background:white;overflow:hidden;width:38px;height:42px;cursor:pointer"
+              >
+                <img
+                  src="${escapeHTML(url)}"
+                  alt=""
+                  style="width:100%;height:100%;object-fit:cover"
+                >
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
 
         <div class="product-info">
           <h3>${escapeHTML(t(product.name_en, product.name_bn))}</h3>
@@ -226,17 +302,73 @@ function renderProducts(list = products) {
 
           <p>${Number(product.stock) > 0 ? "In stock" : "Out of stock"}</p>
         </div>
+
       </article>
     `;
   }).join("") || '<p class="loading">No products found.</p>';
+
+  /* ADD TO CART */
 
   document.querySelectorAll("[data-add]").forEach(button => {
     button.onclick = () => addCart(Number(button.dataset.add));
   });
 
+  /* WISHLIST */
+
   document.querySelectorAll("[data-wishlist-toggle]").forEach(button => {
     button.onclick = () => {
       toggleWishlist(Number(button.dataset.wishlistToggle));
+    };
+  });
+
+  /* GALLERY IMAGE CHANGE */
+
+  function changeGalleryImage(id, nextIndex) {
+    const product = products.find(item => Number(item.id) === id);
+    if (!product) return;
+
+    const images = getProductImages(product);
+    if (!images.length) return;
+
+    const index = (nextIndex + images.length) % images.length;
+
+    galleryIndexes.set(id, index);
+
+    const mainImage = document.querySelector(
+      `[data-gallery-image="${id}"]`
+    );
+
+    if (mainImage) {
+      mainImage.src = images[index];
+    }
+
+    document.querySelectorAll(`[data-gallery-thumb="${id}"]`)
+      .forEach(button => {
+        const active = Number(button.dataset.imageIndex) === index;
+        button.style.borderColor = active ? "#b99a62" : "#ddd";
+      });
+  }
+
+  document.querySelectorAll("[data-gallery-prev]").forEach(button => {
+    button.onclick = () => {
+      const id = Number(button.dataset.galleryPrev);
+      changeGalleryImage(id, (galleryIndexes.get(id) || 0) - 1);
+    };
+  });
+
+  document.querySelectorAll("[data-gallery-next]").forEach(button => {
+    button.onclick = () => {
+      const id = Number(button.dataset.galleryNext);
+      changeGalleryImage(id, (galleryIndexes.get(id) || 0) + 1);
+    };
+  });
+
+  document.querySelectorAll("[data-gallery-thumb]").forEach(button => {
+    button.onclick = () => {
+      changeGalleryImage(
+        Number(button.dataset.galleryThumb),
+        Number(button.dataset.imageIndex)
+      );
     };
   });
 }
@@ -280,7 +412,7 @@ function renderCart() {
 
     return `
       <div class="cart-row">
-        <img src="${escapeHTML(product.image_url || imgFallback)}" alt="">
+        <img src="${escapeHTML(getProductImages(product)[0])}" alt="">
 
         <div>
           <b>${escapeHTML(t(product.name_en, product.name_bn))}</b>
@@ -793,8 +925,6 @@ async function loadMyOrders() {
       `;
     }).join("");
 
-    /* CUSTOMER CANCEL ORDER */
-
     document.querySelectorAll("[data-cancel-order]").forEach(button => {
       button.onclick = async () => {
         const orderId = Number(button.dataset.cancelOrder);
@@ -1094,7 +1224,7 @@ async function loadWishlist() {
       return `
         <article class="dashboard-wishlist-item">
           <img
-            src="${escapeHTML(product.image_url || imgFallback)}"
+            src="${escapeHTML(getProductImages(product)[0])}"
             alt=""
           >
 
