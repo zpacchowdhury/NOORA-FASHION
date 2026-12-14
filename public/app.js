@@ -54,7 +54,18 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 const API_BASE = "";
-
+// NOORAA POPUP TEST
+showNooraaPopup({
+  title: "Welcome to NOORAA",
+  message: "Your premium shopping experience starts here.",
+  icon: "✦",
+  buttons: [
+    {
+      text: "CONTINUE",
+      onClick: () => closeNooraaPopup()
+    }
+  ]
+});
 let products = [];
 let categories = [];
 let cart = JSON.parse(localStorage.getItem("nooraa-cart") || "[]");
