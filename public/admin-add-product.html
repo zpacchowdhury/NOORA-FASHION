@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f4ed">
 <title>NOORAA | Add Product</title>
-
 <style>
 :root{
   --bg:#f7f5f0;--white:#fff;--ink:#25231f;
@@ -18,11 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{border:0;cursor:pointer;font-weight:600}
-header{
-  height:72px;background:#fff;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 30px;position:sticky;top:0;z-index:20
-}
+header{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:20}
 .logo{font-size:23px;font-weight:800;letter-spacing:4px}
 .logo span{font-size:10px;letter-spacing:2px;color:var(--gold);border-left:1px solid var(--line);padding-left:10px;margin-left:8px}
 .header-right{display:flex;align-items:center;gap:12px}
@@ -61,49 +56,31 @@ textarea{min-height:100px;resize:vertical}
 .hidden{display:none!important}
 
 /* Image gallery */
-.gallery-box{
-  border:1px solid var(--line);border-radius:12px;
-  padding:16px;background:#fcfbf8
-}
-.gallery-head{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;flex-wrap:wrap;margin-bottom:12px
-}
+.gallery-box,.options-box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fcfbf8}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .gallery-title{font-size:13px;font-weight:800}
 .gallery-help{font-size:11px;color:var(--muted);margin-top:5px}
-.add-image{
-  background:var(--gold-light);color:#88683f;
-  padding:11px 14px;border-radius:8px;font-size:12px
-}
+.add-image,.add-option{background:var(--gold-light);color:#88683f;padding:11px 14px;border-radius:8px;font-size:12px}
 .image-list{display:flex;flex-direction:column;gap:12px}
-.image-item{
-  display:grid;grid-template-columns:1fr 75px auto;
-  gap:10px;align-items:center;background:#fff;
-  border:1px solid var(--line);border-radius:9px;padding:10px
-}
+.image-item{display:grid;grid-template-columns:1fr 75px auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}
 .image-item input{min-width:0}
-.image-preview{
-  width:75px;height:65px;border-radius:7px;
-  object-fit:cover;background:#f2eee6;border:1px solid var(--line)
-}
-.remove-image{
-  background:#fff0ed;color:var(--red);
-  padding:10px;border-radius:7px;font-size:11px
-}
+.image-preview{width:75px;height:65px;border-radius:7px;object-fit:cover;background:#f2eee6;border:1px solid var(--line)}
+.remove-image,.remove-option{background:#fff0ed;color:var(--red);padding:10px;border-radius:7px;font-size:11px}
 .image-count{font-size:11px;color:var(--muted);margin-top:12px}
+
+/* Size and Color */
+.option-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.option-chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:7px 9px;border-radius:8px;font-size:12px}
+.option-chip button{background:transparent;color:var(--red);font-size:15px;padding:0 2px}
+.option-input-row{display:flex;gap:9px;margin-top:12px}
+.option-input-row input{flex:1;min-width:0}
+.option-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
 @media(max-width:700px){
   header{height:64px;padding:0 15px}
   .logo{font-size:19px}
   .admin-chip{display:none}
   .layout{display:block}
-  .sidebar{
-    position:fixed;top:auto;bottom:0;left:0;right:0;
-    width:100%;height:auto;z-index:25;border-right:0;
-    border-top:1px solid var(--line);
-    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
-    display:flex;justify-content:space-around;overflow-x:auto;
-    box-shadow:0 -5px 20px #00000009
-  }
+  .sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;z-index:25;border-right:0;border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;overflow-x:auto;box-shadow:0 -5px 20px #00000009}
   .side-label,.sidebar-note{display:none}
   .side-link{display:flex;flex-direction:column;gap:4px;margin:0;padding:7px 9px;font-size:9px;white-space:nowrap;min-width:60px;text-align:center}
   .side-icon{font-size:17px}
@@ -116,10 +93,11 @@ textarea{min-height:100px;resize:vertical}
   .image-item{grid-template-columns:minmax(0,1fr) 58px}
   .image-preview{width:58px;height:58px}
   .remove-image{grid-column:1/-1;width:100%}
+  .option-input-row{flex-direction:column}
+  .option-input-row button{width:100%}
 }
 </style>
 </head>
-
 <body>
 <header>
   <div class="logo">NOORAA <span>ADMIN</span></div>
@@ -141,10 +119,7 @@ textarea{min-height:100px;resize:vertical}
   <a class="side-link" href="admin-customers.html"><span class="side-icon">♙</span>Customers</a>
   <a class="side-link" href="admin-reports.html"><span class="side-icon">▥</span>Reports</a>
   <a class="side-link" href="admin-settings.html"><span class="side-icon">⚙</span>Settings</a>
-  <div class="sidebar-note">
-    <b>NOORAA</b><br>Premium Store Management<br>
-    <span style="color:#b68a55">✦ Admin Workspace</span>
-  </div>
+  <div class="sidebar-note"><b>NOORAA</b><br>Premium Store Management<br><span style="color:#b68a55">✦ Admin Workspace</span></div>
 </aside>
 
 <main>
@@ -168,30 +143,51 @@ textarea{min-height:100px;resize:vertical}
           <label>Product Name (English) *</label>
           <input id="nameEn" required maxlength="150" placeholder="Example: Premium Fashion Dress">
         </div>
-
         <div class="field">
           <label>Product Name (বাংলা) *</label>
           <input id="nameBn" required maxlength="150" placeholder="পণ্যের বাংলা নাম">
         </div>
-
         <div class="field">
           <label>Category</label>
           <select id="categoryId"><option value="">No Category</option></select>
         </div>
-
         <div class="field">
           <label>Price (BDT) *</label>
           <input id="price" type="number" min="0" step="0.01" required placeholder="1200">
         </div>
-
         <div class="field">
           <label>Previous Price (BDT)</label>
           <input id="comparePrice" type="number" min="0" step="0.01" placeholder="1500">
         </div>
-
         <div class="field">
           <label>Stock Quantity *</label>
           <input id="stock" type="number" min="0" step="1" required value="10">
+        </div>
+
+        <div class="field full">
+          <div class="options-box">
+            <div class="gallery-title">Product Sizes</div>
+            <div class="gallery-help">যে সাইজগুলো ক্রেতা নির্বাচন করতে পারবে সেগুলো যোগ করুন।</div>
+            <div class="option-input-row">
+              <input id="sizeInput" placeholder="যেমন: S, M, L, XL, XXL">
+              <button type="button" class="add-option" id="addSizeBtn">＋ Add Size</button>
+            </div>
+            <div id="sizeList" class="option-list"></div>
+            <div class="option-note">সাইজ না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি সাইজ যোগ করা যাবে।</div>
+          </div>
+        </div>
+
+        <div class="field full">
+          <div class="options-box">
+            <div class="gallery-title">Product Colors</div>
+            <div class="gallery-help">পণ্যের যেসব রং পাওয়া যাবে সেগুলো যোগ করুন।</div>
+            <div class="option-input-row">
+              <input id="colorInput" placeholder="যেমন: Black, White, Red, Blue">
+              <button type="button" class="add-option" id="addColorBtn">＋ Add Color</button>
+            </div>
+            <div id="colorList" class="option-list"></div>
+            <div class="option-note">রং না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি রং যোগ করা যাবে।</div>
+          </div>
         </div>
 
         <div class="field full">
@@ -212,7 +208,6 @@ textarea{min-height:100px;resize:vertical}
           <label>Description (English)</label>
           <textarea id="descriptionEn" placeholder="Write product description in English"></textarea>
         </div>
-
         <div class="field full">
           <label>Description (বাংলা)</label>
           <textarea id="descriptionBn" placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন"></textarea>
@@ -223,19 +218,19 @@ textarea{min-height:100px;resize:vertical}
       <div id="productMessage" class="message"></div>
     </form>
   </section>
-
   <div class="footer">NOORAA · Premium Store Management</div>
 </main>
 </div>
 
 <script>
 "use strict";
-
 const API_BASE="";
 const token=localStorage.getItem("nooraa-token");
 const $=id=>document.getElementById(id);
 let categories=[];
 let imageFieldCount=0;
+let sizes=[];
+let colors=[];
 
 async function api(path,options={}){
   if(!token)throw new Error("Please login again.");
@@ -273,16 +268,13 @@ function escapeHTML(value){
 }
 
 function updateImageCount(){
-  $("imageCount").textContent=
-    imageFieldCount+" image fields · Minimum 2 photos";
+  $("imageCount").textContent=imageFieldCount+" image fields · Minimum 2 photos";
 }
 
 function addImageField(value=""){
   imageFieldCount++;
-  const id="productImage"+imageFieldCount;
   const item=document.createElement("div");
   item.className="image-item";
-  item.dataset.imageId=id;
 
   const input=document.createElement("input");
   input.type="url";
@@ -315,6 +307,7 @@ function addImageField(value=""){
       return;
     }
     item.remove();
+    imageFieldCount--;
     updateImageCount();
     clearMessage();
   };
@@ -331,9 +324,61 @@ $("addImageBtn").onclick=()=>{
 };
 
 function getImageURLs(){
-  const inputs=[...document.querySelectorAll("[data-image-input]")];
-  return inputs.map(input=>input.value.trim());
+  return [...document.querySelectorAll("[data-image-input]")].map(input=>input.value.trim());
 }
+
+/* Size and Color option controls */
+function addOption(type){
+  const input=$(type==="size"?"sizeInput":"colorInput");
+  const list=type==="size"?sizes:colors;
+  const value=input.value.trim();
+
+  if(!value)return;
+  if(list.length>=30){
+    showMessage("সর্বোচ্চ ৩০টি "+(type==="size"?"Size":"Color")+" যোগ করা যাবে।");
+    return;
+  }
+  if(list.some(item=>item.toLowerCase()===value.toLowerCase())){
+    showMessage("এই "+(type==="size"?"Size":"Color")+" আগে থেকেই যোগ করা হয়েছে।");
+    return;
+  }
+
+  list.push(value);
+  input.value="";
+  renderOptions(type);
+  clearMessage();
+}
+
+function renderOptions(type){
+  const list=type==="size"?sizes:colors;
+  const container=$(type==="size"?"sizeList":"colorList");
+
+  container.innerHTML=list.map((value,index)=>`
+    <div class="option-chip">
+      <span>${escapeHTML(value)}</span>
+      <button type="button" aria-label="Remove ${escapeHTML(value)}" data-option-type="${type}" data-option-index="${index}">×</button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-option-index]").forEach(button=>{
+    button.onclick=()=>{
+      const index=Number(button.dataset.optionIndex);
+      if(type==="size")sizes.splice(index,1);
+      else colors.splice(index,1);
+      renderOptions(type);
+    };
+  });
+}
+
+$("addSizeBtn").onclick=()=>addOption("size");
+$("addColorBtn").onclick=()=>addOption("color");
+
+$("sizeInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){event.preventDefault();addOption("size");}
+});
+$("colorInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){event.preventDefault();addOption("color");}
+});
 
 async function checkAdmin(){
   if(!token){
@@ -385,15 +430,13 @@ $("productForm").onsubmit=async event=>{
     const stock=Number($("stock").value);
     const images=getImageURLs();
 
-    if(images.length<2){
-      throw new Error("কমপক্ষে ২টি ছবির URL দিন।");
-    }
+    if(images.length<2)throw new Error("কমপক্ষে ২টি ছবির URL দিন।");
 
     for(let i=0;i<images.length;i++){
       if(!images[i])throw new Error("ছবি নম্বর "+(i+1)+"-এর URL দিন।");
       let url;
-      try{url=new URL(images[i])}
-      catch{throw new Error("ছবি নম্বর "+(i+1)+"-এর URL সঠিক নয়।")}
+      try{url=new URL(images[i]);}
+      catch{throw new Error("ছবি নম্বর "+(i+1)+"-এর URL সঠিক নয়।");}
       if(!["http:","https:"].includes(url.protocol)||!url.hostname){
         throw new Error("ছবি নম্বর "+(i+1)+"-এর সঠিক HTTP/HTTPS URL দিন।");
       }
@@ -412,6 +455,8 @@ $("productForm").onsubmit=async event=>{
       stock,
       images,
       imageUrl:images[0],
+      sizes:[...sizes],
+      colors:[...colors],
       descriptionEn:$("descriptionEn").value.trim(),
       descriptionBn:$("descriptionBn").value.trim()
     };
@@ -437,6 +482,10 @@ $("productForm").onsubmit=async event=>{
     $("productForm").reset();
     $("imageList").innerHTML="";
     imageFieldCount=0;
+    sizes=[];
+    colors=[];
+    renderOptions("size");
+    renderOptions("color");
     addImageField();
     addImageField();
     $("stock").value="10";
