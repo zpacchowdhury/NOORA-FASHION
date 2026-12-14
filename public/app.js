@@ -1,1191 +1,1889 @@
-
-/* =========================================
-   NOORAA E-COMMERCE WEBSITE
-   PART 1 OF 5 — BASIC SETUP & HELPERS
-========================================= */
-
 const API_BASE = "";
 
 let products = [];
 let categories = [];
-
-let cart = JSON.parse(
-  localStorage.getItem("nooraa-cart") || "[]"
-);
-
+let cart = JSON.parse(localStorage.getItem("nooraa-cart") || "[]");
 let token = localStorage.getItem("nooraa-token");
 let currentUser = null;
-
 let authMode = "login";
 let lang = "en";
 let dashboardTab = "profile";
-
 let wishlistIds = new Set();
-let galleryIndexes = {};
+let galleryIndexes = new Map();
 
-/* =========================================
-   BASIC SELECTOR
-========================================= */
+/* PRODUCT DETAIL STATE */
+let detailProductId = null;
+let detailImageIndex = 0;
+let detailQuantity = 1;
+let detailSelectedSize = "";
+let detailSelectedColor = "";
+let detailTouchStartX = 0;
+let detailTouchStartY = 0;
+
+/* BASIC HELPERS */
 
 const $ = id => document.getElementById(id);
 
-/* =========================================
-   PRICE FORMAT
-========================================= */
-
-const money = amount => {
-  const value = Number(amount || 0);
-
-  return new Intl.NumberFormat("en-BD", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(value) + " BDT";
-};
-
-/* =========================================
-   IMAGE FALLBACK
-========================================= */
+const money = n =>
+  "৳" + Number(n || 0).toLocaleString("en-BD", {
+    maximumFractionDigits: 0
+  });
 
 const imgFallback =
-  "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900";
+  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700";
 
-/* =========================================
-   TOAST NOTIFICATION
-========================================= */
-
-function toast(message, type = "success") {
-  let box = document.getElementById("nooraa-toast");
-
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "nooraa-toast";
-
-    Object.assign(box.style, {
-      position: "fixed",
-      bottom: "25px",
-      left: "50%",
-      transform: "translateX(-50%)",
-      zIndex: "99999",
-      padding: "13px 22px",
-      borderRadius: "12px",
-      color: "#fff",
-      fontSize: "14px",
-      fontWeight: "600",
-      boxShadow: "0 8px 25px rgba(0,0,0,.18)",
-      maxWidth: "90%",
-      textAlign: "center",
-      display: "none"
-    });
-
-    document.body.appendChild(box);
-  }
-
-  box.style.background =
-    type === "error" ? "#a83232" :
-    type === "warning" ? "#98712b" :
-    "#25231f";
-
-  box.textContent = message;
-  box.style.display = "block";
-
-  clearTimeout(box._timer);
-
-  box._timer = setTimeout(() => {
-    box.style.display = "none";
-  }, 3000);
+function t(en, bn) {
+  return lang === "bn" ? (bn || en || "") : (en || bn || "");
 }
 
-/* =========================================
-   API REQUEST FUNCTION
-========================================= */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-async function api(path, options = {}) {
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
+/* =====================================================
+   PRODUCT GALLERY + PRODUCT DETAILS PANEL
+===================================================== */
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+/* GALLERY AND DETAIL PANEL CSS */
 
-  const response = await fetch(
-    API_BASE + path,
-    {
-      ...options,
-      headers
+(function addGalleryStyles() {
+  if ($("nooraa-gallery-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "nooraa-gallery-style";
+
+  style.textContent = `
+    .product-image [data-gallery-image] {
+      cursor: zoom-in;
+      transition: opacity .22s ease, transform .28s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-  );
 
-  let data = {};
+    .product-image [data-gallery-image].gallery-changing {
+      opacity: .25;
+      transform: scale(.975);
+    }
 
-  try {
-    data = await response.json();
-  } catch (error) {
-    data = {};
+    .nooraa-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(12, 11, 10, .82);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nooraa-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nooraa-detail-panel {
+      position: relative;
+      width: 100%;
+      max-width: 1050px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      color: #25231f;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      box-shadow: 0 20px 70px rgba(0,0,0,.3);
+      animation: nooraaPanelIn .25s ease;
+    }
+
+    @keyframes nooraaPanelIn {
+      from { opacity: 0; transform: translateY(15px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nooraa-detail-gallery {
+      position: relative;
+      padding: 22px;
+      background: #f7f5f0;
+      min-width: 0;
+    }
+
+    .nooraa-detail-main-image {
+      width: 100%;
+      height: 490px;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      border-radius: 7px;
+      transition: opacity .2s ease, transform .2s ease;
+      touch-action: pan-y;
+    }
+
+    .nooraa-detail-thumbnails {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 13px 2px 5px;
+    }
+
+    .nooraa-detail-thumb {
+      flex: 0 0 65px;
+      width: 65px;
+      height: 72px;
+      padding: 0;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      background: white;
+      cursor: pointer;
+    }
+
+    .nooraa-detail-thumb.active {
+      border-color: #b99a62;
+    }
+
+    .nooraa-detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nooraa-detail-arrow {
+      position: absolute;
+      top: 45%;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.9);
+      color: #222;
+      font-size: 27px;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 2px 12px rgba(0,0,0,.12);
+    }
+
+    .nooraa-detail-prev { left: 29px; }
+    .nooraa-detail-next { right: 29px; }
+
+    .nooraa-detail-info {
+      padding: 38px 32px;
+      min-width: 0;
+    }
+
+    .nooraa-detail-close {
+      position: absolute;
+      z-index: 5;
+      top: 12px;
+      right: 12px;
+      width: 39px;
+      height: 39px;
+      border: 0;
+      border-radius: 50%;
+      background: #f0eee9;
+      color: #222;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .nooraa-detail-title {
+      margin: 0 35px 12px 0;
+      font-size: 25px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .nooraa-detail-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #9b7840;
+      margin: 12px 0;
+    }
+
+    .nooraa-detail-price s {
+      color: #999;
+      font-size: 16px;
+      font-weight: 400;
+      margin-left: 7px;
+    }
+
+    .nooraa-detail-stock {
+      font-size: 13px;
+      margin: 10px 0 18px;
+      color: #36804b;
+    }
+
+    .nooraa-detail-description {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+      margin: 15px 0 22px;
+    }
+
+    .nooraa-option-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 19px 0 10px;
+    }
+
+    .nooraa-option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nooraa-option-btn {
+      min-width: 42px;
+      padding: 9px 13px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .nooraa-option-btn.active {
+      border-color: #a8874e;
+      background: #f7f1e6;
+      color: #7c5c28;
+      font-weight: 700;
+    }
+
+    .nooraa-quantity {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 42px;
+    }
+
+    .nooraa-quantity button {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      background: #f5f3ef;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .nooraa-quantity span {
+      min-width: 43px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .nooraa-detail-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 23px;
+    }
+
+    .nooraa-add-basket {
+      flex: 1;
+      min-height: 48px;
+      border: 0;
+      border-radius: 5px;
+      background: #b99a62;
+      color: white;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+    }
+
+    .nooraa-add-basket:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .nooraa-detail-wishlist {
+      width: 50px;
+      min-width: 50px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #fff;
+      color: #a33;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .nooraa-detail-hint {
+      color: #a33;
+      font-size: 12px;
+      min-height: 17px;
+      margin-top: 8px;
+    }
+
+    @media(max-width:700px) {
+      .nooraa-lightbox {
+        padding: 7px;
+        align-items: flex-start;
+      }
+
+      .nooraa-detail-panel {
+        display: block;
+        max-height: 96vh;
+        border-radius: 9px;
+        margin: auto 0;
+      }
+
+      .nooraa-detail-gallery {
+        padding: 12px;
+      }
+
+      .nooraa-detail-main-image {
+        height: min(48vh, 360px);
+      }
+
+      .nooraa-detail-info {
+        padding: 20px 17px 25px;
+      }
+
+      .nooraa-detail-title {
+        font-size: 21px;
+      }
+
+      .nooraa-detail-price {
+        font-size: 22px;
+      }
+
+      .nooraa-detail-prev { left: 17px; }
+      .nooraa-detail-next { right: 17px; }
+
+      .nooraa-detail-close {
+        position: sticky;
+        float: right;
+        top: 7px;
+        margin-bottom: -39px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+/* CREATE PRODUCT DETAIL PANEL */
+
+(function createProductDetailPanel() {
+  if ($("nooraaLightbox")) return;
+
+  const panel = document.createElement("div");
+
+  panel.id = "nooraaLightbox";
+  panel.className = "nooraa-lightbox";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Product details");
+
+  panel.innerHTML = `
+    <div class="nooraa-detail-panel">
+
+      <button
+        type="button"
+        class="nooraa-detail-close"
+        data-detail-close
+        aria-label="Close"
+      >×</button>
+
+      <section class="nooraa-detail-gallery">
+
+        <button
+          type="button"
+          class="nooraa-detail-arrow nooraa-detail-prev"
+          data-detail-prev
+          aria-label="Previous image"
+        >‹</button>
+
+        <img
+          id="nooraaDetailImage"
+          class="nooraa-detail-main-image"
+          src=""
+          alt="Product"
+        >
+
+        <button
+          type="button"
+          class="nooraa-detail-arrow nooraa-detail-next"
+          data-detail-next
+          aria-label="Next image"
+        >›</button>
+
+        <div
+          id="nooraaDetailThumbnails"
+          class="nooraa-detail-thumbnails"
+        ></div>
+
+      </section>
+
+      <section class="nooraa-detail-info">
+
+        <h2 id="nooraaDetailTitle" class="nooraa-detail-title"></h2>
+
+        <div id="nooraaDetailPrice" class="nooraa-detail-price"></div>
+
+        <div id="nooraaDetailStock" class="nooraa-detail-stock"></div>
+
+        <div
+          id="nooraaDetailDescription"
+          class="nooraa-detail-description"
+        ></div>
+
+        <div id="nooraaDetailSizeArea">
+          <div class="nooraa-option-title">Select Size</div>
+          <div id="nooraaDetailSizes" class="nooraa-option-list"></div>
+        </div>
+
+        <div id="nooraaDetailColorArea">
+          <div class="nooraa-option-title">Select Color</div>
+          <div id="nooraaDetailColors" class="nooraa-option-list"></div>
+        </div>
+
+        <div class="nooraa-option-title">Quantity</div>
+
+        <div class="nooraa-quantity">
+          <button type="button" data-detail-qty="minus">−</button>
+          <span id="nooraaDetailQuantity">1</span>
+          <button type="button" data-detail-qty="plus">+</button>
+        </div>
+
+        <div id="nooraaDetailHint" class="nooraa-detail-hint"></div>
+
+        <div class="nooraa-detail-actions">
+
+          <button
+            type="button"
+            id="nooraaDetailWishlist"
+            class="nooraa-detail-wishlist"
+            aria-label="Wishlist"
+          >♡</button>
+
+          <button
+            type="button"
+            id="nooraaDetailAdd"
+            class="nooraa-add-basket"
+          >ADD TO BASKET</button>
+
+        </div>
+
+      </section>
+    </div>
+  `;
+
+  document.body.appendChild(panel);
+})();
+
+/* PRODUCT OPTIONS READER */
+
+function readProductOptions(value) {
+  if (Array.isArray(value)) {
+    return value.map(item => String(item).trim()).filter(Boolean);
   }
 
-  if (!response.ok) {
-    throw new Error(
-      data.error ||
-      data.message ||
-      "Something went wrong. Please try again."
-    );
-  }
-
-  return data;
-}
-
-/* =========================================
-   API RESPONSE HELPER
-========================================= */
-
-function unwrap(data) {
-  if (Array.isArray(data)) return data;
-
-  if (Array.isArray(data?.data)) {
-    return data.data;
-  }
-
-  if (Array.isArray(data?.products)) {
-    return data.products;
-  }
-
-  if (Array.isArray(data?.categories)) {
-    return data.categories;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed)
+        ? parsed.map(item => String(item).trim()).filter(Boolean)
+        : [];
+    } catch {
+      return [];
+    }
   }
 
   return [];
 }
 
-/* =========================================
-   PRODUCT IMAGE GALLERY HELPER
-========================================= */
+function getProductSizes(product) {
+  return readProductOptions(product.sizes || product.sizes_json);
+}
+
+function getProductColors(product) {
+  return readProductOptions(product.colors || product.colors_json);
+}
+
+/* PRODUCT GALLERY IMAGES */
 
 function getProductImages(product) {
-  if (!product) return [imgFallback];
-
   let images = [];
 
   if (Array.isArray(product.images)) {
     images = product.images;
-  } else if (typeof product.images_json === "string") {
+  } else if (product.images_json) {
     try {
-      images = JSON.parse(product.images_json);
+      const parsed = JSON.parse(product.images_json);
+      if (Array.isArray(parsed)) images = parsed;
     } catch (error) {
-      images = [];
+      console.warn("Invalid product gallery JSON:", error);
     }
   }
 
-  if (!Array.isArray(images)) {
-    images = [];
-  }
+  images = images
+    .filter(url =>
+      typeof url === "string" &&
+      /^https?:\/\//i.test(url.trim())
+    )
+    .map(url => url.trim());
 
-  if (
-    images.length === 0 &&
-    product.image_url
-  ) {
+  if (!images.length && product.image_url) {
     images = [product.image_url];
   }
-
-  images = images.filter(url =>
-    typeof url === "string" &&
-    /^https?:\/\//i.test(url)
-  );
 
   return images.length ? images : [imgFallback];
 }
 
-/* =========================================
-   DATE FORMAT HELPER
-========================================= */
+/* SHOW DETAIL IMAGE */
 
-function formatDate(dateValue) {
-  if (!dateValue) return "—";
-
-  const date = new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) {
-    return String(dateValue);
-  }
-
-  return date.toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
-
-/* =========================================
-   SAFE TEXT HELPER
-========================================= */
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]
-  );
-}
-
-/* =========================================
-   LOCAL STORAGE HELPERS
-========================================= */
-
-function saveCart() {
-  localStorage.setItem(
-    "nooraa-cart",
-    JSON.stringify(cart)
-  );
-}
-
-function saveToken(value) {
-  token = value || "";
-
-  if (token) {
-    localStorage.setItem("nooraa-token", token);
-  } else {
-    localStorage.removeItem("nooraa-token");
-  }
-}
-
-/* =========================================
-   END OF PART 1
-   PART 2 WILL CONTINUE FROM HERE
-========================================= */
-
-/* =========================================
-   PART 2 OF 5
-   PRODUCT GALLERY, DETAILS, CART & CHECKOUT
-========================================= */
-
-/* =========================================
-   PRODUCT GALLERY
-========================================= */
-
-function changeGalleryImage(productId, direction) {
+function showDetailImage() {
   const product = products.find(
-    p => String(p.id) === String(productId)
-  );
-
-  if (!product) return;
-
-  const images = getProductImages(product);
-  let index = galleryIndexes[productId] || 0;
-
-  index += direction;
-
-  if (index < 0) index = images.length - 1;
-  if (index >= images.length) index = 0;
-
-  galleryIndexes[productId] = index;
-
-  const mainImage = document.getElementById(
-    `gallery-main-${productId}`
-  );
-
-  if (mainImage) {
-    mainImage.src = images[index];
-  }
-
-  document.querySelectorAll(
-    `[data-gallery-thumb="${productId}"]`
-  ).forEach((thumb, i) => {
-    thumb.classList.toggle("active", i === index);
-  });
-}
-
-function selectGalleryImage(productId, index) {
-  const product = products.find(
-    p => String(p.id) === String(productId)
+    item => Number(item.id) === Number(detailProductId)
   );
 
   if (!product) return;
 
   const images = getProductImages(product);
 
-  if (index < 0 || index >= images.length) return;
+  detailImageIndex =
+    (detailImageIndex + images.length) % images.length;
 
-  galleryIndexes[productId] = index;
+  const image = $("nooraaDetailImage");
 
-  const mainImage = document.getElementById(
-    `gallery-main-${productId}`
-  );
+  if (image) {
+    image.style.opacity = ".3";
+    image.src = images[detailImageIndex];
 
-  if (mainImage) {
-    mainImage.src = images[index];
+    image.onload = () => {
+      image.style.opacity = "1";
+    };
+
+    image.onerror = () => {
+      image.src = imgFallback;
+      image.style.opacity = "1";
+    };
   }
 
-  document.querySelectorAll(
-    `[data-gallery-thumb="${productId}"]`
-  ).forEach((thumb, i) => {
-    thumb.classList.toggle("active", i === index);
-  });
-}
-
-/* =========================================
-   PRODUCT DETAILS STATE
-========================================= */
-
-let activeProduct = null;
-let selectedSize = "";
-let selectedColor = "";
-let detailQuantity = 1;
-let detailImageIndex = 0;
-
-/* =========================================
-   PRODUCT DETAILS PANEL
-========================================= */
-
-function closeProductDetails() {
-  const panel = document.getElementById(
-    "nooraa-product-details"
-  );
-
-  if (panel) panel.remove();
-
-  activeProduct = null;
-}
-
-function openProductDetails(productId) {
-  const product = products.find(
-    p => String(p.id) === String(productId)
-  );
-
-  if (!product) {
-    toast("Product not found", "error");
-    return;
-  }
-
-  activeProduct = product;
-  selectedSize = "";
-  selectedColor = "";
-  detailQuantity = 1;
-  detailImageIndex = 0;
-
-  const images = getProductImages(product);
-
-  const sizes = Array.isArray(product.sizes)
-    ? product.sizes
-    : (() => {
-        try {
-          return JSON.parse(product.sizes_json || "[]");
-        } catch {
-          return [];
-        }
-      })();
-
-  const colors = Array.isArray(product.colors)
-    ? product.colors
-    : (() => {
-        try {
-          return JSON.parse(product.colors_json || "[]");
-        } catch {
-          return [];
-        }
-      })();
-
-  const sizeHTML = sizes.length
-    ? `
-      <div class="nooraa-option-group">
-        <h4>Choose Size</h4>
-        <div class="nooraa-option-list">
-          ${sizes.map(size => `
-            <button
-              class="nooraa-option-btn"
-              onclick="selectProductSize('${escapeHTML(size)}',this)"
-            >${escapeHTML(size)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `
-    : "";
-
-  const colorHTML = colors.length
-    ? `
-      <div class="nooraa-option-group">
-        <h4>Choose Color</h4>
-        <div class="nooraa-option-list">
-          ${colors.map(color => `
-            <button
-              class="nooraa-option-btn"
-              onclick="selectProductColor('${escapeHTML(color)}',this)"
-            >${escapeHTML(color)}</button>
-          `).join("")}
-        </div>
-      </div>
-    `
-    : "";
-
-  const panel = document.createElement("div");
-
-  panel.id = "nooraa-product-details";
-
-  panel.innerHTML = `
-    <div class="nooraa-detail-overlay"
-         onclick="closeProductDetails()"></div>
-
-    <div class="nooraa-detail-content">
-
-      <button class="nooraa-detail-close"
-              onclick="closeProductDetails()">×</button>
-
-      <div class="nooraa-detail-gallery">
-
-        <img
-          id="nooraa-detail-main-image"
-          src="${escapeHTML(images[0])}"
-          alt="${escapeHTML(product.name_en || "Product")}"
-        >
-
-        <button class="nooraa-gallery-prev"
-          onclick="changeDetailImage(-1)">‹</button>
-
-        <button class="nooraa-gallery-next"
-          onclick="changeDetailImage(1)">›</button>
-
-        <div class="nooraa-detail-thumbnails">
-          ${images.map((image, index) => `
-            <img
-              src="${escapeHTML(image)}"
-              class="${index === 0 ? "active" : ""}"
-              onclick="selectDetailImage(${index})"
-              alt="Product image ${index + 1}"
-            >
-          `).join("")}
-        </div>
-      </div>
-
-      <div class="nooraa-detail-info">
-
-        <p class="nooraa-detail-label">NOORAA COLLECTION</p>
-
-        <h2>${escapeHTML(
-          product.name_en || product.name_bn || "Product"
-        )}</h2>
-
-        <div class="nooraa-detail-price">
-          ${money(product.price)}
-        </div>
-
-        <p class="nooraa-detail-description">
-          ${escapeHTML(
-            product.description_en ||
-            product.description_bn ||
-            "Premium quality product."
-          )}
-        </p>
-
-        ${sizeHTML}
-        ${colorHTML}
-
-        <div class="nooraa-quantity-control">
-          <h4>Quantity</h4>
-
-          <button onclick="changeDetailQuantity(-1)">−</button>
-
-          <span id="nooraa-detail-quantity">1</span>
-
-          <button onclick="changeDetailQuantity(1)">+</button>
-        </div>
-
-        <div class="nooraa-detail-actions">
-
-          <button onclick="addDetailProductToCart()">
-            ADD TO BASKET
-          </button>
-
-          <button onclick="toggleWishlist('${product.id}')">
-            ♡ WISHLIST
-          </button>
-
-        </div>
-
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(panel);
-}
-
-function selectProductSize(size, button) {
-  selectedSize = size;
-
-  button.parentElement.querySelectorAll("button")
-    .forEach(item => item.classList.remove("selected"));
-
-  button.classList.add("selected");
-}
-
-function selectProductColor(color, button) {
-  selectedColor = color;
-
-  button.parentElement.querySelectorAll("button")
-    .forEach(item => item.classList.remove("selected"));
-
-  button.classList.add("selected");
-}
-
-function changeDetailQuantity(change) {
-  detailQuantity = Math.max(
-    1,
-    detailQuantity + change
-  );
-
-  const display = document.getElementById(
-    "nooraa-detail-quantity"
-  );
-
-  if (display) display.textContent = detailQuantity;
-}
-
-function selectDetailImage(index) {
-  if (!activeProduct) return;
-
-  const images = getProductImages(activeProduct);
-
-  if (index < 0 || index >= images.length) return;
-
-  detailImageIndex = index;
-
-  const main = document.getElementById(
-    "nooraa-detail-main-image"
-  );
-
-  if (main) main.src = images[index];
-
-  document.querySelectorAll(
-    ".nooraa-detail-thumbnails img"
-  ).forEach((image, i) => {
-    image.classList.toggle("active", i === index);
-  });
-}
-
-function changeDetailImage(direction) {
-  if (!activeProduct) return;
-
-  const images = getProductImages(activeProduct);
-
-  let index = detailImageIndex + direction;
-
-  if (index < 0) index = images.length - 1;
-  if (index >= images.length) index = 0;
-
-  selectDetailImage(index);
-}
-
-/* =========================================
-   CART FUNCTIONS
-========================================= */
-
-function addToCart(productId, quantity = 1) {
-  const product = products.find(
-    p => String(p.id) === String(productId)
-  );
-
-  if (!product) {
-    toast("Product not found", "error");
-    return;
-  }
-
-  addProductVariantToCart(
-    product,
-    "",
-    "",
-    quantity
-  );
-}
-
-function addProductVariantToCart(
-  product,
-  size = "",
-  color = "",
-  quantity = 1
-) {
-  const stock = Number(product.stock ?? 999999);
-
-  if (stock <= 0) {
-    toast("This product is out of stock", "error");
-    return;
-  }
-
-  const amount = Math.max(1, Number(quantity) || 1);
-
-  const existing = cart.find(item =>
-    String(item.product_id) === String(product.id) &&
-    (item.selected_size || "") === size &&
-    (item.selected_color || "") === color
-  );
-
-  if (existing) {
-    if (Number(existing.quantity) + amount > stock) {
-      toast("Not enough stock available", "warning");
-      return;
-    }
-
-    existing.quantity = Number(existing.quantity) + amount;
-  } else {
-    if (amount > stock) {
-      toast("Not enough stock available", "warning");
-      return;
-    }
-
-    cart.push({
-      product_id: product.id,
-      product_name: product.name_en || product.name_bn,
-      price: Number(product.price || 0),
-      image_url: getProductImages(product)[0],
-      quantity: amount,
-      selected_size: size,
-      selected_color: color
+  if ($("nooraaDetailThumbnails")) {
+    $("nooraaDetailThumbnails").innerHTML = images.map((url, index) => `
+      <button
+        type="button"
+        class="nooraa-detail-thumb ${index === detailImageIndex ? "active" : ""}"
+        data-detail-thumb="${index}"
+        aria-label="Image ${index + 1}"
+      >
+        <img src="${escapeHTML(url)}" alt="">
+      </button>
+    `).join("");
+
+    document.querySelectorAll("[data-detail-thumb]").forEach(button => {
+      button.onclick = () => {
+        detailImageIndex = Number(button.dataset.detailThumb);
+        showDetailImage();
+      };
     });
   }
 
-  saveCart();
-  updateCartCount();
+  const showArrows = images.length > 1;
 
-  toast("Added to basket successfully");
+  document.querySelectorAll("[data-detail-prev], [data-detail-next]")
+    .forEach(button => {
+      button.style.display = showArrows ? "flex" : "none";
+    });
 }
 
-function addDetailProductToCart() {
-  if (!activeProduct) return;
+/* MOVE DETAIL IMAGE */
 
-  const sizes = Array.isArray(activeProduct.sizes)
-    ? activeProduct.sizes
-    : (() => {
-        try {
-          return JSON.parse(activeProduct.sizes_json || "[]");
-        } catch {
-          return [];
-        }
-      })();
-
-  const colors = Array.isArray(activeProduct.colors)
-    ? activeProduct.colors
-    : (() => {
-        try {
-          return JSON.parse(activeProduct.colors_json || "[]");
-        } catch {
-          return [];
-        }
-      })();
-
-  if (sizes.length && !selectedSize) {
-    toast("Please select a size", "warning");
-    return;
-  }
-
-  if (colors.length && !selectedColor) {
-    toast("Please select a color", "warning");
-    return;
-  }
-
-  addProductVariantToCart(
-    activeProduct,
-    selectedSize,
-    selectedColor,
-    detailQuantity
+function moveDetailImage(direction) {
+  const product = products.find(
+    item => Number(item.id) === Number(detailProductId)
   );
 
-  closeProductDetails();
-}
+  if (!product) return;
 
-function updateCartCount() {
-  const count = cart.reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0
+  const images = getProductImages(product);
+
+  if (images.length <= 1) return;
+
+  detailImageIndex =
+    (detailImageIndex + direction + images.length) % images.length;
+
+  galleryIndexes.set(detailProductId, detailImageIndex);
+  showDetailImage();
+
+  const mainImage = document.querySelector(
+    `[data-gallery-image="${detailProductId}"]`
   );
+
+  if (mainImage) {
+    mainImage.src = images[detailImageIndex];
+  }
 
   document.querySelectorAll(
-    "#cart-count, .cart-count"
-  ).forEach(element => {
-    element.textContent = count;
+    `[data-gallery-thumb="${detailProductId}"]`
+  ).forEach(button => {
+    button.style.borderColor =
+      Number(button.dataset.imageIndex) === detailImageIndex
+        ? "#b99a62"
+        : "#ddd";
   });
 }
 
-function changeCartQuantity(index, change) {
-  if (!cart[index]) return;
+/* OPEN PRODUCT DETAILS */
 
-  const newQuantity =
-    Number(cart[index].quantity) + change;
+function openProductLightbox(productId) {
+  const product = products.find(
+    item => Number(item.id) === Number(productId)
+  );
 
-  if (newQuantity <= 0) {
-    cart.splice(index, 1);
+  if (!product) return;
+
+  detailProductId = Number(productId);
+  detailImageIndex = galleryIndexes.get(detailProductId) || 0;
+  detailQuantity = 1;
+  detailSelectedSize = "";
+  detailSelectedColor = "";
+
+  const sizes = getProductSizes(product);
+  const colors = getProductColors(product);
+  const stock = Math.max(0, Number(product.stock || 0));
+
+  $("nooraaDetailTitle").textContent =
+    t(product.name_en, product.name_bn) || product.name || "Product";
+
+  $("nooraaDetailPrice").innerHTML =
+    `${money(product.price)}
+    ${product.compare_price
+      ? `<s>${money(product.compare_price)}</s>`
+      : ""}`;
+
+  $("nooraaDetailStock").textContent =
+    stock > 0
+      ? (lang === "bn" ? `স্টকে আছে: ${stock}টি` : `In stock: ${stock}`)
+      : (lang === "bn" ? "স্টকে নেই" : "Out of stock");
+
+  $("nooraaDetailDescription").textContent =
+    t(product.description_en, product.description_bn) ||
+    product.description ||
+    (lang === "bn" ? "এই পণ্যের বিস্তারিত তথ্য নেই।" : "No product description available.");
+
+  $("nooraaDetailSizeArea").style.display =
+    sizes.length ? "block" : "none";
+
+  $("nooraaDetailColorArea").style.display =
+    colors.length ? "block" : "none";
+
+  $("nooraaDetailSizes").innerHTML = sizes.map(size => `
+    <button
+      type="button"
+      class="nooraa-option-btn"
+      data-detail-size="${escapeHTML(size)}"
+    >${escapeHTML(size)}</button>
+  `).join("");
+
+  $("nooraaDetailColors").innerHTML = colors.map(color => `
+    <button
+      type="button"
+      class="nooraa-option-btn"
+      data-detail-color="${escapeHTML(color)}"
+    >${escapeHTML(color)}</button>
+  `).join("");
+
+  document.querySelectorAll("[data-detail-size]").forEach(button => {
+    button.onclick = () => {
+      detailSelectedSize = button.dataset.detailSize;
+
+      document.querySelectorAll("[data-detail-size]").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      $("nooraaDetailHint").textContent = "";
+    };
+  });
+
+  document.querySelectorAll("[data-detail-color]").forEach(button => {
+    button.onclick = () => {
+      detailSelectedColor = button.dataset.detailColor;
+
+      document.querySelectorAll("[data-detail-color]").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      $("nooraaDetailHint").textContent = "";
+    };
+  });
+
+  $("nooraaDetailQuantity").textContent = "1";
+
+  $("nooraaDetailAdd").disabled = stock < 1;
+
+  $("nooraaDetailAdd").textContent =
+    stock > 0
+      ? (lang === "bn" ? "ব্যাগে যোগ করুন" : "ADD TO BASKET")
+      : (lang === "bn" ? "স্টকে নেই" : "OUT OF STOCK");
+
+  updateDetailWishlistButton();
+
+  showDetailImage();
+
+  $("nooraaLightbox").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+/* CLOSE PRODUCT DETAILS */
+
+function closeProductLightbox() {
+  $("nooraaLightbox")?.classList.remove("open");
+  document.body.style.overflow = "";
+  detailProductId = null;
+}
+
+/* QUANTITY CONTROL */
+
+function changeDetailQuantity(direction) {
+  const product = products.find(
+    item => Number(item.id) === Number(detailProductId)
+  );
+
+  if (!product) return;
+
+  const stock = Math.max(0, Number(product.stock || 0));
+
+  if (direction > 0) {
+    detailQuantity = Math.min(detailQuantity + 1, stock, 20);
   } else {
-    cart[index].quantity = newQuantity;
+    detailQuantity = Math.max(1, detailQuantity - 1);
   }
 
-  saveCart();
-  renderCart();
-  updateCartCount();
+  $("nooraaDetailQuantity").textContent = String(detailQuantity);
 }
 
-function removeCartItem(index) {
-  if (!cart[index]) return;
+/* UPDATE DETAIL WISHLIST BUTTON */
 
-  cart.splice(index, 1);
+function updateDetailWishlistButton() {
+  const button = $("nooraaDetailWishlist");
 
-  saveCart();
-  renderCart();
-  updateCartCount();
+  if (!button || detailProductId === null) return;
+
+  const saved = wishlistIds.has(Number(detailProductId));
+
+  button.textContent = saved ? "♥" : "♡";
+  button.style.color = saved ? "#c03955" : "#a33";
 }
 
-function getCartTotal() {
-  return cart.reduce(
-    (sum, item) =>
-      sum +
-      Number(item.price || 0) *
-      Number(item.quantity || 0),
-    0
+/* DETAIL WISHLIST ACTION */
+
+async function toggleDetailWishlist() {
+  if (detailProductId === null) return;
+
+  const id = Number(detailProductId);
+
+  await toggleWishlist(id);
+
+  updateDetailWishlistButton();
+}
+
+/* ADD SELECTED VARIANT TO BASKET */
+
+function addSelectedProductToBasket() {
+  const product = products.find(
+    item => Number(item.id) === Number(detailProductId)
   );
-}
 
-/* =========================================
-   CART DISPLAY
-========================================= */
+  if (!product) return;
 
-function renderCart() {
-  const container =
-    $("cart-items") ||
-    $("cart-content") ||
-    $("cart-list");
+  const sizes = getProductSizes(product);
+  const colors = getProductColors(product);
 
-  if (!container) return;
-
-  if (!cart.length) {
-    container.innerHTML = `
-      <div class="nooraa-empty-cart">
-        <h3>Your basket is empty</h3>
-        <p>Discover something beautiful at NOORAA.</p>
-      </div>
-    `;
+  if (sizes.length && !detailSelectedSize) {
+    $("nooraaDetailHint").textContent =
+      lang === "bn" ? "অনুগ্রহ করে Size নির্বাচন করুন।" : "Please select a size.";
     return;
   }
 
-  container.innerHTML = cart.map((item, index) => `
-    <div class="nooraa-cart-item">
+  if (colors.length && !detailSelectedColor) {
+    $("nooraaDetailHint").textContent =
+      lang === "bn" ? "অনুগ্রহ করে Color নির্বাচন করুন।" : "Please select a color.";
+    return;
+  }
 
-      <img
-        src="${escapeHTML(item.image_url || imgFallback)}"
-        alt="${escapeHTML(item.product_name)}"
-      >
+  addCartVariant(
+    Number(product.id),
+    detailQuantity,
+    detailSelectedSize,
+    detailSelectedColor
+  );
 
-      <div class="nooraa-cart-info">
+  closeProductLightbox();
+}
 
-        <h3>${escapeHTML(item.product_name)}</h3>
+/* DETAIL PANEL EVENTS */
 
-        <p>${money(item.price)}</p>
+(function setupProductDetailEvents() {
+  const panel = $("nooraaLightbox");
 
-        <p>
-          ${item.selected_size
-            ? "Size: " + escapeHTML(item.selected_size)
-            : ""}
-          ${item.selected_color
-            ? " | Color: " + escapeHTML(item.selected_color)
-            : ""}
-        </p>
+  if (!panel) return;
 
-        <div class="nooraa-cart-quantity">
-          <button onclick="changeCartQuantity(${index},-1)">−</button>
-          <span>${Number(item.quantity)}</span>
-          <button onclick="changeCartQuantity(${index},1)">+</button>
+  panel.addEventListener("click", event => {
+    if (
+      event.target === panel ||
+      event.target.closest("[data-detail-close]")
+    ) {
+      closeProductLightbox();
+      return;
+    }
+
+    if (event.target.closest("[data-detail-prev]")) {
+      moveDetailImage(-1);
+      return;
+    }
+
+    if (event.target.closest("[data-detail-next]")) {
+      moveDetailImage(1);
+    }
+  });
+
+  document.querySelectorAll("[data-detail-qty]").forEach(button => {
+    button.onclick = () => {
+      changeDetailQuantity(
+        button.dataset.detailQty === "plus" ? 1 : -1
+      );
+    };
+  });
+
+  $("nooraaDetailAdd").onclick = addSelectedProductToBasket;
+  $("nooraaDetailWishlist").onclick = toggleDetailWishlist;
+
+  const image = $("nooraaDetailImage");
+
+  image?.addEventListener("touchstart", event => {
+    const touch = event.touches[0];
+    detailTouchStartX = touch.clientX;
+    detailTouchStartY = touch.clientY;
+  }, { passive: true });
+
+  image?.addEventListener("touchend", event => {
+    const touch = event.changedTouches[0];
+
+    const dx = touch.clientX - detailTouchStartX;
+    const dy = touch.clientY - detailTouchStartY;
+
+    if (
+      Math.abs(dx) > 50 &&
+      Math.abs(dx) > Math.abs(dy) * 1.2
+    ) {
+      moveDetailImage(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+
+/* KEYBOARD CONTROLS */
+
+document.addEventListener("keydown", event => {
+  if (!$("nooraaLightbox")?.classList.contains("open")) return;
+
+  if (event.key === "Escape") {
+    closeProductLightbox();
+  }
+
+  if (event.key === "ArrowRight") {
+    moveDetailImage(1);
+  }
+
+  if (event.key === "ArrowLeft") {
+    moveDetailImage(-1);
+  }
+});
+/* =====================================================
+   PREMIUM ORDER SUCCESS POPUP
+===================================================== */
+
+(function addOrderSuccessStyle() {
+  if ($("nooraa-success-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "nooraa-success-style";
+
+  style.textContent = `
+    .nooraa-success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(25, 23, 20, .62);
+      opacity: 0;
+      visibility: hidden;
+      transition: .25s ease;
+    }
+
+    .nooraa-success-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nooraa-success-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 34px 25px;
+      background: #fffdf9;
+      border: 1px solid #e8dfcf;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 20px 65px rgba(0,0,0,.22);
+      transform: translateY(15px);
+      transition: .3s ease;
+    }
+
+    .nooraa-success-overlay.open .nooraa-success-card {
+      transform: translateY(0);
+    }
+
+    .nooraa-success-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #f3ecdc;
+      color: #a8874e;
+      font-size: 36px;
+    }
+
+    .nooraa-success-card h2 {
+      margin: 0 0 10px;
+      color: #29251e;
+      font-family: Georgia, serif;
+      font-size: 29px;
+      font-weight: 500;
+    }
+
+    .nooraa-success-card > p {
+      color: #777064;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 0 22px;
+    }
+
+    .nooraa-success-order {
+      padding: 15px;
+      margin-bottom: 22px;
+      background: #f7f4ed;
+      border: 1px solid #ebe3d5;
+      border-radius: 8px;
+    }
+
+    .nooraa-success-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      color: #6c665c;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .nooraa-success-row strong {
+      color: #302b23;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .nooraa-success-total {
+      border-top: 1px solid #ded4c2;
+      margin-top: 7px;
+      padding-top: 13px;
+      font-size: 15px;
+    }
+
+    .nooraa-success-total strong {
+      color: #9b7840;
+      font-size: 18px;
+    }
+
+    .nooraa-success-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 5px;
+      background: #b99a62;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .nooraa-success-button:active {
+      transform: scale(.98);
+    }
+
+    @media(max-width:480px) {
+      .nooraa-success-card {
+        padding: 29px 19px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+function showOrderSuccess(orderCode, total) {
+  document.getElementById("nooraaOrderSuccess")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "nooraaOrderSuccess";
+  overlay.className = "nooraa-success-overlay";
+
+  overlay.innerHTML = `
+    <div class="nooraa-success-card">
+
+      <div class="nooraa-success-icon">✓</div>
+
+      <h2>Order Confirmed</h2>
+
+      <p>
+        Thank you for shopping with NOORAA.
+        Your order has been placed successfully.
+      </p>
+
+      <div class="nooraa-success-order">
+
+        <div class="nooraa-success-row">
+          <span>Order ID</span>
+          <strong>${escapeHTML(orderCode)}</strong>
+        </div>
+
+        <div class="nooraa-success-row nooraa-success-total">
+          <span>Total Amount</span>
+          <strong>${money(total)}</strong>
         </div>
 
       </div>
 
-      <button onclick="removeCartItem(${index})">
-        Remove
+      <button type="button" class="nooraa-success-button">
+        CONTINUE SHOPPING
       </button>
 
     </div>
-  `).join("");
-
-  container.innerHTML += `
-    <div class="nooraa-cart-total">
-      <h3>Total: ${money(getCartTotal())}</h3>
-    </div>
   `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("button").onclick = () => {
+    overlay.classList.remove("open");
+
+    setTimeout(() => overlay.remove(), 250);
+  };
+
+  requestAnimationFrame(() => {
+    overlay.classList.add("open");
+  });
+}
+/* =====================================================
+   TOAST
+===================================================== */
+
+function toast(message) {
+  const el = $("toast");
+  if (!el) return;
+
+  el.textContent = message;
+  el.classList.add("show");
+
+  setTimeout(() => el.classList.remove("show"), 2400);
 }
 
-/* =========================================
-   CHECKOUT
-========================================= */
+/* =====================================================
+   API
+===================================================== */
 
-async function submitOrder(event) {
-  if (event) event.preventDefault();
+async function api(path, opts = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(opts.headers || {})
+  };
 
-  if (!token) {
-    toast("Please login before placing an order", "warning");
-    return;
+  if (token) {
+    headers.Authorization = "Bearer " + token;
   }
 
-  if (!cart.length) {
-    toast("Your basket is empty", "warning");
-    return;
+  const response = await fetch(API_BASE + path, {
+    ...opts,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      token = null;
+      currentUser = null;
+      wishlistIds.clear();
+
+      localStorage.removeItem("nooraa-token");
+
+      updateAccountButton();
+      renderProducts();
+    }
+
+    throw new Error(data.error || "Request failed");
   }
 
-  const name =
-    $("checkout-name")?.value?.trim() ||
-    $("customer-name")?.value?.trim() || "";
+  return data;
+}
 
-  const phone =
-    $("checkout-phone")?.value?.trim() ||
-    $("customer-phone")?.value?.trim() || "";
+function unwrap(data, key) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.[key])) return data[key];
+  return [];
+}
 
-  const address =
-    $("checkout-address")?.value?.trim() ||
-    $("customer-address")?.value?.trim() || "";
+/* =====================================================
+   GENERAL HELPERS
+===================================================== */
 
-  const district =
-    $("checkout-district")?.value?.trim() ||
-    $("customer-district")?.value?.trim() || "";
+function saveCart() {
+  localStorage.setItem("nooraa-cart", JSON.stringify(cart));
 
-  const payment =
-    document.querySelector(
-      'input[name="payment_method"]:checked'
-    )?.value ||
-    $("payment-method")?.value ||
-    "cod";
-
-  if (!name || !phone || !address || !district) {
-    toast("Please complete all delivery details", "warning");
-    return;
+  if ($("cartCount")) {
+    $("cartCount").textContent = cart.reduce(
+      (total, item) => total + Number(item.quantity || 0),
+      0
+    );
   }
+}
 
-  const orderItems = cart.map(item => ({
-    product_id: item.product_id,
-    quantity: Number(item.quantity),
-    selected_size: item.selected_size || "",
-    selected_color: item.selected_color || ""
-  }));
+function updateAccountButton() {
+  if (!$("accountBtn")) return;
 
+  $("accountBtn").textContent = currentUser
+    ? (lang === "bn" ? "আমার অ্যাকাউন্ট" : "My account")
+    : (lang === "bn" ? "লগইন" : "Login");
+}
+
+/* =====================================================
+   LOAD PRODUCTS AND CATEGORIES
+===================================================== */
+
+async function load() {
   try {
-    const result = await api("/api/orders", {
-      method: "POST",
-      body: JSON.stringify({
-        customer_name: name,
-        phone,
-        address,
-        district,
-        payment_method: payment,
-        items: orderItems
-      })
-    });
+    const result = await Promise.all([
+      api("/api/categories"),
+      api("/api/products")
+    ]);
 
-    cart = [];
-    saveCart();
-    updateCartCount();
+    categories = unwrap(result[0], "categories");
+    products = unwrap(result[1], "products");
+
+    galleryIndexes.clear();
+
+    renderCategories();
+    renderProducts();
     renderCart();
 
-    toast("Your order has been placed successfully");
-
-    if (typeof showOrderSuccess === "function") {
-      showOrderSuccess(result);
-    } else {
-      alert("Order placed successfully!");
+  } catch (error) {
+    if ($("productGrid")) {
+      $("productGrid").innerHTML =
+        '<p class="loading">API সংযোগ হয়নি। Worker URL ও D1 setup পরীক্ষা করুন।</p>';
     }
 
-  } catch (error) {
-    toast(error.message, "error");
+    console.error("Website loading error:", error);
   }
 }
 
-/* =========================================
-   END OF PART 2
-========================================= */
+/* =====================================================
+   CATEGORIES
+===================================================== */
 
-/* =========================================
-   PART 3 OF 5
-   LOGIN, REGISTER, PROFILE & DASHBOARD
-========================================= */
+function renderCategories() {
+  if (!$("categoryList")) return;
 
-/* =========================================
-   AUTH MODE
-========================================= */
+  const categoryImages = [
+    "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600",
+    "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600",
+    "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600",
+    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600"
+  ];
 
-function setAuthMode(mode) {
-  authMode = mode === "register" ? "register" : "login";
+  $("categoryList").innerHTML = categories.map((category, index) => `
+    <a class="category-card"
+       href="#shop"
+       data-category="${escapeHTML(category.slug || "")}">
+      <img src="${categoryImages[index % categoryImages.length]}" alt="">
+      <span>${escapeHTML(t(category.name_en, category.name_bn))}</span>
+    </a>
+  `).join("");
 
-  const loginForm = $("login-form");
-  const registerForm = $("register-form");
+  document.querySelectorAll("[data-category]").forEach(element => {
+    element.onclick = () => {
+      const slug = element.dataset.category;
 
-  if (loginForm) {
-    loginForm.style.display =
-      authMode === "login" ? "block" : "none";
+      renderProducts(products.filter(product =>
+        product.slug === slug || product.category_slug === slug
+      ));
+    };
+  });
+}
+
+/* =====================================================
+   PRODUCT DISPLAY + GALLERY + WISHLIST
+===================================================== */
+
+function renderProducts(list = products) {
+  if (!$("productGrid")) return;
+
+  const sorted = [...list];
+  const sort = $("sortSelect")?.value || "";
+
+  if (sort === "low") {
+    sorted.sort((a, b) => Number(a.price) - Number(b.price));
   }
 
-  if (registerForm) {
-    registerForm.style.display =
-      authMode === "register" ? "block" : "none";
+  if (sort === "high") {
+    sorted.sort((a, b) => Number(b.price) - Number(a.price));
   }
 
-  document.querySelectorAll("[data-auth-mode]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.authMode === authMode
+  if ($("resultCount")) {
+    $("resultCount").textContent = sorted.length + " products";
+  }
+
+  $("productGrid").innerHTML = sorted.map(product => {
+    const id = Number(product.id);
+    const saved = wishlistIds.has(id);
+    const images = getProductImages(product);
+
+    let index = galleryIndexes.get(id) || 0;
+    index = Math.min(index, images.length - 1);
+    galleryIndexes.set(id, index);
+
+    return `
+      <article class="product-card">
+
+        <div class="product-image" style="position:relative">
+
+          <img
+            data-gallery-image="${id}"
+            data-gallery-zoom="${id}"
+            src="${escapeHTML(images[index])}"
+            alt="${escapeHTML(product.name_en || "Product")}"
+            loading="lazy"
+            onerror="this.src='${imgFallback}'"
+          >
+
+          <button
+            type="button"
+            class="wishlist-heart ${saved ? "active" : ""}"
+            data-wishlist-toggle="${id}"
+            aria-label="Toggle wishlist"
+            aria-pressed="${saved ? "true" : "false"}"
+          >${saved ? "♥" : "♡"}</button>
+
+          ${images.length > 1 ? `
+            <button
+              type="button"
+              data-gallery-prev="${id}"
+              aria-label="Previous image"
+              style="position:absolute;left:8px;top:45%;z-index:3;border:0;border-radius:50%;width:32px;height:32px;background:#fff;color:#222;font-size:20px;cursor:pointer"
+            >‹</button>
+
+            <button
+              type="button"
+              data-gallery-next="${id}"
+              aria-label="Next image"
+              style="position:absolute;right:8px;top:45%;z-index:3;border:0;border-radius:50%;width:32px;height:32px;background:#fff;color:#222;font-size:20px;cursor:pointer"
+            >›</button>
+          ` : ""}
+
+          <button class="quick-add" data-add="${id}">
+            ADD TO BAG +
+          </button>
+
+        </div>
+
+        ${images.length > 1 ? `
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:9px 5px">
+            ${images.map((url, imageIndex) => `
+              <button
+                type="button"
+                data-gallery-thumb="${id}"
+                data-image-index="${imageIndex}"
+                aria-label="View image ${imageIndex + 1}"
+                style="padding:0;border:2px solid ${index === imageIndex ? "#b99a62" : "#ddd"};border-radius:5px;background:white;overflow:hidden;width:38px;height:42px;cursor:pointer"
+              >
+                <img
+                  src="${escapeHTML(url)}"
+                  alt=""
+                  style="width:100%;height:100%;object-fit:cover"
+                >
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="product-info">
+          <h3>${escapeHTML(t(product.name_en, product.name_bn))}</h3>
+
+          <p class="price">
+            ${money(product.price)}
+            ${product.compare_price ? `<s>${money(product.compare_price)}</s>` : ""}
+          </p>
+
+          <p>${Number(product.stock) > 0 ? "In stock" : "Out of stock"}</p>
+        </div>
+
+      </article>
+    `;
+  }).join("") || '<p class="loading">No products found.</p>';
+
+  /* ADD TO BAG = OPEN PRODUCT DETAILS */
+
+  document.querySelectorAll("[data-add]").forEach(button => {
+    button.onclick = () => {
+      openProductLightbox(Number(button.dataset.add));
+    };
+  });
+
+  /* WISHLIST */
+
+  document.querySelectorAll("[data-wishlist-toggle]").forEach(button => {
+    button.onclick = () => {
+      toggleWishlist(Number(button.dataset.wishlistToggle));
+    };
+  });
+
+  /* CHANGE GALLERY IMAGE */
+
+  function changeGalleryImage(id, nextIndex) {
+    const product = products.find(item => Number(item.id) === id);
+    if (!product) return;
+
+    const images = getProductImages(product);
+    if (!images.length) return;
+
+    const index = (nextIndex + images.length) % images.length;
+
+    galleryIndexes.set(id, index);
+
+    const mainImage = document.querySelector(
+      `[data-gallery-image="${id}"]`
     );
+
+    if (mainImage) {
+      mainImage.classList.add("gallery-changing");
+
+      setTimeout(() => {
+        mainImage.src = images[index];
+
+        mainImage.onload = () => {
+          mainImage.classList.remove("gallery-changing");
+        };
+
+        mainImage.onerror = () => {
+          mainImage.src = imgFallback;
+          mainImage.classList.remove("gallery-changing");
+        };
+      }, 110);
+    }
+
+    document.querySelectorAll(`[data-gallery-thumb="${id}"]`)
+      .forEach(button => {
+        const active = Number(button.dataset.imageIndex) === index;
+        button.style.borderColor = active ? "#b99a62" : "#ddd";
+      });
+  }
+
+  /* PREVIOUS IMAGE */
+
+  document.querySelectorAll("[data-gallery-prev]").forEach(button => {
+    button.onclick = () => {
+      const id = Number(button.dataset.galleryPrev);
+      changeGalleryImage(id, (galleryIndexes.get(id) || 0) - 1);
+    };
+  });
+
+  /* NEXT IMAGE */
+
+  document.querySelectorAll("[data-gallery-next]").forEach(button => {
+    button.onclick = () => {
+      const id = Number(button.dataset.galleryNext);
+      changeGalleryImage(id, (galleryIndexes.get(id) || 0) + 1);
+    };
+  });
+
+  /* THUMBNAIL CLICK */
+
+  document.querySelectorAll("[data-gallery-thumb]").forEach(button => {
+    button.onclick = () => {
+      changeGalleryImage(
+        Number(button.dataset.galleryThumb),
+        Number(button.dataset.imageIndex)
+      );
+    };
+  });
+
+  /* MAIN IMAGE CLICK = OPEN DETAILS */
+
+  document.querySelectorAll("[data-gallery-zoom]").forEach(image => {
+    image.onclick = () => {
+      openProductLightbox(Number(image.dataset.galleryZoom));
+    };
   });
 }
 
-/* =========================================
-   LOGIN
-========================================= */
+/* =====================================================
+   ADD TO CART WITH SIZE AND COLOR
+===================================================== */
 
-async function login(event) {
-  if (event) event.preventDefault();
+function addCartVariant(id, quantity = 1, selectedSize = "", selectedColor = "") {
+  const product = products.find(item => Number(item.id) === Number(id));
 
-  const email =
-    $("login-email")?.value?.trim() ||
-    $("email")?.value?.trim() || "";
-
-  const password =
-    $("login-password")?.value ||
-    $("password")?.value || "";
-
-  if (!email || !password) {
-    toast("Enter your email and password", "warning");
-    return;
+  if (!product) {
+    return toast("Product not found");
   }
 
-  try {
-    const result = await api("/api/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password })
+  const stock = Number(product.stock || 0);
+
+  if (stock < 1) {
+    return toast("পণ্যটি স্টকে নেই");
+  }
+
+  const amount = Math.max(1, Math.min(20, Number(quantity) || 1));
+
+  const sameItem = cart.find(row =>
+    Number(row.productId) === id &&
+    String(row.selectedSize || "") === String(selectedSize || "") &&
+    String(row.selectedColor || "") === String(selectedColor || "")
+  );
+
+  const alreadyInCart = sameItem
+    ? Number(sameItem.quantity || 0)
+    : 0;
+
+  if (alreadyInCart + amount > stock) {
+    return toast("স্টকে পর্যাপ্ত পণ্য নেই");
+  }
+
+  if (sameItem) {
+    sameItem.quantity = alreadyInCart + amount;
+  } else {
+    cart.push({
+      productId: id,
+      quantity: amount,
+      selectedSize: selectedSize || "",
+      selectedColor: selectedColor || ""
     });
-
-    const newToken =
-      result.token ||
-      result.accessToken ||
-      result.data?.token;
-
-    if (!newToken) {
-      throw new Error("Login token was not received");
-    }
-
-    saveToken(newToken);
-
-    currentUser =
-      result.user ||
-      result.data?.user ||
-      null;
-
-    await loadCurrentUser();
-
-    toast("Login successful");
-
-    if (typeof closeAuthModal === "function") {
-      closeAuthModal();
-    }
-
-    if (typeof showPage === "function") {
-      showPage("home");
-    }
-
-    updateAuthUI();
-
-  } catch (error) {
-    toast(error.message, "error");
   }
+
+  saveCart();
+  renderCart();
+
+  toast(lang === "bn" ? "ব্যাগে যোগ হয়েছে" : "Added to your bag");
 }
 
-/* =========================================
-   REGISTER
-========================================= */
+/* OLD FUNCTION COMPATIBILITY */
 
-async function register(event) {
-  if (event) event.preventDefault();
+function addCart(id) {
+  openProductLightbox(Number(id));
+}
 
-  const name =
-    $("register-name")?.value?.trim() || "";
+/* =====================================================
+   SHOPPING CART
+===================================================== */
 
-  const email =
-    $("register-email")?.value?.trim() || "";
+function renderCart() {
+  if (!$("cartItems")) return;
 
-  const phone =
-    $("register-phone")?.value?.trim() || "";
+  $("cartItems").innerHTML = cart.map((item, index) => {
+    const product = products.find(
+      p => Number(p.id) === Number(item.productId)
+    );
 
-  const password =
-    $("register-password")?.value || "";
+    if (!product) return "";
 
-  if (!name || !email || !password) {
-    toast("Please complete the required fields", "warning");
-    return;
+    const options = [];
+
+    if (item.selectedSize) {
+      options.push("Size: " + escapeHTML(item.selectedSize));
+    }
+
+    if (item.selectedColor) {
+      options.push("Color: " + escapeHTML(item.selectedColor));
+    }
+
+    return `
+      <div class="cart-row">
+
+        <img
+          src="${escapeHTML(getProductImages(product)[0])}"
+          alt=""
+        >
+
+        <div>
+          <b>${escapeHTML(t(product.name_en, product.name_bn))}</b>
+
+          ${options.length
+            ? `<p style="font-size:12px;color:#777">${options.join(" · ")}</p>`
+            : ""}
+
+          <p>
+            ${money(product.price)} × ${Number(item.quantity)}
+          </p>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" data-cart-minus="${index}">−</button>
+            <span>${Number(item.quantity)}</span>
+            <button type="button" data-cart-plus="${index}">+</button>
+            <button type="button" data-remove="${index}">Remove</button>
+          </div>
+        </div>
+
+        <b>${money(Number(product.price) * Number(item.quantity))}</b>
+
+      </div>
+    `;
+  }).join("") || "<p>Your bag is currently empty.</p>";
+
+  const total = cart.reduce((sum, item) => {
+    const product = products.find(
+      p => Number(p.id) === Number(item.productId)
+    );
+
+    return sum + Number(product?.price || 0) * Number(item.quantity || 0);
+  }, 0);
+
+  if ($("cartTotal")) {
+    $("cartTotal").textContent = money(total);
   }
 
-  if (password.length < 8) {
-    toast("Password must be at least 8 characters", "warning");
-    return;
-  }
+  document.querySelectorAll("[data-remove]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.remove);
 
-  try {
-    const result = await api("/api/register", {
-      method: "POST",
-      body: JSON.stringify({
-        name,
-        email,
-        phone,
-        password
-      })
-    });
+      if (!Number.isInteger(index) || index < 0) return;
 
-    const newToken =
-      result.token ||
-      result.accessToken ||
-      result.data?.token;
+      cart.splice(index, 1);
 
-    if (newToken) {
-      saveToken(newToken);
+      saveCart();
+      renderCart();
+    };
+  });
 
-      currentUser =
-        result.user ||
-        result.data?.user ||
-        null;
+  document.querySelectorAll("[data-cart-minus]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.cartMinus);
+      const item = cart[index];
 
-      await loadCurrentUser();
+      if (!item) return;
 
-      updateAuthUI();
+      item.quantity = Number(item.quantity) - 1;
 
-      toast("Account created successfully");
-
-      if (typeof closeAuthModal === "function") {
-        closeAuthModal();
+      if (item.quantity <= 0) {
+        cart.splice(index, 1);
       }
-    } else {
-      toast("Registration successful. Please login.");
-      setAuthMode("login");
+
+      saveCart();
+      renderCart();
+    };
+  });
+
+  document.querySelectorAll("[data-cart-plus]").forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.cartPlus);
+      const item = cart[index];
+
+      if (!item) return;
+
+      const product = products.find(
+        p => Number(p.id) === Number(item.productId)
+      );
+
+      const stock = Number(product?.stock || 0);
+
+      if (Number(item.quantity) >= stock) {
+        return toast("স্টকে পর্যাপ্ত পণ্য নেই");
+      }
+
+      item.quantity = Number(item.quantity) + 1;
+
+      saveCart();
+      renderCart();
+    };
+  });
+}
+
+/* =====================================================
+   MODALS
+===================================================== */
+
+function openModal(id) {
+  $(id)?.classList.add("open");
+}
+
+function closeModal(id) {
+  $(id)?.classList.remove("open");
+}
+
+/* =====================================================
+   LOGIN / REGISTER
+===================================================== */
+
+function setAuth(mode) {
+  authMode = mode;
+
+  if ($("authTitle")) {
+    $("authTitle").textContent =
+      mode === "login" ? "Sign in" : "Create account";
+  }
+
+  if ($("authSubmit")) {
+    $("authSubmit").textContent =
+      mode === "login" ? "Sign in" : "Create account";
+  }
+
+  $("nameField")?.classList.toggle("hidden", mode === "login");
+
+  if ($("switchAuth")) {
+    $("switchAuth").textContent =
+      mode === "login"
+        ? "Create an account"
+        : "Already have an account? Sign in";
+  }
+
+  if ($("authMessage")) {
+    $("authMessage").textContent = "";
+  }
+}
+
+function openAccount() {
+  if (currentUser) {
+    openDashboard();
+  } else {
+    setAuth("login");
+    openModal("authModal");
+  }
+}
+
+if ($("accountBtn")) {
+  $("accountBtn").onclick = openAccount;
+}
+
+if ($("switchAuth")) {
+  $("switchAuth").onclick = () => {
+    setAuth(authMode === "login" ? "register" : "login");
+  };
+}
+
+if ($("authForm")) {
+  $("authForm").onsubmit = async event => {
+    event.preventDefault();
+
+    try {
+      const data = await api(
+        "/api/" + (authMode === "login" ? "login" : "register"),
+        {
+          method: "POST",
+          body: JSON.stringify({
+            name: $("authName")?.value || "",
+            email: $("authEmail").value.trim(),
+            password: $("authPassword").value
+          })
+        }
+      );
+
+      if (authMode === "register") {
+        toast("Account created. Please sign in.");
+        setAuth("login");
+        return;
+      }
+
+      if (!data.token || !data.user) {
+        throw new Error("Login response is incomplete.");
+      }
+
+      token = data.token;
+      currentUser = data.user;
+
+      localStorage.setItem("nooraa-token", token);
+
+      if (currentUser.role === "admin") {
+        window.location.href = "/admin.html";
+        return;
+      }
+
+      updateAccountButton();
+      closeModal("authModal");
+
+      await loadWishlistIds();
+
+      toast("Welcome to NOORAA");
+
+    } catch (error) {
+      if ($("authMessage")) {
+        $("authMessage").textContent = error.message;
+      }
+    }
+  };
+}
+
+/* =====================================================
+   CART DRAWER
+===================================================== */
+
+if ($("cartBtn")) {
+  $("cartBtn").onclick = () => {
+    $("cartDrawer")?.classList.add("open");
+    renderCart();
+  };
+}
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.onclick = () => closeModal(button.dataset.close);
+});
+
+/* =====================================================
+   CHECKOUT
+===================================================== */
+
+if ($("checkoutBtn")) {
+  $("checkoutBtn").onclick = async () => {
+    if (!cart.length) {
+      return toast("আপনার Cart খালি");
     }
 
-  } catch (error) {
-    toast(error.message, "error");
-  }
+    if (!token) {
+      $("cartDrawer")?.classList.remove("open");
+      setAuth("login");
+      openModal("authModal");
+      toast("অর্ডার করতে আগে Login করুন");
+      return;
+    }
+
+    try {
+      const me = await api("/api/me");
+      const user = me.user || me;
+
+      if ($("coName")) $("coName").value = user.name || "";
+      if ($("coPhone")) $("coPhone").value = user.phone || "";
+
+    } catch (error) {
+      return toast(error.message);
+    }
+
+    $("cartDrawer")?.classList.remove("open");
+    openModal("checkoutModal");
+  };
 }
 
-/* =========================================
-   LOAD CURRENT USER
-========================================= */
+/* =====================================================
+   PLACE ORDER
+===================================================== */
 
-async function loadCurrentUser() {
-  if (!token) {
-    currentUser = null;
-    return null;
-  }
+if ($("checkoutForm")) {
+  $("checkoutForm").onsubmit = async event => {
+    event.preventDefault();
 
-  try {
-    const result = await api("/api/me");
+    try {
+      const result = await api("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          customerName: $("coName").value,
+          phone: $("coPhone").value,
+          district: $("coDistrict").value,
+          address: $("coAddress").value,
+          paymentMethod: $("coPayment").value,
+          items: cart
+        })
+      });
 
-    currentUser =
-      result.user ||
-      result.data?.user ||
-      result;
+      cart = [];
 
-    return currentUser;
+      saveCart();
+      renderCart();
+      closeModal("checkoutModal");
 
-  } catch (error) {
-    currentUser = null;
-    saveToken("");
-    return null;
-  }
+      if ($("checkoutMessage")) {
+        $("checkoutMessage").textContent = "";
+      }
+
+      toast("Order placed: " + result.orderCode);
+
+      showOrderSuccess(result.orderCode, result.total);
+
+    } catch (error) {
+      if ($("checkoutMessage")) {
+        $("checkoutMessage").textContent = error.message;
+      }
+    }
+  };
 }
 
-/* =========================================
-   UPDATE AUTH UI
-========================================= */
+/* =====================================================
+   SEARCH
+===================================================== */
 
-function updateAuthUI() {
-  const loggedIn = !!currentUser;
+if ($("searchInput")) {
+  $("searchInput").oninput = () => {
+    const query = $("searchInput").value.toLowerCase();
 
-  document.querySelectorAll(".login-button").forEach(button => {
-    button.style.display = loggedIn ? "none" : "";
-  });
-
-  document.querySelectorAll(".logout-button").forEach(button => {
-    button.style.display = loggedIn ? "" : "none";
-  });
-
-  document.querySelectorAll(".user-name").forEach(element => {
-    element.textContent =
-      currentUser?.name ||
-      currentUser?.full_name ||
-      "Account";
-  });
-
-  document.querySelectorAll(".account-button").forEach(button => {
-    button.style.display = loggedIn ? "" : "none";
-  });
+    renderProducts(products.filter(product =>
+      ((product.name_en || "") + " " + (product.name_bn || ""))
+        .toLowerCase()
+        .includes(query)
+    ));
+  };
 }
 
-/* =========================================
-   OPEN AUTH MODAL
-========================================= */
+/* =====================================================
+   SORT
+===================================================== */
 
-function openAuthModal(mode = "login") {
-  const modal =
-    $("auth-modal") ||
-    $("login-modal");
-
-  if (modal) {
-    modal.style.display = "flex";
-    modal.classList.add("active");
-  }
-
-  setAuthMode(mode);
+if ($("sortSelect")) {
+  $("sortSelect").onchange = () => renderProducts();
 }
 
-function closeAuthModal() {
-  const modal =
-    $("auth-modal") ||
-    $("login-modal");
+/* =====================================================
+   LANGUAGE
+===================================================== */
 
-  if (modal) {
-    modal.style.display = "none";
-    modal.classList.remove("active");
-  }
+if ($("langBtn")) {
+  $("langBtn").onclick = () => {
+    lang = lang === "en" ? "bn" : "en";
+
+    $("langBtn").textContent = lang === "en" ? "বাংলা" : "English";
+
+    document.querySelectorAll("[data-en]").forEach(element => {
+      element.textContent = element.dataset[lang] || element.dataset.en;
+    });
+
+    updateAccountButton();
+    renderCategories();
+    renderProducts();
+    renderCart();
+
+    if (detailProductId !== null) {
+      openProductLightbox(detailProductId);
+    }
+  };
 }
-
-/* =========================================
+/* =====================================================
    CUSTOMER DASHBOARD
-========================================= */
+===================================================== */
 
-function openDashboard(tab = "profile") {
-  if (!token || !currentUser) {
-    toast("Please login first", "warning");
-    openAuthModal("login");
-    return;
-  }
-
-  dashboardTab = tab;
-
-  const dashboard =
-    $("customer-dashboard") ||
-    $("dashboard");
-
-  if (dashboard) {
-    dashboard.style.display = "block";
-    dashboard.classList.add("active");
-  }
-
-  renderDashboard();
-}
-
-function closeDashboard() {
-  const dashboard =
-    $("customer-dashboard") ||
-    $("dashboard");
-
-  if (dashboard) {
-    dashboard.style.display = "none";
-    dashboard.classList.remove("active");
-  }
-}
-
-function switchDashboardTab(tab) {
+function showDashboardTab(tab) {
   dashboardTab = tab;
 
   document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
@@ -1195,1547 +1893,728 @@ function switchDashboardTab(tab) {
     );
   });
 
-  renderDashboard();
+  ["profile", "orders", "addresses", "wishlist", "security"].forEach(name => {
+    const panel = $("dashboard-" + name);
+
+    if (panel) {
+      panel.classList.toggle("hidden", name !== tab);
+    }
+  });
+
+  if (tab === "profile") loadProfile();
+  if (tab === "orders") loadMyOrders();
+  if (tab === "addresses") loadAddresses();
+  if (tab === "wishlist") loadWishlist();
 }
 
-/* =========================================
-   DASHBOARD CONTENT
-========================================= */
-
-function renderDashboard() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  if (dashboardTab === "profile") {
-    renderCustomerProfile(container);
-    return;
-  }
-
-  if (dashboardTab === "orders") {
-    if (typeof loadMyOrders === "function") {
-      loadMyOrders();
-    }
-    return;
-  }
-
-  if (dashboardTab === "addresses") {
-    if (typeof loadSavedAddresses === "function") {
-      loadSavedAddresses();
-    }
-    return;
-  }
-
-  if (dashboardTab === "wishlist") {
-    if (typeof loadWishlist === "function") {
-      loadWishlist();
-    }
-    return;
-  }
-
-  if (dashboardTab === "password") {
-    renderChangePassword(container);
-    return;
-  }
-}
-
-/* =========================================
-   CUSTOMER PROFILE
-========================================= */
-
-function renderCustomerProfile(container) {
-  const user = currentUser || {};
-
-  container.innerHTML = `
-    <div class="nooraa-profile-panel">
-
-      <p class="nooraa-section-label">MY ACCOUNT</p>
-
-      <h2>Personal Information</h2>
-
-      <form onsubmit="updateProfile(event)">
-
-        <label>Full Name</label>
-
-        <input
-          id="profile-name"
-          type="text"
-          value="${escapeHTML(user.name || user.full_name || "")}"
-          required
-        >
-
-        <label>Email Address</label>
-
-        <input
-          type="email"
-          value="${escapeHTML(user.email || "")}"
-          disabled
-        >
-
-        <label>Phone Number</label>
-
-        <input
-          id="profile-phone"
-          type="tel"
-          value="${escapeHTML(user.phone || "")}"
-        >
-
-        <button type="submit">
-          SAVE CHANGES
-        </button>
-
-      </form>
-
-    </div>
-  `;
-}
-
-/* =========================================
-   UPDATE PROFILE
-========================================= */
-
-async function updateProfile(event) {
-  if (event) event.preventDefault();
-
-  const name = $("profile-name")?.value?.trim() || "";
-  const phone = $("profile-phone")?.value?.trim() || "";
-
-  if (!name) {
-    toast("Name is required", "warning");
-    return;
+async function openDashboard() {
+  if (!token) {
+    currentUser = null;
+    updateAccountButton();
+    setAuth("login");
+    return openModal("authModal");
   }
 
   try {
-    const result = await api("/api/profile", {
-      method: "PATCH",
-      body: JSON.stringify({ name, phone })
-    });
+    const data = await api("/api/me");
+    currentUser = data.user || data;
 
-    currentUser = {
-      ...currentUser,
-      ...(result.user || result.data?.user || { name, phone })
-    };
+    if (currentUser.role === "admin") {
+      window.location.href = "/admin.html";
+      return;
+    }
 
-    updateAuthUI();
+    if ($("dashboardUserName")) {
+      $("dashboardUserName").textContent = currentUser.name || "Customer";
+    }
 
-    toast("Profile updated successfully");
+    if ($("dashboardUserEmail")) {
+      $("dashboardUserEmail").textContent = currentUser.email || "";
+    }
 
-    renderDashboard();
+    updateAccountButton();
+    showDashboardTab(dashboardTab);
+    openModal("dashboardModal");
 
   } catch (error) {
-    toast(error.message, "error");
+    toast(error.message);
   }
 }
 
-/* =========================================
-   CHANGE PASSWORD FORM
-========================================= */
+document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+  button.onclick = () => showDashboardTab(button.dataset.dashboardTab);
+});
 
-function renderChangePassword(container) {
-  container.innerHTML = `
-    <div class="nooraa-profile-panel">
+/* =====================================================
+   PROFILE
+===================================================== */
 
-      <p class="nooraa-section-label">SECURITY</p>
-
-      <h2>Change Password</h2>
-
-      <form onsubmit="changePassword(event)">
-
-        <label>Current Password</label>
-
-        <input
-          id="current-password"
-          type="password"
-          required
-        >
-
-        <label>New Password</label>
-
-        <input
-          id="new-password"
-          type="password"
-          minlength="8"
-          required
-        >
-
-        <label>Confirm New Password</label>
-
-        <input
-          id="confirm-password"
-          type="password"
-          minlength="8"
-          required
-        >
-
-        <button type="submit">
-          UPDATE PASSWORD
-        </button>
-
-      </form>
-
-    </div>
-  `;
-}
-
-/* =========================================
-   CHANGE PASSWORD
-========================================= */
-
-async function changePassword(event) {
-  if (event) event.preventDefault();
-
-  const currentPassword =
-    $("current-password")?.value || "";
-
-  const newPassword =
-    $("new-password")?.value || "";
-
-  const confirmPassword =
-    $("confirm-password")?.value || "";
-
-  if (newPassword.length < 8) {
-    toast("New password must be at least 8 characters", "warning");
-    return;
-  }
-
-  if (newPassword !== confirmPassword) {
-    toast("New passwords do not match", "warning");
-    return;
-  }
-
+async function loadProfile() {
   try {
-    await api("/api/change-password", {
-      method: "POST",
-      body: JSON.stringify({
-        currentPassword,
-        newPassword
-      })
-    });
+    const data = await api("/api/me");
+    currentUser = data.user || data;
 
-    toast("Password changed successfully");
+    if ($("profileName")) {
+      $("profileName").value = currentUser.name || "";
+    }
 
-    renderDashboard();
+    if ($("profileEmail")) {
+      $("profileEmail").value = currentUser.email || "";
+    }
+
+    if ($("profilePhone")) {
+      $("profilePhone").value = currentUser.phone || "";
+    }
+
+    if ($("dashboardUserName")) {
+      $("dashboardUserName").textContent = currentUser.name || "Customer";
+    }
+
+    if ($("dashboardUserEmail")) {
+      $("dashboardUserEmail").textContent = currentUser.email || "";
+    }
 
   } catch (error) {
-    toast(error.message, "error");
+    if ($("profileMessage")) {
+      $("profileMessage").textContent = error.message;
+    }
   }
 }
 
-/* =========================================
-   END OF PART 3
-========================================= */
+if ($("profileForm")) {
+  $("profileForm").onsubmit = async event => {
+    event.preventDefault();
 
-/* =========================================
-   PART 4 OF 5
-   PREMIUM ORDER HISTORY & CANCELLATION
-========================================= */
+    try {
+      const data = await api("/api/profile", {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: $("profileName").value.trim(),
+          phone: $("profilePhone").value.trim()
+        })
+      });
 
-let myOrders = [];
-let activeOrderDetails = null;
+      currentUser = data.user || data;
 
-/* =========================================
-   ORDER STYLE
-========================================= */
-
-(function addOrderStyles() {
-  if (document.getElementById("nooraa-order-styles")) return;
-
-  const style = document.createElement("style");
-  style.id = "nooraa-order-styles";
-
-  style.textContent = `
-    .nooraa-order-list {
-      display:grid;
-      gap:16px;
-      width:100%;
-    }
-
-    .nooraa-order-card {
-      background:#fff;
-      border:1px solid #e9e3d8;
-      border-radius:16px;
-      padding:17px;
-      cursor:pointer;
-      transition:.25s;
-    }
-
-    .nooraa-order-card:hover {
-      border-color:#b89a62;
-      transform:translateY(-2px);
-      box-shadow:0 8px 25px rgba(0,0,0,.06);
-    }
-
-    .nooraa-order-top {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      flex-wrap:wrap;
-    }
-
-    .nooraa-order-number {
-      color:#a4864e;
-      font-weight:700;
-      font-size:13px;
-    }
-
-    .nooraa-order-status {
-      display:inline-block;
-      padding:6px 11px;
-      border-radius:30px;
-      background:#f4f0e8;
-      color:#75613c;
-      font-size:11px;
-      font-weight:700;
-      text-transform:uppercase;
-    }
-
-    .nooraa-order-middle {
-      display:flex;
-      gap:13px;
-      align-items:center;
-      margin-top:15px;
-    }
-
-    .nooraa-order-preview {
-      width:65px;
-      height:70px;
-      object-fit:cover;
-      border-radius:10px;
-      background:#f5f2ec;
-    }
-
-    .nooraa-order-summary {
-      flex:1;
-      min-width:0;
-    }
-
-    .nooraa-order-summary h3 {
-      margin:0 0 6px;
-      font-size:15px;
-      color:#292720;
-    }
-
-    .nooraa-order-summary p {
-      margin:3px 0;
-      color:#898477;
-      font-size:12px;
-    }
-
-    .nooraa-order-bottom {
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      border-top:1px solid #eee9e0;
-      margin-top:15px;
-      padding-top:13px;
-      align-items:center;
-    }
-
-    .nooraa-order-total {
-      color:#a4864e;
-      font-weight:700;
-    }
-
-    .nooraa-order-detail {
-      background:#fff;
-      border:1px solid #eee8dc;
-      border-radius:16px;
-      padding:18px;
-      width:100%;
-    }
-
-    .nooraa-order-back {
-      border:0;
-      background:#f3efe7;
-      padding:10px 15px;
-      border-radius:9px;
-      cursor:pointer;
-      margin-bottom:17px;
-    }
-
-    .nooraa-detail-section {
-      border-top:1px solid #eee9e0;
-      padding:18px 0;
-    }
-
-    .nooraa-detail-section h3 {
-      font-size:16px;
-      margin:0 0 14px;
-      color:#292720;
-    }
-
-    .nooraa-order-product {
-      display:flex;
-      gap:12px;
-      align-items:center;
-      padding:11px 0;
-      border-bottom:1px solid #f0ece5;
-    }
-
-    .nooraa-order-product img {
-      width:66px;
-      height:75px;
-      border-radius:9px;
-      object-fit:cover;
-    }
-
-    .nooraa-order-product-info {
-      flex:1;
-      min-width:0;
-    }
-
-    .nooraa-order-product-info h4 {
-      margin:0 0 5px;
-      font-size:14px;
-    }
-
-    .nooraa-order-product-info p {
-      margin:4px 0;
-      color:#827d72;
-      font-size:12px;
-    }
-
-    .nooraa-order-price-row {
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      margin:9px 0;
-      font-size:13px;
-    }
-
-    .nooraa-order-price-row.total {
-      border-top:1px solid #e9e3d8;
-      padding-top:12px;
-      margin-top:13px;
-      font-weight:700;
-      color:#a4864e;
-      font-size:16px;
-    }
-
-    .nooraa-order-address {
-      line-height:1.8;
-      font-size:13px;
-      color:#666154;
-    }
-
-    .nooraa-order-timeline {
-      position:relative;
-      padding-left:24px;
-    }
-
-    .nooraa-timeline-item {
-      position:relative;
-      padding:0 0 22px 17px;
-      border-left:2px solid #e6dfd2;
-    }
-
-    .nooraa-timeline-item:last-child {
-      border-left-color:transparent;
-      padding-bottom:0;
-    }
-
-    .nooraa-timeline-item:before {
-      content:"";
-      position:absolute;
-      width:11px;
-      height:11px;
-      border-radius:50%;
-      background:#d6c7a7;
-      left:-7px;
-      top:3px;
-      border:2px solid #fff;
-      box-shadow:0 0 0 1px #d6c7a7;
-    }
-
-    .nooraa-timeline-item.done:before {
-      background:#a4864e;
-      box-shadow:0 0 0 1px #a4864e;
-    }
-
-    .nooraa-timeline-item h4 {
-      margin:0 0 5px;
-      font-size:13px;
-    }
-
-    .nooraa-timeline-item p {
-      margin:0;
-      color:#8a8376;
-      font-size:11px;
-    }
-
-    .nooraa-cancel-box {
-      background:#faf8f3;
-      border:1px solid #e9e2d5;
-      padding:16px;
-      border-radius:12px;
-    }
-
-    .nooraa-cancel-box select,
-    .nooraa-cancel-box textarea {
-      display:block;
-      width:100%;
-      margin:10px 0;
-      padding:12px;
-      border:1px solid #ddd5c7;
-      border-radius:9px;
-      background:#fff;
-      font:inherit;
-    }
-
-    .nooraa-cancel-box textarea {
-      min-height:85px;
-      resize:vertical;
-    }
-
-    .nooraa-cancel-box button {
-      background:#a4864e;
-      color:#fff;
-      border:0;
-      border-radius:9px;
-      padding:12px 18px;
-      font-weight:700;
-      cursor:pointer;
-    }
-
-    .nooraa-request-status {
-      background:#f4f0e8;
-      border-radius:10px;
-      padding:13px;
-      font-size:13px;
-      line-height:1.7;
-    }
-
-    .nooraa-order-empty {
-      padding:35px 15px;
-      text-align:center;
-      background:#fff;
-      border:1px solid #eee8dc;
-      border-radius:14px;
-    }
-
-    @media(max-width:600px) {
-      .nooraa-order-detail {
-        padding:13px;
+      if ($("profileMessage")) {
+        $("profileMessage").textContent = "Profile updated successfully.";
       }
 
-      .nooraa-order-card {
-        padding:13px;
+      if ($("dashboardUserName")) {
+        $("dashboardUserName").textContent = currentUser.name || "";
       }
 
-      .nooraa-order-product img {
-        width:58px;
-        height:66px;
+      toast("Profile updated");
+
+    } catch (error) {
+      if ($("profileMessage")) {
+        $("profileMessage").textContent = error.message;
       }
     }
-  `;
-
-  document.head.appendChild(style);
-})();
-
-/* =========================================
-   DATE & STATUS HELPERS
-========================================= */
-
-function nooraaFormatDate(value) {
-  if (!value) return "Not available";
-
-  return formatDate(value);
-}
-
-function nooraaStatusLabel(status) {
-  const labels = {
-    pending: "Order Placed",
-    confirmed: "Confirmed",
-    shipped: "Shipped",
-    delivered: "Delivered",
-    cancelled: "Cancelled"
   };
-
-  return labels[String(status || "").toLowerCase()] ||
-    String(status || "Pending");
 }
 
-function nooraaGetOrderHistory(order) {
-  return order.history ||
-    order.status_history ||
-    order.tracking_history ||
-    [];
-}
-
-/* =========================================
-   LOAD CUSTOMER ORDERS
-========================================= */
+/* =====================================================
+   MY ORDERS WITH TRACKING + CUSTOMER CANCELLATION
+===================================================== */
 
 async function loadMyOrders() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
+  if (!$("myOrdersList")) return;
 
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="nooraa-order-empty">
-      Loading your orders...
-    </div>
-  `;
+  $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
 
   try {
-    const result = await api("/api/my-orders");
-
-    myOrders = unwrap(result);
-
-    myOrders.sort((a, b) => {
-      const dateA = new Date(
-        a.created_at || a.createdAt || 0
-      ).getTime();
-
-      const dateB = new Date(
-        b.created_at || b.createdAt || 0
-      ).getTime();
-
-      return dateB - dateA;
-    });
-
-    renderNooraaOrderList();
-
-  } catch (error) {
-    container.innerHTML = `
-      <div class="nooraa-order-empty">
-        <p>${escapeHTML(error.message)}</p>
-        <button onclick="loadMyOrders()">Try Again</button>
-      </div>
-    `;
-  }
-}
-
-/* =========================================
-   ORDER LIST
-========================================= */
-
-function renderNooraaOrderList() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  if (!myOrders.length) {
-    container.innerHTML = `
-      <div class="nooraa-order-empty">
-        <h3>No orders yet</h3>
-        <p>Your orders will appear here.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="nooraa-order-list">
-      ${myOrders.map((order, index) => {
-        const firstItem = order.items?.[0] || {};
-
-        const productName =
-          firstItem.product_name || "NOORAA Product";
-
-        const itemCount = (order.items || []).reduce(
-          (sum, item) => sum + Number(item.quantity || 0),
-          0
-        );
-
-        return `
-          <div class="nooraa-order-card"
-            onclick="openNooraaOrderDetails('${order.id}')">
-
-            <div class="nooraa-order-top">
-              <span class="nooraa-order-number">
-                ORDER #${String(index + 1).padStart(2, "0")}
-              </span>
-
-              <span class="nooraa-order-status">
-                ${escapeHTML(nooraaStatusLabel(order.status))}
-              </span>
-            </div>
-
-            <div class="nooraa-order-middle">
-
-              <img class="nooraa-order-preview"
-                src="${escapeHTML(firstItem.image_url || imgFallback)}"
-                alt="Product">
-
-              <div class="nooraa-order-summary">
-                <h3>${escapeHTML(productName)}</h3>
-
-                <p>Order: ${escapeHTML(order.order_code || order.id)}</p>
-
-                <p>${itemCount} item(s)</p>
-
-                <p>${escapeHTML(nooraaFormatDate(order.created_at))}</p>
-              </div>
-
-            </div>
-
-            <div class="nooraa-order-bottom">
-              <span class="nooraa-order-total">
-                ${money(order.total)}
-              </span>
-
-              <span>VIEW DETAILS →</span>
-            </div>
-
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-/* =========================================
-   OPEN ORDER DETAILS
-========================================= */
-
-function openNooraaOrderDetails(orderId) {
-  const order = myOrders.find(
-    item => String(item.id) === String(orderId)
-  );
-
-  if (!order) return;
-
-  activeOrderDetails = order;
-
-  renderNooraaOrderDetails(order);
-}
-
-/* =========================================
-   TRACKING TIMELINE
-========================================= */
-
-function nooraaRenderTimeline(order) {
-  const history = nooraaGetOrderHistory(order);
-
-  const normalSteps = [
-    "pending",
-    "confirmed",
-    "shipped",
-    "delivered"
-  ];
-
-  const currentStatus = String(
-    order.status || "pending"
-  ).toLowerCase();
-
-  const currentIndex = normalSteps.indexOf(currentStatus);
-
-  let timelineHTML = normalSteps.map((status, index) => {
-    const event = history.find(item =>
-      String(item.new_status || item.status || "")
-        .toLowerCase() === status
-    );
-
-    const done = currentIndex >= index;
-
-    return `
-      <div class="nooraa-timeline-item ${done ? "done" : ""}">
-        <h4>${nooraaStatusLabel(status)}</h4>
-
-        <p>
-          ${event
-            ? escapeHTML(nooraaFormatDate(event.created_at))
-            : done
-              ? "Date not recorded"
-              : "Waiting"}
-        </p>
-      </div>
-    `;
-  }).join("");
-
-  if (currentStatus === "cancelled") {
-    const event = history.find(item =>
-      String(item.new_status || "").toLowerCase() === "cancelled"
-    );
-
-    timelineHTML += `
-      <div class="nooraa-timeline-item done">
-        <h4>Cancelled</h4>
-        <p>${escapeHTML(
-          nooraaFormatDate(event?.created_at)
-        )}</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="nooraa-order-timeline">
-      ${timelineHTML}
-    </div>
-  `;
-}
-
-/* =========================================
-   CANCELLATION REQUEST UI
-========================================= */
-
-function nooraaRenderCancellation(order) {
-  const status = String(
-    order.cancellation_request_status || "none"
-  ).toLowerCase();
-
-  const orderStatus = String(
-    order.status || ""
-  ).toLowerCase();
-
-  if (orderStatus === "cancelled") {
-    return `
-      <div class="nooraa-request-status">
-        <strong>Order Cancelled</strong>
-        <p>
-          Reason:
-          ${escapeHTML(
-            order.cancellation_reason ||
-            order.cancellation_request_reason ||
-            "Not provided"
-          )}
-        </p>
-      </div>
-    `;
-  }
-
-  if (status === "pending") {
-    return `
-      <div class="nooraa-request-status">
-        <strong>Cancellation request submitted</strong>
-        <p>Your request is waiting for Admin review.</p>
-        <p>Reason: ${escapeHTML(
-          order.cancellation_request_reason || ""
-        )}</p>
-      </div>
-    `;
-  }
-
-  if (status === "rejected") {
-    return `
-      <div class="nooraa-request-status">
-        <strong>Cancellation request rejected</strong>
-        <p>Your order has not been cancelled.</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="nooraa-cancel-box">
-      <h3>Request Order Cancellation</h3>
-
-      <p>
-        You cannot cancel an order directly.
-        Submit a request for Admin review.
-      </p>
-
-      <select id="nooraa-cancel-reason">
-        <option value="">Select a reason</option>
-        <option value="wrong_product">ভুল পণ্য অর্ডার করেছি</option>
-        <option value="wrong_address">ভুল ঠিকানা দিয়েছি</option>
-        <option value="bought_elsewhere">অন্য জায়গা থেকে কিনেছি</option>
-        <option value="not_needed">অর্ডারটি আর প্রয়োজন নেই</option>
-        <option value="other">Other</option>
-      </select>
-
-      <textarea
-        id="nooraa-cancel-other"
-        placeholder="If Other, please explain your reason..."
-        style="display:none"
-      ></textarea>
-
-      <button
-        onclick="submitNooraaCancellationRequest('${order.id}')"
-      >
-        SUBMIT REQUEST
-      </button>
-    </div>
-  `;
-}
-
-/* =========================================
-   ORDER DETAILS DISPLAY
-========================================= */
-
-function renderNooraaOrderDetails(order) {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  const itemsHTML = (order.items || []).map(item => `
-    <div class="nooraa-order-product">
-
-      <img
-        src="${escapeHTML(item.image_url || imgFallback)}"
-        alt="${escapeHTML(item.product_name || "Product")}"
-      >
-
-      <div class="nooraa-order-product-info">
-        <h4>${escapeHTML(item.product_name || "Product")}</h4>
-
-        <p>Size: ${escapeHTML(item.selected_size || "—")}</p>
-
-        <p>Color: ${escapeHTML(item.selected_color || "—")}</p>
-
-        <p>Quantity: ${Number(item.quantity || 0)}</p>
-
-        <p>${money(item.unit_price || item.price)}</p>
-      </div>
-
-    </div>
-  `).join("");
-
-  const history = nooraaGetOrderHistory(order);
-
-  container.innerHTML = `
-    <div class="nooraa-order-detail">
-
-      <button class="nooraa-order-back"
-        onclick="renderNooraaOrderList()">
-        ← BACK TO ORDERS
-      </button>
-
-      <div class="nooraa-order-top">
-        <div>
-          <p class="nooraa-order-number">ORDER DETAILS</p>
-          <h2>${escapeHTML(order.order_code || order.id)}</h2>
-        </div>
-
-        <span class="nooraa-order-status">
-          ${escapeHTML(nooraaStatusLabel(order.status))}
-        </span>
-      </div>
-
-      <div class="nooraa-detail-section">
-        <h3>Ordered Products</h3>
-        ${itemsHTML || "<p>No product details available.</p>"}
-      </div>
-
-      <div class="nooraa-detail-section">
-        <h3>Payment Summary</h3>
-
-        <div class="nooraa-order-price-row">
-          <span>Subtotal</span>
-          <span>${money(order.subtotal)}</span>
-        </div>
-
-        <div class="nooraa-order-price-row">
-          <span>Delivery Fee</span>
-          <span>${money(order.delivery_fee)}</span>
-        </div>
-
-        <div class="nooraa-order-price-row total">
-          <span>Grand Total</span>
-          <span>${money(order.total)}</span>
-        </div>
-
-        <p>Payment: ${escapeHTML(order.payment_method || "COD")}</p>
-      </div>
-
-      <div class="nooraa-detail-section">
-        <h3>Delivery Information</h3>
-
-        <div class="nooraa-order-address">
-          <strong>${escapeHTML(order.customer_name || "")}</strong><br>
-          ${escapeHTML(order.phone || "")}<br>
-          ${escapeHTML(order.address || "")}<br>
-          ${escapeHTML(order.district || "")}
-        </div>
-
-        <p>Order Date: ${escapeHTML(
-          nooraaFormatDate(order.created_at)
-        )}</p>
-      </div>
-
-      <div class="nooraa-detail-section">
-        <h3>Tracking Timeline</h3>
-        ${nooraaRenderTimeline(order)}
-      </div>
-
-      <div class="nooraa-detail-section">
-        <h3>Complete Status History</h3>
-
-        ${history.length
-          ? history.map(event => `
-            <div class="nooraa-order-price-row">
-              <span>
-                ${escapeHTML(
-                  nooraaStatusLabel(
-                    event.new_status || event.status
-                  )
-                )}
-                ${event.note
-                  ? "<br>" + escapeHTML(event.note)
-                  : ""}
-              </span>
-
-              <span>
-                ${escapeHTML(
-                  nooraaFormatDate(event.created_at)
-                )}
-              </span>
-            </div>
-          `).join("")
-          : "<p>No status history available.</p>"
-        }
-      </div>
-
-      ${String(order.status).toLowerCase() !== "delivered"
-        ? `
-          <div class="nooraa-detail-section">
-            <h3>Cancellation Request</h3>
-            ${nooraaRenderCancellation(order)}
-          </div>
-        `
-        : ""
-      }
-
-    </div>
-  `;
-
-  const reasonSelect = $("nooraa-cancel-reason");
-  const otherField = $("nooraa-cancel-other");
-
-  if (reasonSelect && otherField) {
-    reasonSelect.addEventListener("change", () => {
-      otherField.style.display =
-        reasonSelect.value === "other" ? "block" : "none";
-    });
-  }
-}
-
-/* =========================================
-   SUBMIT CANCELLATION REQUEST
-========================================= */
-
-async function submitNooraaCancellationRequest(orderId) {
-  const reason = $("nooraa-cancel-reason")?.value || "";
-
-  const otherReason =
-    $("nooraa-cancel-other")?.value?.trim() || "";
-
-  const allowedReasons = [
-    "wrong_product",
-    "wrong_address",
-    "bought_elsewhere",
-    "not_needed",
-    "other"
-  ];
-
-  if (!allowedReasons.includes(reason)) {
-    toast("Please select a cancellation reason", "warning");
-    return;
-  }
-
-  if (reason === "other" && !otherReason) {
-    toast("Please explain your reason", "warning");
-    return;
-  }
-
-  try {
-    await api(
-      `/api/my-orders/${encodeURIComponent(orderId)}/cancellation-request`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          reason,
-          otherReason
-        })
-      }
-    );
-
-    toast("Cancellation request submitted");
-
-    await loadMyOrders();
-
-    const updatedOrder = myOrders.find(
-      item => String(item.id) === String(orderId)
-    );
-
-    if (updatedOrder) {
-      openNooraaOrderDetails(orderId);
+    const data = await api("/api/my-orders");
+    const orders = unwrap(data, "orders");
+
+    if (!orders.length) {
+      $("myOrdersList").innerHTML =
+        "<p>You have not placed any orders yet.</p>";
+      return;
     }
 
-  } catch (error) {
-    toast(error.message, "error");
-  }
-}
+    const steps = [
+      { key: "pending", label: "Order Placed" },
+      { key: "confirmed", label: "Confirmed" },
+      { key: "shipped", label: "Shipped" },
+      { key: "delivered", label: "Delivered" }
+    ];
 
-/* =========================================
-   END OF PART 4
-========================================= */
+    const statusRank = {
+      pending: 0,
+      confirmed: 1,
+      shipped: 2,
+      delivered: 3
+    };
 
-/* =========================================
-   PART 5 OF 5
-   ADDRESSES, WISHLIST, LOGOUT & STARTUP
-========================================= */
+    $("myOrdersList").innerHTML = orders.map(order => {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const status = String(order.status || "pending").toLowerCase();
+      const cancelled = status === "cancelled";
+      const pending = status === "pending";
+      const currentRank = statusRank[status] ?? 0;
 
-/* =========================================
-   SAVED ADDRESSES
-========================================= */
-
-let savedAddresses = [];
-
-async function loadSavedAddresses() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="nooraa-order-empty">Loading addresses...</div>
-  `;
-
-  try {
-    const result = await api("/api/addresses");
-
-    savedAddresses = unwrap(result);
-
-    renderSavedAddresses();
-
-  } catch (error) {
-    container.innerHTML = `
-      <div class="nooraa-order-empty">
-        ${escapeHTML(error.message)}
-      </div>
-    `;
-  }
-}
-
-function renderSavedAddresses() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="nooraa-profile-panel">
-
-      <h2>My Addresses</h2>
-
-      <button onclick="showAddressForm()">
-        + ADD NEW ADDRESS
-      </button>
-
-      <div id="nooraa-address-list">
-        ${
-          savedAddresses.length
-            ? savedAddresses.map(address => `
-              <div class="nooraa-order-card">
-                <h3>${escapeHTML(address.label || "Delivery Address")}</h3>
-                <p>${escapeHTML(address.address || "")}</p>
-                <p>${escapeHTML(address.district || "")}</p>
-                <p>${escapeHTML(address.phone || "")}</p>
-
-                <button onclick="deleteSavedAddress('${address.id}')">
-                  Delete
-                </button>
-              </div>
-            `).join("")
-            : "<p>No saved addresses yet.</p>"
-        }
-      </div>
-
-    </div>
-  `;
-}
-
-function showAddressForm() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  container.insertAdjacentHTML("beforeend", `
-    <form class="nooraa-order-card"
-      onsubmit="saveNewAddress(event)">
-
-      <h3>New Address</h3>
-
-      <input id="address-label"
-        placeholder="Address Label (Home / Office)" required>
-
-      <input id="address-phone"
-        placeholder="Phone Number" required>
-
-      <textarea id="address-text"
-        placeholder="Full Address" required></textarea>
-
-      <input id="address-district"
-        placeholder="District" required>
-
-      <button type="submit">SAVE ADDRESS</button>
-
-    </form>
-  `);
-}
-
-async function saveNewAddress(event) {
-  event.preventDefault();
-
-  const label = $("address-label")?.value.trim() || "";
-  const phone = $("address-phone")?.value.trim() || "";
-  const address = $("address-text")?.value.trim() || "";
-  const district = $("address-district")?.value.trim() || "";
-
-  try {
-    await api("/api/addresses", {
-      method: "POST",
-      body: JSON.stringify({
-        label,
-        phone,
-        address,
-        district
-      })
-    });
-
-    toast("Address saved successfully");
-
-    await loadSavedAddresses();
-
-  } catch (error) {
-    toast(error.message, "error");
-  }
-}
-
-async function deleteSavedAddress(id) {
-  if (!confirm("Delete this address?")) return;
-
-  try {
-    await api(`/api/addresses/${encodeURIComponent(id)}`, {
-      method: "DELETE"
-    });
-
-    toast("Address deleted");
-
-    await loadSavedAddresses();
-
-  } catch (error) {
-    toast(error.message, "error");
-  }
-}
-
-/* =========================================
-   WISHLIST
-========================================= */
-
-async function loadWishlist() {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="nooraa-order-empty">Loading wishlist...</div>
-  `;
-
-  try {
-    const result = await api("/api/wishlist");
-
-    const items = unwrap(result);
-
-    wishlistIds = new Set(
-      items.map(item => String(
-        item.product_id || item.id
-      ))
-    );
-
-    renderWishlist(items);
-
-  } catch (error) {
-    container.innerHTML = `
-      <div class="nooraa-order-empty">
-        ${escapeHTML(error.message)}
-      </div>
-    `;
-  }
-}
-
-function renderWishlist(items = []) {
-  const container =
-    $("dashboard-content") ||
-    $("customer-dashboard-content");
-
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="nooraa-profile-panel">
-
-      <h2>My Wishlist</h2>
-
-      ${
-        items.length
-          ? `
-            <div class="nooraa-order-list">
-              ${items.map(item => {
-                const productId = item.product_id || item.id;
-
-                return `
-                  <div class="nooraa-order-card">
-                    <div class="nooraa-order-middle">
-
-                      <img class="nooraa-order-preview"
-                        src="${escapeHTML(item.image_url || imgFallback)}">
-
-                      <div class="nooraa-order-summary">
-                        <h3>${escapeHTML(item.name_en || item.product_name || "Product")}</h3>
-                        <p>${money(item.price)}</p>
-                      </div>
-
-                    </div>
-
-                    <button onclick="openProductDetails('${productId}')">
-                      VIEW PRODUCT
-                    </button>
-
-                    <button onclick="toggleWishlist('${productId}')">
-                      REMOVE
-                    </button>
-
-                  </div>
-                `;
-              }).join("")}
+      const tracking = cancelled
+        ? `<div class="tracking-cancelled">✕ Order Cancelled</div>`
+        : `
+          <div class="order-tracking">
+            <div class="tracking-line">
+              <div class="tracking-progress"
+                   style="width:${(currentRank / 3) * 100}%"></div>
             </div>
-          `
-          : "<p>Your wishlist is empty.</p>"
+
+            <div class="tracking-steps">
+              ${steps.map((step, index) => `
+                <div class="tracking-step ${index <= currentRank ? "completed" : ""}">
+                  <span class="tracking-dot">
+                    ${index <= currentRank ? "✓" : index + 1}
+                  </span>
+                  <small>${step.label}</small>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+      return `
+        <article class="dashboard-order">
+
+          <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
+
+          <p>
+            Status:
+            <b class="${cancelled ? "status-cancelled" : ""}">
+              ${escapeHTML(status.toUpperCase())}
+            </b>
+          </p>
+
+          ${tracking}
+
+          <p>Date: ${escapeHTML(order.created_at || "")}</p>
+
+          <div class="order-products">
+            ${items.map(item => `
+              <p>
+                ${escapeHTML(item.product_name || item.name || "Product")}
+                × ${Number(item.quantity || 1)}
+                ${item.selected_size
+                  ? " · Size: " + escapeHTML(item.selected_size)
+                  : ""}
+                ${item.selected_color
+                  ? " · Color: " + escapeHTML(item.selected_color)
+                  : ""}
+                — ${money(item.unit_price || item.price)}
+              </p>
+            `).join("") || "<p>Order item details unavailable.</p>"}
+          </div>
+
+          <p><b>Total: ${money(order.total)}</b></p>
+
+          ${order.address
+            ? `<p>Address: ${escapeHTML(order.address)}</p>`
+            : ""}
+
+          ${pending ? `
+            <button
+              type="button"
+              class="cancel-order-btn"
+              data-cancel-order="${Number(order.id)}"
+            >
+              Cancel Order
+            </button>
+          ` : ""}
+
+        </article>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-cancel-order]").forEach(button => {
+      button.onclick = async () => {
+        const orderId = Number(button.dataset.cancelOrder);
+
+        if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+          return toast("Invalid Order ID");
+        }
+
+        if (!confirm(
+          "আপনি কি নিশ্চিত যে এই অর্ডারটি Cancel করতে চান?"
+        )) {
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Cancelling...";
+
+        try {
+          const result = await api(
+            "/api/my-orders/" + orderId + "/cancel",
+            {
+              method: "PATCH"
+            }
+          );
+
+          toast(result.message || "Order cancelled successfully");
+
+          await loadMyOrders();
+
+        } catch (error) {
+          toast(error.message);
+
+          button.disabled = false;
+          button.textContent = "Cancel Order";
+        }
+      };
+    });
+
+  } catch (error) {
+    $("myOrdersList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+/* =====================================================
+   SAVED ADDRESSES
+===================================================== */
+
+function resetAddressForm() {
+  $("addressForm")?.reset();
+
+  if ($("addressId")) $("addressId").value = "";
+
+  if ($("addressSubmit")) {
+    $("addressSubmit").textContent = "Save Address";
+  }
+
+  if ($("addressCancel")) {
+    $("addressCancel").classList.add("hidden");
+  }
+}
+
+async function loadAddresses() {
+  if (!$("myAddressesList")) return;
+
+  $("myAddressesList").innerHTML = "<p>Loading addresses...</p>";
+
+  try {
+    const data = await api("/api/addresses");
+    const addresses = unwrap(data, "addresses");
+
+    $("myAddressesList").innerHTML = addresses.map(address => `
+      <article class="dashboard-address">
+        <b>${escapeHTML(address.label || "Address")}</b>
+
+        ${Number(address.is_default) ? "<span>Default</span>" : ""}
+
+        <p>${escapeHTML(address.customer_name || "")}</p>
+        <p>${escapeHTML(address.phone || "")}</p>
+        <p>${escapeHTML(address.district || "")}</p>
+        <p>${escapeHTML(address.address || "")}</p>
+
+        <button type="button" data-edit-address="${Number(address.id)}">
+          Edit
+        </button>
+
+        <button type="button" data-delete-address="${Number(address.id)}">
+          Delete
+        </button>
+      </article>
+    `).join("") || "<p>No saved addresses yet.</p>";
+
+    document.querySelectorAll("[data-edit-address]").forEach(button => {
+      button.onclick = () => {
+        const address = addresses.find(
+          item => Number(item.id) === Number(button.dataset.editAddress)
+        );
+
+        if (!address) return;
+
+        $("addressId").value = address.id;
+        $("addressLabel").value = address.label || "Home";
+        $("addressName").value = address.customer_name || "";
+        $("addressPhone").value = address.phone || "";
+        $("addressDistrict").value = address.district || "";
+        $("addressText").value = address.address || "";
+        $("addressDefault").checked = Number(address.is_default) === 1;
+
+        if ($("addressSubmit")) {
+          $("addressSubmit").textContent = "Update Address";
+        }
+
+        $("addressCancel")?.classList.remove("hidden");
+
+        $("addressForm")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      };
+    });
+
+    document.querySelectorAll("[data-delete-address]").forEach(button => {
+      button.onclick = async () => {
+        if (!confirm("আপনি কি এই ঠিকানাটি মুছে ফেলতে চান?")) return;
+
+        try {
+          await api("/api/addresses/" + Number(button.dataset.deleteAddress), {
+            method: "DELETE"
+          });
+
+          toast("Address deleted");
+          loadAddresses();
+
+        } catch (error) {
+          toast(error.message);
+        }
+      };
+    });
+
+  } catch (error) {
+    $("myAddressesList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+if ($("addressForm")) {
+  $("addressForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const id = $("addressId").value;
+
+    const body = {
+      label: $("addressLabel").value,
+      customerName: $("addressName").value.trim(),
+      phone: $("addressPhone").value.trim(),
+      district: $("addressDistrict").value.trim(),
+      address: $("addressText").value.trim(),
+      isDefault: $("addressDefault").checked
+    };
+
+    try {
+      await api(id ? "/api/addresses/" + Number(id) : "/api/addresses", {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(body)
+      });
+
+      if ($("addressMessage")) {
+        $("addressMessage").textContent = "Address saved successfully.";
       }
 
-    </div>
-  `;
+      resetAddressForm();
+      loadAddresses();
+      toast("Address saved");
+
+    } catch (error) {
+      if ($("addressMessage")) {
+        $("addressMessage").textContent = error.message;
+      }
+    }
+  };
 }
 
-async function toggleWishlist(productId) {
+if ($("addressCancel")) {
+  $("addressCancel").onclick = resetAddressForm;
+}
+
+/* =====================================================
+   WISHLIST - LOAD SAVED IDS
+===================================================== */
+
+async function loadWishlistIds() {
   if (!token) {
-    toast("Please login to use wishlist", "warning");
-    openAuthModal("login");
+    wishlistIds.clear();
+    renderProducts();
     return;
   }
 
-  const id = String(productId);
+  try {
+    const data = await api("/api/wishlist");
+    const items = unwrap(data, "wishlist");
+
+    const ids = items.map(item => {
+      const product = item.product || item;
+
+      return Number(
+        product.product_id ||
+        product.productId ||
+        product.id
+      );
+    }).filter(id => Number.isInteger(id) && id > 0);
+
+    wishlistIds = new Set(ids);
+
+    renderProducts();
+
+  } catch (error) {
+    console.error("Wishlist loading error:", error);
+  }
+}
+
+/* =====================================================
+   WISHLIST - HOMEPAGE ADD / REMOVE
+===================================================== */
+
+async function toggleWishlist(id) {
+  if (!token) {
+    setAuth("login");
+    openModal("authModal");
+    toast("Wishlist ব্যবহার করতে Login করুন");
+    return;
+  }
+
+  const product = products.find(item => Number(item.id) === id);
+
+  if (!product) {
+    return toast("Product not found");
+  }
+
+  const alreadySaved = wishlistIds.has(id);
 
   try {
-    if (wishlistIds.has(id)) {
-      await api(`/api/wishlist/${encodeURIComponent(id)}`, {
+    if (alreadySaved) {
+      await api("/api/wishlist/" + id, {
         method: "DELETE"
       });
 
       wishlistIds.delete(id);
-
       toast("Removed from wishlist");
 
     } else {
       await api("/api/wishlist", {
         method: "POST",
-        body: JSON.stringify({
-          product_id: productId
-        })
+        body: JSON.stringify({ productId: id })
       });
 
       wishlistIds.add(id);
-
-      toast("Added to wishlist");
+      toast("Added to wishlist ❤️");
     }
 
-    if (dashboardTab === "wishlist") {
+    renderProducts();
+
+    if ($("myWishlistList") && dashboardTab === "wishlist") {
       await loadWishlist();
     }
 
+    updateDetailWishlistButton();
+
   } catch (error) {
-    toast(error.message, "error");
+    toast(error.message);
   }
 }
 
-/* =========================================
+/* =====================================================
+   DASHBOARD WISHLIST
+===================================================== */
+
+async function loadWishlist() {
+  if (!$("myWishlistList")) return;
+
+  $("myWishlistList").innerHTML = "<p>Loading wishlist...</p>";
+
+  try {
+    const data = await api("/api/wishlist");
+    const items = unwrap(data, "wishlist");
+
+    wishlistIds = new Set(
+      items.map(item => {
+        const product = item.product || item;
+
+        return Number(
+          product.product_id ||
+          product.productId ||
+          product.id
+        );
+      }).filter(id => Number.isInteger(id) && id > 0)
+    );
+
+    $("myWishlistList").innerHTML = items.map(item => {
+      const product = item.product || item;
+
+      const id = Number(
+        product.product_id ||
+        product.productId ||
+        product.id
+      );
+
+      return `
+        <article class="dashboard-wishlist-item">
+          <img
+            src="${escapeHTML(getProductImages(product)[0])}"
+            alt=""
+          >
+
+          <div>
+            <b>${escapeHTML(
+              t(
+                product.name_en || product.product_name,
+                product.name_bn
+              )
+            )}</b>
+
+            <p>${money(product.price)}</p>
+
+            <button type="button" data-wishlist-remove="${id}">
+              Remove
+            </button>
+
+            <button type="button" data-wishlist-add="${id}">
+              Add to Bag
+            </button>
+          </div>
+        </article>
+      `;
+    }).join("") || "<p>Your wishlist is empty.</p>";
+
+    renderProducts();
+
+    document.querySelectorAll("[data-wishlist-remove]").forEach(button => {
+      button.onclick = async () => {
+        try {
+          const id = Number(button.dataset.wishlistRemove);
+
+          await api("/api/wishlist/" + id, {
+            method: "DELETE"
+          });
+
+          wishlistIds.delete(id);
+
+          toast("Removed from wishlist");
+
+          await loadWishlist();
+
+        } catch (error) {
+          toast(error.message);
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-wishlist-add]").forEach(button => {
+      button.onclick = () => {
+        openProductLightbox(Number(button.dataset.wishlistAdd));
+      };
+    });
+
+  } catch (error) {
+    $("myWishlistList").innerHTML =
+      `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+/* =====================================================
+   CHANGE PASSWORD
+===================================================== */
+
+if ($("passwordForm")) {
+  $("passwordForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const currentPassword = $("currentPassword").value;
+    const newPassword = $("newPassword").value;
+    const confirmPassword = $("confirmPassword").value;
+
+    if (newPassword.length < 8) {
+      $("passwordMessage").textContent =
+        "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।";
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      $("passwordMessage").textContent =
+        "নতুন Password এবং Confirm Password মিলছে না।";
+      return;
+    }
+
+    try {
+      await api("/api/password", {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentPassword,
+          newPassword
+        })
+      });
+
+      $("passwordForm").reset();
+
+      $("passwordMessage").textContent =
+        "Password changed successfully.";
+
+      toast("Password updated");
+
+    } catch (error) {
+      $("passwordMessage").textContent = error.message;
+    }
+  };
+}
+
+/* =====================================================
    LOGOUT
-========================================= */
+===================================================== */
 
-function logout() {
-  saveToken("");
+if ($("dashboardLogout")) {
+  $("dashboardLogout").onclick = () => {
+    if (!confirm("আপনি কি Logout করতে চান?")) return;
 
-  currentUser = null;
-  myOrders = [];
-  savedAddresses = [];
-  wishlistIds.clear();
+    token = null;
+    currentUser = null;
+    wishlistIds.clear();
 
-  cart = [];
+    localStorage.removeItem("nooraa-token");
 
-  saveCart();
-  updateCartCount();
-  updateAuthUI();
+    closeModal("dashboardModal");
 
-  closeDashboard();
-  closeProductDetails();
+    updateAccountButton();
+    renderProducts();
 
-  toast("You have been logged out");
-
-  if (typeof showPage === "function") {
-    showPage("home");
-  }
+    toast("You have logged out");
+  };
 }
 
-/* =========================================
+/* =====================================================
    RESTORE LOGIN SESSION
-========================================= */
+===================================================== */
 
 async function restoreSession() {
   if (!token) {
-    currentUser = null;
-    updateAuthUI();
+    updateAccountButton();
     return;
   }
 
-  await loadCurrentUser();
+  try {
+    const data = await api("/api/me");
 
-  updateAuthUI();
-}
+    currentUser = data.user || data;
 
-/* =========================================
-   LANGUAGE SWITCH
-========================================= */
-
-function setLanguage(language) {
-  lang = language === "bn" ? "bn" : "en";
-
-  localStorage.setItem("nooraa-language", lang);
-
-  document.documentElement.lang = lang;
-
-  document.querySelectorAll("[data-lang]").forEach(element => {
-    const value = element.dataset.lang;
-
-    if (element.dataset[lang]) {
-      element.textContent = element.dataset[lang];
+    if (currentUser.role === "admin") {
+      window.location.href = "/admin.html";
+      return;
     }
-  });
 
-  document.querySelectorAll("[data-language]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.language === lang
-    );
-  });
-}
+    updateAccountButton();
 
-/* =========================================
-   GLOBAL EVENT LISTENERS
-========================================= */
+    await loadWishlistIds();
 
-document.addEventListener("click", event => {
-  const authButton = event.target.closest("[data-open-auth]");
+  } catch (error) {
+    token = null;
+    currentUser = null;
+    wishlistIds.clear();
 
-  if (authButton) {
-    openAuthModal(authButton.dataset.openAuth || "login");
-  }
+    localStorage.removeItem("nooraa-token");
 
-  const dashboardButton = event.target.closest(
-    "[data-open-dashboard]"
-  );
-
-  if (dashboardButton) {
-    openDashboard(
-      dashboardButton.dataset.openDashboard || "profile"
-    );
-  }
-
-  const tabButton = event.target.closest(
-    "[data-dashboard-tab]"
-  );
-
-  if (tabButton) {
-    switchDashboardTab(tabButton.dataset.dashboardTab);
-  }
-
-  const languageButton = event.target.closest(
-    "[data-language]"
-  );
-
-  if (languageButton) {
-    setLanguage(languageButton.dataset.language);
-  }
-});
-
-/* =========================================
-   FORM EVENT LISTENERS
-========================================= */
-
-document.addEventListener("submit", event => {
-  const form = event.target;
-
-  if (form.id === "login-form") {
-    login(event);
-  }
-
-  if (form.id === "register-form") {
-    register(event);
-  }
-
-  if (form.id === "checkout-form") {
-    submitOrder(event);
-  }
-});
-
-/* =========================================
-   WEBSITE STARTUP
-========================================= */
-
-async function initializeNooraa() {
-  cart = JSON.parse(
-    localStorage.getItem("nooraa-cart") || "[]"
-  );
-
-  lang = localStorage.getItem("nooraa-language") || "en";
-
-  updateCartCount();
-  setLanguage(lang);
-
-  await restoreSession();
-
-  if (typeof loadCategories === "function") {
-    try {
-      await loadCategories();
-    } catch (error) {
-      console.error("Category loading failed:", error);
-    }
-  }
-
-  if (typeof loadProducts === "function") {
-    try {
-      await loadProducts();
-    } catch (error) {
-      console.error("Product loading failed:", error);
-    }
-  }
-
-  if (typeof renderProducts === "function") {
+    updateAccountButton();
     renderProducts();
   }
-
-  console.log("NOORAA website initialized");
 }
 
-/* =========================================
+/* =====================================================
    START WEBSITE
-========================================= */
+===================================================== */
 
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initializeNooraa,
-    { once: true }
-  );
-} else {
-  initializeNooraa();
+saveCart();
+renderCart();
+updateAccountButton();
+
+async function startWebsite() {
+  await load();
+  await restoreSession();
+  renderProducts();
 }
 
-/* =========================================
-   END OF PART 5
-========================================= */
+startWebsite();
