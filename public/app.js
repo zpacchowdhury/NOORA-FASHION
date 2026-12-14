@@ -2014,163 +2014,406 @@ if ($("profileForm")) {
   };
 }
 
-/* =====================================================
-   MY ORDERS WITH TRACKING + CUSTOMER CANCELLATION
-===================================================== */
+
+/* =========================
+   MY ORDERS WITH TRACKING
+   + CANCELLATION REQUEST
+========================= */
 
 async function loadMyOrders() {
-  if (!$("myOrdersList")) return;
+  const box = $("ordersList");
+  if (!box) return;
 
-  $("myOrdersList").innerHTML = "<p>Loading orders...</p>";
+  box.innerHTML = `<div class="loading">Loading orders...</div>`;
 
   try {
     const data = await api("/api/my-orders");
-    const orders = unwrap(data, "orders");
+    const orders = unwrap(data, "orders") || [];
 
     if (!orders.length) {
-      $("myOrdersList").innerHTML =
-        "<p>You have not placed any orders yet.</p>";
+      box.innerHTML = `<div class="empty-state">No orders found.</div>`;
       return;
     }
 
-    const steps = [
-      { key: "pending", label: "Order Placed" },
-      { key: "confirmed", label: "Confirmed" },
-      { key: "shipped", label: "Shipped" },
-      { key: "delivered", label: "Delivered" }
-    ];
+    orders.sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
 
-    const statusRank = {
-      pending: 0,
-      confirmed: 1,
-      shipped: 2,
-      delivered: 3
-    };
-
-    $("myOrdersList").innerHTML = orders.map(order => {
-      const items = Array.isArray(order.items) ? order.items : [];
+    box.innerHTML = orders.map((order, index) => {
+      const serial = String(index + 1).padStart(2, "0");
       const status = String(order.status || "pending").toLowerCase();
-      const cancelled = status === "cancelled";
-      const pending = status === "pending";
-      const currentRank = statusRank[status] ?? 0;
-
-      const tracking = cancelled
-        ? `<div class="tracking-cancelled">✕ Order Cancelled</div>`
-        : `
-          <div class="order-tracking">
-            <div class="tracking-line">
-              <div class="tracking-progress"
-                   style="width:${(currentRank / 3) * 100}%"></div>
-            </div>
-
-            <div class="tracking-steps">
-              ${steps.map((step, index) => `
-                <div class="tracking-step ${index <= currentRank ? "completed" : ""}">
-                  <span class="tracking-dot">
-                    ${index <= currentRank ? "✓" : index + 1}
-                  </span>
-                  <small>${step.label}</small>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
 
       return `
-        <article class="dashboard-order">
-
-          <h4>Order ${escapeHTML(order.order_code || order.id)}</h4>
-
-          <p>
-            Status:
-            <b class="${cancelled ? "status-cancelled" : ""}">
+        <article class="nooraa-order-card">
+          <div class="nooraa-order-head">
+            <span class="nooraa-order-serial">${serial}</span>
+            <div>
+              <strong>${escapeHTML(order.order_code || "Order")}</strong>
+              <small>${escapeHTML(order.created_at || "")}</small>
+            </div>
+            <span class="nooraa-order-status ${escapeHTML(status)}">
               ${escapeHTML(status.toUpperCase())}
-            </b>
-          </p>
-
-          ${tracking}
-
-          <p>Date: ${escapeHTML(order.created_at || "")}</p>
-
-          <div class="order-products">
-            ${items.map(item => `
-              <p>
-                ${escapeHTML(item.product_name || item.name || "Product")}
-                × ${Number(item.quantity || 1)}
-                ${item.selected_size
-                  ? " · Size: " + escapeHTML(item.selected_size)
-                  : ""}
-                ${item.selected_color
-                  ? " · Color: " + escapeHTML(item.selected_color)
-                  : ""}
-                — ${money(item.unit_price || item.price)}
-              </p>
-            `).join("") || "<p>Order item details unavailable.</p>"}
+            </span>
           </div>
 
-          <p><b>Total: ${money(order.total)}</b></p>
+          <div class="nooraa-order-summary">
+            <span>Total</span>
+            <strong>${money(order.total)}</strong>
+          </div>
 
-          ${order.address
-            ? `<p>Address: ${escapeHTML(order.address)}</p>`
-            : ""}
-
-          ${pending ? `
-            <button
-              type="button"
-              class="cancel-order-btn"
-              data-cancel-order="${Number(order.id)}"
-            >
-              Cancel Order
-            </button>
-          ` : ""}
-
+          <button class="nooraa-details-btn"
+            data-order-details="${order.id}">
+            View Order Details
+          </button>
         </article>
       `;
     }).join("");
 
-    document.querySelectorAll("[data-cancel-order]").forEach(button => {
-      button.onclick = async () => {
-        const orderId = Number(button.dataset.cancelOrder);
-
-        if (!Number.isSafeInteger(orderId) || orderId <= 0) {
-          return toast("Invalid Order ID");
-        }
-
-        if (!confirm(
-          "আপনি কি নিশ্চিত যে এই অর্ডারটি Cancel করতে চান?"
-        )) {
-          return;
-        }
-
-        button.disabled = true;
-        button.textContent = "Cancelling...";
-
-        try {
-          const result = await api(
-            "/api/my-orders/" + orderId + "/cancel",
-            {
-              method: "PATCH"
-            }
-          );
-
-          toast(result.message || "Order cancelled successfully");
-
-          await loadMyOrders();
-
-        } catch (error) {
-          toast(error.message);
-
-          button.disabled = false;
-          button.textContent = "Cancel Order";
-        }
-      };
+    box.querySelectorAll("[data-order-details]").forEach(button => {
+      button.addEventListener("click", () => {
+        const order = orders.find(
+          item => String(item.id) === button.dataset.orderDetails
+        );
+        if (order) showOrderDetails(order);
+      });
     });
 
   } catch (error) {
-    $("myOrdersList").innerHTML =
-      `<p>${escapeHTML(error.message)}</p>`;
+    box.innerHTML = `
+      <div class="empty-state">
+        Could not load orders. Please try again.
+      </div>`;
   }
 }
+
+function showOrderDetails(order) {
+  const oldPanel = $("nooraaOrderDetails");
+  if (oldPanel) oldPanel.remove();
+
+  const items = order.items || [];
+  const history = order.history || order.status_history || [];
+  const status = String(order.status || "pending").toLowerCase();
+
+  const steps = [
+    { key: "pending", label: "Order Placed" },
+    { key: "confirmed", label: "Confirmed" },
+    { key: "shipped", label: "Shipped" },
+    { key: "delivered", label: "Delivered" }
+  ];
+
+  const cancelled = status === "cancelled";
+
+  const panel = document.createElement("div");
+  panel.id = "nooraaOrderDetails";
+  panel.className = "nooraa-details-overlay";
+
+  panel.innerHTML = `
+    <section class="nooraa-details-panel">
+      <button class="nooraa-close-details" id="closeNooraaDetails">×</button>
+
+      <h2>Order Details</h2>
+      <p class="nooraa-detail-code">
+        ${escapeHTML(order.order_code || "")}
+      </p>
+
+      <div class="nooraa-detail-products">
+        ${items.map(item => {
+          const image = item.image_url || "";
+          return `
+            <div class="nooraa-detail-product">
+              ${image ? `<img src="${escapeHTML(image)}" alt="">` : ""}
+              <div>
+                <strong>${escapeHTML(item.product_name || "")}</strong>
+                <p>Size: ${escapeHTML(item.selected_size || "-")}</p>
+                <p>Color: ${escapeHTML(item.selected_color || "-")}</p>
+                <p>Quantity: ${Number(item.quantity || 0)}</p>
+                <strong>${money(Number(item.unit_price || 0) * Number(item.quantity || 0))}</strong>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="nooraa-detail-info">
+        <p><span>Order Date</span><strong>${escapeHTML(order.created_at || "-")}</strong></p>
+        <p><span>Delivery Address</span><strong>${escapeHTML(order.address || "-")}</strong></p>
+        <p><span>District</span><strong>${escapeHTML(order.district || "-")}</strong></p>
+        <p><span>Payment</span><strong>${escapeHTML(order.payment_method || "-")}</strong></p>
+        <p><span>Order Total</span><strong>${money(order.total)}</strong></p>
+      </div>
+
+      ${cancelled ? `
+        <div class="nooraa-cancelled-box">
+          <strong>Order Cancelled</strong>
+          <p>${escapeHTML(order.cancellation_reason || "This order was cancelled by the admin.")}</p>
+        </div>
+      ` : `
+        <h3>Tracking Timeline</h3>
+        <div class="nooraa-timeline">
+          ${steps.map(step => {
+            const event = history.find(
+              h => String(h.new_status || "").toLowerCase() === step.key
+            );
+            const completed = !!event;
+            return `
+              <div class="nooraa-timeline-item ${completed ? "completed" : ""}">
+                <span class="nooraa-timeline-dot"></span>
+                <div>
+                  <strong>${step.label}</strong>
+                  <small>${event ? escapeHTML(event.created_at || "") : "Waiting"}</small>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <h3>Status History</h3>
+        <div class="nooraa-history-list">
+          ${history.length ? history.map(event => `
+            <div class="nooraa-history-item">
+              <strong>${escapeHTML(String(event.new_status || "").toUpperCase())}</strong>
+              <small>${escapeHTML(event.created_at || "")}</small>
+              ${event.note ? `<p>${escapeHTML(event.note)}</p>` : ""}
+            </div>
+          `).join("") : `<p>No status history available.</p>`}
+        </div>
+      `}
+
+      ${!cancelled && order.cancellation_request_status !== "pending" &&
+        order.cancellation_request_status !== "approved" ? `
+        <div class="nooraa-cancel-request">
+          <h3>Request Order Cancellation</h3>
+          <p>You cannot cancel an order directly. Submit a request for admin review.</p>
+
+          <label for="nooraaCancelReason">Select a reason</label>
+          <select id="nooraaCancelReason">
+            <option value="">Choose a reason</option>
+            <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
+            <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
+            <option value="অন্য জায়গা থেকে কিনেছি">অন্য জায়গা থেকে কিনেছি</option>
+            <option value="অর্ডারটি আর প্রয়োজন নেই">অর্ডারটি আর প্রয়োজন নেই</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <textarea id="nooraaCancelOther"
+            placeholder="If Other, explain your reason..."
+            style="display:none"></textarea>
+
+          <button id="nooraaSubmitCancelRequest"
+            data-order-id="${order.id}">
+            Submit Cancellation Request
+          </button>
+          <p id="nooraaCancelMessage"></p>
+        </div>
+      ` : order.cancellation_request_status === "pending" ? `
+        <div class="nooraa-request-pending">
+          Cancellation request submitted. Waiting for admin review.
+          <p>Reason: ${escapeHTML(order.cancellation_request_reason || "")}</p>
+        </div>
+      ` : order.cancellation_request_status === "rejected" ? `
+        <div class="nooraa-request-rejected">
+          Your cancellation request was rejected by admin.
+        </div>
+      ` : ""}
+    </section>
+  `;
+
+  document.body.appendChild(panel);
+
+  $("closeNooraaDetails").addEventListener("click", () => panel.remove());
+
+  const reasonSelect = $("nooraaCancelReason");
+  const otherInput = $("nooraaCancelOther");
+
+  if (reasonSelect && otherInput) {
+    reasonSelect.addEventListener("change", () => {
+      otherInput.style.display =
+        reasonSelect.value === "Other" ? "block" : "none";
+    });
+  }
+
+  const submitButton = $("nooraaSubmitCancelRequest");
+
+  if (submitButton) {
+    submitButton.addEventListener("click", async () => {
+      const reason = reasonSelect.value;
+      const other = otherInput.value.trim();
+      const message = $("nooraaCancelMessage");
+
+      if (!reason) {
+        message.textContent = "Please select a reason.";
+        return;
+      }
+
+      if (reason === "Other" && !other) {
+        message.textContent = "Please write your reason.";
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting...";
+
+      try {
+        await api(
+          `/api/my-orders/${order.id}/cancellation-request`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              reason,
+              other_reason: reason === "Other" ? other : ""
+            })
+          }
+        );
+
+        message.textContent = "Request submitted successfully.";
+        toast("Cancellation request submitted.");
+
+        setTimeout(() => {
+          panel.remove();
+          loadMyOrders();
+        }, 900);
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Could not submit request.";
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Cancellation Request";
+      }
+    });
+  }
+}
+
+/* =========================
+   ORDER HISTORY STYLES
+========================= */
+
+(function addNooraaOrderStyles() {
+  if ($("nooraaOrderStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "nooraaOrderStyles";
+
+  style.textContent = `
+    .nooraa-order-card {
+      background:#fff;
+      border:1px solid #eee6d8;
+      border-radius:16px;
+      padding:16px;
+      margin:12px 0;
+      box-shadow:0 5px 20px rgba(40,30,10,.05);
+    }
+    .nooraa-order-head {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .nooraa-order-serial {
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      background:#f5eddf;color:#98733c;
+      border-radius:12px;font-weight:800;
+    }
+    .nooraa-order-head small,
+    .nooraa-detail-code {
+      display:block;color:#888;font-size:12px;margin-top:4px;
+    }
+    .nooraa-order-status {
+      margin-left:auto;padding:6px 10px;
+      border-radius:20px;background:#f5eddf;
+      color:#80602d;font-size:11px;font-weight:700;
+    }
+    .nooraa-order-summary {
+      display:flex;justify-content:space-between;
+      padding:14px 0;margin-top:10px;
+      border-top:1px solid #eee;
+    }
+    .nooraa-details-btn,
+    .nooraa-cancel-request button {
+      width:100%;padding:12px;border:0;
+      border-radius:10px;background:#a98245;
+      color:white;font-weight:700;cursor:pointer;
+    }
+    .nooraa-details-overlay {
+      position:fixed;inset:0;z-index:99999;
+      background:rgba(0,0,0,.55);
+      display:flex;justify-content:center;align-items:center;
+      padding:12px;
+    }
+    .nooraa-details-panel {
+      background:#fffdf9;width:100%;max-width:560px;
+      max-height:92vh;overflow:auto;
+      border-radius:18px;padding:22px;
+      position:relative;color:#29251f;
+    }
+    .nooraa-close-details {
+      position:absolute;right:14px;top:10px;
+      border:0;background:transparent;font-size:30px;
+      cursor:pointer;color:#555;
+    }
+    .nooraa-detail-product {
+      display:flex;gap:13px;padding:12px 0;
+      border-bottom:1px solid #eee;
+    }
+    .nooraa-detail-product img {
+      width:76px;height:88px;object-fit:cover;
+      border-radius:10px;background:#f4f0e9;
+    }
+    .nooraa-detail-product p {margin:5px 0;color:#777;font-size:13px}
+    .nooraa-detail-info {
+      background:#f8f5ef;padding:12px;
+      border-radius:12px;margin:15px 0;
+    }
+    .nooraa-detail-info p {
+      display:flex;justify-content:space-between;
+      gap:12px;font-size:13px;margin:9px 0;
+    }
+    .nooraa-detail-info strong {text-align:right}
+    .nooraa-timeline {border-left:2px solid #e7dcc8;margin:15px 0 20px 8px;padding-left:18px}
+    .nooraa-timeline-item {position:relative;padding:0 0 20px}
+    .nooraa-timeline-dot {
+      position:absolute;left:-25px;top:3px;
+      width:12px;height:12px;border-radius:50%;
+      background:#ddd;border:2px solid white;
+      box-shadow:0 0 0 1px #ddd;
+    }
+    .nooraa-timeline-item.completed .nooraa-timeline-dot {
+      background:#a98245;box-shadow:0 0 0 1px #a98245;
+    }
+    .nooraa-timeline-item small,
+    .nooraa-history-item small {
+      display:block;color:#888;margin-top:5px;font-size:12px;
+    }
+    .nooraa-history-item {
+      padding:10px;border-bottom:1px solid #eee;
+    }
+    .nooraa-cancel-request {
+      margin-top:20px;padding:15px;
+      background:#f8f5ef;border-radius:12px;
+    }
+    .nooraa-cancel-request p {font-size:13px;color:#777}
+    .nooraa-cancel-request select,
+    .nooraa-cancel-request textarea {
+      width:100%;padding:12px;margin:8px 0 12px;
+      border:1px solid #ddd;border-radius:9px;
+      background:white;font:inherit;
+    }
+    .nooraa-cancel-request textarea {min-height:85px}
+    .nooraa-cancelled-box,
+    .nooraa-request-pending,
+    .nooraa-request-rejected {
+      padding:14px;border-radius:12px;
+      background:#f8f5ef;margin-top:16px;
+    }
+    @media(max-width:480px) {
+      .nooraa-details-panel {padding:18px 14px}
+      .nooraa-detail-info p {font-size:12px}
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
 
 /* =====================================================
    SAVED ADDRESSES
