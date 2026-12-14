@@ -1,34 +1,15 @@
-const json = (data, status = 200, headers = {}) =>
-new Response(JSON.stringify(data), {
-status,
-headers: {
-"content-type": "application/json; charset=utf-8",
-...headers
-}
-});
-
-const enc = new TextEncoder();
 
 const b64 = (buf) =>
-btoa(String.fromCharCode(...new Uint8Array(buf)))
-.replace(/+/g, "-")
-.replace(///g, "_")
-.replace(/=+$/g, "");
+  btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
 
 const fromB64 = (s) => {
-const value = s.replace(/-/g, "+").replace(/_/g, "/");
-const padded = value + "=".repeat((4 - value.length % 4) % 4);
-return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+  const value = s.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = value + "=".repeat((4 - value.length % 4) % 4);
+  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 };
-
-async function hashPassword(password, salt) {
-const key = await crypto.subtle.importKey(
-"raw",
-enc.encode(password),
-"PBKDF2",
-false,
-["deriveBits"]
-);
 
 const bits = await crypto.subtle.deriveBits(
 {
