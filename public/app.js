@@ -2764,41 +2764,103 @@ async function loadWishlistIds() {
    WISHLIST - HOMEPAGE ADD / REMOVE
 ===================================================== */
 
+
 async function toggleWishlist(id) {
   if (!token) {
-    setAuth("login");
-    openModal("authModal");
-    toast("Wishlist ব্যবহার করতে Login করুন");
+    showNooraaPopup({
+      title: "Login Required",
+      message: "Wishlist ব্যবহার করতে প্রথমে আপনার অ্যাকাউন্টে Login করুন।",
+      icon: "🔐",
+      buttons: [
+        {
+          text: "LOGIN",
+          onClick: () => {
+            closeNooraaPopup();
+            setAuth("login");
+            openModal("authModal");
+          }
+        }
+      ]
+    });
     return;
   }
 
   const product = products.find(item => Number(item.id) === id);
 
   if (!product) {
-    return toast("Product not found");
+    showNooraaPopup({
+      title: "Product Not Found",
+      message: "এই পণ্যটি খুঁজে পাওয়া যায়নি।",
+      icon: "⚠️",
+      buttons: [
+        {
+          text: "CLOSE",
+          onClick: () => closeNooraaPopup()
+        }
+      ]
+    });
+    return;
   }
 
   const alreadySaved = wishlistIds.has(id);
 
   try {
     if (alreadySaved) {
-      await api("/api/wishlist/" + id, {
-        method: "DELETE"
+      showNooraaPopup({
+        title: "Remove from Wishlist?",
+        message: "আপনি কি এই পণ্যটি Wishlist থেকে সরাতে চান?",
+        icon: "♡",
+        buttons: [
+          {
+            text: "KEEP",
+            onClick: () => closeNooraaPopup()
+          },
+          {
+            text: "REMOVE",
+            onClick: async () => {
+              closeNooraaPopup();
+
+              try {
+                await api("/api/wishlist/" + id, {
+                  method: "DELETE"
+                });
+
+                wishlistIds.delete(id);
+                renderProducts();
+
+                if ($("myWishlistList") && dashboardTab === "wishlist") {
+                  await loadWishlist();
+                }
+
+                updateDetailWishlistButton();
+
+                showNooraaPopup({
+                  title: "Removed Successfully",
+                  message: "পণ্যটি আপনার Wishlist থেকে সরানো হয়েছে।",
+                  icon: "✓",
+                  buttons: [
+                    {
+                      text: "CONTINUE",
+                      onClick: () => closeNooraaPopup()
+                    }
+                  ]
+                });
+              } catch (error) {
+                toast(error.message);
+              }
+            }
+          }
+        ]
       });
-
-      wishlistIds.delete(id);
-      toast("Removed from wishlist");
-
-    } else {
-      await api("/api/wishlist", {
-        method: "POST",
-        body: JSON.stringify({ productId: id })
-      });
-
-      wishlistIds.add(id);
-      toast("Added to wishlist ❤️");
+      return;
     }
 
+    await api("/api/wishlist", {
+      method: "POST",
+      body: JSON.stringify({ productId: id })
+    });
+
+    wishlistIds.add(id);
     renderProducts();
 
     if ($("myWishlistList") && dashboardTab === "wishlist") {
@@ -2807,9 +2869,23 @@ async function toggleWishlist(id) {
 
     updateDetailWishlistButton();
 
+    showNooraaPopup({
+      title: "Added to Wishlist",
+      message: "পণ্যটি সফলভাবে আপনার Wishlist-এ যোগ হয়েছে।",
+      icon: "♥",
+      buttons: [
+        {
+          text: "CONTINUE SHOPPING",
+          onClick: () => closeNooraaPopup()
+        }
+      ]
+    });
+
   } catch (error) {
     toast(error.message);
   }
+}
+
 }
 
 /* =====================================================
