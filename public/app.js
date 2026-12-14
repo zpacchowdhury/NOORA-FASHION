@@ -1624,18 +1624,35 @@ function renderCart() {
     $("cartTotal").textContent = money(total);
   }
 
-  document.querySelectorAll("[data-remove]").forEach(button => {
-    button.onclick = () => {
-      const index = Number(button.dataset.remove);
+  
+document.querySelectorAll("[data-remove]").forEach(button => {
+  button.onclick = () => {
+    const index = Number(button.dataset.remove);
 
-      if (!Number.isInteger(index) || index < 0) return;
+    if (!Number.isInteger(index) || index < 0 || !cart[index]) return;
 
-      cart.splice(index, 1);
-
-      saveCart();
-      renderCart();
-    };
-  });
+    showNooraaPopup({
+      title: "Remove Product?",
+      message: "Are you sure you want to remove this product from your basket?",
+      icon: "🛍️",
+      buttons: [
+        {
+          text: "KEEP PRODUCT",
+          onClick: () => closeNooraaPopup()
+        },
+        {
+          text: "REMOVE",
+          onClick: () => {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+            closeNooraaPopup();
+          }
+        }
+      ]
+    });
+  };
+});
 
   document.querySelectorAll("[data-cart-minus]").forEach(button => {
     button.onclick = () => {
