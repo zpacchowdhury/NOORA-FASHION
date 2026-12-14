@@ -193,6 +193,56 @@ function validateProductImages(images) {
   };
 }
 
+// PRODUCT SIZE AND COLOR VALIDATION
+function validateProductOptions(values, label) {
+  if (values == null) {
+    return { ok: true, values: [] };
+  }
+
+  if (!Array.isArray(values)) {
+    return {
+      ok: false,
+      error: `Invalid ${label} list.`
+    };
+  }
+
+  const cleaned = values
+    .map(v => String(v || "").trim())
+    .filter(Boolean);
+
+  if (cleaned.length > 30) {
+    return {
+      ok: false,
+      error: `Maximum 30 ${label} options allowed.`
+    };
+  }
+
+  const unique = [...new Set(
+    cleaned.map(v => v.toLowerCase())
+  )];
+
+  if (unique.length !== cleaned.length) {
+    return {
+      ok: false,
+      error: `Duplicate ${label} options are not allowed.`
+    };
+  }
+
+  return {
+    ok: true,
+    values: cleaned
+  };
+}
+
+function parseProductOptions(value) {
+  try {
+    const parsed = JSON.parse(value || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 async function getUser(env, tokenUser) {
   if (!tokenUser?.sub) return null;
 
