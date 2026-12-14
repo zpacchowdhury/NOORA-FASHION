@@ -1096,7 +1096,27 @@ document.addEventListener("keydown", event => {
   document.head.appendChild(style);
 })();
 
+
 function showOrderSuccess(orderCode, total) {
+  showNooraaPopup({
+    title: "Order Confirmed",
+    message:
+      "Thank you for shopping with NOORAA!\n\n" +
+      "Your order has been placed successfully.\n\n" +
+      "Order ID: " + orderCode +
+      "\nTotal Amount: " + money(total),
+    icon: "✓",
+    buttons: [
+      {
+        text: "CONTINUE SHOPPING",
+        onClick: () => {
+          closeNooraaPopup();
+        }
+      }
+    ]
+  });
+}
+
   document.getElementById("nooraaOrderSuccess")?.remove();
 
   const overlay = document.createElement("div");
