@@ -50,7 +50,7 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
 .success{background:#edf7ed;color:#286b38}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{background:#fff;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
+.modal-box{background:#fff;width:100%;max-width:700px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .modal-head h2{margin:0 0 18px}
 .close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px}
@@ -63,17 +63,26 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
 #loading{text-align:center;padding:30px;color:#888}
 
 /* Gallery editor */
-.gallery-box{background:#fcfbf8;border:1px solid #ece7dc;border-radius:13px;padding:15px}
+.gallery-box,.options-box{background:#fcfbf8;border:1px solid #ece7dc;border-radius:13px;padding:15px}
 .gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
 .gallery-title{font-size:13px;font-weight:bold;color:#554b3b}
 .gallery-help{font-size:11px;color:#999;margin-top:5px;line-height:1.5}
-.add-image{background:#f2eee5;color:#80633e;border:0;border-radius:9px;padding:11px 13px;font-size:12px;font-weight:bold}
+.add-image,.add-option{background:#f2eee5;color:#80633e;border:0;border-radius:9px;padding:11px 13px;font-size:12px;font-weight:bold}
 .image-list{display:flex;flex-direction:column;gap:10px}
 .image-item{display:grid;grid-template-columns:minmax(0,1fr) 65px auto;gap:9px;align-items:center;background:#fff;border:1px solid #eee9df;border-radius:10px;padding:9px}
 .image-item input{width:100%;min-width:0}
 .image-preview{width:65px;height:58px;object-fit:cover;border-radius:7px;background:#f2eee5;border:1px solid #eee}
 .remove-image{background:#fff0ed;color:#b34c40;border:0;border-radius:8px;padding:10px;font-size:11px;font-weight:bold}
 .image-count{font-size:11px;color:#999;margin-top:12px}
+
+/* Size and Color editor */
+.option-input-row{display:flex;gap:9px;margin-top:12px}
+.option-input-row input{flex:1;min-width:0}
+.option-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.option-chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9e3d8;padding:8px 10px;border-radius:9px;font-size:12px}
+.option-chip button{background:transparent;color:#b34c40;font-size:17px;border:0;padding:0 2px}
+.option-note{font-size:11px;color:#999;margin-top:9px;line-height:1.5}
+
 @media(max-width:760px){
  header{height:65px;padding:0 15px}
  .brand{font-size:20px;letter-spacing:3px}
@@ -93,13 +102,14 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
  .image-preview{width:55px;height:55px}
  .remove-image{grid-column:1/-1;width:100%}
  .modal-box{padding:17px}
+ .option-input-row{flex-direction:column}
+ .option-input-row button{width:100%}
 }
 @media(min-width:761px){.mobile-nav{display:none}}
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="brand">NOORAA <span>ADMIN</span></div>
   <button class="logout" onclick="logout()">Logout ↗</button>
@@ -204,6 +214,34 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
           <input id="stock" type="number" min="0" step="1" required>
         </div>
 
+        <!-- SIZE EDITOR -->
+        <div class="field full">
+          <div class="options-box">
+            <div class="gallery-title">Product Sizes</div>
+            <div class="gallery-help">ক্রেতা যে সাইজগুলো নির্বাচন করতে পারবে সেগুলো এখানে যোগ করুন।</div>
+            <div class="option-input-row">
+              <input id="editSizeInput" placeholder="যেমন: S, M, L, XL, XXL">
+              <button type="button" class="add-option" id="addEditSizeBtn">＋ Add Size</button>
+            </div>
+            <div id="editSizeList" class="option-list"></div>
+            <div class="option-note">সাইজ না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
+          </div>
+        </div>
+
+        <!-- COLOR EDITOR -->
+        <div class="field full">
+          <div class="options-box">
+            <div class="gallery-title">Product Colors</div>
+            <div class="gallery-help">পণ্যের যেসব রং পাওয়া যাবে সেগুলো এখানে যোগ করুন।</div>
+            <div class="option-input-row">
+              <input id="editColorInput" placeholder="যেমন: Black, White, Red, Blue">
+              <button type="button" class="add-option" id="addEditColorBtn">＋ Add Color</button>
+            </div>
+            <div id="editColorList" class="option-list"></div>
+            <div class="option-note">রং না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
+          </div>
+        </div>
+
         <div class="field full">
           <div class="gallery-box">
             <div class="gallery-head">
@@ -245,6 +283,8 @@ const $=id=>document.getElementById(id);
 
 let products=[];
 let imageCounter=0;
+let editSizes=[];
+let editColors=[];
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
@@ -311,6 +351,16 @@ function logout(){
   location.href="admin.html";
 }
 
+function parseJSONOptions(value){
+  if(Array.isArray(value))return value;
+  try{
+    const parsed=JSON.parse(value||"[]");
+    return Array.isArray(parsed)?parsed:[];
+  }catch(error){
+    return [];
+  }
+}
+
 function parseProductImages(product){
   let images=[];
   if(product.images_json){
@@ -323,11 +373,9 @@ function parseProductImages(product){
       console.warn("Invalid product images_json",product.id);
     }
   }
-
   if(!images.length&&product.image_url){
     images=[product.image_url];
   }
-
   return [...new Set(images)];
 }
 
@@ -457,18 +505,72 @@ function getGalleryImages(){
 function fillGallery(images){
   $("imageList").innerHTML="";
   imageCounter=0;
-
   images.forEach(url=>addImageField(url));
-
   while($("imageList").children.length<2){
     addImageField("");
   }
 }
 
-$("addImageBtn").onclick=()=>{
-  addImageField("");
+/* Size and Color controls */
+function renderEditOptions(type){
+  const values=type==="size"?editSizes:editColors;
+  const container=$(type==="size"?"editSizeList":"editColorList");
+
+  container.innerHTML=values.map((value,index)=>`
+    <div class="option-chip">
+      <span>${escapeHTML(value)}</span>
+      <button type="button" data-option-type="${type}" data-option-index="${index}" aria-label="Remove option">×</button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-option-index]").forEach(button=>{
+    button.onclick=()=>{
+      const index=Number(button.dataset.optionIndex);
+      if(type==="size")editSizes.splice(index,1);
+      else editColors.splice(index,1);
+      renderEditOptions(type);
+    };
+  });
+}
+
+function addEditOption(type){
+  const input=$(type==="size"?"editSizeInput":"editColorInput");
+  const values=type==="size"?editSizes:editColors;
+  const value=input.value.trim();
+
+  if(!value)return;
+
+  if(values.length>=30){
+    showMessage("সর্বোচ্চ ৩০টি "+(type==="size"?"Size":"Color")+" যোগ করা যাবে।","error","editMessage");
+    return;
+  }
+
+  if(values.some(item=>item.toLowerCase()===value.toLowerCase())){
+    showMessage("এই "+(type==="size"?"Size":"Color")+" আগে থেকেই আছে।","error","editMessage");
+    return;
+  }
+
+  values.push(value);
+  input.value="";
+  renderEditOptions(type);
   clearMessage("editMessage");
-};
+}
+
+$("addEditSizeBtn").onclick=()=>addEditOption("size");
+$("addEditColorBtn").onclick=()=>addEditOption("color");
+
+$("editSizeInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    addEditOption("size");
+  }
+});
+$("editColorInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    addEditOption("color");
+  }
+});
 
 function openEdit(id){
   const p=products.find(item=>Number(item.id)===Number(id));
@@ -483,6 +585,15 @@ function openEdit(id){
   $("stock").value=p.stock??0;
   $("descriptionEn").value=p.description_en||"";
   $("descriptionBn").value=p.description_bn||"";
+
+  editSizes=parseJSONOptions(p.sizes_json||p.sizes);
+  editColors=parseJSONOptions(p.colors_json||p.colors);
+
+  renderEditOptions("size");
+  renderEditOptions("color");
+
+  $("editSizeInput").value="";
+  $("editColorInput").value="";
 
   fillGallery(parseProductImages(p));
 
@@ -501,13 +612,17 @@ $("editModal").addEventListener("click",event=>{
   if(event.target===$("editModal"))closeModal();
 });
 
+$("addImageBtn").onclick=()=>{
+  addImageField("");
+  clearMessage("editMessage");
+};
+
 $("editForm").addEventListener("submit",async event=>{
   event.preventDefault();
   clearMessage("editMessage");
 
   const id=$("editId").value;
   const button=$("saveButton");
-
   const images=getGalleryImages();
 
   if(images.length<2){
@@ -546,6 +661,8 @@ $("editForm").addEventListener("submit",async event=>{
     stock:Number($("stock").value),
     images,
     imageUrl:images[0],
+    sizes:[...editSizes],
+    colors:[...editColors],
     descriptionEn:$("descriptionEn").value.trim(),
     descriptionBn:$("descriptionBn").value.trim()
   };
@@ -609,6 +726,5 @@ $("refreshBtn").addEventListener("click",loadProducts);
   if(allowed)await loadProducts();
 })();
 </script>
-
 </body>
 </html>
