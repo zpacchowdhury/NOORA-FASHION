@@ -243,6 +243,18 @@ function parseProductOptions(value) {
   }
 }
 
+function optionMatches(selected, options) {
+  if (!options.length) return !selected;
+
+  if (!selected) return false;
+
+  return options.some(
+    option =>
+      String(option).toLowerCase() ===
+      String(selected).toLowerCase()
+  );
+}
+
 async function getUser(env, tokenUser) {
   if (!tokenUser?.sub) return null;
 
@@ -583,7 +595,7 @@ export default {
         }, 200, headers);
       }
 
-      // CREATE ORDER
+      // CREATE ORDER WITH SIZE AND COLOR
       if (path === "/api/orders" && request.method === "POST") {
         if (!currentUser) {
           return json({
@@ -608,55 +620,129 @@ export default {
           return json({ error: "Payment method invalid" }, 400, headers);
         }
 
-        const quantities = new Map();
+        // Read and validate cart items
+        const requested = [];
+        const productIds = new Set();
 
         for (const item of b.items) {
           const id = Number(item.productId);
           const qty = Number(item.quantity);
+          const selectedSize = String(item.selectedSize || "").trim();
+          const selectedColor = String(item.selectedColor || "").trim();
 
           if (
             !Number.isSafeInteger(id) ||
             id <= 0 ||
-            !Number.isFinite(qty) ||
-            qty <= 0
+            !Number.isSafeInteger(qty) ||
+            qty <= 0 ||
+            qty > 20
           ) {
-            return json({ error: "Invalid cart." }, 400, headers);
+            return json({ error: "Invalid cart quantity." }, 400, headers);
           }
 
-          quantities.set(
+          requested.push({
             id,
-            (quantities.get(id) || 0) + Math.min(20, Math.floor(qty))
-          );
+            qty,
+            selectedSize,
+            selectedColor
+          });
+
+          productIds.add(id);
         }
 
-        const ids = [...quantities.keys()];
+        const ids = [...productIds];
         const placeholders = ids.map(() => "?").join(",");
 
         const rows = await env.DB.prepare(
-          `SELECT id,name_en,price,stock
+          `SELECT id,name_en,price,stock,sizes_json,colors_json
            FROM products
            WHERE active=1 AND id IN (${placeholders})`
         ).bind(...ids).all();
 
-        const productMap = new Map(rows.results.map(p => [p.id, p]));
+        const productMap = new Map(
+          rows.results.map(p => [Number(p.id), p])
+        );
 
-        let subtotal = 0;
-        const normalized = [];
+        // Combine identical product + size + color
+        const variantMap = new Map();
 
-        for (const [id, qty] of quantities) {
-          const p = productMap.get(id);
+        for (const item of requested) {
+          const p = productMap.get(item.id);
 
-          if (!p || p.stock < qty) {
+          if (!p) {
             return json({
-              error: "একটি পণ্যের স্টক পর্যাপ্ত নেই।"
+              error: "একটি পণ্য আর পাওয়া যাচ্ছে না।"
             }, 409, headers);
           }
 
-          subtotal += p.price * qty;
-          normalized.push({ p, qty });
+          const sizes = parseProductOptions(p.sizes_json);
+          const colors = parseProductOptions(p.colors_json);
+
+          if (!optionMatches(item.selectedSize, sizes)) {
+            return json({
+              error: `পণ্য ${p.name_en}: সঠিক Size নির্বাচন করুন।`
+            }, 400, headers);
+          }
+
+          if (!optionMatches(item.selectedColor, colors)) {
+            return json({
+              error: `পণ্য ${p.name_en}: সঠিক Color নির্বাচন করুন।`
+            }, 400, headers);
+          }
+
+          const key = [
+            item.id,
+            item.selectedSize.toLowerCase(),
+            item.selectedColor.toLowerCase()
+          ].join("|");
+
+          if (!variantMap.has(key)) {
+            variantMap.set(key, {
+              p,
+              qty: 0,
+              selectedSize: item.selectedSize,
+              selectedColor: item.selectedColor
+            });
+          }
+
+          variantMap.get(key).qty += item.qty;
+        }
+
+        const normalized = [...variantMap.values()];
+        const productTotals = new Map();
+
+        for (const item of normalized) {
+          const id = Number(item.p.id);
+
+          productTotals.set(
+            id,
+            (productTotals.get(id) || 0) + item.qty
+          );
+        }
+
+        // Check total stock for every product
+        for (const [id, qty] of productTotals) {
+          const p = productMap.get(id);
+
+          if (!p || Number(p.stock) < qty) {
+            return json({
+              error: `পণ্য ${p?.name_en || ""}: পর্যাপ্ত Stock নেই।`
+            }, 409, headers);
+          }
+        }
+
+        let subtotal = 0;
+
+        for (const item of normalized) {
+          subtotal += Number(item.p.price) * item.qty;
         }
 
         const delivery = Number(env.DEFAULT_DELIVERY_FEE || 80);
+
+        if (!Number.isFinite(delivery) || delivery < 0) {
+          throw new Error("Invalid delivery fee.");
+        }
+
         const total = subtotal + delivery;
         const code = slugCode();
 
@@ -668,10 +754,10 @@ export default {
         ).bind(
           currentUser.id,
           code,
-          b.customerName.trim(),
-          b.phone.trim(),
-          b.address.trim(),
-          b.district.trim(),
+          String(b.customerName).trim(),
+          String(b.phone).trim(),
+          String(b.address).trim(),
+          String(b.district).trim(),
           b.paymentMethod,
           subtotal,
           delivery,
@@ -685,21 +771,29 @@ export default {
           statements.push(
             env.DB.prepare(
               `INSERT INTO order_items
-               (order_id,product_id,product_name,unit_price,quantity)
-               VALUES(?,?,?,?,?)`
+               (order_id,product_id,product_name,unit_price,quantity,
+                selected_size,selected_color)
+               VALUES(?,?,?,?,?,?,?)`
             ).bind(
               orderId,
               item.p.id,
               item.p.name_en,
               item.p.price,
-              item.qty
+              item.qty,
+              item.selectedSize,
+              item.selectedColor
             )
           );
+        }
 
+        // Decrease stock once per product, not once per variant
+        for (const [id, qty] of productTotals) {
           statements.push(
             env.DB.prepare(
-              "UPDATE products SET stock=stock-? WHERE id=? AND stock>=?"
-            ).bind(item.qty, item.p.id, item.qty)
+              `UPDATE products
+               SET stock=stock-?
+               WHERE id=? AND active=1 AND stock>=?`
+            ).bind(qty, id, qty)
           );
         }
 
@@ -714,7 +808,7 @@ export default {
         }, 201, headers);
       }
 
-      // CUSTOMER ORDER HISTORY WITH ITEMS
+      // CUSTOMER ORDER HISTORY WITH SIZE AND COLOR
       if (path === "/api/my-orders" && request.method === "GET") {
         if (!customerOnly(currentUser)) {
           return json({ error: "Customer access required" }, 403, headers);
@@ -735,7 +829,8 @@ export default {
           const marks = ids.map(() => "?").join(",");
 
           const itemResult = await env.DB.prepare(
-            `SELECT order_id,product_id,product_name,unit_price,quantity
+            `SELECT order_id,product_id,product_name,unit_price,quantity,
+                    selected_size,selected_color
              FROM order_items
              WHERE order_id IN (${marks})
              ORDER BY order_id DESC`
@@ -806,9 +901,10 @@ export default {
         }
 
         const orderItems = await env.DB.prepare(
-          `SELECT product_id,quantity
+          `SELECT product_id,SUM(quantity) AS quantity
            FROM order_items
-           WHERE order_id=?`
+           WHERE order_id=?
+           GROUP BY product_id`
         ).bind(orderId).all();
 
         const stockUpdates = (orderItems.results || [])
@@ -1084,7 +1180,7 @@ export default {
           }, 200, headers);
         }
 
-        // ADD PRODUCT WITH MULTI-IMAGE GALLERY
+        // ADD PRODUCT WITH GALLERY, SIZE AND COLOR
         if (path === "/api/admin/products" && request.method === "POST") {
           const b = await body(request);
 
@@ -1109,9 +1205,17 @@ export default {
           const imageCheck = validateProductImages(b.images);
 
           if (!imageCheck.ok) {
-            return json({
-              error: imageCheck.error
-            }, 400, headers);
+            return json({ error: imageCheck.error }, 400, headers);
+          }
+
+          const sizeCheck = validateProductOptions(b.sizes, "size");
+          if (!sizeCheck.ok) {
+            return json({ error: sizeCheck.error }, 400, headers);
+          }
+
+          const colorCheck = validateProductOptions(b.colors, "color");
+          if (!colorCheck.ok) {
+            return json({ error: colorCheck.error }, 400, headers);
           }
 
           let categoryId = null;
@@ -1120,9 +1224,7 @@ export default {
             categoryId = Number(b.categoryId);
 
             if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
-              return json({
-                error: "Invalid category."
-              }, 400, headers);
+              return json({ error: "Invalid category." }, 400, headers);
             }
 
             const category = await env.DB.prepare(
@@ -1130,9 +1232,7 @@ export default {
             ).bind(categoryId).first();
 
             if (!category) {
-              return json({
-                error: "Category not found."
-              }, 404, headers);
+              return json({ error: "Category not found." }, 404, headers);
             }
           }
 
@@ -1147,16 +1247,15 @@ export default {
             comparePrice !== null &&
             (!Number.isFinite(comparePrice) || comparePrice < 0)
           ) {
-            return json({
-              error: "Invalid compare price."
-            }, 400, headers);
+            return json({ error: "Invalid compare price." }, 400, headers);
           }
 
           await env.DB.prepare(
             `INSERT INTO products
              (category_id,name_en,name_bn,description_en,
-              description_bn,price,compare_price,image_url,images_json,stock)
-             VALUES(?,?,?,?,?,?,?,?,?,?)`
+              description_bn,price,compare_price,image_url,
+              images_json,stock,sizes_json,colors_json)
+             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`
           ).bind(
             categoryId,
             nameEn,
@@ -1167,16 +1266,18 @@ export default {
             comparePrice,
             images[0],
             JSON.stringify(images),
-            stock
+            stock,
+            JSON.stringify(sizeCheck.values),
+            JSON.stringify(colorCheck.values)
           ).run();
 
           return json({
             ok: true,
-            message: "Product created with image gallery."
+            message: "Product created with gallery, sizes and colors."
           }, 201, headers);
         }
 
-        // EDIT PRODUCT WITH MULTI-IMAGE GALLERY
+        // EDIT PRODUCT WITH GALLERY, SIZE AND COLOR
         const editProductMatch = path.match(
           /^\/api\/admin\/products\/(\d+)$/
         );
@@ -1185,19 +1286,16 @@ export default {
           const productId = Number(editProductMatch[1]);
 
           if (!Number.isSafeInteger(productId) || productId <= 0) {
-            return json({
-              error: "Invalid product ID."
-            }, 400, headers);
+            return json({ error: "Invalid product ID." }, 400, headers);
           }
 
           const existing = await env.DB.prepare(
-            "SELECT id,image_url,images_json FROM products WHERE id=?"
+            `SELECT id,image_url,images_json,sizes_json,colors_json
+             FROM products WHERE id=?`
           ).bind(productId).first();
 
           if (!existing) {
-            return json({
-              error: "Product not found."
-            }, 404, headers);
+            return json({ error: "Product not found." }, 404, headers);
           }
 
           const b = await body(request);
@@ -1237,9 +1335,7 @@ export default {
             categoryId = Number(b.categoryId);
 
             if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
-              return json({
-                error: "Invalid category."
-              }, 400, headers);
+              return json({ error: "Invalid category." }, 400, headers);
             }
 
             const category = await env.DB.prepare(
@@ -1247,33 +1343,26 @@ export default {
             ).bind(categoryId).first();
 
             if (!category) {
-              return json({
-                error: "Category not found."
-              }, 404, headers);
+              return json({ error: "Category not found." }, 404, headers);
             }
           }
 
           let imageUrl = existing.image_url || "";
           let imagesJson = existing.images_json || null;
 
-          // নতুন Gallery পাঠালে সেটি যাচাই করে সংরক্ষণ
           if (Array.isArray(b.images)) {
             const imageCheck = validateProductImages(b.images);
 
             if (!imageCheck.ok) {
-              return json({
-                error: imageCheck.error
-              }, 400, headers);
+              return json({ error: imageCheck.error }, 400, headers);
             }
 
             imageUrl = imageCheck.images[0];
             imagesJson = JSON.stringify(imageCheck.images);
 
           } else if (typeof b.imageUrl === "string") {
-            // পুরোনো Edit Form-এর সঙ্গে সামঞ্জস্য
             imageUrl = b.imageUrl.trim();
 
-            // পুরোনো Gallery থাকলে প্রথম ছবির সঙ্গে সামঞ্জস্য রাখুন
             if (imagesJson) {
               try {
                 const oldImages = JSON.parse(imagesJson);
@@ -1288,6 +1377,30 @@ export default {
             }
           }
 
+          // Preserve existing options if the form does not send them
+          let sizes = parseProductOptions(existing.sizes_json);
+          let colors = parseProductOptions(existing.colors_json);
+
+          if (Object.prototype.hasOwnProperty.call(b, "sizes")) {
+            const sizeCheck = validateProductOptions(b.sizes, "size");
+
+            if (!sizeCheck.ok) {
+              return json({ error: sizeCheck.error }, 400, headers);
+            }
+
+            sizes = sizeCheck.values;
+          }
+
+          if (Object.prototype.hasOwnProperty.call(b, "colors")) {
+            const colorCheck = validateProductOptions(b.colors, "color");
+
+            if (!colorCheck.ok) {
+              return json({ error: colorCheck.error }, 400, headers);
+            }
+
+            colors = colorCheck.values;
+          }
+
           await env.DB.prepare(
             `UPDATE products
              SET category_id=?,
@@ -1299,7 +1412,9 @@ export default {
                  compare_price=?,
                  image_url=?,
                  images_json=?,
-                 stock=?
+                 stock=?,
+                 sizes_json=?,
+                 colors_json=?
              WHERE id=?`
           ).bind(
             categoryId,
@@ -1312,12 +1427,14 @@ export default {
             imageUrl,
             imagesJson,
             stock,
+            JSON.stringify(sizes),
+            JSON.stringify(colors),
             productId
           ).run();
 
           return json({
             ok: true,
-            message: "Product updated successfully.",
+            message: "Product updated with gallery, sizes and colors.",
             productId
           }, 200, headers);
         }
@@ -1331,9 +1448,7 @@ export default {
           const productId = Number(deleteProductMatch[1]);
 
           if (!Number.isSafeInteger(productId) || productId <= 0) {
-            return json({
-              error: "Invalid product ID."
-            }, 400, headers);
+            return json({ error: "Invalid product ID." }, 400, headers);
           }
 
           const existing = await env.DB.prepare(
@@ -1341,15 +1456,11 @@ export default {
           ).bind(productId).first();
 
           if (!existing) {
-            return json({
-              error: "Product not found."
-            }, 404, headers);
+            return json({ error: "Product not found." }, 404, headers);
           }
 
           if (Number(existing.active) === 0) {
-            return json({
-              error: "Product already deleted."
-            }, 409, headers);
+            return json({ error: "Product already deleted." }, 409, headers);
           }
 
           await env.DB.prepare(
@@ -1363,7 +1474,7 @@ export default {
           }, 200, headers);
         }
 
-        // ADMIN ORDERS
+        // ADMIN ORDERS WITH SIZE AND COLOR
         if (path === "/api/admin/orders" && request.method === "GET") {
           const result = await env.DB.prepare(
             `SELECT id,order_code,customer_name,phone,address,district,
@@ -1379,7 +1490,8 @@ export default {
             const marks = ids.map(() => "?").join(",");
 
             const itemResult = await env.DB.prepare(
-              `SELECT order_id,product_id,product_name,unit_price,quantity
+              `SELECT order_id,product_id,product_name,unit_price,quantity,
+                      selected_size,selected_color
                FROM order_items
                WHERE order_id IN (${marks})
                ORDER BY order_id DESC`
@@ -1391,6 +1503,7 @@ export default {
               if (!grouped.has(item.order_id)) {
                 grouped.set(item.order_id, []);
               }
+
               grouped.get(item.order_id).push(item);
             }
 
@@ -1418,12 +1531,54 @@ export default {
             return json({ error: "Invalid status" }, 400, headers);
           }
 
-          await env.DB.prepare(
-            "UPDATE orders SET status=? WHERE id=?"
-          ).bind(
-            b.status,
-            Number(statusMatch[1])
-          ).run();
+          const orderId = Number(statusMatch[1]);
+
+          if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+            return json({ error: "Invalid order ID" }, 400, headers);
+          }
+
+          const existingOrder = await env.DB.prepare(
+            "SELECT id,status FROM orders WHERE id=?"
+          ).bind(orderId).first();
+
+          if (!existingOrder) {
+            return json({ error: "Order not found" }, 404, headers);
+          }
+
+          if (
+            b.status === "cancelled" &&
+            existingOrder.status !== "cancelled"
+          ) {
+            const orderItems = await env.DB.prepare(
+              `SELECT product_id,SUM(quantity) AS quantity
+               FROM order_items
+               WHERE order_id=?
+               GROUP BY product_id`
+            ).bind(orderId).all();
+
+            const statements = [
+              env.DB.prepare(
+                "UPDATE orders SET status='cancelled' WHERE id=?"
+              ).bind(orderId)
+            ];
+
+            for (const item of orderItems.results || []) {
+              if (item.product_id && item.quantity > 0) {
+                statements.push(
+                  env.DB.prepare(
+                    "UPDATE products SET stock=stock+? WHERE id=?"
+                  ).bind(item.quantity, item.product_id)
+                );
+              }
+            }
+
+            await env.DB.batch(statements);
+
+          } else {
+            await env.DB.prepare(
+              "UPDATE orders SET status=? WHERE id=?"
+            ).bind(b.status, orderId).run();
+          }
 
           return json({ ok: true }, 200, headers);
         }
