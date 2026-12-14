@@ -2031,7 +2031,7 @@ alert("MY ORDERS FUNCTION STARTED");
   box.innerHTML = `
   <div class="loading">NOORAA TEST 12345</div>
 `;
-
+alert("TEST HTML UPDATED");
   try {
     const data = await Promise.race([
       api("/api/my-orders"),
