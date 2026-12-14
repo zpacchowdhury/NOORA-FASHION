@@ -9,123 +9,88 @@
 
 <style>
 :root{
-  --bg:#f7f5f0;
-  --white:#fff;
-  --ink:#25231f;
-  --muted:#89857c;
-  --line:#eae6dc;
-  --gold:#b68a55;
-  --gold-light:#f5eee2;
-  --green:#26845a;
-  --red:#b83b36;
+  --bg:#f7f5f0;--white:#fff;--ink:#25231f;
+  --muted:#89857c;--line:#eae6dc;--gold:#b68a55;
+  --gold-light:#f5eee2;--green:#26845a;--red:#b83b36;
   --shadow:0 8px 30px rgba(45,38,25,.045);
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{border:0;cursor:pointer;font-weight:600}
 header{
   height:72px;background:#fff;border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 30px;position:sticky;top:0;z-index:20;
+  padding:0 30px;position:sticky;top:0;z-index:20
 }
 .logo{font-size:23px;font-weight:800;letter-spacing:4px}
-.logo span{
-  font-size:10px;letter-spacing:2px;color:var(--gold);
-  border-left:1px solid var(--line);padding-left:10px;margin-left:8px;
-}
+.logo span{font-size:10px;letter-spacing:2px;color:var(--gold);border-left:1px solid var(--line);padding-left:10px;margin-left:8px}
 .header-right{display:flex;align-items:center;gap:12px}
-.admin-chip{
-  background:var(--gold-light);color:#88683f;
-  padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700;
-}
-.logout{
-  background:#fff0ed;color:var(--red);
-  padding:12px 18px;border-radius:9px;
-}
-.layout{
-  display:grid;grid-template-columns:235px minmax(0,1fr);
-  max-width:1600px;margin:auto;min-height:calc(100vh - 72px);
-}
-.sidebar{
-  background:#fff;border-right:1px solid var(--line);
-  padding:27px 16px;position:sticky;top:72px;
-  height:calc(100vh - 72px);
-}
-.side-label{
-  color:#aaa397;font-size:10px;font-weight:800;
-  letter-spacing:1.8px;padding:8px 13px 12px;
-}
-.side-link{
-  display:flex;align-items:center;gap:12px;
-  color:#716d64;text-decoration:none;padding:13px;
-  border-radius:9px;margin:4px 0;font-size:13px;font-weight:600;
-}
-.side-link:hover,.side-link.active{
-  background:var(--gold-light);color:#956e3f;
-}
+.admin-chip{background:var(--gold-light);color:#88683f;padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700}
+.logout{background:#fff0ed;color:var(--red);padding:12px 18px;border-radius:9px}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100vh - 72px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:27px 16px;position:sticky;top:72px;height:calc(100vh - 72px)}
+.side-label{color:#aaa397;font-size:10px;font-weight:800;letter-spacing:1.8px;padding:8px 13px 12px}
+.side-link{display:flex;align-items:center;gap:12px;color:#716d64;text-decoration:none;padding:13px;border-radius:9px;margin:4px 0;font-size:13px;font-weight:600}
+.side-link:hover,.side-link.active{background:var(--gold-light);color:#956e3f}
 .side-icon{width:20px;text-align:center;font-size:17px}
-.sidebar-note{
-  margin:35px 5px 0;padding:15px;background:#f8f5ef;
-  border:1px solid var(--line);border-radius:12px;
-  font-size:12px;line-height:1.8;color:var(--muted);
-}
+.sidebar-note{margin:35px 5px 0;padding:15px;background:#f8f5ef;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.8;color:var(--muted)}
 main{min-width:0;padding:30px 32px 45px}
-.top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;
-}
-.eyebrow{
-  font-size:10px;color:var(--gold);font-weight:800;
-  letter-spacing:2px;text-transform:uppercase;
-}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase}
 h1{font-size:28px;margin:7px 0;letter-spacing:-.6px}
 h2{font-size:18px;margin:0 0 10px}
 .muted{color:var(--muted);font-size:13px;line-height:1.7}
-.panel{
-  background:#fff;border:1px solid var(--line);
-  border-radius:14px;padding:25px;box-shadow:var(--shadow);
-}
-.form-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:17px;
-}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:25px;box-shadow:var(--shadow)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
 .field{display:flex;flex-direction:column;gap:8px}
 .field.full{grid-column:1/-1}
 label{font-size:12px;font-weight:700;color:#625e55}
-input,select,textarea{
-  width:100%;padding:13px;border:1px solid #e5e1d8;
-  border-radius:8px;background:#fff;font-size:13px;color:var(--ink);
-  outline:none;transition:.2s;
-}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--gold);
-  box-shadow:0 0 0 3px rgba(182,138,85,.12);
-}
+input,select,textarea{width:100%;padding:13px;border:1px solid #e5e1d8;border-radius:8px;background:#fff;font-size:13px;color:var(--ink);outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(182,138,85,.12)}
 textarea{min-height:100px;resize:vertical}
-.primary{
-  background:var(--gold);color:#fff;padding:14px 22px;
-  border-radius:9px;margin-top:20px;font-size:14px;
-}
+.primary{background:var(--gold);color:#fff;padding:14px 22px;border-radius:9px;margin-top:20px;font-size:14px}
 .primary:hover{filter:brightness(1.08)}
 .primary:disabled{opacity:.55;cursor:not-allowed}
-.message{
-  display:none;padding:13px 15px;border-radius:8px;
-  margin-top:16px;font-size:13px;line-height:1.6;
-}
+.message{display:none;padding:13px 15px;border-radius:8px;margin-top:16px;font-size:13px;line-height:1.6}
 .success{background:#e9f6ed;color:#176b35}
 .error{background:#fff0ed;color:#a8322b}
-.back-link{
-  display:inline-block;text-decoration:none;color:#80613d;
-  background:var(--gold-light);padding:11px 15px;
-  border-radius:8px;font-size:12px;font-weight:700;
-}
+.back-link{display:inline-block;text-decoration:none;color:#80613d;background:var(--gold-light);padding:11px 15px;border-radius:8px;font-size:12px;font-weight:700}
 .footer{text-align:center;margin:30px 0 5px;color:#aaa397;font-size:11px}
 .loading{text-align:center;padding:25px;color:var(--muted)}
 .hidden{display:none!important}
 
+/* Image gallery */
+.gallery-box{
+  border:1px solid var(--line);border-radius:12px;
+  padding:16px;background:#fcfbf8
+}
+.gallery-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:12px
+}
+.gallery-title{font-size:13px;font-weight:800}
+.gallery-help{font-size:11px;color:var(--muted);margin-top:5px}
+.add-image{
+  background:var(--gold-light);color:#88683f;
+  padding:11px 14px;border-radius:8px;font-size:12px
+}
+.image-list{display:flex;flex-direction:column;gap:12px}
+.image-item{
+  display:grid;grid-template-columns:1fr 75px auto;
+  gap:10px;align-items:center;background:#fff;
+  border:1px solid var(--line);border-radius:9px;padding:10px
+}
+.image-item input{min-width:0}
+.image-preview{
+  width:75px;height:65px;border-radius:7px;
+  object-fit:cover;background:#f2eee6;border:1px solid var(--line)
+}
+.remove-image{
+  background:#fff0ed;color:var(--red);
+  padding:10px;border-radius:7px;font-size:11px
+}
+.image-count{font-size:11px;color:var(--muted);margin-top:12px}
 @media(max-width:700px){
   header{height:64px;padding:0 15px}
   .logo{font-size:19px}
@@ -133,18 +98,14 @@ textarea{min-height:100px;resize:vertical}
   .layout{display:block}
   .sidebar{
     position:fixed;top:auto;bottom:0;left:0;right:0;
-    width:100%;height:auto;z-index:25;
-    border-right:0;border-top:1px solid var(--line);
+    width:100%;height:auto;z-index:25;border-right:0;
+    border-top:1px solid var(--line);
     padding:7px 4px calc(7px + env(safe-area-inset-bottom));
     display:flex;justify-content:space-around;overflow-x:auto;
-    box-shadow:0 -5px 20px #00000009;
+    box-shadow:0 -5px 20px #00000009
   }
   .side-label,.sidebar-note{display:none}
-  .side-link{
-    display:flex;flex-direction:column;gap:4px;
-    margin:0;padding:7px 9px;font-size:9px;
-    white-space:nowrap;min-width:60px;text-align:center;
-  }
+  .side-link{display:flex;flex-direction:column;gap:4px;margin:0;padding:7px 9px;font-size:9px;white-space:nowrap;min-width:60px;text-align:center}
   .side-icon{font-size:17px}
   main{padding:22px 13px 105px}
   h1{font-size:24px}
@@ -152,12 +113,14 @@ textarea{min-height:100px;resize:vertical}
   .form-grid{grid-template-columns:1fr}
   .field.full{grid-column:auto}
   .primary{width:100%}
+  .image-item{grid-template-columns:minmax(0,1fr) 58px}
+  .image-preview{width:58px;height:58px}
+  .remove-image{grid-column:1/-1;width:100%}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">NOORAA <span>ADMIN</span></div>
   <div class="header-right">
@@ -169,138 +132,99 @@ textarea{min-height:100px;resize:vertical}
 <div id="loading" class="loading">Checking Admin Login...</div>
 
 <div id="app" class="layout hidden">
-
 <aside class="sidebar">
   <div class="side-label">WORKSPACE</div>
-
-  <a class="side-link" href="admin.html">
-    <span class="side-icon">⌂</span>Overview
-  </a>
-
-  <a class="side-link active" href="admin-add-product.html">
-    <span class="side-icon">＋</span>Add Product
-  </a>
-
-  <a class="side-link" href="admin-products.html">
-    <span class="side-icon">▦</span>Products
-  </a>
-
-  <a class="side-link" href="admin-orders.html">
-    <span class="side-icon">▤</span>Orders
-  </a>
-
-  <a class="side-link" href="admin-customers.html">
-    <span class="side-icon">♙</span>Customers
-  </a>
-
-  <a class="side-link" href="admin-reports.html">
-    <span class="side-icon">▥</span>Reports
-  </a>
-
-  <a class="side-link" href="admin-settings.html">
-    <span class="side-icon">⚙</span>Settings
-  </a>
-
+  <a class="side-link" href="admin.html"><span class="side-icon">⌂</span>Overview</a>
+  <a class="side-link active" href="admin-add-product.html"><span class="side-icon">＋</span>Add Product</a>
+  <a class="side-link" href="admin-products.html"><span class="side-icon">▦</span>Products</a>
+  <a class="side-link" href="admin-orders.html"><span class="side-icon">▤</span>Orders</a>
+  <a class="side-link" href="admin-customers.html"><span class="side-icon">♙</span>Customers</a>
+  <a class="side-link" href="admin-reports.html"><span class="side-icon">▥</span>Reports</a>
+  <a class="side-link" href="admin-settings.html"><span class="side-icon">⚙</span>Settings</a>
   <div class="sidebar-note">
-    <b>NOORAA</b><br>
-    Premium Store Management<br>
+    <b>NOORAA</b><br>Premium Store Management<br>
     <span style="color:#b68a55">✦ Admin Workspace</span>
   </div>
 </aside>
 
 <main>
-
   <div class="top">
     <div>
       <div class="eyebrow">CATALOGUE MANAGEMENT</div>
       <h1>Add New Product</h1>
-      <p class="muted">
-        Welcome, <b id="adminName">Admin</b>.<br>
-        Add a new product to your NOORAA store.
-      </p>
+      <p class="muted">Welcome, <b id="adminName">Admin</b>.<br>Add a new product to your NOORAA store.</p>
     </div>
-
     <a class="back-link" href="admin.html">← Dashboard</a>
   </div>
 
   <section class="panel">
-
     <div class="eyebrow">PRODUCT INFORMATION</div>
     <h2 style="margin-top:7px">Product Details</h2>
     <p class="muted">Fill in the information below to add a product.</p>
 
     <form id="productForm">
-
       <div class="form-grid">
-
         <div class="field">
           <label>Product Name (English) *</label>
-          <input id="nameEn" required maxlength="150"
-          placeholder="Example: Premium Fashion Dress">
+          <input id="nameEn" required maxlength="150" placeholder="Example: Premium Fashion Dress">
         </div>
 
         <div class="field">
           <label>Product Name (বাংলা) *</label>
-          <input id="nameBn" required maxlength="150"
-          placeholder="পণ্যের বাংলা নাম">
+          <input id="nameBn" required maxlength="150" placeholder="পণ্যের বাংলা নাম">
         </div>
 
         <div class="field">
           <label>Category</label>
-          <select id="categoryId">
-            <option value="">No Category</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Product Image URL</label>
-          <input id="imageUrl" type="url"
-          placeholder="https://example.com/image.jpg">
+          <select id="categoryId"><option value="">No Category</option></select>
         </div>
 
         <div class="field">
           <label>Price (BDT) *</label>
-          <input id="price" type="number" min="0"
-          step="0.01" required placeholder="1200">
+          <input id="price" type="number" min="0" step="0.01" required placeholder="1200">
         </div>
 
         <div class="field">
           <label>Previous Price (BDT)</label>
-          <input id="comparePrice" type="number" min="0"
-          step="0.01" placeholder="1500">
+          <input id="comparePrice" type="number" min="0" step="0.01" placeholder="1500">
         </div>
 
         <div class="field">
           <label>Stock Quantity *</label>
-          <input id="stock" type="number" min="0"
-          step="1" required value="10">
+          <input id="stock" type="number" min="0" step="1" required value="10">
+        </div>
+
+        <div class="field full">
+          <div class="gallery-box">
+            <div class="gallery-head">
+              <div>
+                <div class="gallery-title">Product Photos *</div>
+                <div class="gallery-help">কমপক্ষে ২টি ছবি দিতে হবে। চাইলে আরও ছবি যোগ করুন।</div>
+              </div>
+              <button type="button" class="add-image" id="addImageBtn">＋ Add More Images</button>
+            </div>
+            <div id="imageList" class="image-list"></div>
+            <div class="image-count" id="imageCount">2 image fields · Minimum 2 photos</div>
+          </div>
         </div>
 
         <div class="field">
           <label>Description (English)</label>
-          <textarea id="descriptionEn"
-          placeholder="Write product description in English"></textarea>
+          <textarea id="descriptionEn" placeholder="Write product description in English"></textarea>
         </div>
 
         <div class="field full">
           <label>Description (বাংলা)</label>
-          <textarea id="descriptionBn"
-          placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন"></textarea>
+          <textarea id="descriptionBn" placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন"></textarea>
         </div>
-
       </div>
 
-      <button class="primary" id="addProductBtn" type="submit">
-        ＋ Add Product
-      </button>
-
+      <button class="primary" id="addProductBtn" type="submit">＋ Add Product</button>
       <div id="productMessage" class="message"></div>
-
     </form>
   </section>
 
   <div class="footer">NOORAA · Premium Store Management</div>
-
 </main>
 </div>
 
@@ -310,12 +234,11 @@ textarea{min-height:100px;resize:vertical}
 const API_BASE="";
 const token=localStorage.getItem("nooraa-token");
 const $=id=>document.getElementById(id);
-
 let categories=[];
+let imageFieldCount=0;
 
 async function api(path,options={}){
-  if(!token) throw new Error("Please login again.");
-
+  if(!token)throw new Error("Please login again.");
   const response=await fetch(API_BASE+path,{
     ...options,
     headers:{
@@ -324,13 +247,8 @@ async function api(path,options={}){
       ...(options.headers||{})
     }
   });
-
   const data=await response.json().catch(()=>({}));
-
-  if(!response.ok){
-    throw new Error(data.error||"Request failed");
-  }
-
+  if(!response.ok)throw new Error(data.error||"Request failed");
   return data;
 }
 
@@ -346,10 +264,7 @@ function showMessage(text,type="error"){
   box.className="message "+type;
   box.style.display="block";
 }
-
-function clearMessage(){
-  $("productMessage").style.display="none";
-}
+function clearMessage(){$("productMessage").style.display="none"}
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,char=>({
@@ -357,25 +272,84 @@ function escapeHTML(value){
   })[char]);
 }
 
+function updateImageCount(){
+  $("imageCount").textContent=
+    imageFieldCount+" image fields · Minimum 2 photos";
+}
+
+function addImageField(value=""){
+  imageFieldCount++;
+  const id="productImage"+imageFieldCount;
+  const item=document.createElement("div");
+  item.className="image-item";
+  item.dataset.imageId=id;
+
+  const input=document.createElement("input");
+  input.type="url";
+  input.placeholder="https://example.com/product-image.jpg";
+  input.value=value;
+  input.required=true;
+  input.dataset.imageInput="true";
+  input.setAttribute("aria-label","Product image URL");
+
+  const preview=document.createElement("img");
+  preview.className="image-preview";
+  preview.alt="Image preview";
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="remove-image";
+  remove.textContent="Remove";
+
+  const updatePreview=()=>{
+    const url=input.value.trim();
+    preview.src=url;
+    preview.style.visibility=url?"visible":"hidden";
+  };
+
+  input.addEventListener("input",updatePreview);
+  preview.onerror=()=>{preview.style.visibility="hidden"};
+  remove.onclick=()=>{
+    if($("imageList").children.length<=2){
+      showMessage("কমপক্ষে ২টি ছবির ঘর রাখতে হবে।","error");
+      return;
+    }
+    item.remove();
+    updateImageCount();
+    clearMessage();
+  };
+
+  item.append(input,preview,remove);
+  $("imageList").appendChild(item);
+  updatePreview();
+  updateImageCount();
+}
+
+$("addImageBtn").onclick=()=>{
+  addImageField();
+  clearMessage();
+};
+
+function getImageURLs(){
+  const inputs=[...document.querySelectorAll("[data-image-input]")];
+  return inputs.map(input=>input.value.trim());
+}
+
 async function checkAdmin(){
   if(!token){
     window.location.replace("/");
     return false;
   }
-
   try{
     const data=await api("/api/me");
     const user=data.user||data;
-
     if(user.role!=="admin"){
       alert("Admin access required.");
       window.location.replace("/");
       return false;
     }
-
     $("adminName").textContent=user.name||user.email||"Admin";
     return true;
-
   }catch(error){
     localStorage.removeItem("nooraa-token");
     alert("Login expired. Please login again.");
@@ -387,7 +361,6 @@ async function checkAdmin(){
 async function loadCategories(){
   const data=await api("/api/categories");
   categories=Array.isArray(data)?data:(data.categories||[]);
-
   $("categoryId").innerHTML=
     '<option value="">No Category</option>'+
     categories.map(category=>`
@@ -408,19 +381,37 @@ $("productForm").onsubmit=async event=>{
 
   try{
     const compare=$("comparePrice").value;
-    const image=$("imageUrl").value.trim();
     const price=Number($("price").value);
     const stock=Number($("stock").value);
+    const images=getImageURLs();
+
+    if(images.length<2){
+      throw new Error("কমপক্ষে ২টি ছবির URL দিন।");
+    }
+
+    for(let i=0;i<images.length;i++){
+      if(!images[i])throw new Error("ছবি নম্বর "+(i+1)+"-এর URL দিন।");
+      let url;
+      try{url=new URL(images[i])}
+      catch{throw new Error("ছবি নম্বর "+(i+1)+"-এর URL সঠিক নয়।")}
+      if(!["http:","https:"].includes(url.protocol)||!url.hostname){
+        throw new Error("ছবি নম্বর "+(i+1)+"-এর সঠিক HTTP/HTTPS URL দিন।");
+      }
+    }
+
+    if(new Set(images).size!==images.length){
+      throw new Error("একই ছবির URL একাধিকবার দেওয়া হয়েছে।");
+    }
 
     const productData={
       nameEn:$("nameEn").value.trim(),
       nameBn:$("nameBn").value.trim(),
-      categoryId:$("categoryId").value?
-        Number($("categoryId").value):null,
+      categoryId:$("categoryId").value?Number($("categoryId").value):null,
       price,
       comparePrice:compare===""?null:Number(compare),
       stock,
-      imageUrl:image,
+      images,
+      imageUrl:images[0],
       descriptionEn:$("descriptionEn").value.trim(),
       descriptionBn:$("descriptionBn").value.trim()
     };
@@ -428,25 +419,14 @@ $("productForm").onsubmit=async event=>{
     if(!productData.nameEn||!productData.nameBn){
       throw new Error("English ও বাংলা Product Name দিন।");
     }
-
     if(!Number.isFinite(price)||price<0){
       throw new Error("সঠিক Product Price দিন।");
     }
-
     if(!Number.isInteger(stock)||stock<0){
       throw new Error("সঠিক Stock Quantity দিন।");
     }
-
-    if(compare!==""&&
-      (!Number.isFinite(Number(compare))||Number(compare)<0)){
+    if(compare!==""&&(!Number.isFinite(Number(compare))||Number(compare)<0)){
       throw new Error("Previous Price সঠিকভাবে দিন।");
-    }
-
-    if(image){
-      const url=new URL(image);
-      if(!["http:","https:"].includes(url.protocol)){
-        throw new Error("সঠিক Image URL দিন।");
-      }
     }
 
     const result=await api("/api/admin/products",{
@@ -455,12 +435,13 @@ $("productForm").onsubmit=async event=>{
     });
 
     $("productForm").reset();
+    $("imageList").innerHTML="";
+    imageFieldCount=0;
+    addImageField();
+    addImageField();
     $("stock").value="10";
 
-    showMessage(
-      result.message||"Product successfully added!",
-      "success"
-    );
+    showMessage(result.message||"Product successfully added!","success");
 
   }catch(error){
     showMessage(error.message,"error");
@@ -473,8 +454,9 @@ $("productForm").onsubmit=async event=>{
 (async function start(){
   const allowed=await checkAdmin();
   if(!allowed)return;
-
   try{
+    addImageField();
+    addImageField();
     await loadCategories();
     $("loading").classList.add("hidden");
     $("app").classList.remove("hidden");
@@ -483,6 +465,5 @@ $("productForm").onsubmit=async event=>{
   }
 })();
 </script>
-
 </body>
 </html>
