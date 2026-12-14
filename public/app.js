@@ -904,6 +904,196 @@ document.addEventListener("keydown", event => {
   }
 });
 /* =====================================================
+   PREMIUM ORDER SUCCESS POPUP
+===================================================== */
+
+(function addOrderSuccessStyle() {
+  if ($("nooraa-success-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "nooraa-success-style";
+
+  style.textContent = `
+    .nooraa-success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(25, 23, 20, .62);
+      opacity: 0;
+      visibility: hidden;
+      transition: .25s ease;
+    }
+
+    .nooraa-success-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nooraa-success-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 34px 25px;
+      background: #fffdf9;
+      border: 1px solid #e8dfcf;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 20px 65px rgba(0,0,0,.22);
+      transform: translateY(15px);
+      transition: .3s ease;
+    }
+
+    .nooraa-success-overlay.open .nooraa-success-card {
+      transform: translateY(0);
+    }
+
+    .nooraa-success-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #f3ecdc;
+      color: #a8874e;
+      font-size: 36px;
+    }
+
+    .nooraa-success-card h2 {
+      margin: 0 0 10px;
+      color: #29251e;
+      font-family: Georgia, serif;
+      font-size: 29px;
+      font-weight: 500;
+    }
+
+    .nooraa-success-card > p {
+      color: #777064;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 0 22px;
+    }
+
+    .nooraa-success-order {
+      padding: 15px;
+      margin-bottom: 22px;
+      background: #f7f4ed;
+      border: 1px solid #ebe3d5;
+      border-radius: 8px;
+    }
+
+    .nooraa-success-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      color: #6c665c;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .nooraa-success-row strong {
+      color: #302b23;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .nooraa-success-total {
+      border-top: 1px solid #ded4c2;
+      margin-top: 7px;
+      padding-top: 13px;
+      font-size: 15px;
+    }
+
+    .nooraa-success-total strong {
+      color: #9b7840;
+      font-size: 18px;
+    }
+
+    .nooraa-success-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 5px;
+      background: #b99a62;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .nooraa-success-button:active {
+      transform: scale(.98);
+    }
+
+    @media(max-width:480px) {
+      .nooraa-success-card {
+        padding: 29px 19px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+function showOrderSuccess(orderCode, total) {
+  document.getElementById("nooraaOrderSuccess")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "nooraaOrderSuccess";
+  overlay.className = "nooraa-success-overlay";
+
+  overlay.innerHTML = `
+    <div class="nooraa-success-card">
+
+      <div class="nooraa-success-icon">✓</div>
+
+      <h2>Order Confirmed</h2>
+
+      <p>
+        Thank you for shopping with NOORAA.
+        Your order has been placed successfully.
+      </p>
+
+      <div class="nooraa-success-order">
+
+        <div class="nooraa-success-row">
+          <span>Order ID</span>
+          <strong>${escapeHTML(orderCode)}</strong>
+        </div>
+
+        <div class="nooraa-success-row nooraa-success-total">
+          <span>Total Amount</span>
+          <strong>${money(total)}</strong>
+        </div>
+
+      </div>
+
+      <button type="button" class="nooraa-success-button">
+        CONTINUE SHOPPING
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("button").onclick = () => {
+    overlay.classList.remove("open");
+
+    setTimeout(() => overlay.remove(), 250);
+  };
+
+  requestAnimationFrame(() => {
+    overlay.classList.add("open");
+  });
+}
+/* =====================================================
    TOAST
 ===================================================== */
 
@@ -1631,11 +1821,7 @@ if ($("checkoutForm")) {
 
       toast("Order placed: " + result.orderCode);
 
-      alert(
-        "ধন্যবাদ! আপনার Order ID: " +
-        result.orderCode +
-        " | মোট: " + money(result.total)
-      );
+      showOrderSuccess(result.orderCode, result.total);
 
     } catch (error) {
       if ($("checkoutMessage")) {
