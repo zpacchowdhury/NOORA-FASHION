@@ -855,81 +855,121 @@ function customerOnly(user) {
         return json(orders, 200, headers);
       }
 
-      // CUSTOMER CANCEL OWN PENDING ORDER
-      const cancelOrderMatch = path.match(
-        /^\/api\/my-orders\/(\d+)\/cancel$/
+      
+      // CUSTOMER CANCELLATION REQUEST
+      const cancelRequestMatch = path.match(
+        /^\/api\/my-orders\/(\d+)\/cancellation-request$/
       );
 
-      if (cancelOrderMatch && request.method === "PATCH") {
+      if (cancelRequestMatch && request.method === "POST") {
         if (!customerOnly(currentUser)) {
           return json({
             error: "Customer access required"
           }, 403, headers);
         }
 
-        const orderId = Number(cancelOrderMatch[1]);
+        const orderId = Number(cancelRequestMatch[1]);
+        const b = await body(request);
+
+        const allowedReasons = [
+          "ভুল পণ্য অর্ডার করেছি",
+          "ভুল ঠিকানা দিয়েছি",
+          "অন্য জায়গা থেকে কিনেছি",
+          "অর্ডারটি আর প্রয়োজন নেই",
+          "Other"
+        ];
+
+        const reason = String(b.reason || "").trim();
+        const otherReason = String(b.otherReason || "").trim();
 
         if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+          return json({ error: "Invalid order ID" }, 400, headers);
+        }
+
+        if (!allowedReasons.includes(reason)) {
           return json({
-            error: "Invalid order ID"
+            error: "সঠিক কারণ নির্বাচন করুন।"
           }, 400, headers);
         }
 
-        const cancelledOrder = await env.DB.prepare(
-          `UPDATE orders
-           SET status='cancelled'
-           WHERE id=? AND user_id=? AND status='pending'
-           RETURNING id,order_code`
+        if (reason === "Other" && !otherReason) {
+          return json({
+            error: "অনুগ্রহ করে কারণ লিখুন।"
+          }, 400, headers);
+        }
+
+        if (otherReason.length > 500) {
+          return json({
+            error: "কারণ ৫০০ অক্ষরের মধ্যে লিখুন।"
+          }, 400, headers);
+        }
+
+        const order = await env.DB.prepare(
+          `SELECT id,status
+           FROM orders
+           WHERE id=? AND user_id=?`
         ).bind(orderId, currentUser.id).first();
 
-        if (!cancelledOrder) {
-          const existingOrder = await env.DB.prepare(
-            `SELECT id,status
-             FROM orders
-             WHERE id=? AND user_id=?`
-          ).bind(orderId, currentUser.id).first();
-
-          if (!existingOrder) {
-            return json({
-              error: "অর্ডারটি পাওয়া যায়নি।"
-            }, 404, headers);
-          }
-
+        if (!order) {
           return json({
-            error: existingOrder.status === "cancelled"
-              ? "অর্ডারটি ইতিমধ্যে Cancel করা হয়েছে।"
-              : "শুধু Pending অর্ডার Cancel করা যাবে।"
+            error: "অর্ডারটি পাওয়া যায়নি।"
+          }, 404, headers);
+        }
+
+        if (order.status === "cancelled") {
+          return json({
+            error: "এই অর্ডার ইতিমধ্যে Cancelled।"
           }, 409, headers);
         }
 
-        const orderItems = await env.DB.prepare(
-          `SELECT product_id,SUM(quantity) AS quantity
-           FROM order_items
-           WHERE order_id=?
-           GROUP BY product_id`
-        ).bind(orderId).all();
+        const pending = await env.DB.prepare(
+          `SELECT id FROM cancellation_requests
+           WHERE order_id=? AND status='pending'
+           LIMIT 1`
+        ).bind(orderId).first();
 
-        const stockUpdates = (orderItems.results || [])
-          .filter(item => item.product_id && item.quantity > 0)
-          .map(item =>
-            env.DB.prepare(
-              `UPDATE products
-               SET stock=stock+?
-               WHERE id=?`
-            ).bind(item.quantity, item.product_id)
-          );
-
-        if (stockUpdates.length) {
-          await env.DB.batch(stockUpdates);
+        if (pending) {
+          return json({
+            error: "এই অর্ডারের একটি আবেদন ইতিমধ্যে অপেক্ষমাণ আছে।"
+          }, 409, headers);
         }
+
+        const now = new Date().toISOString();
+
+        await env.DB.batch([
+          env.DB.prepare(
+            `INSERT INTO cancellation_requests
+             (order_id,user_id,reason,other_reason,status,created_at)
+             VALUES(?,?,?,?, 'pending', ?)`
+          ).bind(
+            orderId,
+            currentUser.id,
+            reason,
+            reason === "Other" ? otherReason : "",
+            now
+          ),
+
+          env.DB.prepare(
+            `UPDATE orders
+             SET cancellation_request_status='pending',
+                 cancellation_request_reason=?,
+                 cancellation_request_other=?,
+                 cancellation_requested_at=?
+             WHERE id=? AND user_id=?`
+          ).bind(
+            reason,
+            reason === "Other" ? otherReason : "",
+            now,
+            orderId,
+            currentUser.id
+          )
+        ]);
 
         return json({
           ok: true,
-          message: "অর্ডার সফলভাবে Cancel হয়েছে।",
-          orderId: cancelledOrder.id,
-          orderCode: cancelledOrder.order_code,
-          status: "cancelled"
-        }, 200, headers);
+          message: "আপনার Cancellation Request Admin-এর কাছে পাঠানো হয়েছে।",
+          status: "pending"
+        }, 201, headers);
       }
 
       // LIST CUSTOMER ADDRESSES
