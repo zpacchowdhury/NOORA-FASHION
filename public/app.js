@@ -2021,39 +2021,76 @@ if ($("profileForm")) {
 ========================= */
 
 async function loadMyOrders() {
+
+async function loadMyOrders() {
   const box = $("ordersList");
+
   if (!box) return;
 
-  box.innerHTML = `<div class="loading">Loading orders...</div>`;
+  box.innerHTML = `
+    <div class="loading">Loading orders...</div>
+  `;
 
   try {
-    const data = await api("/api/my-orders");
+    const data = await Promise.race([
+      api("/api/my-orders"),
+
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(
+            new Error("Request timed out after 15 seconds. Please check your connection or API.")
+          );
+        }, 15000);
+      })
+    ]);
+
     const orders = unwrap(data, "orders") || [];
 
     if (!orders.length) {
-      box.innerHTML = `<div class="empty-state">No orders found.</div>`;
+      box.innerHTML = `
+        <div class="empty-state">
+          No orders found.
+        </div>
+      `;
       return;
     }
 
+    // Newest orders first
     orders.sort((a, b) =>
-      new Date(b.created_at) - new Date(a.created_at)
+      new Date(b.created_at).getTime() -
+      new Date(a.created_at).getTime()
     );
 
     box.innerHTML = orders.map((order, index) => {
       const serial = String(index + 1).padStart(2, "0");
-      const status = String(order.status || "pending").toLowerCase();
+
+      const status = String(
+        order.status || "pending"
+      ).toLowerCase();
 
       return `
         <article class="nooraa-order-card">
+
           <div class="nooraa-order-head">
-            <span class="nooraa-order-serial">${serial}</span>
+
+            <span class="nooraa-order-serial">
+              ${serial}
+            </span>
+
             <div>
-              <strong>${escapeHTML(order.order_code || "Order")}</strong>
-              <small>${escapeHTML(order.created_at || "")}</small>
+              <strong>
+                ${escapeHTML(order.order_code || "Order")}
+              </strong>
+
+              <small>
+                ${escapeHTML(order.created_at || "")}
+              </small>
             </div>
+
             <span class="nooraa-order-status ${escapeHTML(status)}">
               ${escapeHTML(status.toUpperCase())}
             </span>
+
           </div>
 
           <div class="nooraa-order-summary">
@@ -2061,28 +2098,70 @@ async function loadMyOrders() {
             <strong>${money(order.total)}</strong>
           </div>
 
-          <button class="nooraa-details-btn"
-            data-order-details="${order.id}">
+          <button
+            type="button"
+            class="nooraa-details-btn"
+            data-order-details="${Number(order.id)}"
+          >
             View Order Details
           </button>
+
         </article>
       `;
     }).join("");
 
+    // Open order details
     box.querySelectorAll("[data-order-details]").forEach(button => {
+
       button.addEventListener("click", () => {
-        const order = orders.find(
-          item => String(item.id) === button.dataset.orderDetails
+
+        const order = orders.find(item =>
+          String(item.id) === button.dataset.orderDetails
         );
-        if (order) showOrderDetails(order);
+
+        if (order) {
+          showOrderDetails(order);
+        }
+
       });
+
     });
 
   } catch (error) {
+
+    console.error("NOORAA Orders Error:", error);
+
     box.innerHTML = `
-      <div class="empty-state">
-        Could not load orders. Please try again.
-      </div>`;
+      <div class="empty-state"
+        style="
+          padding:20px;
+          color:#a33;
+          background:#fff;
+          border:1px solid #eee2d5;
+          border-radius:12px;
+        ">
+
+        <strong>Orders Loading Failed</strong>
+
+        <p style="font-size:13px;line-height:1.6">
+          ${escapeHTML(error.message || "Unknown error")}
+        </p>
+
+        <button
+          type="button"
+          class="nooraa-details-btn"
+          id="nooraaRetryOrders"
+        >
+          Try Again
+        </button>
+
+      </div>
+    `;
+
+    $("nooraaRetryOrders")?.addEventListener("click", () => {
+      loadMyOrders();
+    });
+
   }
 }
 
