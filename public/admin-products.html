@@ -62,12 +62,11 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
 .form-actions button{flex:1}
 #loading{text-align:center;padding:30px;color:#888}
 
-/* Gallery editor */
 .gallery-box,.options-box{background:#fcfbf8;border:1px solid #ece7dc;border-radius:13px;padding:15px}
 .gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
 .gallery-title{font-size:13px;font-weight:bold;color:#554b3b}
 .gallery-help{font-size:11px;color:#999;margin-top:5px;line-height:1.5}
-.add-image,.add-option{background:#f2eee5;color:#80633e;border:0;border-radius:9px;padding:11px 13px;font-size:12px;font-weight:bold}
+.add-image{background:#f2eee5;color:#80633e;border:0;border-radius:9px;padding:11px 13px;font-size:12px;font-weight:bold}
 .image-list{display:flex;flex-direction:column;gap:10px}
 .image-item{display:grid;grid-template-columns:minmax(0,1fr) 65px auto;gap:9px;align-items:center;background:#fff;border:1px solid #eee9df;border-radius:10px;padding:9px}
 .image-item input{width:100%;min-width:0}
@@ -75,13 +74,18 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
 .remove-image{background:#fff0ed;color:#b34c40;border:0;border-radius:8px;padding:10px;font-size:11px;font-weight:bold}
 .image-count{font-size:11px;color:#999;margin-top:12px}
 
-/* Size and Color editor */
-.option-input-row{display:flex;gap:9px;margin-top:12px}
-.option-input-row input{flex:1;min-width:0}
-.option-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.option-chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9e3d8;padding:8px 10px;border-radius:9px;font-size:12px}
-.option-chip button{background:transparent;color:#b34c40;font-size:17px;border:0;padding:0 2px}
-.option-note{font-size:11px;color:#999;margin-top:9px;line-height:1.5}
+/* Checkbox options */
+.option-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:15px}
+.option-check{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9e3d8;border-radius:10px;padding:11px 9px;cursor:pointer;font-size:13px;color:#554b3b}
+.option-check:has(input:checked){background:#f5f0e4;border-color:#b99a6c;color:#80633e;font-weight:bold}
+.option-check input{width:17px;height:17px;margin:0;accent-color:#a88959;flex-shrink:0}
+.option-note{font-size:11px;color:#999;margin-top:12px;line-height:1.5}
+.custom-option{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.custom-option input{flex:1;min-width:130px}
+.custom-option button{background:#f2eee5;color:#80633e;border:0;border-radius:9px;padding:11px 13px;font-size:12px;font-weight:bold}
+.custom-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.custom-chip{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e9e3d8;border-radius:9px;padding:8px 10px;font-size:12px}
+.custom-chip button{border:0;background:transparent;color:#b34c40;font-size:17px;padding:0}
 
 @media(max-width:760px){
  header{height:65px;padding:0 15px}
@@ -102,8 +106,9 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
  .image-preview{width:55px;height:55px}
  .remove-image{grid-column:1/-1;width:100%}
  .modal-box{padding:17px}
- .option-input-row{flex-direction:column}
- .option-input-row button{width:100%}
+ .option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .custom-option{flex-direction:column}
+ .custom-option input,.custom-option button{width:100%}
 }
 @media(min-width:761px){.mobile-nav{display:none}}
 </style>
@@ -175,7 +180,6 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
   <a href="admin-settings.html"><span>⚙</span>Settings</a>
 </nav>
 
-<!-- EDIT MODAL -->
 <div class="modal" id="editModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -214,31 +218,31 @@ th{color:#9a896e;font-size:12px;letter-spacing:1px}
           <input id="stock" type="number" min="0" step="1" required>
         </div>
 
-        <!-- SIZE EDITOR -->
         <div class="field full">
           <div class="options-box">
             <div class="gallery-title">Product Sizes</div>
-            <div class="gallery-help">ক্রেতা যে সাইজগুলো নির্বাচন করতে পারবে সেগুলো এখানে যোগ করুন।</div>
-            <div class="option-input-row">
-              <input id="editSizeInput" placeholder="যেমন: S, M, L, XL, XXL">
-              <button type="button" class="add-option" id="addEditSizeBtn">＋ Add Size</button>
+            <div class="gallery-help">ক্রেতা যে সাইজগুলো নির্বাচন করতে পারবে সেগুলো Checkbox থেকে নির্বাচন করুন।</div>
+            <div class="option-grid" id="editSizeGrid"></div>
+            <div class="custom-option">
+              <input id="customSizeInput" placeholder="অন্য সাইজ থাকলে লিখুন">
+              <button type="button" id="addCustomSizeBtn">＋ Add Custom Size</button>
             </div>
-            <div id="editSizeList" class="option-list"></div>
-            <div class="option-note">সাইজ না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
+            <div class="custom-options" id="customSizeList"></div>
+            <div class="option-note">সাইজ না থাকলে সব Checkbox ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
           </div>
         </div>
 
-        <!-- COLOR EDITOR -->
         <div class="field full">
           <div class="options-box">
             <div class="gallery-title">Product Colors</div>
-            <div class="gallery-help">পণ্যের যেসব রং পাওয়া যাবে সেগুলো এখানে যোগ করুন।</div>
-            <div class="option-input-row">
-              <input id="editColorInput" placeholder="যেমন: Black, White, Red, Blue">
-              <button type="button" class="add-option" id="addEditColorBtn">＋ Add Color</button>
+            <div class="gallery-help">পণ্যের যেসব রং পাওয়া যাবে সেগুলো Checkbox থেকে নির্বাচন করুন।</div>
+            <div class="option-grid" id="editColorGrid"></div>
+            <div class="custom-option">
+              <input id="customColorInput" placeholder="অন্য রং থাকলে লিখুন">
+              <button type="button" id="addCustomColorBtn">＋ Add Custom Color</button>
             </div>
-            <div id="editColorList" class="option-list"></div>
-            <div class="option-note">রং না থাকলে ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
+            <div class="custom-options" id="customColorList"></div>
+            <div class="option-note">রং না থাকলে সব Checkbox ফাঁকা রাখুন। সর্বোচ্চ ৩০টি।</div>
           </div>
         </div>
 
@@ -285,6 +289,9 @@ let products=[];
 let imageCounter=0;
 let editSizes=[];
 let editColors=[];
+
+const STANDARD_SIZES=["XS","S","M","L","XL","XXL","3XL"];
+const STANDARD_COLORS=["Black","White","Red","Blue","Pink","Green","Beige","Brown"];
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
@@ -442,7 +449,124 @@ async function loadProducts(){
   }
 }
 
+/* Checkbox option editor */
+
+function renderCheckboxes(type){
+  const isSize=type==="size";
+  const standard=isSize?STANDARD_SIZES:STANDARD_COLORS;
+  const selected=isSize?editSizes:editColors;
+  const grid=$(isSize?"editSizeGrid":"editColorGrid");
+
+  grid.innerHTML=standard.map(value=>`
+    <label class="option-check">
+      <input type="checkbox"
+        data-standard-option="${type}"
+        value="${escapeHTML(value)}"
+        ${selected.some(v=>v.toLowerCase()===value.toLowerCase())?"checked":""}>
+      <span>${escapeHTML(value)}</span>
+    </label>
+  `).join("");
+
+  grid.querySelectorAll("input").forEach(input=>{
+    input.addEventListener("change",()=>{
+      const values=isSize?editSizes:editColors;
+      const value=input.value;
+
+      if(input.checked){
+        if(!values.some(v=>v.toLowerCase()===value.toLowerCase())){
+          if(values.length>=30){
+            input.checked=false;
+            showMessage("সর্বোচ্চ ৩০টি অপশন রাখা যাবে।","error","editMessage");
+            return;
+          }
+          values.push(value);
+        }
+      }else{
+        const index=values.findIndex(v=>v.toLowerCase()===value.toLowerCase());
+        if(index!==-1)values.splice(index,1);
+      }
+
+      renderCustomOptions(type);
+      clearMessage("editMessage");
+    });
+  });
+
+  renderCustomOptions(type);
+}
+
+function renderCustomOptions(type){
+  const isSize=type==="size";
+  const standard=isSize?STANDARD_SIZES:STANDARD_COLORS;
+  const values=isSize?editSizes:editColors;
+  const container=$(isSize?"customSizeList":"customColorList");
+
+  const custom=values.filter(value=>
+    !standard.some(item=>item.toLowerCase()===value.toLowerCase())
+  );
+
+  container.innerHTML=custom.map(value=>`
+    <div class="custom-chip">
+      <span>${escapeHTML(value)}</span>
+      <button type="button"
+        data-custom-type="${type}"
+        data-custom-value="${escapeHTML(value)}">×</button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("button").forEach(button=>{
+    button.onclick=()=>{
+      const list=isSize?editSizes:editColors;
+      const index=list.findIndex(v=>v===button.dataset.customValue);
+      if(index!==-1)list.splice(index,1);
+      renderCheckboxes(type);
+      clearMessage("editMessage");
+    };
+  });
+}
+
+function addCustomOption(type){
+  const isSize=type==="size";
+  const input=$(isSize?"customSizeInput":"customColorInput");
+  const values=isSize?editSizes:editColors;
+  const value=input.value.trim();
+
+  if(!value)return;
+
+  if(values.length>=30){
+    showMessage("সর্বোচ্চ ৩০টি অপশন রাখা যাবে।","error","editMessage");
+    return;
+  }
+
+  if(values.some(item=>item.toLowerCase()===value.toLowerCase())){
+    showMessage("এই অপশনটি আগে থেকেই আছে।","error","editMessage");
+    return;
+  }
+
+  values.push(value);
+  input.value="";
+  renderCheckboxes(type);
+  clearMessage("editMessage");
+}
+
+$("addCustomSizeBtn").onclick=()=>addCustomOption("size");
+$("addCustomColorBtn").onclick=()=>addCustomOption("color");
+
+$("customSizeInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    addCustomOption("size");
+  }
+});
+
+$("customColorInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    addCustomOption("color");
+  }
+});
+
 /* Gallery controls */
+
 function updateImageCount(){
   const count=$("imageList").children.length;
   $("imageCount").textContent=count+" image fields · Minimum 2 photos";
@@ -511,66 +635,7 @@ function fillGallery(images){
   }
 }
 
-/* Size and Color controls */
-function renderEditOptions(type){
-  const values=type==="size"?editSizes:editColors;
-  const container=$(type==="size"?"editSizeList":"editColorList");
-
-  container.innerHTML=values.map((value,index)=>`
-    <div class="option-chip">
-      <span>${escapeHTML(value)}</span>
-      <button type="button" data-option-type="${type}" data-option-index="${index}" aria-label="Remove option">×</button>
-    </div>
-  `).join("");
-
-  container.querySelectorAll("[data-option-index]").forEach(button=>{
-    button.onclick=()=>{
-      const index=Number(button.dataset.optionIndex);
-      if(type==="size")editSizes.splice(index,1);
-      else editColors.splice(index,1);
-      renderEditOptions(type);
-    };
-  });
-}
-
-function addEditOption(type){
-  const input=$(type==="size"?"editSizeInput":"editColorInput");
-  const values=type==="size"?editSizes:editColors;
-  const value=input.value.trim();
-
-  if(!value)return;
-
-  if(values.length>=30){
-    showMessage("সর্বোচ্চ ৩০টি "+(type==="size"?"Size":"Color")+" যোগ করা যাবে।","error","editMessage");
-    return;
-  }
-
-  if(values.some(item=>item.toLowerCase()===value.toLowerCase())){
-    showMessage("এই "+(type==="size"?"Size":"Color")+" আগে থেকেই আছে।","error","editMessage");
-    return;
-  }
-
-  values.push(value);
-  input.value="";
-  renderEditOptions(type);
-  clearMessage("editMessage");
-}
-
-$("addEditSizeBtn").onclick=()=>addEditOption("size");
-$("addEditColorBtn").onclick=()=>addEditOption("color");
-
-$("editSizeInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"){
-    event.preventDefault();
-    addEditOption("size");
-  }
-});
-$("editColorInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"){
-    event.preventDefault();
-    addEditOption("color");
-  }
-});
+/* Open and close edit modal */
 
 function openEdit(id){
   const p=products.find(item=>Number(item.id)===Number(id));
@@ -586,14 +651,14 @@ function openEdit(id){
   $("descriptionEn").value=p.description_en||"";
   $("descriptionBn").value=p.description_bn||"";
 
-  editSizes=parseJSONOptions(p.sizes_json||p.sizes);
-  editColors=parseJSONOptions(p.colors_json||p.colors);
+  editSizes=parseJSONOptions(p.sizes_json||p.sizes).map(v=>String(v));
+  editColors=parseJSONOptions(p.colors_json||p.colors).map(v=>String(v));
 
-  renderEditOptions("size");
-  renderEditOptions("color");
+  renderCheckboxes("size");
+  renderCheckboxes("color");
 
-  $("editSizeInput").value="";
-  $("editColorInput").value="";
+  $("customSizeInput").value="";
+  $("customColorInput").value="";
 
   fillGallery(parseProductImages(p));
 
@@ -616,6 +681,8 @@ $("addImageBtn").onclick=()=>{
   addImageField("");
   clearMessage("editMessage");
 };
+
+/* Save product */
 
 $("editForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -680,6 +747,11 @@ $("editForm").addEventListener("submit",async event=>{
     return;
   }
 
+  if(payload.sizes.length>30||payload.colors.length>30){
+    showMessage("Size এবং Color সর্বোচ্চ ৩০টি করে রাখা যাবে।","error","editMessage");
+    return;
+  }
+
   button.disabled=true;
   button.textContent="Saving...";
 
@@ -700,6 +772,8 @@ $("editForm").addEventListener("submit",async event=>{
     button.textContent="Save Changes";
   }
 });
+
+/* Delete product */
 
 async function deleteProduct(id){
   const p=products.find(item=>Number(item.id)===Number(id));
