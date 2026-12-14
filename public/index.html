@@ -12,6 +12,124 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
+
+<style>
+/* NOORAA UNIVERSAL PREMIUM POPUP */
+.nooraa-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(30,27,22,.58);
+  backdrop-filter: blur(7px);
+}
+
+.nooraa-popup.show {
+  display: flex;
+  animation: nooraaFade .25s ease;
+}
+
+.nooraa-popup-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 34px 25px 28px;
+  border: 1px solid #e7d9bb;
+  border-radius: 22px;
+  background: #fffefa;
+  color: #29251e;
+  text-align: center;
+  box-shadow: 0 25px 80px rgba(0,0,0,.2);
+  animation: nooraaPopupIn .3s ease;
+}
+
+.nooraa-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e8e0d2;
+  border-radius: 50%;
+  background: #f8f5ee;
+  color: #5b4b32;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.nooraa-popup-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background: #f4eddf;
+  color: #a8874d;
+  font-size: 26px;
+}
+
+.nooraa-popup-eyebrow {
+  color: #a8874d;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.nooraa-popup-card h2 {
+  margin: 10px 0 16px;
+  font-size: 25px;
+}
+
+.nooraa-popup-content {
+  text-align: left;
+  line-height: 1.7;
+}
+
+.nooraa-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.nooraa-popup-actions button {
+  flex: 1;
+  min-height: 45px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+@keyframes nooraaFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nooraaPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media(max-width:480px) {
+  .nooraa-popup-card {
+    padding: 32px 18px 22px;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -401,6 +519,30 @@
       <p id="passwordMessage" class="form-message"></p>
 
     </section>
+
+  </div>
+</div>
+
+<!-- NOORAA UNIVERSAL PREMIUM POPUP -->
+<div id="nooraaPopup" class="nooraa-popup" aria-hidden="true">
+  <div class="nooraa-popup-card" role="dialog" aria-modal="true">
+
+    <button
+      type="button"
+      class="nooraa-popup-close"
+      id="nooraaPopupClose"
+      aria-label="Close"
+    >×</button>
+
+    <div class="nooraa-popup-icon" id="nooraaPopupIcon">✦</div>
+
+    <p class="nooraa-popup-eyebrow">NOORAA EXPERIENCE</p>
+
+    <h2 id="nooraaPopupTitle">Welcome</h2>
+
+    <div id="nooraaPopupContent" class="nooraa-popup-content"></div>
+
+    <div id="nooraaPopupActions" class="nooraa-popup-actions"></div>
 
   </div>
 </div>
