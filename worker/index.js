@@ -110,7 +110,6 @@ async function verify(token, secret) {
 function cors(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = env.ALLOWED_ORIGIN || "";
-
   const valid = allowed === "*" || origin === allowed;
 
   return {
@@ -155,6 +154,43 @@ function requireDB(env) {
   if (!env.DB) {
     throw new Error("D1 database binding DB is missing.");
   }
+}
+
+// PRODUCT IMAGE GALLERY VALIDATION
+function validateProductImages(images) {
+  if (!Array.isArray(images) || images.length < 2) {
+    return {
+      ok: false,
+      error: "প্রতিটি পণ্যের জন্য কমপক্ষে ২টি ছবি দিন।"
+    };
+  }
+
+  const cleaned = images.map(image =>
+    typeof image === "string" ? image.trim() : ""
+  );
+
+  for (const image of cleaned) {
+    try {
+      const parsed = new URL(image);
+
+      if (
+        !["http:", "https:"].includes(parsed.protocol) ||
+        !parsed.hostname
+      ) {
+        throw new Error("Invalid URL");
+      }
+    } catch {
+      return {
+        ok: false,
+        error: "প্রতিটি ছবির সঠিক HTTP বা HTTPS URL দিন।"
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    images: cleaned
+  };
 }
 
 async function getUser(env, tokenUser) {
@@ -405,7 +441,6 @@ export default {
 
       // AUTHENTICATION
       const tokenUser = await auth(request, env);
-
       let currentUser = null;
 
       if (tokenUser) {
@@ -999,45 +1034,99 @@ export default {
           }, 200, headers);
         }
 
-        // ADD PRODUCT
+        // ADD PRODUCT WITH MULTI-IMAGE GALLERY
         if (path === "/api/admin/products" && request.method === "POST") {
           const b = await body(request);
 
+          const nameEn = String(b.nameEn || "").trim();
+          const nameBn = String(b.nameBn || "").trim();
+          const price = Number(b.price);
+          const stock = Number(b.stock);
+
           if (
-            !b.nameEn ||
-            !b.nameBn ||
-            !Number.isFinite(Number(b.price)) ||
-            Number(b.price) < 0
+            !nameEn ||
+            !nameBn ||
+            !Number.isFinite(price) ||
+            price < 0 ||
+            !Number.isSafeInteger(stock) ||
+            stock < 0
           ) {
             return json({
-              error: "Product name and valid price required"
+              error: "Product name, valid price and stock required."
+            }, 400, headers);
+          }
+
+          const imageCheck = validateProductImages(b.images);
+
+          if (!imageCheck.ok) {
+            return json({
+              error: imageCheck.error
+            }, 400, headers);
+          }
+
+          let categoryId = null;
+
+          if (b.categoryId !== "" && b.categoryId != null) {
+            categoryId = Number(b.categoryId);
+
+            if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+              return json({
+                error: "Invalid category."
+              }, 400, headers);
+            }
+
+            const category = await env.DB.prepare(
+              "SELECT id FROM categories WHERE id=?"
+            ).bind(categoryId).first();
+
+            if (!category) {
+              return json({
+                error: "Category not found."
+              }, 404, headers);
+            }
+          }
+
+          const images = imageCheck.images;
+
+          const comparePrice =
+            b.comparePrice === "" || b.comparePrice == null
+              ? null
+              : Number(b.comparePrice);
+
+          if (
+            comparePrice !== null &&
+            (!Number.isFinite(comparePrice) || comparePrice < 0)
+          ) {
+            return json({
+              error: "Invalid compare price."
             }, 400, headers);
           }
 
           await env.DB.prepare(
             `INSERT INTO products
              (category_id,name_en,name_bn,description_en,
-              description_bn,price,compare_price,image_url,stock)
-             VALUES(?,?,?,?,?,?,?,?,?)`
+              description_bn,price,compare_price,image_url,images_json,stock)
+             VALUES(?,?,?,?,?,?,?,?,?,?)`
           ).bind(
-            b.categoryId || null,
-            b.nameEn,
-            b.nameBn,
-            b.descriptionEn || "",
-            b.descriptionBn || "",
-            Number(b.price),
-            b.comparePrice || null,
-            b.imageUrl || "",
-            Math.max(0, Number(b.stock) || 0)
+            categoryId,
+            nameEn,
+            nameBn,
+            String(b.descriptionEn || ""),
+            String(b.descriptionBn || ""),
+            price,
+            comparePrice,
+            images[0],
+            JSON.stringify(images),
+            stock
           ).run();
 
           return json({
             ok: true,
-            message: "Product created."
+            message: "Product created with image gallery."
           }, 201, headers);
         }
 
-        // EDIT PRODUCT
+        // EDIT PRODUCT WITH MULTI-IMAGE GALLERY
         const editProductMatch = path.match(
           /^\/api\/admin\/products\/(\d+)$/
         );
@@ -1046,15 +1135,19 @@ export default {
           const productId = Number(editProductMatch[1]);
 
           if (!Number.isSafeInteger(productId) || productId <= 0) {
-            return json({ error: "Invalid product ID." }, 400, headers);
+            return json({
+              error: "Invalid product ID."
+            }, 400, headers);
           }
 
           const existing = await env.DB.prepare(
-            "SELECT id FROM products WHERE id=?"
+            "SELECT id,image_url,images_json FROM products WHERE id=?"
           ).bind(productId).first();
 
           if (!existing) {
-            return json({ error: "Product not found." }, 404, headers);
+            return json({
+              error: "Product not found."
+            }, 404, headers);
           }
 
           const b = await body(request);
@@ -1063,7 +1156,6 @@ export default {
           const nameBn = String(b.nameBn || "").trim();
           const descriptionEn = String(b.descriptionEn || "");
           const descriptionBn = String(b.descriptionBn || "");
-          const imageUrl = String(b.imageUrl || "").trim();
           const price = Number(b.price);
           const stock = Number(b.stock);
 
@@ -1111,6 +1203,41 @@ export default {
             }
           }
 
+          let imageUrl = existing.image_url || "";
+          let imagesJson = existing.images_json || null;
+
+          // নতুন Gallery পাঠালে সেটি যাচাই করে সংরক্ষণ
+          if (Array.isArray(b.images)) {
+            const imageCheck = validateProductImages(b.images);
+
+            if (!imageCheck.ok) {
+              return json({
+                error: imageCheck.error
+              }, 400, headers);
+            }
+
+            imageUrl = imageCheck.images[0];
+            imagesJson = JSON.stringify(imageCheck.images);
+
+          } else if (typeof b.imageUrl === "string") {
+            // পুরোনো Edit Form-এর সঙ্গে সামঞ্জস্য
+            imageUrl = b.imageUrl.trim();
+
+            // পুরোনো Gallery থাকলে প্রথম ছবির সঙ্গে সামঞ্জস্য রাখুন
+            if (imagesJson) {
+              try {
+                const oldImages = JSON.parse(imagesJson);
+
+                if (Array.isArray(oldImages) && oldImages.length) {
+                  oldImages[0] = imageUrl;
+                  imagesJson = JSON.stringify(oldImages);
+                }
+              } catch {
+                imagesJson = null;
+              }
+            }
+          }
+
           await env.DB.prepare(
             `UPDATE products
              SET category_id=?,
@@ -1121,6 +1248,7 @@ export default {
                  price=?,
                  compare_price=?,
                  image_url=?,
+                 images_json=?,
                  stock=?
              WHERE id=?`
           ).bind(
@@ -1132,6 +1260,7 @@ export default {
             price,
             comparePrice,
             imageUrl,
+            imagesJson,
             stock,
             productId
           ).run();
@@ -1152,7 +1281,9 @@ export default {
           const productId = Number(deleteProductMatch[1]);
 
           if (!Number.isSafeInteger(productId) || productId <= 0) {
-            return json({ error: "Invalid product ID." }, 400, headers);
+            return json({
+              error: "Invalid product ID."
+            }, 400, headers);
           }
 
           const existing = await env.DB.prepare(
