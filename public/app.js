@@ -2024,7 +2024,7 @@ async function loadMyOrders() {
   console.log("NOORAA LOAD MY ORDERS CALLED");
 alert("MY ORDERS FUNCTION STARTED");
   const box = $("ordersList");
-
+alert("ORDERS BOX: " + (box ? "FOUND" : "NOT FOUND"));
   if (!box) return;
 
   box.innerHTML = `
