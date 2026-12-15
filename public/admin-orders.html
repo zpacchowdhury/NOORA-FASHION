@@ -13,12 +13,12 @@ body{margin:0;background:#f7f5f0;color:#25231f;font-family:Arial,sans-serif}
 header{height:75px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
 .brand{font-size:24px;font-weight:800;letter-spacing:5px}
 .brand span{font-size:12px;color:#ad9166;letter-spacing:3px;margin-left:10px}
-.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:12px;padding:13px 18px;font-weight:bold}
+.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:12px;padding:13px 18px;font-weight:bold;cursor:pointer}
 .layout{display:flex;min-height:calc(100vh - 75px)}
-aside{width:225px;background:#fff;padding:25px 15px;border-right:1px solid #eee}
+aside{width:225px;background:#fff;padding:25px 15px;border-right:1px solid #eee;flex-shrink:0}
 .nav{display:block;text-decoration:none;color:#777;padding:15px;border-radius:12px;margin-bottom:7px;font-size:14px}
 .nav.active,.nav:hover{background:#f5f0e4;color:#96784b;font-weight:bold}
-main{flex:1;padding:30px;max-width:1250px;width:100%;margin:auto;min-width:0}
+main{flex:1;padding:30px;max-width:1350px;width:100%;margin:auto;min-width:0}
 .eyebrow{font-size:12px;letter-spacing:3px;color:#ad9166;font-weight:bold}
 h1{font-size:31px;margin:12px 0}
 .subtitle{color:#888;margin-bottom:25px}
@@ -28,12 +28,15 @@ h1{font-size:31px;margin:12px 0}
 .stat small{color:#999;font-size:12px}
 .stat strong{display:block;font-size:26px;margin-top:9px}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-input,select{padding:12px 13px;border:1px solid #e5e1d9;border-radius:10px;background:white;font-size:14px;outline:none}
-input:focus,select:focus{border-color:#b99a6c}
+input,select,textarea{padding:12px 13px;border:1px solid #e5e1d9;border-radius:10px;background:white;font-size:14px;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#b99a6c}
 .search{flex:1;min-width:170px}
 .btn{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:bold}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#b99a6c;color:white}
 .secondary{background:#f2eee5;color:#66553b}
+.approve{background:#e8f5e9;color:#28743b}
+.reject{background:#fff0ed;color:#ad493e}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:800px}
 th,td{text-align:left;padding:15px 11px;border-bottom:1px solid #f0eee9;font-size:13px;vertical-align:middle}
@@ -42,20 +45,21 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .status.pending{background:#fff5df;color:#987027}
 .status.confirmed{background:#e9f2ff;color:#386a9e}
 .status.shipped{background:#eee9ff;color:#6852a3}
-.status.delivered{background:#e8f5e9;color:#387744}
-.status.cancelled{background:#fff0ed;color:#b34c40}
+.status.delivered,.status.approved{background:#e8f5e9;color:#387744}
+.status.cancelled,.status.rejected{background:#fff0ed;color:#b34c40}
+.status.none{background:#f2eee5;color:#77664c}
 .message{padding:13px;border-radius:10px;margin:12px 0;display:none}
 .error{background:#fff0ed;color:#a33}
 .success{background:#edf7ed;color:#286b38}
-#loading{text-align:center;padding:30px;color:#888}
-.actions{display:flex;gap:7px}
+#loading,#requestLoading{text-align:center;padding:30px;color:#888}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
 .actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:750px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .modal-head h2{margin:0 0 18px}
-.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px}
+.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .detail{background:#faf9f6;padding:13px;border-radius:10px;overflow-wrap:anywhere}
 .detail small{display:block;color:#999;margin-bottom:6px}
@@ -65,7 +69,10 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .items-table th,.items-table td{padding:10px 7px}
 .option-tag{display:inline-block;background:#f5f0e4;color:#806b49;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:bold;white-space:nowrap}
 .modal-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.review-reason{background:#faf8f2;border:1px solid #eee8dc;border-radius:12px;padding:15px;margin:15px 0;line-height:1.7;overflow-wrap:anywhere}
+.review-reason small{display:block;color:#999;margin-bottom:5px}
 .mobile-nav{display:none}
+.empty{padding:30px;text-align:center;color:#999}
 @media(max-width:760px){
  header{height:65px;padding:0 14px}
  .brand{font-size:20px;letter-spacing:3px}
@@ -97,7 +104,6 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 </header>
 
 <div class="layout">
-
 <aside>
   <a class="nav" href="admin.html">⌂ &nbsp; Overview</a>
   <a class="nav" href="admin-add-product.html">＋ &nbsp; Add Product</a>
@@ -111,15 +117,51 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 <main>
   <div class="eyebrow">STORE MANAGEMENT</div>
   <h1>Order Management</h1>
-  <p class="subtitle">View customer orders and manage delivery status.</p>
+  <p class="subtitle">Manage customer orders and cancellation requests.</p>
 
   <section class="stats">
     <div class="stat"><small>Total Orders</small><strong id="totalCount">0</strong></div>
-    <div class="stat"><small>Pending</small><strong id="pendingCount">0</strong></div>
+    <div class="stat"><small>Pending Orders</small><strong id="pendingCount">0</strong></div>
     <div class="stat"><small>Processing</small><strong id="processingCount">0</strong></div>
     <div class="stat"><small>Delivered</small><strong id="deliveredCount">0</strong></div>
   </section>
 
+  <div id="message" class="message"></div>
+
+  <!-- CANCELLATION REQUESTS -->
+  <section class="panel">
+    <div class="toolbar" style="margin-bottom:15px">
+      <div>
+        <strong>Cancellation Requests</strong>
+        <div style="font-size:12px;color:#999;margin-top:5px">
+          Review customer requests to cancel their orders.
+        </div>
+      </div>
+      <button class="btn secondary" onclick="loadCancellationRequests()">↻ Refresh</button>
+    </div>
+
+    <div id="requestMessage" class="message"></div>
+    <div id="requestLoading">Loading cancellation requests...</div>
+
+    <div class="table-wrap">
+      <table id="requestsTable" style="display:none">
+        <thead>
+          <tr>
+            <th>ORDER</th>
+            <th>CUSTOMER</th>
+            <th>REASON</th>
+            <th>ORDER STATUS</th>
+            <th>REQUEST STATUS</th>
+            <th>DATE</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="requestRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ALL ORDERS -->
   <section class="panel">
     <div class="toolbar">
       <input id="search" class="search" placeholder="Search order or customer..." oninput="renderOrders()">
@@ -133,7 +175,6 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
       </select>
       <button class="btn secondary" onclick="loadOrders()">↻ Refresh</button>
     </div>
-    <div id="message" class="message"></div>
   </section>
 
   <section class="panel">
@@ -172,18 +213,46 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   <a href="admin-customers.html"><span>♙</span>Customers</a>
 </nav>
 
+<!-- ORDER DETAILS MODAL -->
 <div class="modal" id="detailsModal">
   <div class="modal-box">
     <div class="modal-head">
       <h2>Order Details</h2>
       <button class="close" onclick="closeDetails()">×</button>
     </div>
-
     <div id="detailsContent"></div>
-
     <div class="modal-actions">
       <button class="btn secondary" onclick="closeDetails()">Close</button>
     </div>
+  </div>
+</div>
+
+<!-- CANCELLATION REVIEW MODAL -->
+<div class="modal" id="reviewModal">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head">
+      <h2>Review Cancellation</h2>
+      <button class="close" onclick="closeReview()">×</button>
+    </div>
+
+    <div id="reviewInfo"></div>
+
+    <label style="display:block;font-size:12px;color:#88795f;margin:15px 0 7px">
+      ADMIN NOTE (OPTIONAL)
+    </label>
+    <textarea id="adminNote" rows="3" maxlength="500"
+      placeholder="Write a note for this decision..." style="width:100%;resize:vertical"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn approve" id="approveBtn" onclick="submitReview('approved')">
+        Approve & Cancel Order
+      </button>
+      <button class="btn reject" id="rejectBtn" onclick="submitReview('rejected')">
+        Reject Request
+      </button>
+    </div>
+
+    <div id="reviewMessage" class="message"></div>
   </div>
 </div>
 
@@ -193,6 +262,9 @@ const token = localStorage.getItem("nooraa-token");
 const $ = id => document.getElementById(id);
 
 let orders = [];
+let cancellationRequests = [];
+let selectedRequest = null;
+let currentDetailOrderId = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -204,8 +276,22 @@ function money(value) {
   return "৳" + Number(value || 0).toLocaleString("en-BD");
 }
 
+function formatDate(value, includeTime=false) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return String(value);
+  return includeTime ? date.toLocaleString() : date.toLocaleDateString();
+}
+
 function showMessage(text, type="error") {
   const el = $("message");
+  el.className = "message " + type;
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function showRequestMessage(text, type="error") {
+  const el = $("requestMessage");
   el.className = "message " + type;
   el.textContent = text;
   el.style.display = "block";
@@ -271,11 +357,11 @@ function updateStats() {
     orders.filter(o => getStatus(o) === "delivered").length;
 }
 
+/* LOAD ORDERS */
 async function loadOrders() {
   $("loading").style.display = "block";
   $("loading").textContent = "Loading orders...";
   $("ordersTable").style.display = "none";
-  $("message").style.display = "none";
 
   try {
     const data = await api("/api/admin/orders");
@@ -289,6 +375,7 @@ async function loadOrders() {
   }
 }
 
+/* RENDER ORDERS */
 function renderOrders() {
   const query = $("search").value.trim().toLowerCase();
   const status = $("statusFilter").value;
@@ -305,7 +392,7 @@ function renderOrders() {
 
   if (!filtered.length) {
     $("orderRows").innerHTML =
-      '<tr><td colspan="7" style="text-align:center;padding:35px;color:#999">No orders found.</td></tr>';
+      '<tr><td colspan="7" class="empty">No orders found.</td></tr>';
     return;
   }
 
@@ -313,7 +400,7 @@ function renderOrders() {
     const id = Number(o.id);
     const code = o.order_code || o.orderCode || ("#" + id);
     const customer = o.customer_name || o.customerName || "Customer";
-    const date = o.created_at ? new Date(o.created_at).toLocaleDateString() : "—";
+    const date = formatDate(o.created_at);
     const statusValue = getStatus(o);
     const payment = o.payment_method || o.paymentMethod || "—";
 
@@ -328,7 +415,9 @@ function renderOrders() {
         <td>
           <div class="actions">
             <button class="btn secondary" onclick="viewOrder(${id})">Details</button>
-            <button class="btn primary" onclick="changeStatus(${id})">Status</button>
+            ${statusValue !== "cancelled"
+              ? `<button class="btn primary" onclick="changeStatus(${id})">Status</button>`
+              : `<span style="font-size:11px;color:#b34c40">Locked</span>`}
           </div>
         </td>
       </tr>
@@ -336,9 +425,182 @@ function renderOrders() {
   }).join("");
 }
 
+/* LOAD CANCELLATION REQUESTS */
+async function loadCancellationRequests() {
+  $("requestLoading").style.display = "block";
+  $("requestLoading").textContent = "Loading cancellation requests...";
+  $("requestsTable").style.display = "none";
+  $("requestMessage").style.display = "none";
+
+  try {
+    const data = await api("/api/admin/cancellation-requests");
+
+    cancellationRequests = Array.isArray(data)
+      ? data
+      : (data.requests || data.cancellationRequests || []);
+
+    renderCancellationRequests();
+
+    $("requestLoading").style.display = "none";
+    $("requestsTable").style.display = "table";
+
+  } catch(error) {
+    $("requestLoading").textContent =
+      "Could not load cancellation requests: " + error.message;
+  }
+}
+
+/* RENDER CANCELLATION REQUESTS */
+function renderCancellationRequests() {
+  if (!cancellationRequests.length) {
+    $("requestRows").innerHTML =
+      '<tr><td colspan="7" class="empty">No cancellation requests found.</td></tr>';
+    return;
+  }
+
+  $("requestRows").innerHTML = cancellationRequests.map(r => {
+    const requestId = Number(r.request_id || r.id);
+    const orderCode = r.order_code || ("#" + r.order_id);
+    const customer = r.customer_name || "Customer";
+    const reason = r.reason === "Other"
+      ? "Other: " + (r.other_reason || "Not specified")
+      : (r.reason || "—");
+
+    const requestStatus = String(r.request_status || r.status || "pending").toLowerCase();
+    const orderStatus = String(r.order_status || "—").toLowerCase();
+    const date = formatDate(r.requested_at || r.created_at);
+
+    const action = requestStatus === "pending"
+      ? `<button class="btn primary" onclick="openReview(${requestId})">Review</button>`
+      : `<span style="font-size:12px;color:#999">Reviewed</span>`;
+
+    return `
+      <tr>
+        <td><strong>${escapeHTML(orderCode)}</strong></td>
+        <td>
+          <strong>${escapeHTML(customer)}</strong>
+          <div style="font-size:11px;color:#999;margin-top:4px">${escapeHTML(r.phone || "")}</div>
+        </td>
+        <td style="max-width:220px;white-space:normal">${escapeHTML(reason)}</td>
+        <td><span class="status ${escapeHTML(orderStatus)}">${escapeHTML(orderStatus)}</span></td>
+        <td><span class="status ${escapeHTML(requestStatus)}">${escapeHTML(requestStatus)}</span></td>
+        <td>${escapeHTML(date)}</td>
+        <td>${action}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* OPEN REVIEW MODAL */
+function openReview(requestId) {
+  const request = cancellationRequests.find(r =>
+    Number(r.request_id || r.id) === Number(requestId)
+  );
+
+  if (!request) return;
+
+  if (String(request.request_status || request.status || "pending").toLowerCase() !== "pending") {
+    showRequestMessage("This request has already been reviewed.");
+    return;
+  }
+
+  selectedRequest = request;
+  $("adminNote").value = "";
+  $("reviewMessage").style.display = "none";
+
+  const reason = request.reason === "Other"
+    ? "Other: " + (request.other_reason || "Not specified")
+    : (request.reason || "—");
+
+  $("reviewInfo").innerHTML = `
+    <div class="detail-grid">
+      <div class="detail">
+        <small>Order Number</small>
+        <strong>${escapeHTML(request.order_code || ("#" + request.order_id))}</strong>
+      </div>
+      <div class="detail">
+        <small>Customer</small>
+        <strong>${escapeHTML(request.customer_name || "—")}</strong>
+      </div>
+      <div class="detail">
+        <small>Phone</small>
+        <strong>${escapeHTML(request.phone || "—")}</strong>
+      </div>
+      <div class="detail">
+        <small>Order Total</small>
+        <strong>${money(request.total)}</strong>
+      </div>
+    </div>
+    <div class="review-reason">
+      <small>CUSTOMER CANCELLATION REASON</small>
+      <strong>${escapeHTML(reason)}</strong>
+    </div>
+    <p style="font-size:13px;color:#888;line-height:1.6">
+      Approving this request will cancel the order. Rejecting it will leave
+      the order status unchanged.
+    </p>
+  `;
+
+  $("reviewModal").classList.add("show");
+}
+
+function closeReview() {
+  $("reviewModal").classList.remove("show");
+  selectedRequest = null;
+}
+
+/* APPROVE OR REJECT REQUEST */
+async function submitReview(status) {
+  if (!selectedRequest) return;
+
+  const requestId = Number(selectedRequest.request_id || selectedRequest.id);
+  const note = $("adminNote").value.trim();
+
+  if (!["approved","rejected"].includes(status)) return;
+
+  $("approveBtn").disabled = true;
+  $("rejectBtn").disabled = true;
+  $("reviewMessage").style.display = "none";
+
+  try {
+    await api("/api/admin/cancellation-requests/" + requestId, {
+      method:"PATCH",
+      body:JSON.stringify({
+        status:status,
+        adminNote:note
+      })
+    });
+
+    closeReview();
+
+    showMessage(
+      status === "approved"
+        ? "Cancellation approved. The order has been cancelled."
+        : "Cancellation request rejected.",
+      "success"
+    );
+
+    await Promise.all([
+      loadOrders(),
+      loadCancellationRequests()
+    ]);
+
+  } catch(error) {
+    $("reviewMessage").className = "message error";
+    $("reviewMessage").textContent = error.message;
+    $("reviewMessage").style.display = "block";
+  } finally {
+    $("approveBtn").disabled = false;
+    $("rejectBtn").disabled = false;
+  }
+}
+
+/* ORDER DETAILS */
 function viewOrder(id) {
   const o = orders.find(item => Number(item.id) === Number(id));
   if (!o) return;
+
+  currentDetailOrderId = Number(id);
 
   const items = Array.isArray(o.items) ? o.items : [];
   const code = o.order_code || o.orderCode || ("#" + o.id);
@@ -347,7 +609,7 @@ function viewOrder(id) {
   const address = [o.address, o.district].filter(Boolean).join(", ") || "—";
   const status = getStatus(o);
   const payment = o.payment_method || o.paymentMethod || "—";
-  const date = o.created_at ? new Date(o.created_at).toLocaleString() : "—";
+  const date = formatDate(o.created_at, true);
 
   const itemRows = items.length ? items.map(item => {
     const size = item.selected_size || item.selectedSize || item.size || "";
@@ -355,9 +617,7 @@ function viewOrder(id) {
 
     return `
       <tr>
-        <td>
-          <strong>${escapeHTML(item.product_name || item.name || "Product")}</strong>
-        </td>
+        <td><strong>${escapeHTML(item.product_name || item.name || "Product")}</strong></td>
         <td>${size ? `<span class="option-tag">${escapeHTML(size)}</span>` : "—"}</td>
         <td>${color ? `<span class="option-tag">${escapeHTML(color)}</span>` : "—"}</td>
         <td>${Number(item.quantity || 0)}</td>
@@ -366,6 +626,69 @@ function viewOrder(id) {
       </tr>
     `;
   }).join("") : '<tr><td colspan="6">No item details available.</td></tr>';
+
+  const cancellationStatus = String(o.cancellation_request_status || "none").toLowerCase();
+  const cancellationReason = o.cancellation_reason ||
+    o.cancellation_request_reason || "";
+
+  const cancellationInfo = cancellationStatus !== "none" || cancellationReason
+    ? `
+      <div class="detail full">
+        <small>Cancellation Request</small>
+        <strong>${escapeHTML(cancellationStatus)}</strong>
+        ${cancellationReason
+          ? `<div style="margin-top:7px;font-size:13px;color:#777">${escapeHTML(cancellationReason)}</div>`
+          : ""}
+      </div>
+    `
+    : "";
+
+  const history = Array.isArray(o.history) ? o.history : [];
+  const historyHTML = history.length
+    ? `
+      <h3 style="margin:23px 0 10px">Order Status History</h3>
+      <div style="border-left:2px solid #e8dfcf;padding-left:15px">
+        ${history.map(h => `
+          <div style="margin-bottom:15px">
+            <strong>${escapeHTML(h.new_status || h.newStatus || "Status updated")}</strong>
+            <div style="font-size:12px;color:#999;margin-top:4px">
+              ${escapeHTML(formatDate(h.created_at || h.createdAt, true))}
+            </div>
+            ${h.note ? `<div style="font-size:12px;color:#777;margin-top:4px">${escapeHTML(h.note)}</div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    `
+    : "";
+
+  let statusControl = "";
+
+  if (status === "cancelled") {
+    statusControl = `
+      <div class="detail full">
+        <small>ORDER STATUS</small>
+        <strong style="color:#b34c40">CANCELLED — This order is locked.</strong>
+      </div>
+    `;
+  } else {
+    statusControl = `
+      <div class="full">
+        <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">
+          CHANGE ORDER STATUS
+        </label>
+        <select id="detailStatus" style="width:100%">
+          ${["pending","confirmed","shipped","delivered"].map(s =>
+            `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
+          ).join("")}
+        </select>
+        <button class="btn primary" style="width:100%;margin-top:10px"
+          onclick="saveStatus(${Number(o.id)}, 'detailStatus')">
+          Update Order Status
+        </button>
+        <div id="detailMessage" class="message"></div>
+      </div>
+    `;
+  }
 
   $("detailsContent").innerHTML = `
     <div class="detail-grid">
@@ -376,6 +699,7 @@ function viewOrder(id) {
       <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
       <div class="detail"><small>Payment Method</small><strong>${escapeHTML(payment)}</strong></div>
       <div class="detail"><small>Order Date</small><strong>${escapeHTML(date)}</strong></div>
+      ${cancellationInfo}
     </div>
 
     <h3 style="margin:23px 0 10px">Ordered Products</h3>
@@ -383,12 +707,8 @@ function viewOrder(id) {
       <table class="items-table">
         <thead>
           <tr>
-            <th>PRODUCT</th>
-            <th>SIZE</th>
-            <th>COLOR</th>
-            <th>QTY</th>
-            <th>PRICE</th>
-            <th>TOTAL</th>
+            <th>PRODUCT</th><th>SIZE</th><th>COLOR</th>
+            <th>QTY</th><th>PRICE</th><th>TOTAL</th>
           </tr>
         </thead>
         <tbody>${itemRows}</tbody>
@@ -401,15 +721,10 @@ function viewOrder(id) {
       <strong style="font-size:19px">Grand Total: ${money(o.total)}</strong>
     </div>
 
-    <div style="margin-top:18px">
-      <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">CHANGE ORDER STATUS</label>
-      <select id="detailStatus" style="width:100%">
-        ${["pending","confirmed","shipped","delivered","cancelled"].map(s =>
-          `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
-        ).join("")}
-      </select>
-      <button class="btn primary" style="width:100%;margin-top:10px" onclick="saveStatus(${Number(o.id)}, 'detailStatus')">Update Order Status</button>
-      <div id="detailMessage" class="message"></div>
+    ${historyHTML}
+
+    <div class="detail-grid" style="margin-top:20px">
+      ${statusControl}
     </div>
   `;
 
@@ -418,24 +733,30 @@ function viewOrder(id) {
 
 function closeDetails() {
   $("detailsModal").classList.remove("show");
+  currentDetailOrderId = null;
 }
 
+/* CHANGE STATUS */
 async function changeStatus(id) {
   const o = orders.find(item => Number(item.id) === Number(id));
   if (!o) return;
 
-  const current = getStatus(o);
+  if (getStatus(o) === "cancelled") {
+    showMessage("Cancelled orders cannot be changed.");
+    return;
+  }
+
+  const choices = ["pending","confirmed","shipped","delivered"];
   const next = prompt(
-    "Enter new status:\npending / confirmed / shipped / delivered / cancelled",
-    current
+    "Enter new status:\npending / confirmed / shipped / delivered",
+    getStatus(o)
   );
 
   if (next === null) return;
 
   const status = next.trim().toLowerCase();
-  const allowed = ["pending","confirmed","shipped","delivered","cancelled"];
 
-  if (!allowed.includes(status)) {
+  if (!choices.includes(status)) {
     showMessage("Invalid status. Please enter a valid status.");
     return;
   }
@@ -445,15 +766,23 @@ async function changeStatus(id) {
 
 async function saveStatus(id, selectId) {
   const status = $(selectId).value;
+
   try {
     await updateOrderStatus(id, status);
-    $("detailMessage").className = "message success";
-    $("detailMessage").textContent = "Order status updated.";
-    $("detailMessage").style.display = "block";
+
+    const message = $("detailMessage");
+    if (message) {
+      message.className = "message success";
+      message.textContent = "Order status updated.";
+      message.style.display = "block";
+    }
   } catch(error) {
-    $("detailMessage").className = "message error";
-    $("detailMessage").textContent = error.message;
-    $("detailMessage").style.display = "block";
+    const message = $("detailMessage");
+    if (message) {
+      message.className = "message error";
+      message.textContent = error.message;
+      message.style.display = "block";
+    }
   }
 }
 
@@ -468,6 +797,7 @@ async function updateOrderStatus(id, status) {
     await loadOrders();
 
     const updated = orders.find(o => Number(o.id) === Number(id));
+
     if (updated && $("detailsModal").classList.contains("show")) {
       viewOrder(id);
     }
@@ -478,9 +808,16 @@ async function updateOrderStatus(id, status) {
   }
 }
 
+/* START */
 (async function init() {
   const allowed = await checkAdmin();
-  if (allowed) await loadOrders();
+
+  if (allowed) {
+    await Promise.all([
+      loadOrders(),
+      loadCancellationRequests()
+    ]);
+  }
 })();
 </script>
 
