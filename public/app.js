@@ -2559,7 +2559,7 @@ function showOrderDetails(order) {
 
       ${cancellationDecisionHTML}
 
-      ${!cancelled ? `
+      ${`
         <h3>Tracking Timeline</h3>
 
         <div class="nooraa-timeline">
