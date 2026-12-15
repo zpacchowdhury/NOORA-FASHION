@@ -2094,7 +2094,7 @@ async function loadMyOrders() {
       new Promise((_, reject) => {
         setTimeout(() => {
           reject(
-            new Error("Request timed out after 10 seconds. Please check your connection or API.")
+            new Error("Request timed out after 15 seconds. Please check your connection or API.")
           );
         }, 15000);
       })
