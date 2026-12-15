@@ -3010,6 +3010,7 @@ async function loadWishlist() {
    CHANGE PASSWORD
 ===================================================== */
 
+
 if ($("passwordForm")) {
   $("passwordForm").onsubmit = async event => {
     event.preventDefault();
@@ -3019,14 +3020,32 @@ if ($("passwordForm")) {
     const confirmPassword = $("confirmPassword").value;
 
     if (newPassword.length < 8) {
-      $("passwordMessage").textContent =
-        "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।";
+      showNooraaPopup({
+        title: "Invalid Password",
+        message: "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।",
+        icon: "⚠️",
+        buttons: [
+          {
+            text: "CLOSE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      $("passwordMessage").textContent =
-        "নতুন Password এবং Confirm Password মিলছে না।";
+      showNooraaPopup({
+        title: "Password Mismatch",
+        message: "নতুন Password এবং Confirm Password মিলছে না।",
+        icon: "⚠️",
+        buttons: [
+          {
+            text: "TRY AGAIN",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
       return;
     }
 
@@ -3044,13 +3063,34 @@ if ($("passwordForm")) {
       $("passwordMessage").textContent =
         "Password changed successfully.";
 
-      toast("Password updated");
+      showNooraaPopup({
+        title: "Password Changed",
+        message: "আপনার Password সফলভাবে পরিবর্তন করা হয়েছে।",
+        icon: "🔒",
+        buttons: [
+          {
+            text: "CONTINUE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
 
     } catch (error) {
-      $("passwordMessage").textContent = error.message;
+      showNooraaPopup({
+        title: "Password Change Failed",
+        message: error.message,
+        icon: "⚠️",
+        buttons: [
+          {
+            text: "CLOSE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
     }
   };
 }
+
 
 /* =====================================================
    LOGOUT
