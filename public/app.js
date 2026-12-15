@@ -2038,12 +2038,30 @@ if ($("profileForm")) {
         $("dashboardUserName").textContent = currentUser.name || "";
       }
 
-      toast("Profile updated");
+      showNooraaPopup({
+        title: "Profile Updated",
+        message: "আপনার Profile সফলভাবে আপডেট হয়েছে।",
+        icon: "✓",
+        buttons: [
+          {
+            text: "CONTINUE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
 
     } catch (error) {
-      if ($("profileMessage")) {
-        $("profileMessage").textContent = error.message;
-      }
+      showNooraaPopup({
+        title: "Update Failed",
+        message: error.message,
+        icon: "⚠️",
+        buttons: [
+          {
+            text: "CLOSE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
     }
   };
 }
