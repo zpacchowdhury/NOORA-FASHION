@@ -3,10 +3,12 @@
    NOORAA UNIVERSAL POPUP SYSTEM
 ================================= */
 
+
 function showNooraaPopup({
   title = "NOORAA",
   message = "",
   icon = "✦",
+  html = "",
   buttons = []
 } = {}) {
   const popup = document.getElementById("nooraaPopup");
@@ -15,7 +17,13 @@ function showNooraaPopup({
   document.getElementById("nooraaPopupTitle").textContent = title;
   document.getElementById("nooraaPopupIcon").textContent = icon;
 
-  document.getElementById("nooraaPopupContent").textContent = message;
+  const content = document.getElementById("nooraaPopupContent");
+
+  if (html) {
+    content.innerHTML = html;
+  } else {
+    content.textContent = message;
+  }
 
   const actions = document.getElementById("nooraaPopupActions");
   actions.innerHTML = "";
