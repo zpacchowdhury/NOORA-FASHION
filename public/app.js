@@ -2315,8 +2315,10 @@ function showOrderDetails(order) {
       `}
 
       
-${!cancelled && order.cancellation_request_status !== "pending" &&
-        order.cancellation_request_status !== "approved" ? `
+${!cancelled &&
+        order.cancellation_request_status !== "pending" &&
+        order.cancellation_request_status !== "approved" &&
+        order.cancellation_request_status !== "rejected" ? `
         <div class="nooraa-cancel-request">
           <h3>Request Order Cancellation</h3>
           <p>You cannot cancel an order directly. Submit a request for admin review.</p>
