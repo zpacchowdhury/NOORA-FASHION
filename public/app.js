@@ -2339,7 +2339,10 @@ ${!cancelled &&
         <div class="nooraa-request-rejected">
           Your cancellation request was rejected by admin.
         </div>
-      ` : ""}
+            ` : ""}
+
+    </section>
+  `;
 
   document.body.appendChild(panel);
 
@@ -2472,6 +2475,7 @@ if (openCancelPopup) {
       });
     }
   });
+}
 }
 
 /* =========================
