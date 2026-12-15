@@ -2691,21 +2691,39 @@ if ($("addressForm")) {
         body: JSON.stringify(body)
       });
 
-      if ($("addressMessage")) {
-        $("addressMessage").textContent = "Address saved successfully.";
-      }
-
       resetAddressForm();
-      loadAddresses();
-      toast("Address saved");
+      await loadAddresses();
+
+      showNooraaPopup({
+        title: id ? "Address Updated" : "Address Saved",
+        message: id
+          ? "আপনার ঠিকানা সফলভাবে আপডেট হয়েছে।"
+          : "আপনার নতুন ঠিকানা সফলভাবে সংরক্ষণ করা হয়েছে।",
+        icon: "📍",
+        buttons: [
+          {
+            text: "CONTINUE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
 
     } catch (error) {
-      if ($("addressMessage")) {
-        $("addressMessage").textContent = error.message;
-      }
+      showNooraaPopup({
+        title: "Address Failed",
+        message: error.message,
+        icon: "⚠️",
+        buttons: [
+          {
+            text: "CLOSE",
+            onClick: () => closeNooraaPopup()
+          }
+        ]
+      });
     }
   };
 }
+
 
 if ($("addressCancel")) {
   $("addressCancel").onclick = resetAddressForm;
