@@ -1930,6 +1930,7 @@ if ($("langBtn")) {
     }
   };
 }
+
 /* =====================================================
    CUSTOMER DASHBOARD
 ===================================================== */
@@ -2082,7 +2083,6 @@ if ($("profileForm")) {
     }
   };
 }
-
 
 /* =========================
    MY ORDERS WITH TRACKING
@@ -2324,7 +2324,6 @@ function showOrderDetails(order) {
         </div>
       `}
 
-      
 ${!cancelled &&
         order.cancellation_request_status !== "pending" &&
         order.cancellation_request_status !== "approved" &&
@@ -2358,7 +2357,6 @@ ${!cancelled &&
 
   $("closeNooraaDetails").addEventListener("click", () => panel.remove());
 
-  
 const openCancelPopup = $("nooraaOpenCancelPopup");
 
 if (openCancelPopup) {
@@ -2763,12 +2761,10 @@ function showOrderDetails(order) {
       }
     });
   }
-}
-           
+}          
 /* =====================================================
    ORDER HISTORY STYLES
 ===================================================== */
-
 (function addNooraaOrderStyles() {
   if ($("nooraaOrderStyles")) return;
 
@@ -2913,7 +2909,6 @@ function showOrderDetails(order) {
   document.head.appendChild(style);
 })();
 
-
 /* =====================================================
    SAVED ADDRESSES
 ===================================================== */
@@ -2991,7 +2986,6 @@ async function loadAddresses() {
       };
     });
 
-    
 document.querySelectorAll("[data-delete-address]").forEach(button => {
   button.onclick = () => {
     const addressId = Number(button.dataset.deleteAddress);
@@ -3051,7 +3045,6 @@ document.querySelectorAll("[data-delete-address]").forEach(button => {
   };
 });
 
-
   } catch (error) {
     $("myAddressesList").innerHTML =
       `<p>${escapeHTML(error.message)}</p>`;
@@ -3109,9 +3102,7 @@ if ($("addressForm")) {
         ]
       });
     }
-  };
-}
-
+  
 
 if ($("addressCancel")) {
   $("addressCancel").onclick = resetAddressForm;
@@ -3120,7 +3111,7 @@ if ($("addressCancel")) {
 /* =====================================================
    WISHLIST - LOAD SAVED IDS
 ===================================================== */
-
+     
 async function loadWishlistIds() {
   if (!token) {
     wishlistIds.clear();
@@ -3154,7 +3145,6 @@ async function loadWishlistIds() {
 /* =====================================================
    WISHLIST - HOMEPAGE ADD / REMOVE
 ===================================================== */
-
 
 async function toggleWishlist(id) {
   if (!token) {
@@ -3379,7 +3369,6 @@ async function loadWishlist() {
 /* =====================================================
    CHANGE PASSWORD
 ===================================================== */
-
 
 if ($("passwordForm")) {
   $("passwordForm").onsubmit = async event => {
