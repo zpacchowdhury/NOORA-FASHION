@@ -3,7 +3,6 @@
    NOORAA UNIVERSAL POPUP SYSTEM
 ================================= */
 
-
 function showNooraaPopup({
   title = "NOORAA",
   message = "",
@@ -2344,66 +2343,133 @@ ${!cancelled && order.cancellation_request_status !== "pending" &&
 
   $("closeNooraaDetails").addEventListener("click", () => panel.remove());
 
-  const reasonSelect = $("nooraaCancelReason");
-  const otherInput = $("nooraaCancelOther");
+  
+const openCancelPopup = $("nooraaOpenCancelPopup");
 
-  if (reasonSelect && otherInput) {
-    reasonSelect.addEventListener("change", () => {
-      otherInput.style.display =
-        reasonSelect.value === "Other" ? "block" : "none";
-    });
-  }
+if (openCancelPopup) {
+  openCancelPopup.addEventListener("click", () => {
 
-  const submitButton = $("nooraaSubmitCancelRequest");
+    showNooraaPopup({
+      title: "Cancel Order Request",
+      icon: "📦",
 
-  if (submitButton) {
-    submitButton.addEventListener("click", async () => {
-      const reason = reasonSelect.value;
-      const other = otherInput.value.trim();
-      const message = $("nooraaCancelMessage");
+      html: `
+        <p>আপনি কেন অর্ডারটি বাতিল করতে চান?</p>
 
-      if (!reason) {
-        message.textContent = "Please select a reason.";
-        return;
-      }
+        <label for="nooraaCancelReason">Select a reason</label>
 
-      if (reason === "Other" && !other) {
-        message.textContent = "Please write your reason.";
-        return;
-      }
+        <select id="nooraaCancelReason"
+          style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:9px;background:white;">
 
-      submitButton.disabled = true;
-      submitButton.textContent = "Submitting...";
+          <option value="">Choose a reason</option>
+          <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
+          <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
+          <option value="অন্য জায়গা থেকে কিনেছি">অন্য জায়গা থেকে কিনেছি</option>
+          <option value="অর্ডারটি আর প্রয়োজন নেই">অর্ডারটি আর প্রয়োজন নেই</option>
+          <option value="Other">Other</option>
+        </select>
 
-      try {
-        await api(
-          `/api/my-orders/${order.id}/cancellation-request`,
-          {
-            method: "POST",
-            body: JSON.stringify({
-  reason,
-  other_reason: reason === "Other" ? other : "",
-  otherReason: reason === "Other" ? other : ""
-})
+        <textarea id="nooraaCancelOther"
+          placeholder="আপনার কারণ লিখুন..."
+          style="display:none;width:100%;min-height:90px;padding:12px;margin-top:8px;border:1px solid #ddd;border-radius:9px;">
+        </textarea>
+
+        <p style="font-size:12px;color:#888;">
+          আপনার Request Admin Review-এর জন্য পাঠানো হবে।
+        </p>
+      `,
+
+      buttons: [
+        {
+          text: "GO BACK",
+          onClick: () => closeNooraaPopup()
+        },
+        {
+          text: "SUBMIT REQUEST",
+          onClick: async () => {
+            const reason = $("nooraaCancelReason")?.value || "";
+            const other = $("nooraaCancelOther")?.value.trim() || "";
+
+            if (!reason) {
+              showNooraaPopup({
+                title: "Select a Reason",
+                message: "অনুগ্রহ করে একটি কারণ নির্বাচন করুন।",
+                icon: "⚠️",
+                buttons: [{
+                  text: "CLOSE",
+                  onClick: () => closeNooraaPopup()
+                }]
+              });
+              return;
+            }
+
+            if (reason === "Other" && !other) {
+              showNooraaPopup({
+                title: "Reason Required",
+                message: "অনুগ্রহ করে আপনার কারণ লিখুন।",
+                icon: "⚠️",
+                buttons: [{
+                  text: "CLOSE",
+                  onClick: () => closeNooraaPopup()
+                }]
+              });
+              return;
+            }
+
+            try {
+              await api(
+                `/api/my-orders/${Number(order.id)}/cancellation-request`,
+                {
+                  method: "POST",
+                  body: JSON.stringify({
+                    reason,
+                    other_reason: reason === "Other" ? other : "",
+                    otherReason: reason === "Other" ? other : ""
+                  })
+                }
+              );
+
+              closeNooraaPopup();
+              panel.remove();
+
+              await loadMyOrders();
+
+              showNooraaPopup({
+                title: "Request Submitted",
+                message: "আপনার Cancellation Request সফলভাবে Admin-এর কাছে পাঠানো হয়েছে।",
+                icon: "✓",
+                buttons: [{
+                  text: "CONTINUE",
+                  onClick: () => closeNooraaPopup()
+                }]
+              });
+
+            } catch (error) {
+              showNooraaPopup({
+                title: "Request Failed",
+                message: error.message || "Could not submit request.",
+                icon: "⚠️",
+                buttons: [{
+                  text: "CLOSE",
+                  onClick: () => closeNooraaPopup()
+                }]
+              });
+            }
           }
-        );
-
-        message.textContent = "Request submitted successfully.";
-        toast("Cancellation request submitted.");
-
-        setTimeout(() => {
-          panel.remove();
-          loadMyOrders();
-        }, 900);
-
-      } catch (error) {
-        message.textContent =
-          error.message || "Could not submit request.";
-        submitButton.disabled = false;
-        submitButton.textContent = "Submit Cancellation Request";
-      }
+        }
+      ]
     });
-  }
+
+    const reasonSelect = $("nooraaCancelReason");
+    const otherInput = $("nooraaCancelOther");
+
+    if (reasonSelect && otherInput) {
+      reasonSelect.addEventListener("change", () => {
+        otherInput.style.display =
+          reasonSelect.value === "Other" ? "block" : "none";
+      });
+    }
+  });
 }
 
 /* =========================
