@@ -198,13 +198,19 @@ function optionMatches(selected, options) {
   );
 }
 
+
 async function attachOrderDetails(env, orders) {
   if (!orders.length) return orders;
 
   const ids = orders.map(o => o.id);
   const marks = ids.map(() => "?").join(",");
 
-  const [itemResult, historyResult] = await Promise.all([
+  const [
+    itemResult,
+    historyResult,
+    cancellationResult
+  ] = await Promise.all([
+
     env.DB.prepare(
       `SELECT
          oi.order_id,oi.product_id,oi.product_name,oi.unit_price,
@@ -222,25 +228,80 @@ async function attachOrderDetails(env, orders) {
        FROM order_status_history
        WHERE order_id IN (${marks})
        ORDER BY id ASC`
+    ).bind(...ids).all(),
+
+    env.DB.prepare(
+      `SELECT
+         order_id,
+         reason,
+         other_reason,
+         status AS request_status,
+         admin_note,
+         created_at AS requested_at,
+         reviewed_at
+       FROM cancellation_requests
+       WHERE order_id IN (${marks})
+       ORDER BY id DESC`
     ).bind(...ids).all()
+
   ]);
 
   const items = new Map();
   const histories = new Map();
+  const cancellations = new Map();
 
   for (const item of itemResult.results || []) {
-    if (!items.has(item.order_id)) items.set(item.order_id, []);
+    if (!items.has(item.order_id)) {
+      items.set(item.order_id, []);
+    }
+
     items.get(item.order_id).push(item);
   }
 
   for (const event of historyResult.results || []) {
-    if (!histories.has(event.order_id)) histories.set(event.order_id, []);
+    if (!histories.has(event.order_id)) {
+      histories.set(event.order_id, []);
+    }
+
     histories.get(event.order_id).push(event);
+  }
+
+  // Keep only the latest cancellation request per order
+  for (const request of cancellationResult.results || []) {
+    if (!cancellations.has(request.order_id)) {
+      cancellations.set(request.order_id, request);
+    }
   }
 
   for (const order of orders) {
     order.items = items.get(order.id) || [];
     order.history = histories.get(order.id) || [];
+
+    const request = cancellations.get(order.id);
+
+    order.cancellation_request_admin_note =
+      request?.admin_note || "";
+
+    order.cancellation_request_reviewed_at =
+      request?.reviewed_at ||
+      order.cancellation_reviewed_at ||
+      "";
+
+    order.cancellation_request_requested_at =
+      request?.requested_at ||
+      order.cancellation_requested_at ||
+      "";
+
+    if (request) {
+      order.cancellation_request_status =
+        request.request_status || order.cancellation_request_status;
+
+      order.cancellation_request_reason =
+        request.reason || order.cancellation_request_reason;
+
+      order.cancellation_request_other =
+        request.other_reason || order.cancellation_request_other;
+    }
   }
 
   return orders;
