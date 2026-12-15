@@ -2603,23 +2603,66 @@ async function loadAddresses() {
       };
     });
 
-    document.querySelectorAll("[data-delete-address]").forEach(button => {
-      button.onclick = async () => {
-        if (!confirm("আপনি কি এই ঠিকানাটি মুছে ফেলতে চান?")) return;
+    
+document.querySelectorAll("[data-delete-address]").forEach(button => {
+  button.onclick = () => {
+    const addressId = Number(button.dataset.deleteAddress);
 
-        try {
-          await api("/api/addresses/" + Number(button.dataset.deleteAddress), {
-            method: "DELETE"
-          });
+    if (!Number.isInteger(addressId) || addressId <= 0) return;
 
-          toast("Address deleted");
-          loadAddresses();
+    showNooraaPopup({
+      title: "Delete Address?",
+      message: "আপনি কি নিশ্চিত যে এই ঠিকানাটি মুছে ফেলতে চান?",
+      icon: "📍",
+      buttons: [
+        {
+          text: "KEEP ADDRESS",
+          onClick: () => closeNooraaPopup()
+        },
+        {
+          text: "DELETE",
+          onClick: async () => {
+            closeNooraaPopup();
 
-        } catch (error) {
-          toast(error.message);
+            try {
+              await api("/api/addresses/" + addressId, {
+                method: "DELETE"
+              });
+
+              await loadAddresses();
+
+              showNooraaPopup({
+                title: "Address Deleted",
+                message: "আপনার ঠিকানাটি সফলভাবে মুছে ফেলা হয়েছে।",
+                icon: "✓",
+                buttons: [
+                  {
+                    text: "CONTINUE",
+                    onClick: () => closeNooraaPopup()
+                  }
+                ]
+              });
+
+            } catch (error) {
+              showNooraaPopup({
+                title: "Delete Failed",
+                message: error.message,
+                icon: "⚠️",
+                buttons: [
+                  {
+                    text: "CLOSE",
+                    onClick: () => closeNooraaPopup()
+                  }
+                ]
+              });
+            }
+          }
         }
-      };
+      ]
     });
+  };
+});
+
 
   } catch (error) {
     $("myAddressesList").innerHTML =
