@@ -2604,7 +2604,7 @@ function showOrderDetails(order) {
             </div>
           `).join("") : `<p>No status history available.</p>`}
         </div>
-      ` : ""}
+            `}
 
       ${!cancelled &&
         requestStatus !== "pending" &&
