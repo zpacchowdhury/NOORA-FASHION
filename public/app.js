@@ -889,13 +889,10 @@ function addSelectedProductToBasket() {
   if (!panel) return;
 
   panel.addEventListener("click", event => {
-    if (
-      event.target === panel ||
-      event.target.closest("[data-detail-close]")
-    ) {
-      closeProductLightbox();
-      return;
-    }
+    if (event.target.closest("[data-detail-close]")) {
+  closeProductLightbox();
+  return;
+}
 
     if (event.target.closest("[data-detail-prev]")) {
       moveDetailImage(-1);
