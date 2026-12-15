@@ -943,10 +943,6 @@ function addSelectedProductToBasket() {
 document.addEventListener("keydown", event => {
   if (!$("nooraaLightbox")?.classList.contains("open")) return;
 
-  if (event.key === "Escape") {
-    closeProductLightbox();
-  }
-
   if (event.key === "ArrowRight") {
     moveDetailImage(1);
   }
