@@ -2353,8 +2353,7 @@ const openCancelPopup = $("nooraaOpenCancelPopup");
 
 if (openCancelPopup) {
   openCancelPopup.addEventListener("click", () => {
-     alert("Cancellation Button Click Working!");
- 
+   
     showNooraaPopup({
       title: "Cancel Order Request",
       icon: "📦",
