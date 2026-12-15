@@ -44,12 +44,19 @@ function showNooraaPopup({
   popup.setAttribute("aria-hidden", "false");
 }
 
+
 function closeNooraaPopup() {
   const popup = document.getElementById("nooraaPopup");
   if (!popup) return;
 
   popup.classList.remove("show");
   popup.setAttribute("aria-hidden", "true");
+
+  const content = document.getElementById("nooraaPopupContent");
+  const actions = document.getElementById("nooraaPopupActions");
+
+  if (content) content.innerHTML = "";
+  if (actions) actions.innerHTML = "";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
