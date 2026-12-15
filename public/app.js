@@ -2764,10 +2764,10 @@ function showOrderDetails(order) {
     });
   }
 }
-
-/* =========================
+           
+/* =====================================================
    ORDER HISTORY STYLES
-========================= */
+===================================================== */
 
 (function addNooraaOrderStyles() {
   if ($("nooraaOrderStyles")) return;
@@ -2887,6 +2887,23 @@ function showOrderDetails(order) {
       padding:14px;border-radius:12px;
       background:#f8f5ef;margin-top:16px;
     }
+    .nooraa-cancelled-box {
+  background:#fff0ed;
+  border:1px solid #e8b7aa;
+  color:#8c3425;
+}
+
+.nooraa-request-pending {
+  background:#fff8e8;
+  border:1px solid #ead39b;
+  color:#80602d;
+}
+
+.nooraa-request-rejected {
+  background:#fceeee;
+  border:1px solid #e8c1c1;
+  color:#963c3c;
+}
     @media(max-width:480px) {
       .nooraa-details-panel {padding:18px 14px}
       .nooraa-detail-info p {font-size:12px}
