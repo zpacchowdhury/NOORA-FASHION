@@ -2315,31 +2315,19 @@ function showOrderDetails(order) {
         </div>
       `}
 
-      ${!cancelled && order.cancellation_request_status !== "pending" &&
+      
+${!cancelled && order.cancellation_request_status !== "pending" &&
         order.cancellation_request_status !== "approved" ? `
         <div class="nooraa-cancel-request">
           <h3>Request Order Cancellation</h3>
           <p>You cannot cancel an order directly. Submit a request for admin review.</p>
 
-          <label for="nooraaCancelReason">Select a reason</label>
-          <select id="nooraaCancelReason">
-            <option value="">Choose a reason</option>
-            <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
-            <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
-            <option value="অন্য জায়গা থেকে কিনেছি">অন্য জায়গা থেকে কিনেছি</option>
-            <option value="অর্ডারটি আর প্রয়োজন নেই">অর্ডারটি আর প্রয়োজন নেই</option>
-            <option value="Other">Other</option>
-          </select>
-
-          <textarea id="nooraaCancelOther"
-            placeholder="If Other, explain your reason..."
-            style="display:none"></textarea>
-
-          <button id="nooraaSubmitCancelRequest"
-            data-order-id="${order.id}">
-            Submit Cancellation Request
+          <button
+            type="button"
+            id="nooraaOpenCancelPopup"
+            class="nooraa-details-btn">
+            Request Cancellation
           </button>
-          <p id="nooraaCancelMessage"></p>
         </div>
       ` : order.cancellation_request_status === "pending" ? `
         <div class="nooraa-request-pending">
@@ -2351,8 +2339,6 @@ function showOrderDetails(order) {
           Your cancellation request was rejected by admin.
         </div>
       ` : ""}
-    </section>
-  `;
 
   document.body.appendChild(panel);
 
