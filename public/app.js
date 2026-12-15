@@ -2401,91 +2401,368 @@ if (openCancelPopup) {
         },
         {
           text: "SUBMIT REQUEST",
-          onClick: async () => {
-            const reason = $("nooraaCancelReason")?.value || "";
-            const other = $("nooraaCancelOther")?.value.trim() || "";
 
-            if (!reason) {
-              showNooraaPopup({
-                title: "Select a Reason",
-                message: "অনুগ্রহ করে একটি কারণ নির্বাচন করুন।",
-                icon: "⚠️",
-                buttons: [{
-                  text: "CLOSE",
-                  onClick: () => closeNooraaPopup()
-                }]
-              });
-              return;
-            }
+function showOrderDetails(order) {
+  const oldPanel = $("nooraaOrderDetails");
+  if (oldPanel) oldPanel.remove();
 
-            if (reason === "Other" && !other) {
-              showNooraaPopup({
-                title: "Reason Required",
-                message: "অনুগ্রহ করে আপনার কারণ লিখুন।",
-                icon: "⚠️",
-                buttons: [{
-                  text: "CLOSE",
-                  onClick: () => closeNooraaPopup()
-                }]
-              });
-              return;
-            }
+  const items = order.items || [];
+  const history = order.history || order.status_history || [];
+  const status = String(order.status || "pending").toLowerCase();
+  const requestStatus = String(
+    order.cancellation_request_status || "none"
+  ).toLowerCase();
 
-            try {
-              await api(
-                `/api/my-orders/${Number(order.id)}/cancellation-request`,
-                {
-                  method: "POST",
-                  body: JSON.stringify({
-                    reason,
-                    other_reason: reason === "Other" ? other : "",
-                    otherReason: reason === "Other" ? other : ""
-                  })
-                }
-              );
+  const steps = [
+    { key: "pending", label: "Order Placed" },
+    { key: "confirmed", label: "Confirmed" },
+    { key: "shipped", label: "Shipped" },
+    { key: "delivered", label: "Delivered" }
+  ];
 
-              closeNooraaPopup();
-              panel.remove();
+  const cancelled = status === "cancelled";
 
-              await loadMyOrders();
+  const requestReason = [
+    order.cancellation_request_reason || "",
+    order.cancellation_request_other || ""
+  ].filter(Boolean).join(" — ");
 
-              showNooraaPopup({
-                title: "Request Submitted",
-                message: "আপনার Cancellation Request সফলভাবে Admin-এর কাছে পাঠানো হয়েছে।",
-                icon: "✓",
-                buttons: [{
-                  text: "CONTINUE",
-                  onClick: () => closeNooraaPopup()
-                }]
-              });
+  const adminNote = order.cancellation_request_admin_note || "";
+  const reviewedAt = order.cancellation_request_reviewed_at || "";
+  const requestedAt = order.cancellation_request_requested_at || "";
 
-            } catch (error) {
-              showNooraaPopup({
-                title: "Request Failed",
-                message: error.message || "Could not submit request.",
-                icon: "⚠️",
-                buttons: [{
-                  text: "CLOSE",
-                  onClick: () => closeNooraaPopup()
-                }]
-              });
+  let cancellationDecisionHTML = "";
+
+  if (cancelled || requestStatus === "approved") {
+    cancellationDecisionHTML = `
+      <div class="nooraa-cancelled-box">
+        <strong>Order Cancelled</strong>
+        <p>
+          ${escapeHTML(
+            order.cancellation_reason ||
+            requestReason ||
+            "This order was cancelled by the admin."
+          )}
+        </p>
+        ${adminNote ? `
+          <p><strong>Admin Note:</strong>
+          ${escapeHTML(adminNote)}</p>
+        ` : ""}
+        ${reviewedAt ? `
+          <p><strong>Decision Date:</strong>
+          ${escapeHTML(reviewedAt)}</p>
+        ` : ""}
+      </div>
+    `;
+  } else if (requestStatus === "pending") {
+    cancellationDecisionHTML = `
+      <div class="nooraa-request-pending">
+        <strong>Cancellation Request Submitted</strong>
+        <p>Waiting for admin review.</p>
+        <p><strong>Reason:</strong>
+          ${escapeHTML(requestReason || "-")}
+        </p>
+        ${requestedAt ? `
+          <p><strong>Request Date:</strong>
+            ${escapeHTML(requestedAt)}
+          </p>
+        ` : ""}
+      </div>
+    `;
+  } else if (requestStatus === "rejected") {
+    cancellationDecisionHTML = `
+      <div class="nooraa-request-rejected">
+        <strong>Cancellation Request Rejected</strong>
+        <p>Your cancellation request was rejected by admin.</p>
+        <p><strong>Reason:</strong>
+          ${escapeHTML(requestReason || "-")}
+        </p>
+        ${adminNote ? `
+          <p><strong>Admin Note:</strong>
+            ${escapeHTML(adminNote)}
+          </p>
+        ` : ""}
+        ${reviewedAt ? `
+          <p><strong>Decision Date:</strong>
+            ${escapeHTML(reviewedAt)}
+          </p>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  const panel = document.createElement("div");
+  panel.id = "nooraaOrderDetails";
+  panel.className = "nooraa-details-overlay";
+
+  panel.innerHTML = `
+    <section class="nooraa-details-panel">
+      <button class="nooraa-close-details" id="closeNooraaDetails">×</button>
+
+      <h2>Order Details</h2>
+
+      <p class="nooraa-detail-code">
+        ${escapeHTML(order.order_code || "")}
+      </p>
+
+      <div class="nooraa-detail-products">
+        ${items.map(item => {
+          const image = item.image_url || "";
+
+          return `
+            <div class="nooraa-detail-product">
+              ${image ? `<img src="${escapeHTML(image)}" alt="">` : ""}
+
+              <div>
+                <strong>${escapeHTML(item.product_name || "")}</strong>
+                <p>Size: ${escapeHTML(item.selected_size || "-")}</p>
+                <p>Color: ${escapeHTML(item.selected_color || "-")}</p>
+                <p>Quantity: ${Number(item.quantity || 0)}</p>
+                <strong>
+                  ${money(
+                    Number(item.unit_price || 0) *
+                    Number(item.quantity || 0)
+                  )}
+                </strong>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="nooraa-detail-info">
+        <p>
+          <span>Order Date</span>
+          <strong>${escapeHTML(order.created_at || "-")}</strong>
+        </p>
+
+        <p>
+          <span>Delivery Address</span>
+          <strong>${escapeHTML(order.address || "-")}</strong>
+        </p>
+
+        <p>
+          <span>District</span>
+          <strong>${escapeHTML(order.district || "-")}</strong>
+        </p>
+
+        <p>
+          <span>Payment</span>
+          <strong>${escapeHTML(order.payment_method || "-")}</strong>
+        </p>
+
+        <p>
+          <span>Order Total</span>
+          <strong>${money(order.total)}</strong>
+        </p>
+      </div>
+
+      ${cancellationDecisionHTML}
+
+      ${!cancelled ? `
+        <h3>Tracking Timeline</h3>
+
+        <div class="nooraa-timeline">
+          ${steps.map(step => {
+            const event = history.find(
+              h => String(h.new_status || "").toLowerCase() === step.key
+            );
+
+            const completed = !!event;
+
+            return `
+              <div class="nooraa-timeline-item ${completed ? "completed" : ""}">
+                <span class="nooraa-timeline-dot"></span>
+
+                <div>
+                  <strong>${step.label}</strong>
+                  <small>
+                    ${event
+                      ? escapeHTML(event.created_at || "")
+                      : "Waiting"}
+                  </small>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <h3>Status History</h3>
+
+        <div class="nooraa-history-list">
+          ${history.length ? history.map(event => `
+            <div class="nooraa-history-item">
+              <strong>
+                ${escapeHTML(String(event.new_status || "").toUpperCase())}
+              </strong>
+
+              <small>${escapeHTML(event.created_at || "")}</small>
+
+              ${event.note
+                ? `<p>${escapeHTML(event.note)}</p>`
+                : ""}
+            </div>
+          `).join("") : `<p>No status history available.</p>`}
+        </div>
+      ` : ""}
+
+      ${!cancelled &&
+        requestStatus !== "pending" &&
+        requestStatus !== "approved" &&
+        requestStatus !== "rejected" ? `
+        <div class="nooraa-cancel-request">
+          <h3>Request Order Cancellation</h3>
+
+          <p>
+            You cannot cancel an order directly.
+            Submit a request for admin review.
+          </p>
+
+          <button
+            type="button"
+            id="nooraaOpenCancelPopup"
+            class="nooraa-details-btn">
+            Request Cancellation
+          </button>
+        </div>
+      ` : ""}
+
+    </section>
+  `;
+
+  document.body.appendChild(panel);
+
+  $("closeNooraaDetails").addEventListener("click", () => {
+    panel.remove();
+  });
+
+  const openCancelPopup = $("nooraaOpenCancelPopup");
+
+  if (openCancelPopup) {
+    openCancelPopup.addEventListener("click", () => {
+
+      showNooraaPopup({
+        title: "Cancel Order Request",
+        icon: "📦",
+
+        html: `
+          <p>আপনি কেন অর্ডারটি বাতিল করতে চান?</p>
+
+          <label for="nooraaCancelReason">Select a reason</label>
+
+          <select id="nooraaCancelReason"
+            style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:9px;background:white;">
+
+            <option value="">Choose a reason</option>
+            <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
+            <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
+            <option value="অন্য জায়গা থেকে কিনেছি">অন্য জায়গা থেকে কিনেছি</option>
+            <option value="অর্ডারটি আর প্রয়োজন নেই">অর্ডারটি আর প্রয়োজন নেই</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <textarea id="nooraaCancelOther"
+            placeholder="আপনার কারণ লিখুন..."
+            style="display:none;width:100%;min-height:90px;padding:12px;margin-top:8px;border:1px solid #ddd;border-radius:9px;">
+          </textarea>
+
+          <p style="font-size:12px;color:#888;">
+            আপনার Request Admin Review-এর জন্য পাঠানো হবে।
+          </p>
+        `,
+
+        buttons: [
+          {
+            text: "GO BACK",
+            onClick: () => closeNooraaPopup()
+          },
+          {
+            text: "SUBMIT REQUEST",
+            onClick: async () => {
+              const reason = $("nooraaCancelReason")?.value || "";
+              const other = $("nooraaCancelOther")?.value.trim() || "";
+
+              if (!reason) {
+                showNooraaPopup({
+                  title: "Select a Reason",
+                  message: "অনুগ্রহ করে একটি কারণ নির্বাচন করুন।",
+                  icon: "⚠️",
+                  buttons: [{
+                    text: "CLOSE",
+                    onClick: () => closeNooraaPopup()
+                  }]
+                });
+                return;
+              }
+
+              if (reason === "Other" && !other) {
+                showNooraaPopup({
+                  title: "Reason Required",
+                  message: "অনুগ্রহ করে আপনার কারণ লিখুন।",
+                  icon: "⚠️",
+                  buttons: [{
+                    text: "CLOSE",
+                    onClick: () => closeNooraaPopup()
+                  }]
+                });
+                return;
+              }
+
+              try {
+                await api(
+                  `/api/my-orders/${Number(order.id)}/cancellation-request`,
+                  {
+                    method: "POST",
+                    body: JSON.stringify({
+                      reason,
+                      other_reason: reason === "Other" ? other : "",
+                      otherReason: reason === "Other" ? other : ""
+                    })
+                  }
+                );
+
+                closeNooraaPopup();
+                panel.remove();
+
+                await loadMyOrders();
+
+                showNooraaPopup({
+                  title: "Request Submitted",
+                  message: "আপনার Cancellation Request সফলভাবে Admin-এর কাছে পাঠানো হয়েছে।",
+                  icon: "✓",
+                  buttons: [{
+                    text: "CONTINUE",
+                    onClick: () => closeNooraaPopup()
+                  }]
+                });
+
+              } catch (error) {
+                showNooraaPopup({
+                  title: "Request Failed",
+                  message: error.message || "Could not submit request.",
+                  icon: "⚠️",
+                  buttons: [{
+                    text: "CLOSE",
+                    onClick: () => closeNooraaPopup()
+                  }]
+                });
+              }
             }
           }
-        }
-      ]
-    });
-
-    const reasonSelect = $("nooraaCancelReason");
-    const otherInput = $("nooraaCancelOther");
-
-    if (reasonSelect && otherInput) {
-      reasonSelect.addEventListener("change", () => {
-        otherInput.style.display =
-          reasonSelect.value === "Other" ? "block" : "none";
+        ]
       });
-    }
-  });
-}
+
+      const reasonSelect = $("nooraaCancelReason");
+      const otherInput = $("nooraaCancelOther");
+
+      if (reasonSelect && otherInput) {
+        reasonSelect.addEventListener("change", () => {
+          otherInput.style.display =
+            reasonSelect.value === "Other" ? "block" : "none";
+        });
+      }
+    });
+  }
 }
 
 /* =========================
