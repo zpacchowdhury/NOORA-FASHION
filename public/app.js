@@ -12,7 +12,10 @@ function showNooraaPopup({
 } = {}) {
   const popup = document.getElementById("nooraaPopup");
   if (!popup) return;
-
+   
+if (popup.parentElement !== document.body) {
+  document.body.appendChild(popup);
+}
   document.getElementById("nooraaPopupTitle").textContent = title;
   document.getElementById("nooraaPopupIcon").textContent = icon;
 
