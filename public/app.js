@@ -2231,174 +2231,6 @@ async function loadMyOrders() {
   }
 }
 
-function showOrderDetails(order) {
-  const oldPanel = $("nooraaOrderDetails");
-  if (oldPanel) oldPanel.remove();
-
-  const items = order.items || [];
-  const history = order.history || order.status_history || [];
-  const status = String(order.status || "pending").toLowerCase();
-
-  const steps = [
-    { key: "pending", label: "Order Placed" },
-    { key: "confirmed", label: "Confirmed" },
-    { key: "shipped", label: "Shipped" },
-    { key: "delivered", label: "Delivered" }
-  ];
-
-  const cancelled = status === "cancelled";
-
-  const panel = document.createElement("div");
-  panel.id = "nooraaOrderDetails";
-  panel.className = "nooraa-details-overlay";
-
-  panel.innerHTML = `
-    <section class="nooraa-details-panel">
-      <button class="nooraa-close-details" id="closeNooraaDetails">×</button>
-
-      <h2>Order Details</h2>
-      <p class="nooraa-detail-code">
-        ${escapeHTML(order.order_code || "")}
-      </p>
-
-      <div class="nooraa-detail-products">
-        ${items.map(item => {
-          const image = item.image_url || "";
-          return `
-            <div class="nooraa-detail-product">
-              ${image ? `<img src="${escapeHTML(image)}" alt="">` : ""}
-              <div>
-                <strong>${escapeHTML(item.product_name || "")}</strong>
-                <p>Size: ${escapeHTML(item.selected_size || "-")}</p>
-                <p>Color: ${escapeHTML(item.selected_color || "-")}</p>
-                <p>Quantity: ${Number(item.quantity || 0)}</p>
-                <strong>${money(Number(item.unit_price || 0) * Number(item.quantity || 0))}</strong>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-
-      <div class="nooraa-detail-info">
-        <p><span>Order Date</span><strong>${escapeHTML(order.created_at || "-")}</strong></p>
-        <p><span>Delivery Address</span><strong>${escapeHTML(order.address || "-")}</strong></p>
-        <p><span>District</span><strong>${escapeHTML(order.district || "-")}</strong></p>
-        <p><span>Payment</span><strong>${escapeHTML(order.payment_method || "-")}</strong></p>
-        <p><span>Order Total</span><strong>${money(order.total)}</strong></p>
-      </div>
-
-      ${cancelled ? `
-        <div class="nooraa-cancelled-box">
-          <strong>Order Cancelled</strong>
-          <p>${escapeHTML(order.cancellation_reason || "This order was cancelled by the admin.")}</p>
-        </div>
-      ` : `
-        <h3>Tracking Timeline</h3>
-        <div class="nooraa-timeline">
-          ${steps.map(step => {
-            const event = history.find(
-              h => String(h.new_status || "").toLowerCase() === step.key
-            );
-            const completed = !!event;
-            return `
-              <div class="nooraa-timeline-item ${completed ? "completed" : ""}">
-                <span class="nooraa-timeline-dot"></span>
-                <div>
-                  <strong>${step.label}</strong>
-                  <small>${event ? escapeHTML(event.created_at || "") : "Waiting"}</small>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-
-        <h3>Status History</h3>
-        <div class="nooraa-history-list">
-          ${history.length ? history.map(event => `
-            <div class="nooraa-history-item">
-              <strong>${escapeHTML(String(event.new_status || "").toUpperCase())}</strong>
-              <small>${escapeHTML(event.created_at || "")}</small>
-              ${event.note ? `<p>${escapeHTML(event.note)}</p>` : ""}
-            </div>
-          `).join("") : `<p>No status history available.</p>`}
-        </div>
-      `}
-
-${!cancelled &&
-        order.cancellation_request_status !== "pending" &&
-        order.cancellation_request_status !== "approved" &&
-        order.cancellation_request_status !== "rejected" ? `
-        <div class="nooraa-cancel-request">
-          <h3>Request Order Cancellation</h3>
-          <p>You cannot cancel an order directly. Submit a request for admin review.</p>
-
-          <button
-            type="button"
-            id="nooraaOpenCancelPopup"
-            class="nooraa-details-btn">
-            Request Cancellation
-          </button>
-        </div>
-      ` : order.cancellation_request_status === "pending" ? `
-        <div class="nooraa-request-pending">
-          Cancellation request submitted. Waiting for admin review.
-          <p>Reason: ${escapeHTML(order.cancellation_request_reason || "")}</p>
-        </div>
-      ` : order.cancellation_request_status === "rejected" ? `
-        <div class="nooraa-request-rejected">
-          Your cancellation request was rejected by admin.
-        </div>
-            ` : ""}
-
-    </section>
-  `;
-
-  document.body.appendChild(panel);
-
-  $("closeNooraaDetails").addEventListener("click", () => panel.remove());
-
-const openCancelPopup = $("nooraaOpenCancelPopup");
-
-if (openCancelPopup) {
-  openCancelPopup.addEventListener("click", () => {
-   
-    showNooraaPopup({
-      title: "Cancel Order Request",
-      icon: "📦",
-
-      html: `
-        <p>আপনি কেন অর্ডারটি বাতিল করতে চান?</p>
-
-        <label for="nooraaCancelReason">Select a reason</label>
-
-        <select id="nooraaCancelReason"
-          style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:9px;background:white;">
-
-          <option value="">Choose a reason</option>
-          <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
-          <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
-          <option value="অন্য জায়গা থেকে কিনেছি">অন্য জায়গা থেকে কিনেছি</option>
-          <option value="অর্ডারটি আর প্রয়োজন নেই">অর্ডারটি আর প্রয়োজন নেই</option>
-          <option value="Other">Other</option>
-        </select>
-
-        <textarea id="nooraaCancelOther"
-          placeholder="আপনার কারণ লিখুন..."
-          style="display:none;width:100%;min-height:90px;padding:12px;margin-top:8px;border:1px solid #ddd;border-radius:9px;">
-        </textarea>
-
-        <p style="font-size:12px;color:#888;">
-          আপনার Request Admin Review-এর জন্য পাঠানো হবে।
-        </p>
-      `,
-
-      buttons: [
-        {
-          text: "GO BACK",
-          onClick: () => closeNooraaPopup()
-        },
-        {
-          text: "SUBMIT REQUEST",
 
 function showOrderDetails(order) {
   const oldPanel = $("nooraaOrderDetails");
@@ -2407,6 +2239,7 @@ function showOrderDetails(order) {
   const items = order.items || [];
   const history = order.history || order.status_history || [];
   const status = String(order.status || "pending").toLowerCase();
+
   const requestStatus = String(
     order.cancellation_request_status || "none"
   ).toLowerCase();
@@ -2435,20 +2268,16 @@ function showOrderDetails(order) {
     cancellationDecisionHTML = `
       <div class="nooraa-cancelled-box">
         <strong>Order Cancelled</strong>
-        <p>
-          ${escapeHTML(
-            order.cancellation_reason ||
-            requestReason ||
-            "This order was cancelled by the admin."
-          )}
-        </p>
+        <p>${escapeHTML(
+          order.cancellation_reason ||
+          requestReason ||
+          "This order was cancelled by the admin."
+        )}</p>
         ${adminNote ? `
-          <p><strong>Admin Note:</strong>
-          ${escapeHTML(adminNote)}</p>
+          <p><strong>Admin Note:</strong> ${escapeHTML(adminNote)}</p>
         ` : ""}
         ${reviewedAt ? `
-          <p><strong>Decision Date:</strong>
-          ${escapeHTML(reviewedAt)}</p>
+          <p><strong>Decision Date:</strong> ${escapeHTML(reviewedAt)}</p>
         ` : ""}
       </div>
     `;
@@ -2457,13 +2286,9 @@ function showOrderDetails(order) {
       <div class="nooraa-request-pending">
         <strong>Cancellation Request Submitted</strong>
         <p>Waiting for admin review.</p>
-        <p><strong>Reason:</strong>
-          ${escapeHTML(requestReason || "-")}
-        </p>
+        <p><strong>Reason:</strong> ${escapeHTML(requestReason || "-")}</p>
         ${requestedAt ? `
-          <p><strong>Request Date:</strong>
-            ${escapeHTML(requestedAt)}
-          </p>
+          <p><strong>Request Date:</strong> ${escapeHTML(requestedAt)}</p>
         ` : ""}
       </div>
     `;
@@ -2472,18 +2297,12 @@ function showOrderDetails(order) {
       <div class="nooraa-request-rejected">
         <strong>Cancellation Request Rejected</strong>
         <p>Your cancellation request was rejected by admin.</p>
-        <p><strong>Reason:</strong>
-          ${escapeHTML(requestReason || "-")}
-        </p>
+        <p><strong>Reason:</strong> ${escapeHTML(requestReason || "-")}</p>
         ${adminNote ? `
-          <p><strong>Admin Note:</strong>
-            ${escapeHTML(adminNote)}
-          </p>
+          <p><strong>Admin Note:</strong> ${escapeHTML(adminNote)}</p>
         ` : ""}
         ${reviewedAt ? `
-          <p><strong>Decision Date:</strong>
-            ${escapeHTML(reviewedAt)}
-          </p>
+          <p><strong>Decision Date:</strong> ${escapeHTML(reviewedAt)}</p>
         ` : ""}
       </div>
     `;
@@ -2506,22 +2325,18 @@ function showOrderDetails(order) {
       <div class="nooraa-detail-products">
         ${items.map(item => {
           const image = item.image_url || "";
-
           return `
             <div class="nooraa-detail-product">
               ${image ? `<img src="${escapeHTML(image)}" alt="">` : ""}
-
               <div>
                 <strong>${escapeHTML(item.product_name || "")}</strong>
                 <p>Size: ${escapeHTML(item.selected_size || "-")}</p>
                 <p>Color: ${escapeHTML(item.selected_color || "-")}</p>
                 <p>Quantity: ${Number(item.quantity || 0)}</p>
-                <strong>
-                  ${money(
-                    Number(item.unit_price || 0) *
-                    Number(item.quantity || 0)
-                  )}
-                </strong>
+                <strong>${money(
+                  Number(item.unit_price || 0) *
+                  Number(item.quantity || 0)
+                )}</strong>
               </div>
             </div>
           `;
@@ -2529,80 +2344,43 @@ function showOrderDetails(order) {
       </div>
 
       <div class="nooraa-detail-info">
-        <p>
-          <span>Order Date</span>
-          <strong>${escapeHTML(order.created_at || "-")}</strong>
-        </p>
-
-        <p>
-          <span>Delivery Address</span>
-          <strong>${escapeHTML(order.address || "-")}</strong>
-        </p>
-
-        <p>
-          <span>District</span>
-          <strong>${escapeHTML(order.district || "-")}</strong>
-        </p>
-
-        <p>
-          <span>Payment</span>
-          <strong>${escapeHTML(order.payment_method || "-")}</strong>
-        </p>
-
-        <p>
-          <span>Order Total</span>
-          <strong>${money(order.total)}</strong>
-        </p>
+        <p><span>Order Date</span><strong>${escapeHTML(order.created_at || "-")}</strong></p>
+        <p><span>Delivery Address</span><strong>${escapeHTML(order.address || "-")}</strong></p>
+        <p><span>District</span><strong>${escapeHTML(order.district || "-")}</strong></p>
+        <p><span>Payment</span><strong>${escapeHTML(order.payment_method || "-")}</strong></p>
+        <p><span>Order Total</span><strong>${money(order.total)}</strong></p>
       </div>
 
       ${cancellationDecisionHTML}
 
-      ${`
-        <h3>Tracking Timeline</h3>
-
-        <div class="nooraa-timeline">
-          ${steps.map(step => {
-            const event = history.find(
-              h => String(h.new_status || "").toLowerCase() === step.key
-            );
-
-            const completed = !!event;
-
-            return `
-              <div class="nooraa-timeline-item ${completed ? "completed" : ""}">
-                <span class="nooraa-timeline-dot"></span>
-
-                <div>
-                  <strong>${step.label}</strong>
-                  <small>
-                    ${event
-                      ? escapeHTML(event.created_at || "")
-                      : "Waiting"}
-                  </small>
-                </div>
+      <h3>Tracking Timeline</h3>
+      <div class="nooraa-timeline">
+        ${steps.map(step => {
+          const event = history.find(
+            h => String(h.new_status || "").toLowerCase() === step.key
+          );
+          return `
+            <div class="nooraa-timeline-item ${event ? "completed" : ""}">
+              <span class="nooraa-timeline-dot"></span>
+              <div>
+                <strong>${step.label}</strong>
+                <small>${event ? escapeHTML(event.created_at || "") : "Waiting"}</small>
               </div>
-            `;
-          }).join("")}
-        </div>
-
-        <h3>Status History</h3>
-
-        <div class="nooraa-history-list">
-          ${history.length ? history.map(event => `
-            <div class="nooraa-history-item">
-              <strong>
-                ${escapeHTML(String(event.new_status || "").toUpperCase())}
-              </strong>
-
-              <small>${escapeHTML(event.created_at || "")}</small>
-
-              ${event.note
-                ? `<p>${escapeHTML(event.note)}</p>`
-                : ""}
             </div>
-          `).join("") : `<p>No status history available.</p>`}
-        </div>
-            `}
+          `;
+        }).join("")}
+      </div>
+
+      <h3>Status History</h3>
+      <div class="nooraa-history-list">
+        ${history.length ? history.map(event => `
+          <div class="nooraa-history-item">
+            <strong>${escapeHTML(String(event.new_status || "").toUpperCase())}</strong>
+            <small>${escapeHTML(event.created_at || "")}</small>
+            ${event.note ? `<p>${escapeHTML(event.note)}</p>` : ""}
+          </div>
+        `).join("") : `<p>No status history available.</p>`}
+      </div>
 
       ${!cancelled &&
         requestStatus !== "pending" &&
@@ -2610,21 +2388,12 @@ function showOrderDetails(order) {
         requestStatus !== "rejected" ? `
         <div class="nooraa-cancel-request">
           <h3>Request Order Cancellation</h3>
-
-          <p>
-            You cannot cancel an order directly.
-            Submit a request for admin review.
-          </p>
-
-          <button
-            type="button"
-            id="nooraaOpenCancelPopup"
-            class="nooraa-details-btn">
+          <p>You cannot cancel an order directly. Submit a request for admin review.</p>
+          <button type="button" id="nooraaOpenCancelPopup" class="nooraa-details-btn">
             Request Cancellation
           </button>
         </div>
       ` : ""}
-
     </section>
   `;
 
@@ -2638,7 +2407,6 @@ function showOrderDetails(order) {
 
   if (openCancelPopup) {
     openCancelPopup.addEventListener("click", () => {
-
       showNooraaPopup({
         title: "Cancel Order Request",
         icon: "📦",
@@ -2650,7 +2418,6 @@ function showOrderDetails(order) {
 
           <select id="nooraaCancelReason"
             style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:9px;background:white;">
-
             <option value="">Choose a reason</option>
             <option value="ভুল পণ্য অর্ডার করেছি">ভুল পণ্য অর্ডার করেছি</option>
             <option value="ভুল ঠিকানা দিয়েছি">ভুল ঠিকানা দিয়েছি</option>
@@ -2761,7 +2528,8 @@ function showOrderDetails(order) {
       }
     });
   }
-}          
+}
+         
 /* =====================================================
    ORDER HISTORY STYLES
 ===================================================== */
