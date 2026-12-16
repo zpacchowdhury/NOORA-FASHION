@@ -449,6 +449,20 @@ async function submitCheckout(event) {
     button.disabled = false; button.textContent = language === "bn" ? "অর্ডার নিশ্চিত করুন" : "PLACE ORDER";
   }
 }
+function openProductDetails(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const body=$("productDetailBody");body.innerHTML="";
+ const layout=document.createElement("div");layout.className="product-detail-layout";
+ const photo=document.createElement("img");photo.className="product-detail-main-image";photo.src=p.image_url||"";photo.alt=productName(p);
+ const info=document.createElement("div");info.className="product-detail-info";
+ const title=document.createElement("h2");title.textContent=productName(p);
+ const price=document.createElement("strong");price.className="detail-price";price.textContent=money(productPrice(p));
+ const desc=document.createElement("p");desc.className="detail-description";desc.textContent=language==="bn"?(p.description_bn||p.description_en||""):(p.description_en||p.description_bn||"");
+ const attrs=document.createElement("p");attrs.className="detail-meta";attrs.textContent="Sizes: "+(Array.isArray(p.sizes)?p.sizes.join(", "):"—")+" | Colors: "+(Array.isArray(p.colors)?p.colors.join(", "):"—");
+ const stock=document.createElement("p");stock.className="detail-stock";stock.textContent=Number(p.stock)>0?"In stock":"Out of stock";
+ const button=document.createElement("button");button.className="primary-btn full-btn";button.type="button";button.textContent=language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG";button.disabled=Number(p.stock)<=0;button.addEventListener("click",()=>{$("productDetailModal").classList.remove("show");addToCart(p.id);});
+ info.append(title,price,desc,attrs,stock,button);layout.append(photo,info);body.append(layout);$("productDetailModal").classList.add("show");
+}
 // ======================================
 // PRODUCTS
 // ======================================
@@ -1018,12 +1032,9 @@ function bindEvents() {
   });
 
   // PRODUCT ADD TO CART
-  $("productGrid")?.addEventListener("click", event => {
-    const button = event.target.closest("[data-add]");
-
-    if (button) {
-      addToCart(button.dataset.add);
-    }
+  $("productGrid")?.addEventListener("click",event=>{
+    const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return;}
+    const view=event.target.closest("[data-view]");if(view)openProductDetails(view.dataset.view);
   });
 
   // SEARCH / FILTER / SORT
@@ -1043,6 +1054,8 @@ function bindEvents() {
   $("closeCheckout")?.addEventListener("click",()=>$("checkoutModal").classList.remove("show"));
   $("checkoutForm")?.addEventListener("submit",submitCheckout);
   $("checkoutBtn")?.addEventListener("click",openCheckout);
+  $("closeProductDetail")?.addEventListener("click",()=>$("productDetailModal").classList.remove("show"));
+  $("productDetailModal")?.addEventListener("click",e=>{if(e.target.id==="productDetailModal")e.target.classList.remove("show");});
 }
 
 async function loadStoreSettings(){
