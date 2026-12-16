@@ -294,7 +294,7 @@ async function saveProductVariants(
     ).bind(productId)
   ];
 
-  const skuBase = String(productSku || "NR")
+  const skuBase = String(productSku || `NR-${productId.slice(0, 8)}`)
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9-]+/g, "-");
