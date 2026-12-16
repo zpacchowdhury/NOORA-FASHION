@@ -1270,10 +1270,13 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    
     // ADMIN PRODUCTS LIST
     if (path === "/api/admin/products" && method === "GET") {
       const admin = await requireAdmin(request, env);
-      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
 
       const result = await env.DB.prepare(`
         SELECT p.*,c.name_en AS category_name_en,
@@ -1283,10 +1286,32 @@ async function handle(request, env) {
         ORDER BY p.created_at DESC
       `).all();
 
+      const products = await Promise.all(
+        result.results.map(async (row) => {
+          const product = productOutput(row);
+
+          const variants = await getProductVariants(
+            env,
+            row.id
+          );
+
+          return {
+            ...product,
+            sku: row.sku || "",
+            variants,
+            variant_count: variants.length,
+            variant_stock: variants
+              .filter(item => item.is_active === 1)
+              .reduce((sum, item) => sum + item.stock, 0)
+          };
+        })
+      );
+
       return json({
-        products: result.results.map(productOutput)
+        products
       }, 200, origin);
     }
+
 
     
     // ADMIN CREATE PRODUCT
