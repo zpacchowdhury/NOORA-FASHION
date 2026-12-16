@@ -46,6 +46,17 @@ main{max-width:1050px;margin:35px auto;padding:0 16px}
 header{padding:15px}
 main{margin:23px auto}
 }
+.cancel-request-btn{border:0;background:#292720;color:#fff;padding:9px 13px;border-radius:6px;font-size:12px;cursor:pointer;margin-top:10px}
+.cancel-overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:99}
+.cancel-overlay.show{display:flex}
+.cancel-box{background:#fff;width:100%;max-width:430px;border-radius:14px;padding:22px;animation:fadeUp .25s ease}
+.cancel-box h3{margin:0 0 14px;font-family:Georgia,serif}
+.cancel-box label{display:block;font-size:12px;margin:12px 0 6px}
+.cancel-box select,.cancel-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font:inherit}
+.cancel-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:15px}
+.cancel-actions button{padding:10px 14px;border:0;border-radius:7px;cursor:pointer}
+.cancel-secondary{background:#eee;color:#292720}.cancel-primary{background:#292720;color:#fff}
+@media(max-width:520px){.cancel-box{padding:18px}}
 </style>
 </head>
 <body>
@@ -109,6 +120,29 @@ main{margin:23px auto}
 </div>
 </main>
 
+<!-- Order cancellation request popup -->
+<div class="cancel-overlay" id="customerCancelModal">
+ <div class="cancel-box">
+  <h3>Request Order Cancellation</h3>
+  <p style="font-size:13px;color:#777">Your request will be sent to NOORAA Admin for review.</p>
+  <form id="customerCancelForm">
+   <label for="customerCancelReason">Reason</label>
+   <select id="customerCancelReason" required>
+    <option value="">Choose a reason</option>
+    <option value="Ordered by mistake">Ordered by mistake</option>
+    <option value="Need to change order">Need to change order</option>
+    <option value="Delivery address issue">Delivery address issue</option>
+    <option value="Other">Other</option>
+   </select>
+   <label for="customerCancelOther">Additional details (if needed)</label>
+   <textarea id="customerCancelOther" rows="3" placeholder="Write details"></textarea>
+   <div class="cancel-actions">
+    <button type="button" class="cancel-secondary" id="closeCustomerCancel">Back</button>
+    <button type="submit" class="cancel-primary" id="sendCustomerCancel">Send Request</button>
+   </div>
+  </form>
+ </div>
+</div>
 <script>
 const API_BASE = "";
 const token = localStorage.getItem("nooraa-token");
@@ -121,12 +155,10 @@ function escapeHTML(value){
  })[c]);
 }
 
-async function api(path){
+async function api(path,options={}){
  const response = await fetch(API_BASE+path,{
- headers:{
- "Content-Type":"application/json",
- "Authorization":"Bearer "+token
- }
+  ...options,
+  headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+token, ...(options.headers||{}) }
  });
  const data = await response.json().catch(()=>({}));
  if(!response.ok) throw new Error(data.error||data.message||"Request failed");
@@ -149,6 +181,8 @@ document.querySelectorAll("[data-section]").forEach(button=>{
  });
 });
 
+let currentCancelOrderId=null;
+
 function renderOrders(orders){
  const recent=$("recentOrders");
  const all=$("allOrders");
@@ -159,17 +193,22 @@ function renderOrders(orders){
   return;
  }
 
- const html=orders.map(order=>`
+ const html=orders.map(order=>{
+  const status=String(order.status||"new").toLowerCase();
+  const requests=Array.isArray(order.cancellation_requests)?order.cancellation_requests:[];
+  const pendingRequest=requests.some(r=>String(r.status).toLowerCase()==="pending");
+  const canRequest=!["shipped","delivered","cancelled"].includes(status)&&!pendingRequest;
+  const items=Array.isArray(order.items)?order.items:[];
+  return `
  <div class="order">
-  <div class="order-top">
-   <strong>Order #${escapeHTML(order.id)}</strong>
-   <span class="status">${escapeHTML(order.status||"Pending")}</span>
-  </div>
-  <p>Amount: ৳${Number(order.total_amount||order.total||0).toLocaleString()}</p>
+  <div class="order-top"><strong>Order ${escapeHTML(order.order_code||order.id)}</strong><span class="status">${escapeHTML(status)}</span></div>
+  <p>Amount: ৳${Number(order.total||0).toLocaleString()}</p>
   <small>${escapeHTML(order.created_at||"")}</small>
- </div>
- `).join("");
-
+  ${items.length?`<div style="margin-top:10px;font-size:13px">${items.map(item=>`<div>${escapeHTML(item.product_name||"Product")} × ${Number(item.quantity||1)} ${item.selected_size? " · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color? " · Color: "+escapeHTML(item.selected_color):""}</div>`).join("")}</div>`:""}
+  ${pendingRequest?`<p style="color:#98733d;font-size:12px">Cancellation request pending admin review.</p>`:""}
+  ${canRequest?`<button type="button" class="cancel-request-btn" data-cancel-order="${escapeHTML(order.id)}">Request Cancellation</button>`:""}
+ </div>`;
+ }).join("");
  recent.innerHTML=html;
  all.innerHTML=html;
 }
@@ -196,8 +235,8 @@ async function loadDashboard(){
   const orders=Array.isArray(ordersData)?ordersData:(ordersData.orders||[]);
 
   $("orderCount").textContent=orders.length;
-  $("pendingCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="pending").length;
-  $("completedCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="completed").length;
+  $("pendingCount").textContent=orders.filter(o=>["new","accepted","processing"].includes(String(o.status).toLowerCase())).length;
+  $("completedCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="delivered").length;
 
   renderOrders(orders);
 
@@ -208,6 +247,21 @@ async function loadDashboard(){
  }
 }
 
+function openCustomerCancel(id){currentCancelOrderId=id;$("customerCancelOther").value="";$("customerCancelReason").value="";$("customerCancelModal").classList.add("show");}
+function closeCustomerCancel(){ $("customerCancelModal").classList.remove("show");currentCancelOrderId=null;}
+$("closeCustomerCancel")?.addEventListener("click",closeCustomerCancel);
+$("allOrders")?.addEventListener("click",event=>{const button=event.target.closest("[data-cancel-order]");if(button)openCustomerCancel(button.dataset.cancelOrder);});
+$("customerCancelReason")?.addEventListener("change",()=>{if($("customerCancelReason").value!=="Other")$("customerCancelOther").value="";});
+$("customerCancelForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentCancelOrderId)return;
+ const button=$("sendCustomerCancel");button.disabled=true;button.textContent="Sending...";
+ try{
+  await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason:$("customerCancelReason").value,other_reason:$("customerCancelOther").value.trim()})});
+  closeCustomerCancel();await loadDashboard();
+  alert("Cancellation request sent to NOORAA Admin.");
+ }catch(error){alert(error.message||"Could not send cancellation request.");}
+ finally{button.disabled=false;button.textContent="Send Request";}
+});
 loadDashboard();
 </script>
 </body>
