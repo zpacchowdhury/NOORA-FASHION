@@ -65,6 +65,7 @@ body{
   margin-left:245px;
   width:calc(100% - 245px);
   padding:30px;
+  min-width:0;
 }
 .top{
   display:flex;
@@ -87,6 +88,7 @@ body{
   justify-content:space-between;
   align-items:center;
   margin-bottom:22px;
+  gap:12px;
 }
 .heading h1{
   font-family:Georgia,serif;
@@ -125,6 +127,7 @@ body{
   border-bottom:1px solid var(--line);
 }
 .panel-head h3{margin:0;font-size:16px}
+.panel-tools{display:flex;gap:9px;flex-wrap:wrap}
 .search{
   width:270px;
   max-width:100%;
@@ -135,6 +138,15 @@ body{
   font-size:13px;
 }
 .search:focus{border-color:var(--gold)}
+.refresh-btn{
+  padding:11px 14px;
+  border:1px solid var(--gold);
+  background:#fbf9f4;
+  color:#8b6e3e;
+  border-radius:7px;
+  cursor:pointer;
+}
+.refresh-btn:disabled{opacity:.5}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:700px}
 th,td{
@@ -159,6 +171,7 @@ td strong{font-size:13px}
   justify-content:center;
   margin-right:9px;
   font-weight:bold;
+  flex-shrink:0;
 }
 .person{display:flex;align-items:center}
 .email{color:var(--muted);font-size:11px;margin-top:4px}
@@ -182,39 +195,156 @@ td strong{font-size:13px}
   padding:20px;
   font-size:13px;
 }
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:10px;
+  background:#f2eee5;
+  color:#746345;
+}
+.status.delivered{background:#e7f4ec;color:#27845b}
+.status.cancelled{background:#f9e9e7;color:#b94c42}
+.status.shipped,.status.processing{background:#eaf0fa;color:#486b9b}
+.status.new,.status.accepted{background:#fff1d9;color:#946b25}
+
+/* Animated customer popup */
+
 .modal-bg{
   display:none;
   position:fixed;
   inset:0;
-  background:#0007;
-  z-index:10;
+  background:rgba(20,18,15,.68);
+  z-index:1000;
   align-items:center;
   justify-content:center;
   padding:15px;
+  backdrop-filter:blur(4px);
+}
+.modal-bg.show{
+  display:flex;
+  animation:fadeIn .22s ease;
 }
 .modal{
   width:100%;
-  max-width:430px;
+  max-width:540px;
+  max-height:90vh;
+  overflow-y:auto;
   background:white;
-  border-radius:14px;
-  padding:25px;
+  border-radius:13px;
+  padding:23px;
+  box-shadow:0 20px 60px #0003;
+  animation:slideIn .3s ease;
 }
-.modal h2{font-family:Georgia,serif;font-weight:500}
-.modal-row{
-  padding:13px 0;
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(20px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
   border-bottom:1px solid var(--line);
-  font-size:13px;
+  padding-bottom:15px;
+  margin-bottom:12px;
 }
-.modal-row span{color:var(--muted);display:block;margin-bottom:5px}
+.modal-head h2{
+  font-family:Georgia,serif;
+  font-weight:500;
+  margin:0;
+  font-size:23px;
+}
 .close{
-  float:right;
   border:0;
   background:#f5f2eb;
-  padding:8px 12px;
+  padding:9px 12px;
   border-radius:7px;
   cursor:pointer;
 }
+.customer-profile{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 0;
+}
+.profile-avatar{
+  width:48px;height:48px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f3eddf;
+  color:#9a7842;
+  font-size:20px;
+  font-weight:bold;
+}
+.profile-name{font-size:16px;font-weight:bold}
+.profile-email{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.modal-row{
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+.modal-row span{
+  color:var(--muted);
+  display:block;
+  margin-bottom:5px;
+  font-size:11px;
+}
+.modal-section-title{
+  font-family:Georgia,serif;
+  font-size:19px;
+  font-weight:500;
+  margin:23px 0 12px;
+}
+.order-history{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:13px;
+  margin-bottom:10px;
+}
+.order-history-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:9px;
+}
+.order-history small{color:var(--muted);font-size:11px}
+.order-history p{
+  font-size:12px;
+  color:#666;
+  margin:8px 0;
+  line-height:1.6;
+}
+.history-empty{
+  padding:18px;
+  text-align:center;
+  color:var(--muted);
+  background:#faf9f6;
+  font-size:12px;
+  border-radius:8px;
+}
+.modal-footer{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:18px;
+}
+.close-footer{
+  border:0;
+  background:#292821;
+  color:white;
+  padding:11px 20px;
+  border-radius:6px;
+  cursor:pointer;
+}
 .bottom-nav{display:none}
+
 @media(max-width:850px){
   .sidebar{display:none}
   .main{margin:0;width:100%;padding:20px 15px 90px}
@@ -242,6 +372,11 @@ td strong{font-size:13px}
   .stats{grid-template-columns:1fr}
   .card{padding:17px}
   .top{align-items:flex-start}
+  .panel-head{padding:15px}
+  .search{width:100%}
+  .panel-tools{width:100%}
+  .panel-tools .search{flex:1}
+  .modal{padding:18px}
 }
 </style>
 </head>
@@ -267,6 +402,7 @@ td strong{font-size:13px}
   <div class="nav-title">STORE</div>
   <nav class="nav">
     <a href="index.html">↗ &nbsp; Visit Store</a>
+    <a href="#" id="logoutBtn">⇥ &nbsp; Logout</a>
   </nav>
 </aside>
 
@@ -277,13 +413,13 @@ td strong{font-size:13px}
       <small>NOORAA ADMINISTRATION</small>
       <h2>Customers</h2>
     </div>
-    <div class="admin-pill">♙ &nbsp; Administrator</div>
+    <div class="admin-pill" id="adminIdentity">♙ &nbsp; Administrator</div>
   </div>
 
   <div class="heading">
     <div>
       <h1>Customer Management</h1>
-      <p>View and manage your customer information.</p>
+      <p>View customer information and order history.</p>
     </div>
   </div>
 
@@ -310,12 +446,15 @@ td strong{font-size:13px}
   <section class="panel">
     <div class="panel-head">
       <h3>All Customers</h3>
-      <input
-        class="search"
-        id="search"
-        type="search"
-        placeholder="Search name, email or phone..."
-      >
+      <div class="panel-tools">
+        <input
+          class="search"
+          id="search"
+          type="search"
+          placeholder="Search name, email or phone..."
+        >
+        <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -348,24 +487,35 @@ td strong{font-size:13px}
   <a class="active" href="admin-customers.html">♙<br>Customers</a>
 </nav>
 
+<!-- CUSTOMER DETAILS POPUP -->
 <div class="modal-bg" id="modalBg">
   <div class="modal">
-    <button class="close" onclick="closeModal()">✕</button>
-    <h2>Customer Details</h2>
+    <div class="modal-head">
+      <h2>Customer Details</h2>
+      <button class="close" id="closeModal">✕</button>
+    </div>
+
     <div id="modalContent"></div>
+
+    <div class="modal-footer">
+      <button class="close-footer" id="closeModalFooter">Close</button>
+    </div>
   </div>
 </div>
 
 <script>
 const API_BASE = "";
-const token = localStorage.getItem("nooraa-token");
+let token = localStorage.getItem("nooraa-token");
 
 let customers = [];
+let allOrders = [];
 
 const $ = id => document.getElementById(id);
 
 const money = value =>
-  "৳" + Number(value || 0).toLocaleString("en-BD");
+  "৳" + Number(value || 0).toLocaleString("en-BD", {
+    maximumFractionDigits: 2
+  });
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -387,10 +537,29 @@ async function api(path) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Request failed");
+    throw new Error(data.error || data.message || "Request failed");
   }
 
   return data;
+}
+
+function getCustomerOrders(customer) {
+  return allOrders.filter(order => {
+    const sameId =
+      customer.id != null &&
+      String(order.user_id ?? order.customer_id ?? "") === String(customer.id);
+
+    const sameEmail =
+      customer.email &&
+      String(order.email || order.customer_email || "").toLowerCase() ===
+      String(customer.email).toLowerCase();
+
+    const samePhone =
+      customer.phone &&
+      String(order.phone || "") === String(customer.phone);
+
+    return sameId || sameEmail || samePhone;
+  });
 }
 
 function renderCustomers(list) {
@@ -413,8 +582,8 @@ function renderCustomers(list) {
           <div class="person">
             <span class="avatar">${initial}</span>
             <div>
-              <strong>${escapeHTML(customer.name)}</strong>
-              <div class="email">${escapeHTML(customer.email)}</div>
+              <strong>${escapeHTML(customer.name || "Customer")}</strong>
+              <div class="email">${escapeHTML(customer.email || "")}</div>
             </div>
           </div>
         </td>
@@ -422,9 +591,8 @@ function renderCustomers(list) {
         <td>${Number(customer.total_orders || 0)}</td>
         <td><strong>${money(customer.total_spent)}</strong></td>
         <td>
-          <button class="view-btn"
-            onclick="showCustomer(${Number(customer.id)})">
-            View
+          <button class="view-btn" data-customer-id="${escapeHTML(customer.id)}">
+            View Details
           </button>
         </td>
       </tr>
@@ -432,42 +600,129 @@ function renderCustomers(list) {
   }).join("");
 }
 
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return date.toLocaleString();
+}
+
+function statusClass(status) {
+  const value = String(status || "").toLowerCase();
+  if (value === "delivered") return "delivered";
+  if (value === "cancelled") return "cancelled";
+  if (value === "shipped") return "shipped";
+  if (value === "processing") return "processing";
+  if (value === "new") return "new";
+  if (value === "accepted") return "accepted";
+  return "";
+}
+
+function renderOrderHistory(customer) {
+  const orders = getCustomerOrders(customer);
+
+  if (!orders.length) {
+    return '<div class="history-empty">No order history available for this customer.</div>';
+  }
+
+  return orders.map(order => {
+    const items = order.items || order.order_items || [];
+    const itemText = Array.isArray(items) && items.length
+      ? items.map(item =>
+          `${escapeHTML(item.product_name || item.name || "Product")} × ${Number(item.quantity || 1)}`
+        ).join("<br>")
+      : "Order item details unavailable.";
+
+    const status = String(order.status || "unknown");
+
+    return `
+      <div class="order-history">
+        <div class="order-history-head">
+          <strong>${escapeHTML(order.order_code || order.id || "Order")}</strong>
+          <span class="status ${statusClass(status)}">${escapeHTML(status)}</span>
+        </div>
+        <small>${escapeHTML(formatDate(order.created_at))}</small>
+        <p>${itemText}</p>
+        <div class="order-info-row">
+          <span>Total</span>
+          <strong>${money(order.total)}</strong>
+        </div>
+        ${
+          order.cancellation_reason
+            ? `<p><strong>Cancellation reason:</strong> ${escapeHTML(order.cancellation_reason)}</p>`
+            : ""
+        }
+      </div>
+    `;
+  }).join("");
+}
+
 function showCustomer(id) {
-  const customer = customers.find(c => Number(c.id) === Number(id));
+  const customer = customers.find(c => String(c.id) === String(id));
   if (!customer) return;
 
+  const orders = getCustomerOrders(customer);
+
   $("modalContent").innerHTML = `
-    <div class="modal-row">
-      <span>Customer Name</span>
-      <strong>${escapeHTML(customer.name)}</strong>
+    <div class="customer-profile">
+      <div class="profile-avatar">
+        ${escapeHTML((customer.name || "C").trim().charAt(0).toUpperCase())}
+      </div>
+      <div>
+        <div class="profile-name">${escapeHTML(customer.name || "Customer")}</div>
+        <div class="profile-email">${escapeHTML(customer.email || "No email provided")}</div>
+      </div>
     </div>
-    <div class="modal-row">
-      <span>Email Address</span>
-      ${escapeHTML(customer.email)}
-    </div>
+
     <div class="modal-row">
       <span>Phone Number</span>
       ${escapeHTML(customer.phone || "Not provided")}
     </div>
+
+    <div class="modal-row">
+      <span>Customer ID</span>
+      ${escapeHTML(customer.id)}
+    </div>
+
     <div class="modal-row">
       <span>Total Orders</span>
       ${Number(customer.total_orders || 0)}
     </div>
+
     <div class="modal-row">
       <span>Total Spending (excluding cancelled)</span>
       <strong>${money(customer.total_spent)}</strong>
     </div>
+
+    <h3 class="modal-section-title">Order History (${orders.length})</h3>
+
+    ${renderOrderHistory(customer)}
   `;
 
-  $("modalBg").style.display = "flex";
+  $("modalBg").classList.add("show");
 }
 
 function closeModal() {
-  $("modalBg").style.display = "none";
+  $("modalBg").classList.remove("show");
 }
+
+$("customerRows").addEventListener("click", event => {
+  const button = event.target.closest("[data-customer-id]");
+  if (!button) return;
+  showCustomer(button.dataset.customerId);
+});
+
+$("closeModal").addEventListener("click", closeModal);
+$("closeModalFooter").addEventListener("click", closeModal);
 
 $("modalBg").addEventListener("click", event => {
   if (event.target === $("modalBg")) closeModal();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeModal();
 });
 
 $("search").addEventListener("input", event => {
@@ -487,25 +742,46 @@ async function loadCustomers() {
     return;
   }
 
-  try {
-    // Verify admin login
-    const me = await api("/api/me");
+  $("refreshBtn").disabled = true;
+  $("customerRows").innerHTML =
+    '<tr><td colspan="5" class="loading">Loading customers...</td></tr>';
 
-    if (me.user?.role !== "admin") {
+  try {
+    const me = await api("/api/me");
+    const user = me.user || me;
+
+    if (user.role !== "admin") {
       throw new Error("Admin access required. Please login as Admin.");
     }
 
-    // Load customers
+    $("adminIdentity").textContent =
+      "♙ " + (user.name || user.email || "Administrator");
+
     const data = await api("/api/admin/customers");
 
     customers = Array.isArray(data.customers)
       ? data.customers
       : [];
 
-    $("totalCustomers").textContent = customers.length;
+    // Order history is loaded separately.
+    // If this request fails, the customer list remains available.
+    try {
+      const orderData = await api("/api/admin/orders");
+      allOrders = Array.isArray(orderData)
+        ? orderData
+        : Array.isArray(orderData.orders)
+          ? orderData.orders
+          : [];
+    } catch (orderError) {
+      allOrders = [];
+      console.warn("Order history unavailable:", orderError.message);
+    }
+
+    $("totalCustomers").textContent =
+      customers.length.toLocaleString();
 
     $("activeCustomers").textContent =
-      customers.filter(c => Number(c.total_orders || 0) > 0).length;
+      customers.filter(c => Number(c.total_orders || 0) > 0).length.toLocaleString();
 
     const total = customers.reduce(
       (sum, c) => sum + Number(c.total_spent || 0),
@@ -515,6 +791,8 @@ async function loadCustomers() {
     $("totalSpent").textContent = money(total);
 
     renderCustomers(customers);
+
+    $("message").innerHTML = "";
 
   } catch (error) {
     $("customerRows").innerHTML = "";
@@ -529,8 +807,20 @@ async function loadCustomers() {
         location.href = "index.html";
       }, 2500);
     }
+  } finally {
+    $("refreshBtn").disabled = false;
   }
 }
+
+$("refreshBtn").addEventListener("click", loadCustomers);
+
+$("logoutBtn").addEventListener("click", event => {
+  event.preventDefault();
+  if (!confirm("Are you sure you want to log out?")) return;
+
+  localStorage.removeItem("nooraa-token");
+  location.href = "index.html";
+});
 
 loadCustomers();
 </script>
