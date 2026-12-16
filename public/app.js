@@ -327,51 +327,13 @@ function saveCart() {
   renderCart();
 }
 
-function renderCart() {
-  const count = cart.reduce(
-    (sum, item) => sum + Number(item.quantity || 1), 0
-  );
-
-  const total = cart.reduce(
-    (sum, item) =>
-      sum + Number(item.price || 0) * Number(item.quantity || 1),
-    0
-  );
-
-  if ($("cartCount")) $("cartCount").textContent = count;
-  if ($("cartTotal")) $("cartTotal").textContent = money(total);
-
-  const container = $("cartItems");
-  if (!container) return;
-
-  if (!cart.length) {
-    container.innerHTML = `
-      <p class="empty-message">
-        ${language === "bn"
-          ? "আপনার কার্ট খালি।"
-          : "Your shopping bag is empty."}
-      </p>`;
-    return;
-  }
-
-  container.innerHTML = cart.map((item, index) => `
-    <div class="cart-item">
-      <img src="${escapeHTML(item.image_url || "")}"
-           alt="${escapeHTML(item.name)}"
-           onerror="this.style.display='none'">
-
-      <div class="cart-item-info">
-        <h4>${escapeHTML(item.name)}</h4>
-        <p>${money(item.price)} × ${item.quantity}</p>\n        <small>${[item.size ? "Size: " + escapeHTML(item.size) : "", item.color ? "Color: " + escapeHTML(item.color) : ""].filter(Boolean).join(" · ")}</small>
-
-        <button type="button" data-remove="${index}">
-          ${language === "bn" ? "সরিয়ে ফেলুন" : "Remove"}
-        </button>
-      </div>
-    </div>
-  `).join("");
+function renderCart(){
+ const count=cart.reduce((s,x)=>s+Number(x.quantity||1),0),total=cart.reduce((s,x)=>s+Number(x.price||0)*Number(x.quantity||1),0);
+ if($("cartCount"))$("cartCount").textContent=count;if($("cartTotal"))$("cartTotal").textContent=money(total);
+ const box=$("cartItems");if(!box)return;
+ if(!cart.length){box.innerHTML='<div class="empty-message">Your shopping bag is empty.</div>';return;}
+ box.innerHTML=cart.map((item,i)=>'<div class="cart-item cart-item-premium"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\'none\'"><div class="cart-item-info"><h4>'+escapeHTML(item.name)+'</h4><p>'+money(item.price)+' × '+Number(item.quantity||1)+'</p><small>'+(item.size?"Size: "+escapeHTML(item.size):"")+(item.color?" · Color: "+escapeHTML(item.color):"")+'</small><div class="cart-item-actions"><div class="quantity-control"><button type="button" data-qty="'+i+'" data-step="-1">−</button><strong>'+Number(item.quantity||1)+'</strong><button type="button" data-qty="'+i+'" data-step="1">+</button></div><button type="button" data-edit-cart="'+i+'" class="cart-edit-btn">Edit</button><button type="button" data-remove="'+i+'" class="cart-remove-btn">Remove</button></div></div></div>').join("");
 }
-
 function addToCart(id) {
   const product = products.find(p => String(p.id) === String(id));
   if (!product) { showToast(language === "bn" ? "পণ্যটি পাওয়া যায়নি।" : "Product not found.", "error"); return; }
@@ -448,6 +410,22 @@ async function submitCheckout(event) {
   } finally {
     button.disabled = false; button.textContent = language === "bn" ? "অর্ডার নিশ্চিত করুন" : "PLACE ORDER";
   }
+}
+let editingCartIndex=-1;
+function openCartEditor(i){
+ const item=cart[i];if(!item)return;editingCartIndex=i;const p=products.find(x=>String(x.id)===String(item.id));
+ const sizes=Array.isArray(p?.sizes)?p.sizes:[],colors=Array.isArray(p?.colors)?p.colors:[];
+ let html='<p class="cart-edit-product">'+escapeHTML(item.name)+'</p>';
+ if(sizes.length)html+='<label>Size</label><select id="editCartSize">'+sizes.map(v=>'<option '+(v===item.size?"selected":"")+' value="'+escapeHTML(v)+'">'+escapeHTML(v)+'</option>').join("")+'</select>';
+ if(colors.length)html+='<label>Color</label><select id="editCartColor">'+colors.map(v=>'<option '+(v===item.color?"selected":"")+' value="'+escapeHTML(v)+'">'+escapeHTML(v)+'</option>').join("")+'</select>';
+ html+='<label>Quantity</label><input id="editCartQty" type="number" min="1" max="'+Number(p?.stock||99)+'" value="'+Number(item.quantity||1)+'">';
+ $("cartEditFields").innerHTML=html;$("cartEditModal").classList.add("show");
+}
+function saveCartEditor(){
+ const item=cart[editingCartIndex];if(!item)return;const p=products.find(x=>String(x.id)===String(item.id)),qty=Number($("editCartQty").value);
+ if(!Number.isInteger(qty)||qty<1||qty>Number(p?.stock??99)){showToast("Please enter a valid quantity within stock.","warning");return;}
+ item.quantity=qty;item.size=$("editCartSize")?.value??item.size??"";item.color=$("editCartColor")?.value??item.color??"";
+ saveCart();$("cartEditModal").classList.remove("show");editingCartIndex=-1;showToast("Cart updated successfully.","success");
 }
 function openProductDetails(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
@@ -1011,24 +989,10 @@ function bindEvents() {
   $("closeCart")?.addEventListener("click", closeCart);
   $("cartOverlay")?.addEventListener("click", closeCart);
 
-  $("cartItems")?.addEventListener("click", event => {
-    const button = event.target.closest("[data-remove]");
-    if (!button) return;
-
-    const index = Number(button.dataset.remove);
-    if (!Number.isInteger(index) || !cart[index]) return;
-
-    const removedName = cart[index].name;
-
-    cart.splice(index, 1);
-    saveCart();
-
-    showToast(
-      language === "bn"
-        ? `${removedName} কার্ট থেকে সরানো হয়েছে।`
-        : `${removedName} removed from your bag.`,
-      "success"
-    );
+  $("cartItems")?.addEventListener("click",event=>{
+    const rm=event.target.closest("[data-remove]");if(rm){cart.splice(Number(rm.dataset.remove),1);saveCart();return;}
+    const q=event.target.closest("[data-qty]");if(q){const i=Number(q.dataset.qty),item=cart[i],p=products.find(x=>String(x.id)===String(item?.id));if(!item)return;const n=Number(item.quantity||1)+Number(q.dataset.step);if(n<1)return;if(n>Number(p?.stock??99)){showToast("Not enough stock","warning");return;}item.quantity=n;saveCart();return;}
+    const edit=event.target.closest("[data-edit-cart]");if(edit)openCartEditor(Number(edit.dataset.editCart));
   });
 
   // PRODUCT ADD TO CART
@@ -1055,6 +1019,9 @@ function bindEvents() {
   $("checkoutForm")?.addEventListener("submit",submitCheckout);
   $("checkoutBtn")?.addEventListener("click",openCheckout);
   $("closeProductDetail")?.addEventListener("click",()=>$("productDetailModal").classList.remove("show"));
+  $("closeCartEdit")?.addEventListener("click",()=>$("cartEditModal").classList.remove("show"));
+  $("saveCartEdit")?.addEventListener("click",saveCartEditor);
+  $("cartEditModal")?.addEventListener("click",e=>{if(e.target.id==="cartEditModal")e.target.classList.remove("show");});
   $("productDetailModal")?.addEventListener("click",e=>{if(e.target.id==="productDetailModal")e.target.classList.remove("show");});
 }
 
