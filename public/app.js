@@ -1112,6 +1112,18 @@ function bindEvents() {
   $("checkoutBtn")?.addEventListener("click",openCheckout);
 }
 
+async function loadStoreSettings(){
+  try{
+    const data=await api("/api/store-settings");
+    const settings=data.settings||{};
+    const name=String(settings.store_name||"NOORAA").trim()||"NOORAA";
+    document.title=name+" | Premium Fashion";
+    document.querySelectorAll(".logo").forEach(logo=>{
+      if(logo.firstChild)logo.firstChild.textContent=name;
+    });
+  }catch(error){console.warn("Store settings unavailable:",error);}
+}
+
 // ======================================
 // START WEBSITE
 // ======================================
@@ -1126,7 +1138,8 @@ async function init() {
 
   await Promise.all([
     loadCategories(),
-    loadProducts()
+    loadProducts(),
+    loadStoreSettings()
   ]);
 
   await checkLogin();
