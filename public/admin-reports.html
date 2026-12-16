@@ -10,14 +10,9 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#f5f0e6;
-  --white:#fff;
-  --gold:#c6a66b;
-  --dark:#292821;
-  --muted:#89877f;
-  --line:#eee9df;
-  --green:#27845b;
-  --red:#c75c52;
+  --bg:#f5f0e6;--white:#fff;--gold:#c6a66b;
+  --dark:#292821;--muted:#89877f;--line:#eee9df;
+  --green:#27845b;--red:#c75c52;
 }
 body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:white;border-right:1px solid var(--line);padding:25px 17px;z-index:5}
@@ -33,13 +28,13 @@ h1{font-family:Georgia,serif;font-size:29px;font-weight:500;margin:7px 0}
 .sub{color:var(--muted);font-size:13px}
 button{border:0;border-radius:9px;padding:12px 17px;background:var(--gold);color:white;cursor:pointer;font-weight:bold}
 button:hover{background:#a88752}
-.admin-pill{background:white;border:1px solid var(--line);padding:10px 15px;border-radius:25px;font-size:12px}
-.error{display:none;color:var(--red);background:#fff0ed;padding:14px;border-radius:10px;margin-bottom:18px;font-size:13px}
+button:disabled{opacity:.6;cursor:not-allowed}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:15px}
+.card{padding:22px}
 .card small{color:var(--muted);font-size:12px}
 .value{font-size:27px;font-weight:bold;margin-top:13px;word-break:break-word}
-.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:20px}
+.panel{padding:22px;margin-bottom:20px}
 .panel h2{font-size:17px;margin:0 0 20px}
 .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .status{background:#faf9f6;border-radius:11px;padding:17px}
@@ -49,33 +44,77 @@ button:hover{background:#a88752}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #f0eee8;font-size:13px}
 th{color:var(--muted);font-weight:600;background:#fbfaf7}
+tbody tr{cursor:pointer;transition:.2s}
+tbody tr:hover{background:#faf8f3}
 .pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#f2eee6;color:#8a7048;font-size:11px}
 .pill.delivered{background:#e8f5ed;color:#27845b}
 .pill.cancelled{background:#fff0ed;color:#c75c52}
+.pill.shipped{background:#eaf1fa;color:#426b9b}
+.pill.processing{background:#fff5df;color:#997333}
+.pill.accepted{background:#eaf4f1;color:#27845b}
 .chart{display:flex;align-items:end;gap:10px;height:190px;padding:15px 4px 0;border-bottom:1px solid #eee}
 .barbox{flex:1;min-width:0;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}
-.bar{width:min(35px,80%);background:var(--gold);border-radius:6px 6px 0 0;min-height:3px}
+.bar{width:min(35px,80%);background:var(--gold);border-radius:6px 6px 0 0;min-height:3px;transition:height .5s}
 .barbox small{font-size:10px;color:var(--muted);white-space:nowrap}
 .note{font-size:12px;color:var(--muted);margin-top:14px}
 .empty{text-align:center;padding:30px;color:var(--muted)}
+.error{display:none;color:var(--red);background:#fff0ed;padding:14px;border-radius:10px;margin-bottom:18px;font-size:13px}
 .mobile-nav{display:none}
+
+/* Popup system */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(25,23,18,.55);
+  z-index:50;align-items:center;justify-content:center;padding:16px;
+  backdrop-filter:blur(4px)
+}
+.modal-backdrop.show{display:flex;animation:fadeIn .2s ease}
+.modal{
+  background:white;width:100%;max-width:520px;max-height:85vh;
+  overflow:auto;border-radius:18px;padding:24px;
+  box-shadow:0 20px 70px #0003;animation:popIn .25s ease
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.modal-head h2{font-family:Georgia,serif;font-weight:500;margin:0;font-size:22px}
+.close{background:#f2eee6;color:#555;padding:8px 12px;font-size:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{background:#faf9f6;padding:13px;border-radius:10px;min-width:0}
+.detail small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.detail strong{font-size:14px;overflow-wrap:anywhere}
+.detail.full{grid-column:1/-1}
+.item-row{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.secondary{background:#eee9df;color:#514b40}
+.toast{
+  position:fixed;bottom:25px;right:25px;z-index:80;
+  background:#292821;color:white;padding:14px 20px;border-radius:12px;
+  box-shadow:0 8px 30px #0002;display:none;max-width:90%;
+  animation:popIn .25s ease;font-size:13px
+}
+.toast.show{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 @media(max-width:900px){
-.sidebar{display:none}
-.main{margin:0;padding:20px 14px 90px}
-.cards{grid-template-columns:repeat(2,1fr);gap:10px}
-.card{padding:16px}
-.value{font-size:22px}
-.status-grid{grid-template-columns:repeat(2,1fr)}
-.top{align-items:flex-start}
-h1{font-size:24px}
-.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;justify-content:space-around;padding:12px 4px;z-index:10}
-.mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
-.mobile-nav a.active{color:#987644;font-weight:bold}
+ .sidebar{display:none}
+ .main{margin:0;padding:20px 14px 90px}
+ .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+ .card{padding:16px}
+ .value{font-size:22px}
+ .status-grid{grid-template-columns:repeat(2,1fr)}
+ .top{align-items:flex-start}
+ h1{font-size:24px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;justify-content:space-around;padding:12px 4px;z-index:10}
+ .mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
+ .mobile-nav a.active{color:#987644;font-weight:bold}
 }
 @media(max-width:420px){
-.cards{grid-template-columns:1fr 1fr}
-.card{padding:13px}
-.value{font-size:19px}
+ .cards{grid-template-columns:1fr 1fr}
+ .card{padding:13px}
+ .value{font-size:19px}
+ .panel{padding:15px}
+ .detail-grid{grid-template-columns:1fr}
+ .detail.full{grid-column:auto}
+ .modal{padding:18px}
 }
 </style>
 </head>
@@ -95,9 +134,7 @@ h1{font-size:24px}
     <a href="admin-settings.html">⚙ Settings</a>
   </nav>
   <div class="nav-title">STORE</div>
-  <nav class="nav">
-    <a href="index.html">↗ Visit Store</a>
-  </nav>
+  <nav class="nav"><a href="index.html">↗ Visit Store</a></nav>
 </aside>
 
 <main class="main">
@@ -107,30 +144,16 @@ h1{font-size:24px}
       <h1>Sales Reports</h1>
       <div class="sub">Business performance and order analytics</div>
     </div>
-    <div>
-      <button id="refreshBtn" onclick="loadReports()">↻ Refresh</button>
-    </div>
+    <button id="refreshBtn" onclick="loadReports()">↻ Refresh</button>
   </div>
 
   <div class="error" id="error"></div>
 
   <section class="cards">
-    <div class="card">
-      <small>Total Revenue</small>
-      <div class="value" id="sales">৳0</div>
-    </div>
-    <div class="card">
-      <small>Total Orders</small>
-      <div class="value" id="orders">0</div>
-    </div>
-    <div class="card">
-      <small>Total Customers</small>
-      <div class="value" id="customers">0</div>
-    </div>
-    <div class="card">
-      <small>Total Products</small>
-      <div class="value" id="products">0</div>
-    </div>
+    <div class="card"><small>Total Revenue</small><div class="value" id="sales">৳0</div></div>
+    <div class="card"><small>Total Orders</small><div class="value" id="orders">0</div></div>
+    <div class="card"><small>Total Customers</small><div class="value" id="customers">0</div></div>
+    <div class="card"><small>Total Products</small><div class="value" id="products">0</div></div>
   </section>
 
   <section class="panel">
@@ -147,9 +170,7 @@ h1{font-size:24px}
 
   <section class="panel">
     <h2>Recent Order Activity</h2>
-    <div class="chart" id="chart">
-      <div class="empty">Loading report...</div>
-    </div>
+    <div class="chart" id="chart"><div class="empty">Loading report...</div></div>
     <div class="note">Number of orders by date, based on orders returned by the server.</div>
   </section>
 
@@ -158,20 +179,14 @@ h1{font-size:24px}
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>ORDER</th>
-            <th>CUSTOMER</th>
-            <th>DATE</th>
-            <th>AMOUNT</th>
-            <th>STATUS</th>
-          </tr>
+          <tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr>
         </thead>
         <tbody id="orderRows">
           <tr><td colspan="5" class="empty">Loading...</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="note">Showing up to 200 recent orders.</div>
+    <div class="note">Showing up to 200 recent orders. Select an order to view details.</div>
   </section>
 </main>
 
@@ -183,110 +198,125 @@ h1{font-size:24px}
   <a class="active" href="admin-reports.html">▥<br>Reports</a>
 </nav>
 
+<!-- Order details popup -->
+<div class="modal-backdrop" id="orderModal" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Order Details</h2>
+      <button class="close" onclick="closeOrderModal()">×</button>
+    </div>
+    <div id="orderDetails"></div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeOrderModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
 const API_BASE = "";
 const token = localStorage.getItem("nooraa-token");
-
 const $ = id => document.getElementById(id);
+let reportOrders = [];
 
 const money = value =>
   "৳" + Number(value || 0).toLocaleString("en-BD", {
-    maximumFractionDigits: 2
+    maximumFractionDigits:2
   });
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
 }
 
-async function api(path) {
-  const response = await fetch(API_BASE + path, {
-    headers: {
-      Authorization: "Bearer " + token
-    }
+async function api(path){
+  const response = await fetch(API_BASE + path,{
+    headers:{Authorization:"Bearer "+token}
   });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok || data.ok === false) {
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok || data.ok === false){
     throw new Error(data.error || data.message || "Request failed");
   }
-
   return data;
 }
 
-function statusName(status) {
+function statusName(status){
   return String(status || "new").toLowerCase().trim();
 }
 
-function formatDate(value) {
-  if (!value) return "—";
+function formatDate(value){
+  if(!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-GB", {
-    day:"2-digit",
-    month:"short",
-    year:"numeric"
+  if(Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-GB",{
+    day:"2-digit",month:"short",year:"numeric"
   });
 }
 
-function showChart(orders) {
+function formatDateTime(value){
+  if(!value) return "—";
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-GB");
+}
+
+function showToast(message){
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(()=>toast.classList.remove("show"),3000);
+}
+
+function showChart(orders){
   const chart = $("chart");
   const days = {};
 
-  orders.forEach(order => {
+  orders.forEach(order=>{
     const dateValue = order.created_at || order.createdAt || order.date;
-    if (!dateValue) return;
-
+    if(!dateValue) return;
     const date = new Date(dateValue);
-    if (Number.isNaN(date.getTime())) return;
-
-    const key = date.toLocaleDateString("en", {
-      month:"short",
-      day:"numeric"
+    if(Number.isNaN(date.getTime())) return;
+    const key = date.toLocaleDateString("en-GB",{
+      day:"2-digit",month:"short"
     });
-
     days[key] = (days[key] || 0) + 1;
   });
 
-  const entries = Object.entries(days).slice(-7);
+  const entries = Object.entries(days).slice(0,7).reverse();
 
-  if (!entries.length) {
-    chart.innerHTML = '<div class="empty">No order activity available yet.</div>';
+  if(!entries.length){
+    chart.innerHTML='<div class="empty">No order activity available yet.</div>';
     return;
   }
 
-  const max = Math.max(...entries.map(item => item[1]), 1);
-
-  chart.innerHTML = entries.map(([day, count]) => `
+  const max = Math.max(...entries.map(item=>item[1]),1);
+  chart.innerHTML = entries.map(([day,count])=>`
     <div class="barbox">
       <small>${count}</small>
-      <div class="bar" style="height:${Math.max(4, count / max * 125)}px"></div>
+      <div class="bar" style="height:${Math.max(4,count/max*125)}px"></div>
       <small>${escapeHTML(day)}</small>
     </div>
   `).join("");
 }
 
-function showOrders(orders) {
+function showOrders(orders){
   const body = $("orderRows");
-
-  if (!orders.length) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">No orders found.</td></tr>';
+  if(!orders.length){
+    body.innerHTML='<tr><td colspan="5" class="empty">No orders found.</td></tr>';
     return;
   }
 
-  body.innerHTML = orders.slice(0, 200).map(order => {
+  body.innerHTML = orders.slice(0,200).map((order,index)=>{
     const status = statusName(order.status);
-    const customer = order.customer_name || order.name || order.customer_email || order.email || "Customer";
+    const customer = order.customer_name || order.name ||
+      order.customer_email || order.email || "Customer";
     const date = order.created_at || order.createdAt || order.date;
 
     return `
-      <tr>
+      <tr onclick="openOrder(${index})">
         <td><strong>#${escapeHTML(order.order_code || order.id || "—")}</strong></td>
         <td>${escapeHTML(customer)}</td>
         <td>${formatDate(date)}</td>
@@ -297,55 +327,105 @@ function showOrders(orders) {
   }).join("");
 }
 
-function showError(message) {
+function openOrder(index){
+  const order = reportOrders[index];
+  if(!order) return;
+
+  const items = Array.isArray(order.items) ? order.items :
+    Array.isArray(order.order_items) ? order.order_items : [];
+
+  const customer = order.customer_name || order.name || "Customer";
+  const phone = order.phone || order.customer_phone || "—";
+  const email = order.customer_email || order.email || "—";
+  const address = order.address || "—";
+  const status = statusName(order.status);
+  const date = order.created_at || order.createdAt || order.date;
+  const cancelReason = order.cancellation_reason || "";
+
+  let itemsHTML = items.length
+    ? items.map(item=>`
+        <div class="item-row">
+          <strong>${escapeHTML(item.product_name || item.name || "Product")}</strong>
+          <div>${escapeHTML(item.quantity || 1)} × ${money(item.unit_price || item.price)}</div>
+          ${item.selected_size ? `<div>Size: ${escapeHTML(item.selected_size)}</div>` : ""}
+          ${item.selected_color ? `<div>Color: ${escapeHTML(item.selected_color)}</div>` : ""}
+        </div>
+      `).join("")
+    : '<div class="empty">Order item details are not available.</div>';
+
+  $("orderDetails").innerHTML = `
+    <div class="detail-grid">
+      <div class="detail"><small>Order Number</small><strong>#${escapeHTML(order.order_code || order.id || "—")}</strong></div>
+      <div class="detail"><small>Status</small><strong>${escapeHTML(status)}</strong></div>
+      <div class="detail"><small>Customer</small><strong>${escapeHTML(customer)}</strong></div>
+      <div class="detail"><small>Phone</small><strong>${escapeHTML(phone)}</strong></div>
+      <div class="detail full"><small>Email</small><strong>${escapeHTML(email)}</strong></div>
+      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
+      <div class="detail"><small>Order Date</small><strong>${formatDateTime(date)}</strong></div>
+      <div class="detail"><small>Payment</small><strong>${escapeHTML(order.payment_method || "—")}</strong></div>
+      <div class="detail"><small>Delivery Fee</small><strong>${money(order.delivery_fee)}</strong></div>
+      <div class="detail"><small>Total Amount</small><strong>${money(order.total)}</strong></div>
+    </div>
+    <h3 style="font-size:15px;margin:22px 0 8px">Products Ordered</h3>
+    ${itemsHTML}
+    ${cancelReason ? `<div class="detail full" style="margin-top:14px"><small>Cancellation Reason</small><strong>${escapeHTML(cancelReason)}</strong></div>` : ""}
+  `;
+
+  $("orderModal").classList.add("show");
+}
+
+function closeOrderModal(){
+  $("orderModal").classList.remove("show");
+}
+
+function backdropClose(event){
+  if(event.target === $("orderModal")) closeOrderModal();
+}
+
+function showError(message){
   $("error").textContent = message;
   $("error").style.display = "block";
 }
 
-async function loadReports() {
+async function loadReports(){
   $("error").style.display = "none";
   $("refreshBtn").disabled = true;
   $("refreshBtn").textContent = "Loading...";
 
-  try {
-    if (!token) {
-      location.href = "index.html";
+  try{
+    if(!token){
+      location.href = "admin-login.html";
       return;
     }
 
     const me = await api("/api/me");
     const user = me.user || me;
 
-    if (user.role !== "admin") {
+    if(user.role !== "admin"){
       throw new Error("Admin access required. Please login as Admin.");
     }
 
-    const [summaryData, orderData] = await Promise.all([
+    const [summaryData,orderData] = await Promise.all([
       api("/api/admin/summary"),
       api("/api/admin/orders")
     ]);
 
     const summary = summaryData.summary || summaryData;
-    const orders = Array.isArray(orderData.orders) ? orderData.orders : [];
+    reportOrders = Array.isArray(orderData.orders) ? orderData.orders :
+      Array.isArray(orderData) ? orderData : [];
 
-    // Summary API's verified field names
     $("sales").textContent = money(summary.revenue);
     $("orders").textContent = Number(summary.orders || 0).toLocaleString("en-BD");
     $("customers").textContent = Number(summary.customers || 0).toLocaleString("en-BD");
     $("products").textContent = Number(summary.products || 0).toLocaleString("en-BD");
 
     const counts = {
-      new:0,
-      accepted:0,
-      processing:0,
-      shipped:0,
-      delivered:0,
-      cancelled:0
+      new:0,accepted:0,processing:0,shipped:0,delivered:0,cancelled:0
     };
 
-    orders.forEach(order => {
+    reportOrders.forEach(order=>{
       const status = statusName(order.status);
-      if (Object.prototype.hasOwnProperty.call(counts, status)) {
+      if(Object.prototype.hasOwnProperty.call(counts,status)){
         counts[status]++;
       }
     });
@@ -357,29 +437,33 @@ async function loadReports() {
     $("delivered").textContent = counts.delivered;
     $("cancelled").textContent = counts.cancelled;
 
-    showChart(orders);
-    showOrders(orders);
+    showChart(reportOrders);
+    showOrders(reportOrders);
+    showToast("Reports updated successfully.");
 
-  } catch (error) {
+  }catch(error){
     showError(error.message || "Could not load reports.");
     $("orderRows").innerHTML =
       '<tr><td colspan="5" class="empty">Report could not be loaded.</td></tr>';
     $("chart").innerHTML =
       '<div class="empty">Chart unavailable.</div>';
 
-    if (
+    if(
       error.message.toLowerCase().includes("login") ||
-      error.message.toLowerCase().includes("admin access")
-    ) {
-      setTimeout(() => {
-        location.href = "index.html";
-      }, 2500);
+      error.message.toLowerCase().includes("admin access") ||
+      error.message.toLowerCase().includes("unauthorized")
+    ){
+      setTimeout(()=>location.href="admin-login.html",2000);
     }
-  } finally {
+  }finally{
     $("refreshBtn").disabled = false;
     $("refreshBtn").textContent = "↻ Refresh";
   }
 }
+
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape") closeOrderModal();
+});
 
 loadReports();
 </script>
