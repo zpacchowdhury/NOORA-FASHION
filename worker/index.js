@@ -228,6 +228,136 @@ function productOutput(row) {
   };
 }
 
+
+// PRODUCT VARIANT HELPERS
+
+function normalizeVariants(input) {
+  if (!Array.isArray(input)) {
+    throw new Error("Variants must be an array");
+  }
+
+  const seen = new Set();
+
+  return input.map((item) => {
+    const size = String(item.size || "").trim();
+    const color = String(item.color || "").trim();
+    const stock = Number(item.stock);
+    const price = item.price === null ||
+      item.price === undefined ||
+      item.price === ""
+        ? null
+        : Number(item.price);
+
+    if (!size || !color) {
+      throw new Error("Every variant needs a size and color");
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Variant stock must be a non-negative whole number");
+    }
+
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      throw new Error("Invalid variant price");
+    }
+
+    const combo = `${size.toLowerCase()}::${color.toLowerCase()}`;
+
+    if (seen.has(combo)) {
+      throw new Error("Duplicate size and color combination");
+    }
+
+    seen.add(combo);
+
+    return {
+      id: randomId(),
+      sku: String(item.sku || "").trim(),
+      size,
+      color,
+      stock,
+      price,
+      is_active: item.is_active === false ? 0 : 1
+    };
+  });
+}
+
+async function saveProductVariants(
+  env,
+  productId,
+  variants,
+  productSku = ""
+) {
+  const cleanVariants = normalizeVariants(variants);
+
+  const statements = [
+    env.DB.prepare(
+      "DELETE FROM product_variants WHERE product_id=?"
+    ).bind(productId)
+  ];
+
+  const skuBase = String(productSku || "NR")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]+/g, "-");
+
+  for (const variant of cleanVariants) {
+    const generatedSku = [
+      skuBase,
+      variant.size,
+      variant.color
+    ].join("-")
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]+/g, "-");
+
+    const sku = variant.sku || generatedSku;
+
+    statements.push(
+      env.DB.prepare(`
+        INSERT INTO product_variants
+        (id,product_id,sku,size,color,stock,price,is_active,created_at,updated_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?)
+      `).bind(
+        variant.id,
+        productId,
+        sku,
+        variant.size,
+        variant.color,
+        variant.stock,
+        variant.price,
+        variant.is_active,
+        now(),
+        now()
+      )
+    );
+  }
+
+  await env.DB.batch(statements);
+
+  const totalStock = cleanVariants.reduce(
+    (sum, variant) => sum + variant.stock,
+    0
+  );
+
+  await env.DB.prepare(
+    "UPDATE products SET stock=? WHERE id=?"
+  ).bind(totalStock, productId).run();
+
+  return {
+    count: cleanVariants.length,
+    stock: totalStock
+  };
+}
+
+async function getProductVariants(env, productId) {
+  const result = await env.DB.prepare(`
+    SELECT id,product_id,sku,size,color,stock,price,is_active
+    FROM product_variants
+    WHERE product_id=?
+    ORDER BY size,color
+  `).bind(productId).all();
+
+  return result.results;
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
