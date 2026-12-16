@@ -8,6 +8,16 @@
   <title>NOORAA | Premium Fashion</title>
   <meta name="description" content="Discover premium fashion at NOORAA.">
   <link rel="stylesheet" href="style.css">
+<style>
+.checkout-content{max-height:90vh;overflow-y:auto;text-align:left;padding:28px!important}
+.checkout-content h2{text-align:left!important;font-size:25px!important;margin:0 30px 12px 0!important}
+.checkout-content label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px;color:#615a4e}
+.checkout-content input,.checkout-content select,.checkout-content textarea{width:100%;padding:12px;border:1px solid #ddd6ca;border-radius:4px;font:inherit;background:#fff;margin-bottom:5px}
+.checkout-content textarea{resize:vertical}
+.checkout-note{font-size:12px;color:#777;line-height:1.55;margin:8px 0 14px}
+.checkout-total{display:flex;justify-content:space-between;border-top:1px solid #e8e1d6;padding:14px 0;margin-top:10px}
+@media(max-width:520px){.checkout-content{padding:22px 18px!important}.checkout-content h2{font-size:22px!important}}
+</style>
 </head>
 <body>
 
@@ -210,6 +220,46 @@
     <button class="text-btn" id="switchAuth">
       Create an account
     </button>
+  </div>
+</div>
+
+<!-- Product size and color selection -->
+<div class="modal" id="productOptionsModal">
+  <div class="modal-content checkout-content">
+    <button class="modal-close" id="closeProductOptions" type="button">×</button>
+    <h2 id="optionsProductName">Choose Options</h2>
+    <form id="productOptionsForm">
+      <div id="productOptionFields"></div>
+      <button class="primary-btn full-btn" type="submit" data-en="ADD TO BAG" data-bn="কার্টে যোগ করুন">ADD TO BAG</button>
+    </form>
+  </div>
+</div>
+
+<!-- Checkout form -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-content checkout-content">
+    <button class="modal-close" id="closeCheckout" type="button">×</button>
+    <h2 data-en="Delivery Details" data-bn="ডেলিভারির তথ্য">Delivery Details</h2>
+    <p class="checkout-note" data-en="Please enter the details for your order." data-bn="অর্ডারের জন্য আপনার তথ্য দিন।">Please enter the details for your order.</p>
+    <form id="checkoutForm">
+      <label for="checkoutName" data-en="Full Name" data-bn="সম্পূর্ণ নাম">Full Name</label>
+      <input id="checkoutName" type="text" autocomplete="name" required>
+      <label for="checkoutPhone" data-en="Phone Number" data-bn="ফোন নম্বর">Phone Number</label>
+      <input id="checkoutPhone" type="tel" autocomplete="tel" required>
+      <label for="checkoutAddress" data-en="Full Delivery Address" data-bn="সম্পূর্ণ ঠিকানা">Full Delivery Address</label>
+      <textarea id="checkoutAddress" required rows="3"></textarea>
+      <label for="checkoutDistrict" data-en="City / District" data-bn="শহর / জেলা">City / District</label>
+      <input id="checkoutDistrict" type="text" autocomplete="address-level2">
+      <label for="checkoutPayment" data-en="Payment Method" data-bn="পেমেন্ট পদ্ধতি">Payment Method</label>
+      <select id="checkoutPayment" required>
+        <option value="cod">Cash on Delivery</option>
+        <option value="bkash">bKash (manual payment)</option>
+        <option value="nagad">Nagad (manual payment)</option>
+      </select>
+      <p class="checkout-note" data-en="Online payment gateway is not connected yet. bKash/Nagad selections are recorded as manual payment methods." data-bn="অনলাইন পেমেন্ট গেটওয়ে এখনো যুক্ত হয়নি। bKash/Nagad ম্যানুয়াল পেমেন্ট হিসেবে নথিভুক্ত হবে।">Online payment gateway is not connected yet. bKash/Nagad selections are recorded as manual payment methods.</p>
+      <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
+      <button class="primary-btn full-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button>
+    </form>
   </div>
 </div>
 
