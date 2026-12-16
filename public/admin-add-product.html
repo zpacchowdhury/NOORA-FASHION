@@ -4,65 +4,451 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5f0e6">
+<meta name="theme-color" content="#171611">
 <title>NOORAA | Add Product</title>
 
 <style>
+:root{
+  --bg:#f5f2eb;
+  --card:#fff;
+  --ink:#25231e;
+  --muted:#898276;
+  --gold:#ad8950;
+  --gold-dark:#8e6d3b;
+  --line:#e9e3d8;
+  --green:#18764d;
+  --red:#c13f35;
+  --shadow:0 12px 35px rgba(50,40,20,.055);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f5f0e6;color:#29251f;font-family:Arial,sans-serif}
-header{background:#fff;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8dfd0}
-.logo{font-size:23px;letter-spacing:5px;font-weight:bold}
-header a{color:#6c5738;text-decoration:none;font-size:14px}
-main{max-width:950px;margin:30px auto;padding:0 16px}
-.heading{margin-bottom:22px}
-.heading h1{font-size:26px;margin:0 0 8px}
-.heading p{color:#81796d;font-size:14px}
-.card{background:#fff;padding:24px;border-radius:12px;border:1px solid #eee5d8}
-.section-title{font-size:17px;margin:5px 0 18px;color:#725b37}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-.field{margin-bottom:17px}
-label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ddd4c7;border-radius:7px;font-size:14px;background:#fff;color:#29251f}
-textarea{min-height:95px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:1px solid #b99a65;border-color:#b99a65}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#171611;
+  color:white;
+  padding:17px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.logo{
+  font-size:24px;
+  letter-spacing:6px;
+  font-weight:bold;
+}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+header a{
+  color:#e7d4b1;
+  text-decoration:none;
+  font-size:13px;
+}
+main{
+  max-width:1050px;
+  margin:32px auto;
+  padding:0 16px 45px;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:15px;
+  margin-bottom:24px;
+}
+.eyebrow{
+  color:var(--gold-dark);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:bold;
+  margin-bottom:9px;
+}
+h1{
+  margin:0;
+  font-size:29px;
+  letter-spacing:-.5px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:13px;
+  margin:9px 0 0;
+  line-height:1.6;
+}
+.top-tag{
+  border:1px solid #d9c9ad;
+  border-radius:30px;
+  color:var(--gold-dark);
+  padding:9px 13px;
+  font-size:11px;
+  white-space:nowrap;
+  background:#fbf8f1;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:25px;
+  margin-bottom:19px;
+  box-shadow:var(--shadow);
+}
+.section-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 21px;
+}
+.section-number{
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  background:#f4eee2;
+  color:var(--gold-dark);
+  border-radius:9px;
+  font-size:13px;
+  font-weight:bold;
+}
+.section-head h2{
+  font-size:16px;
+  margin:0;
+}
+.section-head p{
+  margin:4px 0 0;
+  font-size:11px;
+  color:var(--muted);
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:17px;
+}
+.field{min-width:0}
 .full{grid-column:1/-1}
-.hint{font-size:12px;color:#8b8377;margin-top:6px}
-.check{display:flex;align-items:center;gap:9px;margin:12px 0 20px}
-.check input{width:auto}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-button{border:0;border-radius:7px;padding:13px 22px;font-weight:bold;cursor:pointer;font-size:14px}
-.primary{background:#b99a65;color:#fff}
-.secondary{background:#eee8dd;color:#514536}
-button:disabled{opacity:.6;cursor:wait}
-#message{margin:15px 0;font-size:14px;line-height:1.6}
-.success{color:#187447}
-.error{color:#c0392b}
-.preview{width:100%;max-height:220px;object-fit:contain;background:#f7f5f0;border-radius:8px;margin-top:10px;display:none}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:17px}.heading h1{font-size:22px}}
+label{
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+input,textarea,select{
+  width:100%;
+  padding:12px 13px;
+  border:1px solid #ded8cd;
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  font-size:14px;
+  font-family:inherit;
+}
+textarea{
+  min-height:95px;
+  resize:vertical;
+  line-height:1.5;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(173,137,80,.12);
+}
+.hint{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:7px;
+}
+.required{color:var(--red)}
+.option-area{
+  background:#faf8f3;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:15px;
+}
+.option-title{
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+.option-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.choice{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+}
+.choice input{
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+}
+.choice span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:43px;
+  min-height:36px;
+  padding:8px 12px;
+  border:1px solid #ddd6ca;
+  border-radius:7px;
+  background:white;
+  color:#5b554b;
+  font-size:12px;
+  cursor:pointer;
+  transition:.18s;
+}
+.choice input:checked+span{
+  background:#29251e;
+  color:white;
+  border-color:#29251e;
+  box-shadow:0 3px 9px rgba(0,0,0,.1);
+}
+.color-choice span{
+  gap:7px;
+}
+.swatch{
+  display:inline-block;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  border:1px solid rgba(0,0,0,.15);
+}
+.combination-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:18px 0 12px;
+}
+.combination-top strong{font-size:13px}
+.count{
+  font-size:11px;
+  color:var(--gold-dark);
+  background:#f5eee2;
+  padding:6px 10px;
+  border-radius:20px;
+}
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:520px;
+}
+th{
+  background:#f7f4ee;
+  color:#70695d;
+  font-size:11px;
+  text-align:left;
+  padding:12px;
+  font-weight:bold;
+}
+td{
+  padding:10px 12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+}
+td input{
+  padding:9px;
+  min-width:85px;
+  font-size:12px;
+}
+.variant-badge{
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:6px;
+  background:#f5f1e8;
+  font-weight:bold;
+}
+.empty-variants{
+  padding:18px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  background:#faf8f3;
+  border:1px dashed #d9d1c4;
+  border-radius:9px;
+}
+.stock-summary{
+  margin-top:12px;
+  padding:12px 14px;
+  background:#f5f8f3;
+  color:#42654b;
+  border-radius:8px;
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.preview-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+.preview-item{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:9px;
+  overflow:hidden;
+  background:#f7f5f0;
+  min-height:100px;
+}
+.preview-item img{
+  width:100%;
+  height:110px;
+  object-fit:contain;
+  display:block;
+}
+.preview-item small{
+  display:block;
+  padding:6px;
+  font-size:10px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.status-note{
+  padding:12px;
+  border-radius:8px;
+  background:#faf8f3;
+  font-size:11px;
+  color:#776d5d;
+  line-height:1.6;
+  margin-top:12px;
+}
+.featured{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:17px;
+  font-size:12px;
+  font-weight:bold;
+}
+.featured input{
+  width:17px;
+  height:17px;
+  accent-color:var(--gold-dark);
+}
+.featured label{margin:0}
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+button{
+  border:0;
+  border-radius:8px;
+  padding:13px 21px;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+.primary{
+  background:#25231e;
+  color:white;
+}
+.primary:hover{background:var(--gold-dark)}
+.secondary{
+  background:#eee9df;
+  color:#514b40;
+}
+button:disabled{
+  opacity:.55;
+  cursor:wait;
+}
+#message{
+  display:none;
+  padding:13px;
+  border-radius:8px;
+  margin-top:16px;
+  font-size:12px;
+  line-height:1.6;
+}
+#message.success{
+  display:block;
+  background:#edf7f0;
+  color:var(--green);
+}
+#message.error{
+  display:block;
+  background:#fff0ee;
+  color:var(--red);
+}
+.footer-link{
+  display:inline-flex;
+  align-items:center;
+  margin-top:15px;
+  color:var(--gold-dark);
+  text-decoration:none;
+  font-size:12px;
+}
+@media(max-width:650px){
+  main{margin:23px auto}
+  .card{padding:17px}
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  h1{font-size:24px}
+  .top{align-items:flex-start;flex-direction:column}
+  .logo{font-size:20px}
+  header{padding:15px 17px}
+  .header-right{gap:10px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="logo">NOORAA</div>
-  <a href="admin.html">← Admin Dashboard</a>
+  <div class="header-right">
+    <a href="admin-products.html">All Products</a>
+    <a href="admin.html">← Dashboard</a>
+  </div>
 </header>
 
 <main>
-  <div class="heading">
-    <h1>Add New Product</h1>
-    <p>Create and publish a new product in your NOORAA store.</p>
+
+  <div class="top">
+    <div>
+      <div class="eyebrow">NOORAA • ADMIN COLLECTION</div>
+      <h1>Add New Product</h1>
+      <p class="subtitle">Create a beautiful product listing for your luxury fashion store.</p>
+    </div>
+    <div class="top-tag">PRODUCT MANAGEMENT</div>
   </div>
 
-  <div class="card">
-    <form id="productForm">
+  <form id="productForm">
 
-      <h3 class="section-title">Product Information</h3>
+    <!-- PRODUCT INFORMATION -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-number">01</div>
+        <div>
+          <h2>Product Information</h2>
+          <p>Basic details about your product</p>
+        </div>
+      </div>
 
       <div class="grid">
+
         <div class="field">
-          <label>Product Name (English) *</label>
-          <input id="nameEn" required placeholder="Example: Premium Cotton Shirt">
+          <label>Product Name (English) <span class="required">*</span></label>
+          <input id="nameEn" required placeholder="Premium Cotton Shirt">
         </div>
 
         <div class="field">
@@ -102,58 +488,193 @@ button:disabled{opacity:.6;cursor:wait}
           </select>
         </div>
 
-        <div class="field">
-          <label>Stock Quantity *</label>
-          <input id="stock" type="number" min="0" value="0" required>
+        <div class="field" id="manualStockField">
+          <label>Stock Quantity</label>
+          <input id="stock" type="number" min="0" value="0">
+          <div class="hint">Size/Color নির্বাচন না করলে সাধারণ Stock ব্যবহার হবে।</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-number">02</div>
+        <div>
+          <h2>Pricing</h2>
+          <p>Set product selling price</p>
         </div>
       </div>
 
-      <h3 class="section-title">Pricing</h3>
-
       <div class="grid">
         <div class="field">
-          <label>Price (৳) *</label>
+          <label>Price (৳) <span class="required">*</span></label>
           <input id="price" type="number" min="0" step="0.01" required placeholder="1500">
         </div>
 
         <div class="field">
           <label>Compare Price (৳)</label>
           <input id="comparePrice" type="number" min="0" step="0.01" placeholder="2000">
-          <div class="hint">আগের দাম বা ছাড় দেখানোর জন্য ব্যবহার করুন।</div>
+          <div class="hint">আগের দাম বা Discount দেখাতে ব্যবহার করুন।</div>
         </div>
       </div>
+    </section>
 
-      <h3 class="section-title">Product Images</h3>
+    <!-- IMAGES -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-number">03</div>
+        <div>
+          <h2>Product Images</h2>
+          <p>Add product image links and preview</p>
+        </div>
+      </div>
 
       <div class="grid">
         <div class="field full">
           <label>Main Image URL</label>
           <input id="imageUrl" type="url" placeholder="https://example.com/product.jpg">
-          <img id="imagePreview" class="preview" alt="Product preview">
-          <div class="hint">ছবির সরাসরি URL দিন।</div>
+          <div class="hint">প্রথম ছবিটি Main Product Image হিসেবে ব্যবহার হবে।</div>
         </div>
 
         <div class="field full">
           <label>Additional Image URLs</label>
           <textarea id="extraImages" placeholder="প্রতিটি ছবির URL আলাদা লাইনে দিন"></textarea>
+          <div class="hint">একাধিক ছবি যোগ করতে প্রতিটি URL নতুন লাইনে লিখুন।</div>
         </div>
       </div>
 
-      <h3 class="section-title">Size & Color</h3>
+      <div id="imagePreviewGrid" class="preview-grid"></div>
+
+      <div class="status-note">
+        এখন URL দিয়ে ছবি যোগ করা যাবে। ফোন থেকে সরাসরি ছবি Upload করার ব্যবস্থা পরবর্তী Storage সংযোগের মাধ্যমে যুক্ত করতে হবে।
+      </div>
+    </section>
+
+    <!-- SIZE AND COLOR -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-number">04</div>
+        <div>
+          <h2>Size & Color Selection</h2>
+          <p>Select available options for this product</p>
+        </div>
+      </div>
 
       <div class="grid">
+
         <div class="field">
-          <label>Available Sizes</label>
-          <input id="sizes" placeholder="S, M, L, XL, XXL">
+          <div class="option-area">
+            <div class="option-title">SELECT SIZES</div>
+            <div class="option-list" id="sizeOptions">
+
+              <label class="choice"><input type="checkbox" value="XS"><span>XS</span></label>
+              <label class="choice"><input type="checkbox" value="S"><span>S</span></label>
+              <label class="choice"><input type="checkbox" value="M"><span>M</span></label>
+              <label class="choice"><input type="checkbox" value="L"><span>L</span></label>
+              <label class="choice"><input type="checkbox" value="XL"><span>XL</span></label>
+              <label class="choice"><input type="checkbox" value="XXL"><span>XXL</span></label>
+              <label class="choice"><input type="checkbox" value="3XL"><span>3XL</span></label>
+              <label class="choice"><input type="checkbox" value="Free Size"><span>Free Size</span></label>
+
+            </div>
+            <div class="hint">প্রযোজ্য সব Size নির্বাচন করুন।</div>
+          </div>
         </div>
 
         <div class="field">
-          <label>Available Colors</label>
-          <input id="colors" placeholder="Black, White, Blue">
+          <div class="option-area">
+            <div class="option-title">SELECT COLORS</div>
+            <div class="option-list" id="colorOptions">
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Black">
+                <span><i class="swatch" style="background:#171717"></i>Black</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="White">
+                <span><i class="swatch" style="background:#fff"></i>White</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Red">
+                <span><i class="swatch" style="background:#c53d3d"></i>Red</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Blue">
+                <span><i class="swatch" style="background:#315f9b"></i>Blue</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Green">
+                <span><i class="swatch" style="background:#47744c"></i>Green</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Pink">
+                <span><i class="swatch" style="background:#e9a6b9"></i>Pink</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Beige">
+                <span><i class="swatch" style="background:#d8c4a0"></i>Beige</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Brown">
+                <span><i class="swatch" style="background:#805438"></i>Brown</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Grey">
+                <span><i class="swatch" style="background:#999"></i>Grey</span>
+              </label>
+
+              <label class="choice color-choice">
+                <input type="checkbox" value="Navy">
+                <span><i class="swatch" style="background:#17294b"></i>Navy</span>
+              </label>
+
+            </div>
+            <div class="hint">প্রযোজ্য সব Color নির্বাচন করুন।</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="combination-top">
+        <strong>Stock & SKU by Combination</strong>
+        <span class="count" id="combinationCount">0 Combinations</span>
+      </div>
+
+      <div id="variantArea">
+        <div class="empty-variants">
+          Size অথবা Color নির্বাচন করলে এখানে Combination তৈরি হবে।
         </div>
       </div>
 
-      <h3 class="section-title">Publishing</h3>
+      <div class="stock-summary" id="stockSummary" style="display:none">
+        <span>Total Variant Stock</span>
+        <strong id="totalVariantStock">0</strong>
+      </div>
+
+      <div class="status-note">
+        প্রতিটি Size + Color-এর Stock আলাদাভাবে লিখুন। কোনো Size বা Color নির্বাচন না করলে সাধারণ Stock Quantity ব্যবহার হবে।
+      </div>
+    </section>
+
+    <!-- PUBLISHING -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-number">05</div>
+        <div>
+          <h2>Publishing</h2>
+          <p>Choose how your product appears in the store</p>
+        </div>
+      </div>
 
       <div class="grid">
         <div class="field">
@@ -166,9 +687,9 @@ button:disabled{opacity:.6;cursor:wait}
         </div>
       </div>
 
-      <div class="check">
+      <div class="featured">
         <input type="checkbox" id="featured">
-        <label for="featured" style="margin:0">Show as Featured Product</label>
+        <label for="featured">Show as Featured Product</label>
       </div>
 
       <div id="message"></div>
@@ -176,11 +697,12 @@ button:disabled{opacity:.6;cursor:wait}
       <div class="actions">
         <button type="submit" class="primary" id="saveBtn">Save Product</button>
         <button type="button" class="secondary" id="resetBtn">Clear Form</button>
-        <a href="admin-products.html" style="align-self:center;color:#725b37;font-size:14px">View All Products</a>
       </div>
 
-    </form>
-  </div>
+      <a class="footer-link" href="admin-products.html">← View All Products</a>
+    </section>
+
+  </form>
 </main>
 
 <script>
@@ -213,6 +735,29 @@ function showMessage(message, type) {
   $("message").textContent = message;
 }
 
+function splitValues(value) {
+  return value
+    .split(/[,;\n]+/)
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
+function getSelected(containerId) {
+  return [...$(containerId).querySelectorAll('input[type="checkbox"]:checked')]
+    .map(input => input.value);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+/* ADMIN CHECK */
 async function checkAdmin() {
   if (!token) {
     location.href = "index.html";
@@ -228,6 +773,7 @@ async function checkAdmin() {
     }
 
     return true;
+
   } catch (error) {
     localStorage.removeItem("nooraa-token");
     location.href = "index.html";
@@ -235,9 +781,9 @@ async function checkAdmin() {
   }
 }
 
+/* CATEGORY LOADING */
 async function loadCategories() {
   const data = await api("/api/categories");
-
   const select = $("category");
 
   (data.categories || []).forEach(category => {
@@ -248,63 +794,238 @@ async function loadCategories() {
   });
 }
 
-$("imageUrl").addEventListener("input", () => {
-  const url = $("imageUrl").value.trim();
-  const preview = $("imagePreview");
+/* PRODUCT IMAGE PREVIEW */
+function updateImagePreview() {
+  const mainImage = $("imageUrl").value.trim();
+  const extraImages = splitValues($("extraImages").value);
 
-  if (!url) {
-    preview.style.display = "none";
-    preview.removeAttribute("src");
+  const images = [...new Set([
+    ...(mainImage ? [mainImage] : []),
+    ...extraImages
+  ])];
+
+  const container = $("imagePreviewGrid");
+  container.innerHTML = "";
+
+  images.forEach((url, index) => {
+    const item = document.createElement("div");
+    item.className = "preview-item";
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Product image " + (index + 1);
+
+    img.onerror = () => {
+      item.innerHTML = '<small>Image could not be loaded</small>';
+    };
+
+    const caption = document.createElement("small");
+    caption.textContent = index === 0 ? "Main Image" : "Image " + (index + 1);
+
+    item.appendChild(img);
+    item.appendChild(caption);
+    container.appendChild(item);
+  });
+}
+
+$("imageUrl").addEventListener("input", updateImagePreview);
+$("extraImages").addEventListener("input", updateImagePreview);
+
+/* VARIANT COMBINATIONS */
+function createVariantKey(size, color) {
+  return size + "||" + color;
+}
+
+function generateCombinations() {
+  const sizes = getSelected("sizeOptions");
+  const colors = getSelected("colorOptions");
+
+  const previous = {};
+
+  document.querySelectorAll(".variant-row").forEach(row => {
+    const key = row.dataset.key;
+
+    previous[key] = {
+      stock: row.querySelector(".variant-stock").value,
+      sku: row.querySelector(".variant-sku").value
+    };
+  });
+
+  const selectedSizes = sizes.length ? sizes : [""];
+  const selectedColors = colors.length ? colors : [""];
+
+  const combinations = [];
+
+  selectedSizes.forEach(size => {
+    selectedColors.forEach(color => {
+      combinations.push({size, color});
+    });
+  });
+
+  const area = $("variantArea");
+
+  $("combinationCount").textContent =
+    combinations.length + " Combinations";
+
+  if (!sizes.length && !colors.length) {
+    area.innerHTML = `
+      <div class="empty-variants">
+        Size অথবা Color নির্বাচন করলে এখানে Combination তৈরি হবে।
+      </div>
+    `;
+
+    $("stockSummary").style.display = "none";
+    $("manualStockField").style.display = "";
     return;
   }
 
-  preview.src = url;
-  preview.style.display = "block";
+  $("manualStockField").style.display = "none";
 
-  preview.onerror = () => {
-    preview.style.display = "none";
-  };
-});
+  let html = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SIZE</th>
+            <th>COLOR</th>
+            <th>STOCK</th>
+            <th>SKU</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
 
-function splitValues(value) {
-  return value
-    .split(/[,;\n]+/)
-    .map(item => item.trim())
-    .filter(Boolean);
+  combinations.forEach((item, index) => {
+    const key = createVariantKey(item.size, item.color);
+    const old = previous[key] || {};
+
+    const sizeLabel = item.size || "Standard";
+    const colorLabel = item.color || "Standard";
+
+    html += `
+      <tr class="variant-row" data-key="${escapeHTML(key)}">
+        <td><span class="variant-badge">${escapeHTML(sizeLabel)}</span></td>
+        <td>${escapeHTML(colorLabel)}</td>
+        <td>
+          <input
+            class="variant-stock"
+            type="number"
+            min="0"
+            step="1"
+            value="${escapeHTML(old.stock ?? 0)}"
+            aria-label="Stock ${escapeHTML(sizeLabel)} ${escapeHTML(colorLabel)}"
+          >
+        </td>
+        <td>
+          <input
+            class="variant-sku"
+            type="text"
+            maxlength="80"
+            value="${escapeHTML(old.sku ?? "")}"
+            placeholder="Auto SKU"
+            aria-label="SKU ${escapeHTML(sizeLabel)} ${escapeHTML(colorLabel)}"
+          >
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  area.innerHTML = html;
+
+  area.querySelectorAll(".variant-stock").forEach(input => {
+    input.addEventListener("input", updateStockTotal);
+  });
+
+  updateStockTotal();
 }
 
+function updateStockTotal() {
+  const rows = [...document.querySelectorAll(".variant-row")];
+
+  const total = rows.reduce((sum, row) => {
+    const value = Number(row.querySelector(".variant-stock").value || 0);
+    return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+  }, 0);
+
+  $("totalVariantStock").textContent = total;
+  $("stockSummary").style.display = rows.length ? "flex" : "none";
+}
+
+$("sizeOptions").addEventListener("change", generateCombinations);
+$("colorOptions").addEventListener("change", generateCombinations);
+
+/* COLLECT VARIANTS */
+function collectVariants() {
+  const rows = [...document.querySelectorAll(".variant-row")];
+
+  return rows.map(row => {
+    const [size, color] = row.dataset.key.split("||");
+
+    const stock = Number(row.querySelector(".variant-stock").value);
+    const sku = row.querySelector(".variant-sku").value.trim();
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("প্রতিটি Variant-এর Stock সঠিকভাবে লিখুন।");
+    }
+
+    return {
+      size,
+      color,
+      stock,
+      sku,
+      is_active: true
+    };
+  });
+}
+
+/* SAVE PRODUCT */
 $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const button = $("saveBtn");
   button.disabled = true;
-  button.textContent = "Saving...";
+  button.textContent = "Saving Product...";
 
   try {
     const price = Number($("price").value);
     const comparePrice = Number($("comparePrice").value || 0);
-    const stock = Number($("stock").value);
 
     if (!Number.isFinite(price) || price < 0) {
       throw new Error("Please enter a valid price.");
     }
 
-    if (!Number.isFinite(stock) || stock < 0) {
-      throw new Error("Please enter a valid stock quantity.");
-    }
-
-    if (comparePrice < 0) {
+    if (!Number.isFinite(comparePrice) || comparePrice < 0) {
       throw new Error("Compare price cannot be negative.");
     }
 
     const mainImage = $("imageUrl").value.trim();
-
     const extraImages = splitValues($("extraImages").value);
 
     const images = [
       ...(mainImage ? [mainImage] : []),
       ...extraImages
     ];
+
+    const sizes = getSelected("sizeOptions");
+    const colors = getSelected("colorOptions");
+
+    const variants = collectVariants();
+
+    let stock = Number($("stock").value || 0);
+
+    if (variants.length) {
+      stock = variants.reduce((sum, item) => sum + item.stock, 0);
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Please enter a valid stock quantity.");
+    }
 
     const product = {
       name_en: $("nameEn").value.trim(),
@@ -319,11 +1040,16 @@ $("productForm").addEventListener("submit", async event => {
       stock,
       image_url: mainImage,
       images,
-      sizes: splitValues($("sizes").value),
-      colors: splitValues($("colors").value),
+      sizes,
+      colors,
+      variants,
       status: $("status").value,
       is_featured: $("featured").checked
     };
+
+    if (!product.name_en) {
+      throw new Error("Product name is required.");
+    }
 
     const result = await api("/api/admin/products", {
       method: "POST",
@@ -338,7 +1064,11 @@ $("productForm").addEventListener("submit", async event => {
     $("productForm").reset();
     $("brand").value = "NOORAA";
     $("stock").value = "0";
-    $("imagePreview").style.display = "none";
+
+    generateCombinations();
+    updateImagePreview();
+
+    window.scrollTo({top:0, behavior:"smooth"});
 
   } catch (error) {
     showMessage("Error: " + error.message, "error");
@@ -348,24 +1078,36 @@ $("productForm").addEventListener("submit", async event => {
   }
 });
 
+/* RESET */
 $("resetBtn").addEventListener("click", () => {
+  if (!confirm("আপনি কি সব তথ্য মুছে ফেলতে চান?")) return;
+
   $("productForm").reset();
   $("brand").value = "NOORAA";
   $("stock").value = "0";
-  $("imagePreview").style.display = "none";
+
+  generateCombinations();
+  updateImagePreview();
+
   $("message").textContent = "";
+  $("message").className = "";
+
+  window.scrollTo({top:0, behavior:"smooth"});
 });
 
+/* INITIALIZE */
 (async function init() {
   const allowed = await checkAdmin();
   if (!allowed) return;
 
   try {
     await loadCategories();
+    generateCombinations();
   } catch (error) {
     showMessage("Category loading error: " + error.message, "error");
   }
 })();
 </script>
+
 </body>
 </html>
