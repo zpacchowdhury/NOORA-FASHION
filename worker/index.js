@@ -996,15 +996,20 @@ async function handle(request, env) {
       return json({ ok: true }, 200, origin);
     }
 
+    
     // CREATE ORDER
     if (path === "/api/orders" && method === "POST") {
       const user = await requireUser(request, env);
-      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      if (!user) {
+        return json({ error: "Unauthorized" }, 401, origin);
+      }
 
       const data = await body(request);
       const items = Array.isArray(data.items) ? data.items : [];
 
-      if (!items.length) return json({ error: "Cart is empty" }, 400, origin);
+      if (!items.length) {
+        return json({ error: "Cart is empty" }, 400, origin);
+      }
 
       const customerName = String(data.customer_name || user.name).trim();
       const phone = String(data.phone || user.phone || "").trim();
@@ -1013,7 +1018,9 @@ async function handle(request, env) {
       const payment = String(data.payment_method || "cod").toLowerCase();
 
       if (!customerName || !phone || !address) {
-        return json({ error: "Delivery name, phone and address required" }, 400, origin);
+        return json({
+          error: "Delivery name, phone and address required"
+        }, 400, origin);
       }
 
       if (!["cod", "bkash", "nagad"].includes(payment)) {
@@ -1021,50 +1028,162 @@ async function handle(request, env) {
       }
 
       let subtotal = 0;
-      const cleanItems = [];
+      const itemMap = new Map();
 
       for (const item of items) {
-        const product = await env.DB.prepare(`
-          SELECT id,name_en,name_bn,price,stock,sizes_json,colors_json,status,active
-          FROM products WHERE id=?
-        `).bind(item.product_id).first();
+        const quantity = Number(item.quantity);
 
-        if (!product || product.status !== "published" ||
-            !product.active || product.stock < Number(item.quantity)) {
-          return json({
-            error: "Product unavailable or insufficient stock",
-            product_id: item.product_id
-          }, 400, origin);
-        }
-
-        const quantity = Math.floor(Number(item.quantity));
-
-        if (!Number.isFinite(quantity) || quantity < 1 || quantity > 20) {
+        if (
+          !Number.isInteger(quantity) ||
+          quantity < 1 ||
+          quantity > 20
+        ) {
           return json({ error: "Invalid product quantity" }, 400, origin);
         }
 
-        const sizes = parseJSON(product.sizes_json);
-        const colors = parseJSON(product.colors_json);
+        const productId = String(item.product_id || "");
 
-        if (sizes.length && !sizes.includes(item.selected_size)) {
-          return json({ error: "Please select a valid size" }, 400, origin);
+        if (!productId) {
+          return json({ error: "Invalid product" }, 400, origin);
         }
 
-        if (colors.length && !colors.includes(item.selected_color)) {
-          return json({ error: "Please select a valid color" }, 400, origin);
+        const product = await env.DB.prepare(`
+          SELECT id,sku,name_en,name_bn,price,stock,
+                 sizes_json,colors_json,status,active
+          FROM products
+          WHERE id=?
+        `).bind(productId).first();
+
+        if (
+          !product ||
+          product.status !== "published" ||
+          !product.active
+        ) {
+          return json({
+            error: "Product unavailable",
+            product_id: productId
+          }, 400, origin);
         }
 
-        subtotal += Number(product.price) * quantity;
+        const variantRows = await env.DB.prepare(`
+          SELECT id,sku,size,color,stock,price,is_active
+          FROM product_variants
+          WHERE product_id=?
+          ORDER BY size,color
+        `).bind(productId).all();
 
-        cleanItems.push({
-          product,
-          quantity,
-          size: item.selected_size || "",
-          color: item.selected_color || ""
-        });
+        const allVariants = variantRows.results || [];
+        const hasVariants = allVariants.length > 0;
+
+        let variant = null;
+        let unitPrice = Number(product.price);
+
+        const size = String(item.selected_size || "").trim();
+        const color = String(item.selected_color || "").trim();
+
+        if (hasVariants) {
+          if (!size || !color) {
+            return json({
+              error: "Please select size and color",
+              product_id: productId
+            }, 400, origin);
+          }
+
+          variant = allVariants.find(v =>
+            v.size.toLowerCase() === size.toLowerCase() &&
+            v.color.toLowerCase() === color.toLowerCase() &&
+            v.is_active === 1
+          );
+
+          if (!variant) {
+            return json({
+              error: "Selected size and color are unavailable",
+              product_id: productId
+            }, 400, origin);
+          }
+
+          if (variant.stock < quantity) {
+            return json({
+              error: "Insufficient stock for selected size and color",
+              product_id: productId,
+              selected_size: size,
+              selected_color: color,
+              available_stock: variant.stock
+            }, 400, origin);
+          }
+
+          if (variant.price !== null && variant.price !== undefined) {
+            unitPrice = Number(variant.price);
+          }
+        } else {
+          const sizes = parseJSON(product.sizes_json);
+          const colors = parseJSON(product.colors_json);
+
+          if (sizes.length && !sizes.includes(size)) {
+            return json({ error: "Please select a valid size" }, 400, origin);
+          }
+
+          if (colors.length && !colors.includes(color)) {
+            return json({ error: "Please select a valid color" }, 400, origin);
+          }
+
+          if (product.stock < quantity) {
+            return json({
+              error: "Product unavailable or insufficient stock",
+              product_id: productId
+            }, 400, origin);
+          }
+        }
+
+        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+          return json({ error: "Invalid product price" }, 400, origin);
+        }
+
+        const key = variant
+          ? `${productId}:${variant.id}`
+          : `${productId}:standard`;
+
+        const existingItem = itemMap.get(key);
+
+        if (existingItem) {
+          existingItem.quantity += quantity;
+        } else {
+          itemMap.set(key, {
+            product,
+            variant,
+            quantity,
+            size,
+            color,
+            unitPrice
+          });
+        }
+      }
+
+      const cleanItems = [...itemMap.values()];
+
+      for (const item of cleanItems) {
+        if (item.quantity > 20) {
+          return json({
+            error: "Maximum quantity is 20 per product variant"
+          }, 400, origin);
+        }
+
+        const availableStock = item.variant
+          ? item.variant.stock
+          : item.product.stock;
+
+        if (availableStock < item.quantity) {
+          return json({
+            error: "Insufficient stock",
+            product_id: item.product.id
+          }, 400, origin);
+        }
+
+        subtotal += item.unitPrice * item.quantity;
       }
 
       const deliveryFee = Number(data.delivery_fee || 0);
+
       if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
         return json({ error: "Invalid delivery fee" }, 400, origin);
       }
@@ -1073,50 +1192,105 @@ async function handle(request, env) {
       const orderId = randomId();
       const orderCode = "NR-" + Date.now().toString().slice(-9);
 
-      await env.DB.prepare(`
-        INSERT INTO orders
-        (id,user_id,order_code,customer_name,phone,address,district,
-         payment_method,subtotal,delivery_fee,total,status,created_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-      `).bind(
-        orderId,
-        user.id,
-        orderCode,
-        customerName,
-        phone,
-        address,
-        district,
-        payment,
-        subtotal,
-        deliveryFee,
-        total,
-        "new",
-        now()
-      ).run();
+      const statements = [];
+
+      statements.push(
+        env.DB.prepare(`
+          INSERT INTO orders
+          (id,user_id,order_code,customer_name,phone,address,district,
+           payment_method,subtotal,delivery_fee,total,status,created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+        `).bind(
+          orderId,
+          user.id,
+          orderCode,
+          customerName,
+          phone,
+          address,
+          district,
+          payment,
+          subtotal,
+          deliveryFee,
+          total,
+          "new",
+          now()
+        )
+      );
 
       for (const item of cleanItems) {
-        await env.DB.prepare(`
-          INSERT INTO order_items
-          (id,order_id,product_id,product_name,unit_price,quantity,selected_size,selected_color)
-          VALUES(?,?,?,?,?,?,?,?)
-        `).bind(
-          randomId(),
-          orderId,
-          item.product.id,
-          item.product.name_en,
-          item.product.price,
-          item.quantity,
-          item.size,
-          item.color
-        ).run();
+        statements.push(
+          env.DB.prepare(`
+            INSERT INTO order_items
+            (id,order_id,product_id,product_name,unit_price,quantity,
+             selected_size,selected_color,variant_id,sku)
+            VALUES(?,?,?,?,?,?,?,?,?,?)
+          `).bind(
+            randomId(),
+            orderId,
+            item.product.id,
+            item.product.name_en,
+            item.unitPrice,
+            item.quantity,
+            item.size,
+            item.color,
+            item.variant ? item.variant.id : null,
+            item.variant
+              ? item.variant.sku
+              : (item.product.sku || null)
+          )
+        );
 
-        await env.DB.prepare(
-          "UPDATE products SET stock=stock-? WHERE id=? AND stock>=?"
-        ).bind(item.quantity, item.product.id, item.quantity).run();
+        if (item.variant) {
+          statements.push(
+            env.DB.prepare(`
+              UPDATE product_variants
+              SET stock=stock-?,updated_at=?
+              WHERE id=? AND product_id=? AND is_active=1 AND stock>=?
+            `).bind(
+              item.quantity,
+              now(),
+              item.variant.id,
+              item.product.id,
+              item.quantity
+            )
+          );
+
+          statements.push(
+            env.DB.prepare(`
+              UPDATE products
+              SET stock=stock-?
+              WHERE id=? AND stock>=?
+            `).bind(
+              item.quantity,
+              item.product.id,
+              item.quantity
+            )
+          );
+        } else {
+          statements.push(
+            env.DB.prepare(`
+              UPDATE products
+              SET stock=stock-?
+              WHERE id=? AND stock>=?
+            `).bind(
+              item.quantity,
+              item.product.id,
+              item.quantity
+            )
+          );
+        }
       }
 
+      await env.DB.batch(statements);
+
       await addHistory(
-        env, orderId, "", "new", user.id, "customer", "Order placed"
+        env,
+        orderId,
+        "",
+        "new",
+        user.id,
+        "customer",
+        "Order placed"
       );
 
       await notifyAdmin(
@@ -1131,9 +1305,12 @@ async function handle(request, env) {
         ok: true,
         order_id: orderId,
         order_code: orderCode,
+        subtotal,
+        delivery_fee: deliveryFee,
         total
       }, 201, origin);
     }
+
 
     // CUSTOMER ORDER HISTORY
     if (path === "/api/my-orders" && method === "GET") {
