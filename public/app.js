@@ -859,8 +859,9 @@ async function checkLogin() {
   }
 }
 
+
 // ======================================
-// LOGIN BUTTON
+// CUSTOMER PROFILE MENU
 // ======================================
 
 function updateLoginButton() {
@@ -872,6 +873,114 @@ function updateLoginButton() {
   button.title = currentUser
     ? currentUser.name || currentUser.email || "Account"
     : "Login";
+}
+
+function closeProfileMenu() {
+  document.getElementById("nooraa-profile-menu")?.remove();
+}
+
+function openProfileMenu() {
+  closeProfileMenu();
+
+  const menu = document.createElement("div");
+  menu.id = "nooraa-profile-menu";
+
+  Object.assign(menu.style, {
+    position: "absolute",
+    top: "65px",
+    right: "15px",
+    width: "220px",
+    background: "#191916",
+    border: "1px solid #b99a55",
+    borderRadius: "12px",
+    padding: "10px",
+    zIndex: "99999",
+    boxShadow: "0 12px 35px rgba(0,0,0,.35)"
+  });
+
+  const isBn = language === "bn";
+
+  const items = [
+    {
+      label: isBn ? "আমার ড্যাশবোর্ড" : "My Dashboard",
+      action: () => {
+        window.location.href = "customer.html";
+      }
+    },
+    {
+      label: isBn ? "আমার অর্ডার" : "My Orders",
+      action: () => {
+        window.location.href = "customer.html#orders";
+      }
+    },
+    {
+      label: isBn ? "লগআউট" : "Logout",
+      action: async () => {
+        closeProfileMenu();
+
+        const confirmed = await showConfirm(
+          isBn
+            ? "আপনি কি লগআউট করতে চান?"
+            : "Do you want to log out?",
+          isBn ? "লগআউট নিশ্চিত করুন" : "Confirm Logout"
+        );
+
+        if (confirmed) {
+          token = null;
+          currentUser = null;
+
+          localStorage.removeItem("nooraa-token");
+
+          updateLoginButton();
+
+          showToast(
+            isBn
+              ? "আপনি সফলভাবে লগআউট করেছেন।"
+              : "You have logged out successfully.",
+            "success"
+          );
+        }
+      }
+    }
+  ];
+
+  items.forEach((item, index) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = item.label;
+
+    Object.assign(button.style, {
+      display: "block",
+      width: "100%",
+      padding: "13px 12px",
+      margin: "2px 0",
+      background: "transparent",
+      color: index === 2 ? "#d98b75" : "#fff",
+      border: "0",
+      borderBottom: index === 2 ? "0" : "1px solid #38352e",
+      textAlign: "left",
+      fontSize: "14px",
+      cursor: "pointer"
+    });
+
+    button.addEventListener("click", item.action);
+    menu.appendChild(button);
+  });
+
+  document.body.appendChild(menu);
+
+  setTimeout(() => {
+    document.addEventListener("click", function outsideClick(event) {
+      if (
+        !menu.contains(event.target) &&
+        event.target !== $("loginBtn")
+      ) {
+        closeProfileMenu();
+        document.removeEventListener("click", outsideClick);
+      }
+    });
+  }, 0);
 }
 
 // ======================================
