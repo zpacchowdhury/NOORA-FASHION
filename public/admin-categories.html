@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOORAA | Category Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292720;font-family:Arial,sans-serif}
+header{background:#211f1a;color:white;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:19px;letter-spacing:2px}
+button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.primary{background:#292720;color:white}
+.secondary{background:#e8e4da;color:#292720}
+.danger{background:#a73535;color:white}
+.wrap{max-width:1050px;margin:25px auto;padding:0 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:white;border:1px solid #e8e4da;border-radius:13px;padding:18px;margin-top:18px}
+input{width:100%;padding:12px;border:1px solid #ddd8cd;border-radius:8px;margin:7px 0 14px;font-size:15px}
+label{font-size:13px;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee;font-size:14px}
+th{background:#f7f5f0}
+.table-wrap{overflow-x:auto}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:8px 10px;font-size:12px}
+.status{padding:5px 9px;border-radius:20px;background:#e6f2e8;color:#28743a;font-size:12px}
+.inactive{background:#f5e7e7;color:#a73535}
+.empty{text-align:center;padding:30px;color:#777}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:460px;border-radius:16px;padding:22px;animation:pop .25s ease;max-height:90vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal h3{margin-top:0}
+.modal-buttons{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:13px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.muted{color:#777;font-size:13px}
+@media(max-width:600px){header{padding:15px}header h2{font-size:16px}.wrap{margin:18px auto}.panel{padding:13px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>NOORAA ADMIN</h2>
+<button class="secondary" onclick="location.href='admin.html'">Dashboard</button>
+</header>
+
+<main class="wrap">
+<div class="top">
+<div>
+<h2 style="margin:0">Category Management</h2>
+<p class="muted">Manage your store categories</p>
+</div>
+<button class="primary" onclick="openAdd()">+ Add Category</button>
+</div>
+
+<div class="panel">
+<input id="search" placeholder="Search categories..." oninput="render()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Bangla Name</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="categoryRows">
+<tr><td colspan="4" class="empty">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<div class="overlay" id="editor">
+<div class="modal">
+<h3 id="formTitle">Add Category</h3>
+<form id="categoryForm">
+<label>Category Name (English)</label>
+<input id="nameEn" required maxlength="80" placeholder="Example: Dresses">
+<label>Category Name (বাংলা)</label>
+<input id="nameBn" maxlength="80" placeholder="উদাহরণ: পোশাক">
+<div class="modal-buttons">
+<button type="button" class="secondary" onclick="closeEditor()">Cancel</button>
+<button class="primary" id="saveButton">Save Category</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="overlay" id="confirmBox">
+<div class="modal">
+<h3 id="confirmTitle">Confirm</h3>
+<p id="confirmMessage"></p>
+<div class="modal-buttons">
+<button class="secondary" onclick="closeConfirm()">Cancel</button>
+<button class="danger" id="confirmAction">Confirm</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "";
+const TOKEN_KEY = "nooraa-token";
+let token = localStorage.getItem(TOKEN_KEY);
+let categories = [];
+let editingId = null;
+let pendingAction = null;
+
+function headers(json=true){
+ const h={Authorization:"Bearer "+token};
+ if(json) h["Content-Type"]="application/json";
+ return h;
+}
+
+async function api(path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{...headers(),...(options.headers||{})}
+ });
+ const data=await response.json().catch(()=>({}));
+ if(response.status===401||response.status===403){
+  throw new Error(data.message||"আপনার Admin Login আবার প্রয়োজন।");
+ }
+ if(!response.ok) throw new Error(data.message||data.error||"Request failed");
+ return data;
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2800);
+}
+
+function getList(data){
+ if(Array.isArray(data)) return data;
+ return data.categories||data.data||[];
+}
+
+async function init(){
+ if(!token){location.href="admin-login.html";return;}
+ try{
+  await api("/api/me");
+  await loadCategories();
+ }catch(error){
+  toast(error.message);
+  document.getElementById("categoryRows").innerHTML=
+   '<tr><td colspan="4" class="empty">Categories could not be loaded.</td></tr>';
+ }
+}
+
+async function loadCategories(){
+ const data=await api("/api/admin/categories");
+ categories=getList(data);
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=categories.filter(c=>
+  String(c.name_en||c.name||"").toLowerCase().includes(q)||
+  String(c.name_bn||"").toLowerCase().includes(q)
+ );
+ const tbody=document.getElementById("categoryRows");
+ if(!list.length){
+  tbody.innerHTML='<tr><td colspan="4" class="empty">No categories found.</td></tr>';
+  return;
+ }
+ tbody.innerHTML=list.map(c=>{
+  const id=String(c.id);
+  const active=c.active===1||c.active===true||c.is_active===1||c.is_active===true;
+  return `<tr>
+   <td><b>${escapeHTML(c.name_en||c.name||"")}</b></td>
+   <td>${escapeHTML(c.name_bn||"—")}</td>
+   <td><span class="status ${active?"":"inactive"}">${active?"Active":"Inactive"}</span></td>
+   <td><div class="actions">
+    <button class="secondary" onclick="editCategory('${escapeAttr(id)}')">Edit</button>
+    <button class="secondary" onclick="toggleCategory('${escapeAttr(id)}',${active})">${active?"Stop":"Activate"}</button>
+    <button class="danger" onclick="askDelete('${escapeAttr(id)}')">Delete</button>
+   </div></td>
+  </tr>`;
+ }).join("");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeAttr(value){return escapeHTML(value);}
+
+function openAdd(){
+ editingId=null;
+ document.getElementById("formTitle").textContent="Add Category";
+ document.getElementById("categoryForm").reset();
+ document.getElementById("editor").classList.add("show");
+}
+
+function editCategory(id){
+ const c=categories.find(x=>String(x.id)===String(id));
+ if(!c)return;
+ editingId=id;
+ document.getElementById("formTitle").textContent="Edit Category";
+ document.getElementById("nameEn").value=c.name_en||c.name||"";
+ document.getElementById("nameBn").value=c.name_bn||"";
+ document.getElementById("editor").classList.add("show");
+}
+
+function closeEditor(){
+ document.getElementById("editor").classList.remove("show");
+}
+
+document.getElementById("categoryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=document.getElementById("saveButton");
+ button.disabled=true;
+ button.textContent="Saving...";
+ const payload={
+  name_en:document.getElementById("nameEn").value.trim(),
+  name_bn:document.getElementById("nameBn").value.trim()
+ };
+ try{
+  if(editingId){
+   await api("/api/admin/categories/"+encodeURIComponent(editingId),{
+    method:"PATCH",body:JSON.stringify(payload)
+   });
+   toast("Category updated successfully");
+  }else{
+   await api("/api/admin/categories",{
+    method:"POST",body:JSON.stringify(payload)
+   });
+   toast("Category added successfully");
+  }
+  closeEditor();
+  await loadCategories();
+ }catch(error){toast(error.message);}
+ finally{button.disabled=false;button.textContent="Save Category";}
+});
+
+function askDelete(id){
+ pendingAction=async()=>{
+  await api("/api/admin/categories/"+encodeURIComponent(id),{method:"DELETE"});
+  await loadCategories();
+  toast("Category deleted");
+ };
+ document.getElementById("confirmTitle").textContent="Delete Category?";
+ document.getElementById("confirmMessage").textContent="আপনি কি নিশ্চিতভাবে এই Category মুছে ফেলতে চান? এই কাজটি ফিরিয়ে আনা নাও যেতে পারে।";
+ document.getElementById("confirmBox").classList.add("show");
+}
+
+async function toggleCategory(id,currentlyActive){
+ pendingAction=async()=>{
+  const c=categories.find(x=>String(x.id)===String(id));
+  await api("/api/admin/categories/"+encodeURIComponent(id),{
+   method:"PATCH",
+   body:JSON.stringify({active:currentlyActive?0:1})
+  });
+  await loadCategories();
+  toast(currentlyActive?"Category stopped":"Category activated");
+ };
+ document.getElementById("confirmTitle").textContent=currentlyActive?"Stop Category?":"Activate Category?";
+ document.getElementById("confirmMessage").textContent=currentlyActive?"এই Category বন্ধ করতে চান?":"এই Category আবার চালু করতে চান?";
+ document.getElementById("confirmBox").classList.add("show");
+}
+
+function closeConfirm(){
+ document.getElementById("confirmBox").classList.remove("show");
+ pendingAction=null;
+}
+
+document.getElementById("confirmAction").addEventListener("click",async()=>{
+ if(!pendingAction)return;
+ const action=pendingAction;
+ closeConfirm();
+ try{await action();}
+ catch(error){toast(error.message);}
+});
+
+init();
+</script>
+</body>
+</html>
