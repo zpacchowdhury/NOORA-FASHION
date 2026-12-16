@@ -2,446 +2,503 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f4ed">
-<title>NOORAA | Admin Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e6">
+  <title>NOORAA | Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
 
-<style>
-:root{
-  --bg:#f7f5f0;
-  --white:#fff;
-  --ink:#25231f;
-  --muted:#89857c;
-  --line:#eae6dc;
-  --gold:#b68a55;
-  --gold-light:#f5eee2;
-  --red:#b83b36;
-  --shadow:0 8px 30px rgba(45,38,25,.045);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:Arial,sans-serif;
-}
-button{font:inherit;border:0;cursor:pointer;font-weight:600}
-header{
-  height:72px;background:#fff;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 30px;position:sticky;top:0;z-index:20;
-}
-.logo{font-size:23px;font-weight:800;letter-spacing:4px}
-.logo span{
-  font-size:10px;letter-spacing:2px;color:var(--gold);
-  border-left:1px solid var(--line);padding-left:10px;margin-left:8px;
-}
-.header-right{display:flex;align-items:center;gap:12px}
-.admin-chip{
-  background:var(--gold-light);color:#88683f;
-  padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700;
-}
-.logout{
-  background:#fff0ed;color:var(--red);
-  padding:12px 18px;border-radius:9px;
-}
-.layout{
-  display:grid;grid-template-columns:235px minmax(0,1fr);
-  max-width:1600px;margin:auto;min-height:calc(100vh - 72px);
-}
-.sidebar{
-  background:#fff;border-right:1px solid var(--line);
-  padding:27px 16px;position:sticky;top:72px;
-  height:calc(100vh - 72px);
-}
-.side-label{
-  color:#aaa397;font-size:10px;font-weight:800;
-  letter-spacing:1.8px;padding:8px 13px 12px;
-}
-.side-link{
-  display:flex;align-items:center;gap:12px;
-  color:#716d64;text-decoration:none;padding:13px;
-  border-radius:9px;margin:4px 0;font-size:13px;font-weight:600;
-}
-.side-link:hover,.side-link.active{
-  background:var(--gold-light);color:#956e3f;
-}
-.side-icon{width:20px;text-align:center;font-size:17px}
-.sidebar-note{
-  margin:35px 5px 0;padding:15px;background:#f8f5ef;
-  border:1px solid var(--line);border-radius:12px;
-  font-size:12px;line-height:1.8;color:var(--muted);
-}
-main{min-width:0;padding:30px 32px 45px}
-.top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;
-}
-.eyebrow{
-  font-size:10px;color:var(--gold);font-weight:800;
-  letter-spacing:2px;text-transform:uppercase;
-}
-h1{font-size:28px;margin:7px 0;letter-spacing:-.6px}
-h2{font-size:18px;margin:0 0 12px}
-.muted{color:var(--muted);font-size:13px;line-height:1.7}
-.refresh{
-  background:#f0eee8;color:#514d44;
-  padding:12px 16px;border-radius:8px;
-}
-.refresh:disabled{opacity:.6;cursor:wait}
-.cards{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;margin:25px 0;
-}
-.card,.panel{
-  background:#fff;border:1px solid var(--line);
-  border-radius:14px;padding:21px;box-shadow:var(--shadow);
-}
-.card{position:relative;overflow:hidden}
-.card:after{
-  content:"";position:absolute;width:70px;height:70px;
-  border-radius:50%;background:var(--gold-light);
-  right:-22px;top:-25px;opacity:.8;
-}
-.card small{color:var(--muted);font-size:12px;font-weight:600}
-.card strong{
-  display:block;font-size:28px;margin-top:13px;
-  position:relative;z-index:1;
-}
-.card-icon{
-  display:flex;width:36px;height:36px;align-items:center;
-  justify-content:center;background:var(--gold-light);
-  border-radius:10px;margin-bottom:13px;font-size:17px;
-}
-.panel{margin-top:22px}
-.quick-links{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;
-}
-.quick-link{
-  display:block;text-decoration:none;color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;
-  padding:18px;background:#fff;transition:.2s;
-}
-.quick-link:hover{
-  border-color:var(--gold);background:#fdfbf7;
-  transform:translateY(-2px);
-}
-.quick-icon{
-  width:38px;height:38px;border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--gold-light);font-size:18px;margin-bottom:12px;
-}
-.quick-link b{display:block;font-size:14px;margin-bottom:5px}
-.quick-link span{font-size:11px;color:var(--muted)}
-.message{
-  padding:12px 14px;border-radius:8px;margin:13px 0;
-  display:none;font-size:13px;
-}
-.error{background:#fff0ed;color:#a8322b}
-.loading{text-align:center;padding:25px;color:var(--muted)}
-.footer{text-align:center;margin:35px 0 5px;color:#aaa397;font-size:11px}
+  <style>
+    * { box-sizing: border-box; }
 
-@media(max-width:1000px){
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  main{padding:25px 20px}
-}
-@media(max-width:700px){
-  header{height:64px;padding:0 15px}
-  .logo{font-size:19px}
-  .admin-chip{display:none}
-  .layout{display:block}
-  .sidebar{
-    position:fixed;top:auto;bottom:0;left:0;right:0;
-    width:100%;height:auto;z-index:25;
-    border-right:0;border-top:1px solid var(--line);
-    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
-    display:flex;justify-content:space-around;overflow-x:auto;
-    box-shadow:0 -5px 20px #00000009;
-  }
-  .side-label,.sidebar-note{display:none}
-  .side-link{
-    display:flex;flex-direction:column;gap:4px;
-    margin:0;padding:7px 9px;font-size:9px;
-    white-space:nowrap;min-width:60px;text-align:center;
-  }
-  .side-icon{font-size:17px}
-  main{padding:22px 13px 105px}
-  h1{font-size:24px}
-  .cards{gap:10px;margin:18px 0}
-  .card{padding:15px;border-radius:12px}
-  .card strong{font-size:23px}
-  .card-icon{width:30px;height:30px;margin-bottom:10px}
-  .panel{padding:16px;margin-top:15px}
-  .quick-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .quick-link{padding:14px}
-}
-</style>
+    body {
+      background: #f7f5f0;
+      min-height: 100vh;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: #25231f;
+      color: white;
+      padding: 25px 16px;
+    }
+
+    .sidebar .logo {
+      color: white;
+      display: block;
+      padding: 0 12px 30px;
+    }
+
+    .sidebar-label {
+      color: #c6a66b;
+      font-size: 10px;
+      letter-spacing: 2px;
+      padding: 15px 12px 8px;
+    }
+
+    .side-link {
+      display: block;
+      padding: 12px;
+      color: #ddd5c8;
+      font-size: 13px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+    }
+
+    .side-link:hover,
+    .side-link.active {
+      background: #39352e;
+      color: #d9b97e;
+    }
+
+    .admin-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .admin-topbar {
+      min-height: 75px;
+      padding: 15px 30px;
+      background: white;
+      border-bottom: 1px solid #e9e2d5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .admin-topbar h2 {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: normal;
+    }
+
+    .admin-user {
+      font-size: 12px;
+      color: #77736b;
+    }
+
+    .admin-content {
+      padding: 30px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .welcome-box {
+      background: linear-gradient(120deg, #302d27, #62533c);
+      color: white;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+
+    .welcome-box h1 {
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: normal;
+      margin-bottom: 8px;
+    }
+
+    .welcome-box p {
+      color: #e2d5c1;
+      font-size: 13px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 23px;
+      border: 1px solid #e9e2d5;
+      min-height: 125px;
+    }
+
+    .stat-card span {
+      font-size: 12px;
+      color: #77736b;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: normal;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-card.gold {
+      border-top: 3px solid #c6a66b;
+    }
+
+    .admin-section-title {
+      font-family: Georgia, serif;
+      font-size: 25px;
+      font-weight: normal;
+      margin: 35px 0 17px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .quick-card {
+      background: white;
+      border: 1px solid #e9e2d5;
+      padding: 22px;
+      transition: .2s;
+    }
+
+    .quick-card:hover {
+      border-color: #c6a66b;
+      transform: translateY(-3px);
+    }
+
+    .quick-card strong {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 19px;
+      font-weight: normal;
+      margin-bottom: 7px;
+    }
+
+    .quick-card span {
+      color: #77736b;
+      font-size: 12px;
+    }
+
+    .admin-message {
+      margin: 15px 0;
+      padding: 12px;
+      background: #fff4e0;
+      color: #785a23;
+      font-size: 13px;
+      display: none;
+    }
+
+    .admin-message.show {
+      display: block;
+    }
+
+    .refresh-btn,
+    .logout-btn {
+      border: 1px solid #c6a66b;
+      background: white;
+      padding: 9px 15px;
+      color: #51452f;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      background: #25231f;
+      color: white;
+      border-color: #25231f;
+    }
+
+    .loading {
+      padding: 30px;
+      text-align: center;
+      color: #77736b;
+    }
+
+    @media(max-width: 850px) {
+      .sidebar { width: 205px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .admin-content { padding: 20px; }
+    }
+
+    @media(max-width: 600px) {
+      .admin-layout { display: block; }
+
+      .sidebar {
+        width: 100%;
+        padding: 12px;
+      }
+
+      .sidebar .logo {
+        padding: 5px 8px 12px;
+      }
+
+      .sidebar-label { display: none; }
+
+      .sidebar nav {
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+      }
+
+      .side-link {
+        white-space: nowrap;
+        padding: 9px 12px;
+        margin: 0;
+        font-size: 11px;
+      }
+
+      .admin-topbar {
+        padding: 14px;
+      }
+
+      .admin-topbar h2 { font-size: 19px; }
+      .admin-user { display: none; }
+
+      .admin-content { padding: 15px; }
+
+      .welcome-box { padding: 23px 18px; }
+      .welcome-box h1 { font-size: 25px; }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat-card { padding: 15px; min-height: 105px; }
+      .stat-card strong { font-size: 23px; }
+
+      .quick-grid { grid-template-columns: 1fr 1fr; }
+      .quick-card { padding: 15px; }
+      .quick-card strong { font-size: 16px; }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-  <div class="logo">NOORAA <span>ADMIN</span></div>
-  <div class="header-right">
-    <span class="admin-chip">✦ ADMIN PANEL</span>
-    <button class="logout" id="logoutBtn">Logout ↗</button>
-  </div>
-</header>
+<div class="admin-layout">
 
-<div id="loading" class="loading">Checking Admin Login...</div>
+  <aside class="sidebar">
+    <a href="index.html" class="logo">NOORAA<span>.</span></a>
 
-<div id="dashboard" class="layout" style="display:none">
+    <div class="sidebar-label">MAIN MENU</div>
 
-<aside class="sidebar">
-  <div class="side-label">WORKSPACE</div>
+    <nav>
+      <a href="admin.html" class="side-link active">▦ Dashboard</a>
+      <a href="admin-products.html" class="side-link">◇ All Products</a>
+      <a href="admin-add-product.html" class="side-link">＋ Add Product</a>
+      <a href="admin-orders.html" class="side-link">▤ Orders</a>
+      <a href="admin-customers.html" class="side-link">♙ Customers</a>
+      <a href="admin-reports.html" class="side-link">▥ Reports</a>
+      <a href="admin-settings.html" class="side-link">⚙ Settings</a>
+    </nav>
 
-  <a class="side-link active" href="admin.html">
-    <span class="side-icon">⌂</span>Overview
-  </a>
+    <div class="sidebar-label">STORE</div>
+    <a href="index.html" class="side-link">↗ View Website</a>
+    <a href="#" id="logoutBtn" class="side-link">⇥ Logout</a>
+  </aside>
 
-  <a class="side-link" href="admin-add-product.html">
-    <span class="side-icon">＋</span>Add Product
-  </a>
+  <main class="admin-main">
 
-  <a class="side-link" href="admin-products.html">
-    <span class="side-icon">▦</span>Products
-  </a>
+    <header class="admin-topbar">
+      <h2>Admin Dashboard</h2>
+      <div>
+        <span class="admin-user" id="adminEmail">Checking account...</span>
+        <button class="logout-btn" id="topLogout">Logout</button>
+      </div>
+    </header>
 
-  <a class="side-link" href="admin-orders.html">
-    <span class="side-icon">▤</span>Orders
-  </a>
+    <section class="admin-content">
 
-  <a class="side-link" href="admin-customers.html">
-    <span class="side-icon">♙</span>Customers
-  </a>
+      <div class="welcome-box">
+        <h1>Welcome to NOORAA</h1>
+        <p>Manage your luxury fashion store from one place.</p>
+      </div>
 
-  <a class="side-link" href="admin-reports.html">
-    <span class="side-icon">▥</span>Reports
-  </a>
+      <div id="adminMessage" class="admin-message"></div>
 
-  <a class="side-link" href="admin-settings.html">
-    <span class="side-icon">⚙</span>Settings
-  </a>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
+        <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
+        <button class="refresh-btn" id="refreshBtn">↻ Refresh Data</button>
+      </div>
 
-  <div class="sidebar-note">
-    <b>NOORAA</b><br>
-    Premium Store Management<br>
-    <span style="color:#b68a55">✦ Admin Workspace</span>
-  </div>
-</aside>
+      <div class="stats-grid">
 
-<main>
+        <div class="stat-card gold">
+          <span>Total Products</span>
+          <strong id="totalProducts">—</strong>
+        </div>
 
-  <div class="top">
-    <div>
-      <div class="eyebrow">STORE MANAGEMENT</div>
-      <h1>Dashboard Overview</h1>
-      <p class="muted">
-        Welcome back, <b id="adminName">Admin</b>.<br>
-        Here's your store summary.
-      </p>
-    </div>
-    <button class="refresh" id="refreshBtn">↻ Refresh Data</button>
-  </div>
+        <div class="stat-card">
+          <span>Total Customers</span>
+          <strong id="totalCustomers">—</strong>
+        </div>
 
-  <div id="globalMessage" class="message"></div>
+        <div class="stat-card">
+          <span>Total Orders</span>
+          <strong id="totalOrders">—</strong>
+        </div>
 
-  <section class="cards">
-    <div class="card">
-      <div class="card-icon">▤</div>
-      <small>Total Orders</small>
-      <strong id="totalOrders">0</strong>
-    </div>
+        <div class="stat-card gold">
+          <span>Total Revenue</span>
+          <strong id="totalRevenue">—</strong>
+        </div>
 
-    <div class="card">
-      <div class="card-icon">▦</div>
-      <small>Total Products</small>
-      <strong id="totalProducts">0</strong>
-    </div>
+        <div class="stat-card">
+          <span>New Orders</span>
+          <strong id="newOrders">—</strong>
+        </div>
 
-    <div class="card">
-      <div class="card-icon">♙</div>
-      <small>Total Customers</small>
-      <strong id="totalUsers">0</strong>
-    </div>
+        <div class="stat-card">
+          <span>Pending Cancellations</span>
+          <strong id="pendingCancellations">—</strong>
+        </div>
 
-    <div class="card">
-      <div class="card-icon">৳</div>
-      <small>Total Sales</small>
-      <strong id="totalRevenue">৳0</strong>
-    </div>
-  </section>
+      </div>
 
-  <section class="panel">
-    <div class="eyebrow">QUICK ACCESS</div>
-    <h2 style="margin-top:7px">Manage Your Store</h2>
-    <p class="muted">Select an option to open its separate page.</p>
+      <h2 class="admin-section-title">Quick Management</h2>
 
-    <div class="quick-links">
+      <div class="quick-grid">
 
-      <a class="quick-link" href="admin-add-product.html">
-        <div class="quick-icon">＋</div>
-        <b>Add Product</b>
-        <span>Add new products to your store</span>
-      </a>
+        <a href="admin-products.html" class="quick-card">
+          <strong>All Products</strong>
+          <span>View and manage your products</span>
+        </a>
 
-      <a class="quick-link" href="admin-products.html">
-        <div class="quick-icon">▦</div>
-        <b>Products</b>
-        <span>Edit and manage products</span>
-      </a>
+        <a href="admin-add-product.html" class="quick-card">
+          <strong>Add New Product</strong>
+          <span>Add products to your store</span>
+        </a>
 
-      <a class="quick-link" href="admin-orders.html">
-        <div class="quick-icon">▤</div>
-        <b>Orders</b>
-        <span>Manage customer orders</span>
-      </a>
+        <a href="admin-orders.html" class="quick-card">
+          <strong>Order Management</strong>
+          <span>Review and update customer orders</span>
+        </a>
 
-      <a class="quick-link" href="admin-customers.html">
-        <div class="quick-icon">♙</div>
-        <b>Customers</b>
-        <span>Customer management</span>
-      </a>
+        <a href="admin-customers.html" class="quick-card">
+          <strong>Customers</strong>
+          <span>View registered customers</span>
+        </a>
 
-      <a class="quick-link" href="admin-reports.html">
-        <div class="quick-icon">▥</div>
-        <b>Reports</b>
-        <span>Store reports and statistics</span>
-      </a>
+        <a href="admin-reports.html" class="quick-card">
+          <strong>Reports</strong>
+          <span>View store performance</span>
+        </a>
 
-      <a class="quick-link" href="admin-settings.html">
-        <div class="quick-icon">⚙</div>
-        <b>Settings</b>
-        <span>Admin settings</span>
-      </a>
+        <a href="admin-settings.html" class="quick-card">
+          <strong>Store Settings</strong>
+          <span>Manage store configuration</span>
+        </a>
 
-    </div>
-  </section>
+      </div>
 
-  <div class="footer">NOORAA · Premium Store Management</div>
-
-</main>
+    </section>
+  </main>
 </div>
 
 <script>
-"use strict";
-
 const API_BASE = "";
-const token = localStorage.getItem("nooraa-token");
+let token = localStorage.getItem("nooraa-token");
+let adminUser = null;
+
 const $ = id => document.getElementById(id);
 
-function money(value){
-  return "৳" + Number(value || 0).toLocaleString("en-BD");
-}
-
-async function api(path, options = {}){
-  if(!token) throw new Error("Please login again.");
-
+async function api(path) {
   const response = await fetch(API_BASE + path, {
-    ...options,
     headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
-      ...(options.headers || {})
+      "Authorization": "Bearer " + token
     }
   });
 
   const data = await response.json().catch(() => ({}));
 
-  if(!response.ok){
-    throw new Error(data.error || "Request failed");
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Request failed");
   }
 
   return data;
 }
 
-function logout(){
-  localStorage.removeItem("nooraa-token");
-  window.location.href = "/";
+function showMessage(message) {
+  const box = $("adminMessage");
+  box.textContent = message;
+  box.classList.add("show");
 }
 
-$("logoutBtn").onclick = logout;
+function money(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD", {
+    maximumFractionDigits: 2
+  });
+}
 
-async function checkAdmin(){
-  if(!token){
-    window.location.replace("/");
-    return false;
+async function loadSummary() {
+  $("refreshBtn").disabled = true;
+
+  try {
+    const data = await api("/api/admin/summary");
+
+    $("totalProducts").textContent = Number(data.products || 0).toLocaleString();
+    $("totalCustomers").textContent = Number(data.customers || 0).toLocaleString();
+    $("totalOrders").textContent = Number(data.orders || 0).toLocaleString();
+    $("totalRevenue").textContent = money(data.revenue || 0);
+    $("newOrders").textContent = Number(data.new_orders || 0).toLocaleString();
+    $("pendingCancellations").textContent =
+      Number(data.pending_cancellations || 0).toLocaleString();
+
+    $("adminMessage").classList.remove("show");
+
+  } catch (error) {
+    showMessage("Dashboard data could not load: " + error.message);
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
+
+async function checkAdmin() {
+  if (!token) {
+    window.location.replace("index.html");
+    return;
   }
 
-  try{
+  try {
     const data = await api("/api/me");
-    const user = data.user || data;
+    adminUser = data.user || data;
 
-    if(user.role !== "admin"){
+    if (adminUser.role !== "admin") {
       alert("Admin access required.");
-      window.location.replace("/");
-      return false;
+      localStorage.removeItem("nooraa-token");
+      window.location.replace("index.html");
+      return;
     }
 
-    $("adminName").textContent = user.name || user.email || "Admin";
-    return true;
+    $("adminEmail").textContent =
+      adminUser.name || adminUser.email || "Administrator";
 
-  }catch(error){
+    await loadSummary();
+
+  } catch (error) {
     localStorage.removeItem("nooraa-token");
-    alert("Login expired. Please login again.");
-    window.location.replace("/");
-    return false;
+    token = null;
+    alert("Session expired. Please log in again.");
+    window.location.replace("index.html");
   }
 }
 
-async function loadSummary(){
-  const data = await api("/api/admin/summary");
+function logout() {
+  if (!confirm("Are you sure you want to log out?")) return;
 
-  $("totalOrders").textContent =
-    Number(data.orders || 0).toLocaleString("en-BD");
-
-  $("totalProducts").textContent =
-    Number(data.products || 0).toLocaleString("en-BD");
-
-  $("totalUsers").textContent =
-    Number(data.customers || 0).toLocaleString("en-BD");
-
-  // Worker API returns revenue, not sales.
-  $("totalRevenue").textContent = money(data.revenue || 0);
+  localStorage.removeItem("nooraa-token");
+  window.location.replace("index.html");
 }
 
-function showError(message){
-  const box = $("globalMessage");
-  box.textContent = message;
-  box.className = "message error";
-  box.style.display = "block";
-}
+$("refreshBtn").addEventListener("click", loadSummary);
+$("logoutBtn").addEventListener("click", event => {
+  event.preventDefault();
+  logout();
+});
+$("topLogout").addEventListener("click", logout);
 
-async function refreshDashboard(){
-  const button = $("refreshBtn");
-  button.disabled = true;
-  button.textContent = "Refreshing...";
-
-  try{
-    await loadSummary();
-    $("globalMessage").style.display = "none";
-  }catch(error){
-    showError(error.message);
-  }finally{
-    button.disabled = false;
-    button.textContent = "↻ Refresh Data";
-  }
-}
-
-$("refreshBtn").onclick = refreshDashboard;
-
-(async function start(){
-  const allowed = await checkAdmin();
-  if(!allowed) return;
-
-  $("loading").style.display = "none";
-  $("dashboard").style.display = "grid";
-
-  try{
-    await loadSummary();
-  }catch(error){
-    showError(error.message);
-  }
-})();
+checkAdmin();
 </script>
 
 </body>
