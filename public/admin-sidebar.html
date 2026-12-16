@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOORAA | Admin Menu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211f1a;color:#f8f6f0;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px;border-bottom:1px solid #ffffff20;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;letter-spacing:5px;font-weight:bold}
+.subtitle{font-size:10px;letter-spacing:3px;color:#c3ae83;margin-top:6px}
+.container{max-width:800px;margin:30px auto;padding:0 18px}
+h2{font-size:19px;font-weight:500}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.menu a{background:#302d26;border:1px solid #ffffff15;color:white;text-decoration:none;padding:19px 16px;border-radius:11px;display:flex;align-items:center;gap:13px;transition:.2s}
+.menu a:hover{background:#494335;transform:translateY(-2px)}
+.icon{font-size:23px;width:30px;text-align:center}
+.menu strong{display:block;font-size:14px;margin-bottom:5px}
+.menu small{font-size:11px;color:#bdb5a5}
+.logout{margin-top:25px;width:100%;background:#a73535;color:white;padding:15px;border:0;border-radius:9px;font-weight:bold;font-size:14px}
+footer{text-align:center;color:#938a78;font-size:11px;padding:30px}
+@media(max-width:520px){.menu{grid-template-columns:1fr}.container{margin:20px auto}header{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<div class="brand">NOORAA</div>
+<div class="subtitle">ADMIN CONTROL CENTER</div>
+</div>
+<a href="admin.html" style="color:#e5d7b7;text-decoration:none;font-size:13px">Dashboard →</a>
+</header>
+
+<main class="container">
+<h2>Management Menu</h2>
+<p style="color:#aaa394;font-size:13px">Select a section to manage your store.</p>
+
+<nav class="menu">
+<a href="admin.html"><span class="icon">⌂</span><span><strong>Dashboard</strong><small>Store overview</small></span></a>
+<a href="admin-products.html"><span class="icon">▤</span><span><strong>Products</strong><small>Manage products</small></span></a>
+<a href="admin-add-product.html"><span class="icon">＋</span><span><strong>Add Product</strong><small>Create new product</small></span></a>
+<a href="admin-categories.html"><span class="icon">▦</span><span><strong>Categories</strong><small>Manage categories</small></span></a>
+<a href="admin-orders.html"><span class="icon">▣</span><span><strong>Orders</strong><small>Order management</small></span></a>
+<a href="admin-customers.html"><span class="icon">♙</span><span><strong>Customers</strong><small>Customer information</small></span></a>
+<a href="admin-coupons.html"><span class="icon">％</span><span><strong>Coupons</strong><small>Discount management</small></span></a>
+<a href="admin-notifications.html"><span class="icon">♧</span><span><strong>Notifications</strong><small>Important alerts</small></span></a>
+<a href="admin-reports.html"><span class="icon">▥</span><span><strong>Reports</strong><small>Store reports</small></span></a>
+<a href="admin-settings.html"><span class="icon">⚙</span><span><strong>Settings</strong><small>Store settings</small></span></a>
+<a href="admin-profile.html"><span class="icon">♙</span><span><strong>Admin Profile</strong><small>Account information</small></span></a>
+</nav>
+
+<button class="logout" onclick="logout()">LOGOUT</button>
+</main>
+
+<footer>NOORAA ADMINISTRATION · SECURE MANAGEMENT</footer>
+
+<script>
+const token=localStorage.getItem("nooraa-token");
+
+async function checkAdmin(){
+ if(!token){location.replace("admin-login.html");return;}
+ try{
+  const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+  const d=await r.json();
+  const u=d.user||d;
+  if(!r.ok||(u.role!=="admin"&&u.role!=="super_admin")){
+   localStorage.removeItem("nooraa-token");
+   location.replace("admin-login.html");
+  }
+ }catch(e){
+  localStorage.removeItem("nooraa-token");
+  location.replace("admin-login.html");
+ }
+}
+function logout(){
+ if(confirm("আপনি কি Admin থেকে Logout করতে চান?")){
+  localStorage.removeItem("nooraa-token");
+  location.replace("admin-login.html");
+ }
+}
+checkAdmin();
+</script>
+</body>
+</html>
