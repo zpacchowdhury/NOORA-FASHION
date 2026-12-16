@@ -2338,6 +2338,179 @@ async function handle(request, env) {
       return json({ orders }, 200, origin);
     }
 
+    
+    // ADMIN DIRECT CANCEL NEW ORDER
+    const adminOrderCancelMatch =
+      path.match(/^\/api\/admin\/orders\/([^/]+)\/cancel$/);
+
+    if (adminOrderCancelMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+
+      if (!admin) {
+        return json({
+          error: "Admin access required"
+        }, 403, origin);
+      }
+
+      const orderId = adminOrderCancelMatch[1];
+      const data = await body(request);
+
+      const reason = String(data.reason || "").trim();
+      const otherReason = String(data.other_reason || "").trim();
+
+      const allowedReasons = [
+        "Out of stock",
+        "Price issue",
+        "Delivery issue",
+        "Customer info incomplete",
+        "Other"
+      ];
+
+      if (!allowedReasons.includes(reason)) {
+        return json({
+          error: "Please select a valid cancellation reason"
+        }, 400, origin);
+      }
+
+      if (reason === "Other" && !otherReason) {
+        return json({
+          error: "Please enter the cancellation reason"
+        }, 400, origin);
+      }
+
+      if (otherReason.length > 500) {
+        return json({
+          error: "Cancellation reason is too long"
+        }, 400, origin);
+      }
+
+      const order = await env.DB.prepare(`
+        SELECT id,order_code,status
+        FROM orders
+        WHERE id=?
+      `).bind(orderId).first();
+
+      if (!order) {
+        return json({
+          error: "Order not found"
+        }, 404, origin);
+      }
+
+      if (order.status !== "new") {
+        return json({
+          error: "Only new orders can be cancelled from this popup"
+        }, 409, origin);
+      }
+
+      const cancellationReason = reason === "Other"
+        ? `Other: ${otherReason}`
+        : reason;
+
+      const cancelledAt = now();
+
+      // Claim the order first. Only one admin can cancel it.
+      const claim = await env.DB.prepare(`
+        UPDATE orders
+        SET status='cancelled',
+            cancellation_reason=?,
+            updated_at=?
+        WHERE id=? AND status='new'
+      `).bind(
+        cancellationReason,
+        cancelledAt,
+        orderId
+      ).run();
+
+      if (!claim.meta.changes) {
+        return json({
+          error: "This order has already been updated. Please refresh."
+        }, 409, origin);
+      }
+
+      // Restore the stock once, after successfully claiming the order.
+      try {
+        const items = await env.DB.prepare(`
+          SELECT product_id,quantity,variant_id
+          FROM order_items
+          WHERE order_id=?
+        `).bind(orderId).all();
+
+        const stockStatements = [];
+
+        for (const item of items.results || []) {
+          if (!item.product_id) continue;
+
+          // Restore old variant stock only for historical variant orders.
+          if (item.variant_id) {
+            stockStatements.push(
+              env.DB.prepare(`
+                UPDATE product_variants
+                SET stock=stock+?,
+                    updated_at=?
+                WHERE id=? AND product_id=?
+              `).bind(
+                item.quantity,
+                cancelledAt,
+                item.variant_id,
+                item.product_id
+              )
+            );
+          }
+
+          // Restore the main product stock.
+          stockStatements.push(
+            env.DB.prepare(`
+              UPDATE products
+              SET stock=stock+?,
+                  updated_at=?
+              WHERE id=?
+            `).bind(
+              item.quantity,
+              cancelledAt,
+              item.product_id
+            )
+          );
+        }
+
+        if (stockStatements.length) {
+          await env.DB.batch(stockStatements);
+        }
+      } catch (stockError) {
+        console.error(
+          "Order cancelled but stock restoration failed:",
+          stockError
+        );
+
+        return json({
+          error: "Order was cancelled, but stock restoration needs admin review"
+        }, 500, origin);
+      }
+
+      try {
+        await addHistory(
+          env,
+          orderId,
+          "new",
+          "cancelled",
+          admin.id,
+          "admin",
+          `Cancelled by admin. Reason: ${cancellationReason}`
+        );
+      } catch (historyError) {
+        console.error(
+          "Cancellation history save failed:",
+          historyError
+        );
+      }
+
+      return json({
+        ok: true,
+        status: "cancelled",
+        cancellation_reason: cancellationReason,
+        message: "Order cancelled successfully"
+      }, 200, origin);
+    }
+
     // ADMIN UPDATE ORDER STATUS
     const adminOrderMatch =
       path.match(/^\/api\/admin\/orders\/([^/]+)$/);
