@@ -1569,6 +1569,60 @@ async function handle(request, env) {
       }, 201, origin);
     }
 
+    // STORE SETTINGS (additive table, created safely on first use)
+    if (path === "/api/store-settings" && method === "GET") {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS store_settings (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        store_name TEXT NOT NULL DEFAULT 'NOORAA',
+        contact_email TEXT NOT NULL DEFAULT '',
+        contact_phone TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'BDT',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      const settings = await env.DB.prepare("SELECT store_name,contact_email,contact_phone,currency FROM store_settings WHERE id=1").first();
+      return json({ settings }, 200, origin);
+    }
+
+    if (path === "/api/admin/settings" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS store_settings (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        store_name TEXT NOT NULL DEFAULT 'NOORAA',
+        contact_email TEXT NOT NULL DEFAULT '',
+        contact_phone TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'BDT',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      const settings = await env.DB.prepare("SELECT store_name,contact_email,contact_phone,currency FROM store_settings WHERE id=1").first();
+      return json({ settings }, 200, origin);
+    }
+
+    if (path === "/api/admin/settings" && method === "PATCH") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      const data = await body(request);
+      const storeName = String(data.store_name || "").trim();
+      const contactEmail = String(data.contact_email || "").trim();
+      const contactPhone = String(data.contact_phone || "").trim();
+      if (!storeName || storeName.length > 100) return json({ error: "Store name is required and must be under 100 characters" }, 400, origin);
+      if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) return json({ error: "Enter a valid contact email" }, 400, origin);
+      if (contactPhone.length > 40) return json({ error: "Contact phone is too long" }, 400, origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS store_settings (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        store_name TEXT NOT NULL DEFAULT 'NOORAA',
+        contact_email TEXT NOT NULL DEFAULT '',
+        contact_phone TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'BDT',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      await env.DB.prepare("UPDATE store_settings SET store_name=?,contact_email=?,contact_phone=?,updated_at=? WHERE id=1").bind(storeName,contactEmail,contactPhone,now()).run();
+      return json({ ok: true }, 200, origin);
+    }
+
     // ADMIN SUMMARY
     if (path === "/api/admin/summary" && method === "GET") {
       const admin = await requireAdmin(request, env);
