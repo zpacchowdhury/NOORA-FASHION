@@ -42,10 +42,11 @@ async function api(path, options = {}) {
 
   if (!response.ok) {
     throw new Error(
-      data.error ||
-      data.message ||
-      `Request failed (${response.status})`
-    );
+  data.details ||
+  data.error ||
+  data.message ||
+  `Request failed (${response.status})`
+);
   }
 
   return data;
