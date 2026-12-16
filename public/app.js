@@ -1042,7 +1042,31 @@ function bindEvents() {
     );
   });
 
-  $("loginBtn")?.addEventListener("click", async () => {
+  
+$("loginBtn")?.addEventListener("click", () => {
+
+  if (currentUser) {
+
+    if (String(currentUser.role).toLowerCase() === "admin") {
+      window.location.href = "admin.html";
+      return;
+    }
+
+    const existingMenu = $("nooraa-profile-menu");
+
+    if (existingMenu) {
+      closeProfileMenu();
+    } else {
+      openProfileMenu();
+    }
+
+  } else {
+    setAuthMode("login");
+    openLogin();
+  }
+
+});
+
 
     if (currentUser) {
 
