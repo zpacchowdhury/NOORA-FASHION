@@ -213,6 +213,217 @@
       color: #77736b;
     }
 
+    /* NEW ORDER POPUP */
+
+    .order-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(20, 18, 15, .72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(5px);
+    }
+
+    .order-overlay.show {
+      display: flex;
+      animation: overlayFade .25s ease;
+    }
+
+    .order-popup {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 25px;
+      position: relative;
+      box-shadow: 0 20px 70px rgba(0,0,0,.3);
+      animation: popupEnter .35s ease;
+    }
+
+    @keyframes overlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popupEnter {
+      from { opacity: 0; transform: translateY(25px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popup-close {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      border: 0;
+      background: transparent;
+      font-size: 25px;
+      cursor: pointer;
+      color: #777;
+    }
+
+    .popup-label {
+      display: inline-block;
+      background: #f8edda;
+      color: #795d2c;
+      padding: 7px 12px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 13px;
+    }
+
+    .order-popup h2 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      font-size: 27px;
+      margin: 0 30px 8px 0;
+      color: #25231f;
+    }
+
+    .popup-subtitle {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .order-info {
+      background: #f8f6f1;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .order-info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #e8e2d8;
+      font-size: 12px;
+    }
+
+    .order-info-row:last-child {
+      border-bottom: 0;
+    }
+
+    .order-info-row span:first-child {
+      color: #777;
+    }
+
+    .order-info-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+      color: #302d27;
+    }
+
+    .order-items {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.8;
+      white-space: pre-line;
+      margin: 10px 0 18px;
+      padding: 12px;
+      border: 1px solid #eee8dc;
+    }
+
+    .popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .popup-btn {
+      border: 0;
+      padding: 13px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .popup-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .accept-btn {
+      background: #292720;
+      color: white;
+    }
+
+    .accept-btn:hover {
+      background: #51452f;
+    }
+
+    .cancel-btn {
+      background: #f5e9e6;
+      color: #963f32;
+    }
+
+    .cancel-btn:hover {
+      background: #ecd5d0;
+    }
+
+    .secondary-btn {
+      background: #eeeae2;
+      color: #51452f;
+    }
+
+    .popup-field {
+      margin: 15px 0;
+    }
+
+    .popup-field label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 7px;
+      color: #555;
+    }
+
+    .popup-field select,
+    .popup-field textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd5c8;
+      background: white;
+      font: inherit;
+      font-size: 13px;
+      border-radius: 3px;
+    }
+
+    .popup-field textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .popup-error {
+      color: #a33b2d;
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .popup-error.show {
+      display: block;
+    }
+
+    .popup-counter {
+      color: #8a806e;
+      font-size: 11px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .popup-notice {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+
     @media(max-width: 850px) {
       .sidebar { width: 205px; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -270,6 +481,14 @@
       .quick-grid { grid-template-columns: 1fr 1fr; }
       .quick-card { padding: 15px; }
       .quick-card strong { font-size: 16px; }
+
+      .order-popup {
+        padding: 21px 17px;
+      }
+
+      .order-popup h2 {
+        font-size: 24px;
+      }
     }
   </style>
 </head>
@@ -396,6 +615,84 @@
   </main>
 </div>
 
+<!-- NEW ORDER POPUP -->
+<div class="order-overlay" id="orderOverlay">
+  <div class="order-popup">
+
+    <button class="popup-close" id="closeOrderPopup" aria-label="Close">&times;</button>
+
+    <div id="orderDetailsView">
+      <div class="popup-label">NOORAA · NEW ORDER</div>
+      <h2>New Customer Order</h2>
+      <p class="popup-subtitle" id="popupOrderCode">Order received</p>
+
+      <div class="order-info">
+        <div class="order-info-row">
+          <span>Customer</span>
+          <strong id="popupCustomer">—</strong>
+        </div>
+        <div class="order-info-row">
+          <span>Phone</span>
+          <strong id="popupPhone">—</strong>
+        </div>
+        <div class="order-info-row">
+          <span>Address</span>
+          <strong id="popupAddress">—</strong>
+        </div>
+        <div class="order-info-row">
+          <span>Total</span>
+          <strong id="popupTotal">—</strong>
+        </div>
+      </div>
+
+      <div class="order-items" id="popupItems">Loading order items...</div>
+
+      <div class="popup-actions">
+        <button class="popup-btn accept-btn" id="acceptOrderBtn">✓ Accept Order</button>
+        <button class="popup-btn cancel-btn" id="startCancelBtn">✕ Cancel Order</button>
+      </div>
+
+      <div class="popup-counter" id="popupCounter"></div>
+
+      <p class="popup-notice">
+        Closing this window will not accept or cancel the order.
+        You can review it later from Order Management.
+      </p>
+    </div>
+
+    <div id="cancelOrderView" hidden>
+      <div class="popup-label">ORDER CANCELLATION</div>
+      <h2>Cancel Order</h2>
+      <p class="popup-subtitle">Please select a reason before cancelling.</p>
+
+      <div class="popup-field">
+        <label for="cancelReason">Cancellation reason *</label>
+        <select id="cancelReason">
+          <option value="">Select a reason</option>
+          <option value="Out of stock">Out of stock</option>
+          <option value="Price issue">Price issue</option>
+          <option value="Delivery issue">Delivery issue</option>
+          <option value="Customer info incomplete">Customer info incomplete</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="popup-field" id="otherReasonField" hidden>
+        <label for="otherReason">Write the reason *</label>
+        <textarea id="otherReason" placeholder="Write cancellation reason..."></textarea>
+      </div>
+
+      <div class="popup-error" id="cancelError"></div>
+
+      <div class="popup-actions">
+        <button class="popup-btn secondary-btn" id="backToOrderBtn">Back</button>
+        <button class="popup-btn cancel-btn" id="confirmCancelBtn">Confirm Cancel</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
 const API_BASE = "";
 let token = localStorage.getItem("nooraa-token");
@@ -403,10 +700,12 @@ let adminUser = null;
 
 const $ = id => document.getElementById(id);
 
-async function api(path) {
+async function api(path, options = {}) {
   const response = await fetch(API_BASE + path, {
+    ...options,
     headers: {
-      "Authorization": "Bearer " + token
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
     }
   });
 
@@ -454,6 +753,270 @@ async function loadSummary() {
   }
 }
 
+/* NEW ORDER SYSTEM */
+
+let pendingOrders = [];
+let currentOrder = null;
+let orderPollingBusy = false;
+let orderActionBusy = false;
+const dismissedOrderIds = new Set();
+
+function getOrdersArray(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data.orders)) return data.orders;
+  if (Array.isArray(data.data)) return data.data;
+  return [];
+}
+
+function safeText(value) {
+  return value === null || value === undefined || value === ""
+    ? "—"
+    : String(value);
+}
+
+function getOrderId(order) {
+  return String(order.id || order.order_id || "");
+}
+
+function getOrderItemsText(order) {
+  const items = order.items || order.order_items || [];
+
+  if (!Array.isArray(items) || !items.length) {
+    return "Order items are available in Order Management.";
+  }
+
+  return items.map(item => {
+    const name = item.product_name || item.name || "Product";
+    const qty = Number(item.quantity || 1);
+    const price = Number(item.unit_price || item.price || 0);
+    return `${name} × ${qty} — ${money(price * qty)}`;
+  }).join("\n");
+}
+
+function showOrderPopup(order) {
+  currentOrder = order;
+
+  $("orderDetailsView").hidden = false;
+  $("cancelOrderView").hidden = true;
+  $("cancelReason").value = "";
+  $("otherReason").value = "";
+  $("otherReasonField").hidden = true;
+  $("cancelError").classList.remove("show");
+
+  $("popupOrderCode").textContent =
+    "Order: " + safeText(order.order_code || order.id);
+
+  $("popupCustomer").textContent =
+    safeText(order.customer_name || order.name);
+
+  $("popupPhone").textContent = safeText(order.phone);
+
+  $("popupAddress").textContent = safeText(order.address);
+
+  $("popupTotal").textContent = money(order.total);
+
+  $("popupItems").textContent = getOrderItemsText(order);
+
+  $("popupCounter").textContent =
+    pendingOrders.length > 1
+      ? `${pendingOrders.length} new orders are waiting`
+      : "Please review this order.";
+
+  $("acceptOrderBtn").disabled = false;
+  $("startCancelBtn").disabled = false;
+
+  $("orderOverlay").classList.add("show");
+}
+
+function hideOrderPopup(dismissCurrent = false) {
+  if (dismissCurrent && currentOrder) {
+    dismissedOrderIds.add(getOrderId(currentOrder));
+  }
+
+  $("orderOverlay").classList.remove("show");
+  currentOrder = null;
+
+  setTimeout(showNextPendingOrder, 250);
+}
+
+function showNextPendingOrder() {
+  if ($("orderOverlay").classList.contains("show")) return;
+  if (orderActionBusy) return;
+
+  const next = pendingOrders.find(order => {
+    return !dismissedOrderIds.has(getOrderId(order));
+  });
+
+  if (next) {
+    showOrderPopup(next);
+  }
+}
+
+async function loadNewOrders() {
+  if (orderPollingBusy || !token) return;
+
+  orderPollingBusy = true;
+
+  try {
+    const data = await api("/api/admin/orders");
+    const orders = getOrdersArray(data);
+
+    pendingOrders = orders.filter(order => {
+      return String(order.status || "").toLowerCase() === "new";
+    });
+
+    if (
+      currentOrder &&
+      !pendingOrders.some(order => getOrderId(order) === getOrderId(currentOrder))
+    ) {
+      $("orderOverlay").classList.remove("show");
+      currentOrder = null;
+    }
+
+    showNextPendingOrder();
+
+  } catch (error) {
+    console.error("New order check failed:", error.message);
+  } finally {
+    orderPollingBusy = false;
+  }
+}
+
+async function acceptCurrentOrder() {
+  if (!currentOrder || orderActionBusy) return;
+
+  const id = getOrderId(currentOrder);
+  if (!id) {
+    alert("Order ID is missing.");
+    return;
+  }
+
+  orderActionBusy = true;
+  $("acceptOrderBtn").disabled = true;
+  $("startCancelBtn").disabled = true;
+
+  try {
+    await api("/api/admin/orders/" + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "accepted" })
+    });
+
+    dismissedOrderIds.add(id);
+    pendingOrders = pendingOrders.filter(o => getOrderId(o) !== id);
+
+    $("orderOverlay").classList.remove("show");
+    currentOrder = null;
+
+    await loadSummary();
+    await loadNewOrders();
+
+  } catch (error) {
+    alert("Order could not be accepted: " + error.message);
+    $("acceptOrderBtn").disabled = false;
+    $("startCancelBtn").disabled = false;
+  } finally {
+    orderActionBusy = false;
+    showNextPendingOrder();
+  }
+}
+
+function openCancelForm() {
+  if (!currentOrder) return;
+
+  $("orderDetailsView").hidden = true;
+  $("cancelOrderView").hidden = false;
+  $("cancelError").classList.remove("show");
+}
+
+function showCancelError(message) {
+  $("cancelError").textContent = message;
+  $("cancelError").classList.add("show");
+}
+
+async function confirmCancelOrder() {
+  if (!currentOrder || orderActionBusy) return;
+
+  const reason = $("cancelReason").value;
+  const otherReason = $("otherReason").value.trim();
+
+  if (!reason) {
+    showCancelError("Please select a cancellation reason.");
+    return;
+  }
+
+  if (reason === "Other" && !otherReason) {
+    showCancelError("Please write the cancellation reason.");
+    return;
+  }
+
+  const id = getOrderId(currentOrder);
+  if (!id) {
+    showCancelError("Order ID is missing.");
+    return;
+  }
+
+  orderActionBusy = true;
+  $("confirmCancelBtn").disabled = true;
+  $("backToOrderBtn").disabled = true;
+
+  try {
+    await api("/api/admin/orders/" + encodeURIComponent(id) + "/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reason,
+        other_reason: reason === "Other" ? otherReason : ""
+      })
+    });
+
+    dismissedOrderIds.add(id);
+    pendingOrders = pendingOrders.filter(o => getOrderId(o) !== id);
+
+    $("orderOverlay").classList.remove("show");
+    currentOrder = null;
+
+    await loadSummary();
+    await loadNewOrders();
+
+  } catch (error) {
+    showCancelError("Cancellation failed: " + error.message);
+  } finally {
+    orderActionBusy = false;
+    $("confirmCancelBtn").disabled = false;
+    $("backToOrderBtn").disabled = false;
+    showNextPendingOrder();
+  }
+}
+
+$("acceptOrderBtn").addEventListener("click", acceptCurrentOrder);
+$("startCancelBtn").addEventListener("click", openCancelForm);
+$("confirmCancelBtn").addEventListener("click", confirmCancelOrder);
+
+$("backToOrderBtn").addEventListener("click", () => {
+  $("cancelOrderView").hidden = true;
+  $("orderDetailsView").hidden = false;
+  $("cancelError").classList.remove("show");
+});
+
+$("closeOrderPopup").addEventListener("click", () => {
+  hideOrderPopup(true);
+});
+
+$("cancelReason").addEventListener("change", () => {
+  const isOther = $("cancelReason").value === "Other";
+  $("otherReasonField").hidden = !isOther;
+  $("cancelError").classList.remove("show");
+});
+
+$("orderOverlay").addEventListener("click", event => {
+  if (event.target === $("orderOverlay")) {
+    hideOrderPopup(true);
+  }
+});
+
+/* ADMIN LOGIN CHECK */
+
 async function checkAdmin() {
   if (!token) {
     window.location.replace("index.html");
@@ -475,6 +1038,13 @@ async function checkAdmin() {
       adminUser.name || adminUser.email || "Administrator";
 
     await loadSummary();
+    await loadNewOrders();
+
+    // Check for new orders every 10 seconds.
+    setInterval(loadNewOrders, 10000);
+
+    // Refresh dashboard figures periodically.
+    setInterval(loadSummary, 30000);
 
   } catch (error) {
     localStorage.removeItem("nooraa-token");
@@ -491,11 +1061,16 @@ function logout() {
   window.location.replace("index.html");
 }
 
-$("refreshBtn").addEventListener("click", loadSummary);
+$("refreshBtn").addEventListener("click", async () => {
+  await loadSummary();
+  await loadNewOrders();
+});
+
 $("logoutBtn").addEventListener("click", event => {
   event.preventDefault();
   logout();
 });
+
 $("topLogout").addEventListener("click", logout);
 
 checkAdmin();
