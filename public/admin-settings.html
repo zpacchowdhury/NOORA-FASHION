@@ -198,8 +198,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </button>
 
     <p class="hint">
-      Store information is saved only in this browser. It does not automatically
-      change the public website or server.
+      Store information is saved securely in the NOORAA database and is available across devices.
     </p>
   </section>
 
@@ -275,9 +274,10 @@ function showToast(message){
   showToast.timer = setTimeout(()=>toast.classList.remove("show"),3000);
 }
 
-async function api(path){
+async function api(path,options={}){
   const response = await fetch(API_BASE + path,{
-    headers:{Authorization:"Bearer "+token}
+    ...options,
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...(options.headers||{})}
   });
 
   const data = await response.json().catch(()=>({}));
@@ -346,18 +346,15 @@ document.getElementById("changePasswordForm").addEventListener("submit",async ev
   }catch(error){await NooraaPopups.error(error.message||"Password update failed.");}
   finally{button.disabled=false;button.textContent="Update Password";}
 });
-function loadStore(){
+async function loadStore(){
   try{
-    const settings = JSON.parse(
-      localStorage.getItem("nooraa-store-settings") || "{}"
-    );
-
-    $("storeName").value = settings.name || "NOORAA";
-    $("storeEmail").value = settings.email || "";
-    $("storePhone").value = settings.phone || "";
-
+    const data=await api("/api/admin/settings");
+    const settings=data.settings||{};
+    $("storeName").value=settings.store_name||"NOORAA";
+    $("storeEmail").value=settings.contact_email||"";
+    $("storePhone").value=settings.contact_phone||"";
   }catch(error){
-    $("storeName").value = "NOORAA";
+    showToast(error.message||"Could not load store information.");
   }
 }
 
@@ -383,26 +380,20 @@ function confirmSave(){
   showModal("saveModal");
 }
 
-function saveStore(){
-  const settings = {
-    name:$("storeName").value.trim(),
-    email:$("storeEmail").value.trim(),
-    phone:$("storePhone").value.trim()
+async function saveStore(){
+  const settings={
+    store_name:$("storeName").value.trim(),
+    contact_email:$("storeEmail").value.trim(),
+    contact_phone:$("storePhone").value.trim()
   };
-
-  if(!settings.name){
-    closeModal("saveModal");
-    showToast("Please enter your store name.");
-    return;
-  }
-
+  if(!settings.store_name){closeModal("saveModal");showToast("Please enter your store name.");return;}
   try{
-    localStorage.setItem("nooraa-store-settings",JSON.stringify(settings));
+    await api("/api/admin/settings",{method:"PATCH",body:JSON.stringify(settings)});
     closeModal("saveModal");
-    showToast("Store information saved successfully.");
+    showToast("Store information saved to NOORAA server.");
   }catch(error){
     closeModal("saveModal");
-    showToast("Could not save information in this browser.");
+    showToast(error.message||"Could not save store information.");
   }
 }
 
