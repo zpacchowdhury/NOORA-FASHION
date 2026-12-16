@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211f1a">
+<title>NOORAA | Admin Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#211f1a;color:#292720;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#faf9f6;width:100%;max-width:420px;padding:35px 28px;border-radius:18px;box-shadow:0 20px 60px #0005;animation:appear .5s ease}
+@keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.brand{text-align:center;margin-bottom:30px}
+.brand h1{font-size:30px;letter-spacing:7px;margin:0}
+.brand p{font-size:11px;letter-spacing:4px;color:#9a835e;margin-top:10px}
+h2{font-size:21px;margin:0 0 8px}
+.muted{color:#888;font-size:13px;margin-bottom:25px}
+label{display:block;font-size:13px;font-weight:bold;margin:15px 0 7px}
+input{width:100%;padding:14px;border:1px solid #ddd8cd;border-radius:9px;background:white;font-size:15px;outline:none}
+input:focus{border-color:#9a835e;box-shadow:0 0 0 3px #9a835e20}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:70px}
+.show-pass{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;color:#75684f;padding:8px}
+.login-btn{width:100%;padding:15px;background:#211f1a;color:white;margin-top:25px;border-radius:9px;font-size:14px;letter-spacing:1px}
+.login-btn:disabled{opacity:.6;cursor:wait}
+.back{display:block;text-align:center;margin-top:23px;color:#8a795b;text-decoration:none;font-size:13px}
+.note{text-align:center;font-size:11px;color:#999;margin-top:25px}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}
+.overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:360px;border-radius:15px;padding:25px;text-align:center;animation:appear .25s ease}
+.modal h3{margin:0 0 10px}
+.modal p{color:#666;font-size:14px;line-height:1.6}
+.modal button{background:#211f1a;color:white;padding:11px 25px;border:0;border-radius:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="login-card">
+ <div class="brand">
+  <h1>NOORAA</h1>
+  <p>ADMINISTRATION</p>
+ </div>
+ <h2>Admin Login</h2>
+ <p class="muted">Sign in to manage your NOORAA store.</p>
+
+ <form id="loginForm">
+  <label for="email">Admin Email</label>
+  <input id="email" type="email" autocomplete="username" required placeholder="Enter admin email">
+
+  <label for="password">Password</label>
+  <div class="password-wrap">
+   <input id="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+   <button class="show-pass" type="button" onclick="togglePassword()">Show</button>
+  </div>
+
+  <button class="login-btn" id="loginButton" type="submit">SIGN IN</button>
+ </form>
+
+ <a class="back" href="index.html">← Back to Store</a>
+ <p class="note">NOORAA ADMIN · SECURE ACCESS</p>
+</div>
+
+<div class="overlay" id="popup">
+ <div class="modal">
+  <h3 id="popupTitle">Login</h3>
+  <p id="popupMessage"></p>
+  <button onclick="closePopup()">OK</button>
+ </div>
+</div>
+
+<script>
+const TOKEN_KEY="nooraa-token";
+
+function togglePassword(){
+ const input=document.getElementById("password");
+ const button=document.querySelector(".show-pass");
+ const visible=input.type==="password";
+ input.type=visible?"text":"password";
+ button.textContent=visible?"Hide":"Show";
+}
+
+function popup(title,message){
+ document.getElementById("popupTitle").textContent=title;
+ document.getElementById("popupMessage").textContent=message;
+ document.getElementById("popup").classList.add("show");
+}
+function closePopup(){
+ document.getElementById("popup").classList.remove("show");
+}
+
+async function verifyExistingToken(){
+ const token=localStorage.getItem(TOKEN_KEY);
+ if(!token)return;
+ try{
+  const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+  const d=await r.json();
+  if(r.ok && d.user && (d.user.role==="admin"||d.user.role==="super_admin")){
+   location.replace("admin.html");
+  }
+ }catch(e){}
+}
+verifyExistingToken();
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=document.getElementById("loginButton");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ button.disabled=true;
+ button.textContent="SIGNING IN...";
+
+ try{
+  const response=await fetch("/api/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({email,password})
+  });
+  const data=await response.json().catch(()=>({}));
+
+  if(!response.ok)throw new Error(data.message||data.error||"Login failed");
+
+  const token=data.token||data.access_token;
+  if(!token)throw new Error("Login token was not returned by server.");
+
+  localStorage.setItem(TOKEN_KEY,token);
+
+  const check=await fetch("/api/me",{
+   headers:{Authorization:"Bearer "+token}
+  });
+  const profile=await check.json().catch(()=>({}));
+
+  if(!check.ok)throw new Error("Could not verify your account.");
+  const user=profile.user||profile;
+
+  if(user.role!=="admin"&&user.role!=="super_admin"){
+   localStorage.removeItem(TOKEN_KEY);
+   throw new Error("এই অ্যাকাউন্টের Admin access নেই।");
+  }
+
+  popup("Login Successful","Welcome to NOORAA Admin Dashboard.");
+  setTimeout(()=>location.replace("admin.html"),900);
+
+ }catch(error){
+  popup("Login Failed",error.message||"Please check your email and password.");
+ }finally{
+  button.disabled=false;
+  button.textContent="SIGN IN";
+ }
+});
+</script>
+</body>
+</html>
