@@ -10,25 +10,25 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f5f0;color:#25231f;font-family:Arial,sans-serif}
-header{height:75px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
-.brand{font-size:24px;font-weight:800;letter-spacing:5px}
-.brand span{font-size:12px;color:#ad9166;letter-spacing:3px;margin-left:10px}
-.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:12px;padding:13px 18px;font-weight:bold;cursor:pointer}
-.layout{display:flex;min-height:calc(100vh - 75px)}
-aside{width:225px;background:#fff;padding:25px 15px;border-right:1px solid #eee;flex-shrink:0}
-.nav{display:block;text-decoration:none;color:#777;padding:15px;border-radius:12px;margin-bottom:7px;font-size:14px}
+header{height:70px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;font-weight:800;letter-spacing:5px}
+.brand span{font-size:11px;color:#ad9166;letter-spacing:3px;margin-left:8px}
+.logout{background:#fff0ec;color:#a64e43;border:0;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.layout{display:flex;min-height:calc(100vh - 70px)}
+aside{width:225px;background:white;padding:24px 15px;border-right:1px solid #eee;flex-shrink:0}
+.nav{display:block;text-decoration:none;color:#777;padding:14px;border-radius:11px;margin-bottom:7px;font-size:14px}
 .nav.active,.nav:hover{background:#f5f0e4;color:#96784b;font-weight:bold}
-main{flex:1;padding:30px;max-width:1350px;width:100%;margin:auto;min-width:0}
-.eyebrow{font-size:12px;letter-spacing:3px;color:#ad9166;font-weight:bold}
-h1{font-size:31px;margin:12px 0}
-.subtitle{color:#888;margin-bottom:25px}
-.panel{background:white;border:1px solid #ece9e2;border-radius:17px;padding:20px;margin-bottom:20px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
-.stat{background:white;border:1px solid #eee9e0;border-radius:15px;padding:17px}
+main{flex:1;padding:28px;max-width:1400px;width:100%;margin:auto;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#ad9166;font-weight:bold}
+h1{font-size:30px;margin:12px 0}
+.subtitle{color:#888;margin-bottom:24px}
+.panel{background:#fff;border:1px solid #ece9e2;border-radius:16px;padding:19px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid #eee9e0;border-radius:14px;padding:16px}
 .stat small{color:#999;font-size:12px}
-.stat strong{display:block;font-size:26px;margin-top:9px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-input,select,textarea{padding:12px 13px;border:1px solid #e5e1d9;border-radius:10px;background:white;font-size:14px;outline:none;font-family:inherit}
+input,select,textarea{padding:12px;border:1px solid #e5e1d9;border-radius:10px;background:white;font-size:14px;outline:none;font-family:inherit;width:auto}
 input:focus,select:focus,textarea:focus{border-color:#b99a6c}
 .search{flex:1;min-width:170px}
 .btn{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:bold}
@@ -38,54 +38,66 @@ input:focus,select:focus,textarea:focus{border-color:#b99a6c}
 .approve{background:#e8f5e9;color:#28743b}
 .reject{background:#fff0ed;color:#ad493e}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:800px}
-th,td{text-align:left;padding:15px 11px;border-bottom:1px solid #f0eee9;font-size:13px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #f0eee9;font-size:13px;vertical-align:middle}
 th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .status{display:inline-block;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:bold;text-transform:capitalize;background:#f2eee5;color:#77664c}
 .status.new{background:#fff5df;color:#987027}
-.status.accepted{background:#e9f2ff;color:#386a9e}
-.status.processing{background:#e9f2ff;color:#386a9e}
+.status.accepted,.status.processing{background:#e9f2ff;color:#386a9e}
 .status.shipped{background:#eee9ff;color:#6852a3}
 .status.delivered,.status.approved{background:#e8f5e9;color:#387744}
 .status.cancelled,.status.rejected{background:#fff0ed;color:#b34c40}
-.status.none{background:#f2eee5;color:#77664c}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
 .actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
-.message{padding:13px;border-radius:10px;margin:12px 0;display:none}
+.message{padding:13px;border-radius:10px;margin:12px 0;display:none;line-height:1.5}
 .error{background:#fff0ed;color:#a33}
 .success{background:#edf7ed;color:#286b38}
-#loading,#requestLoading{text-align:center;padding:30px;color:#888}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.modal-box{background:#fff;width:100%;max-width:750px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
-.modal-head{display:flex;justify-content:space-between;align-items:center}
-.modal-head h2{margin:0 0 18px}
-.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#loading,#requestLoading{text-align:center;padding:25px;color:#888}
+.empty{padding:28px;text-align:center;color:#999}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex;animation:fadeIn .2s ease}
+.modal-box{background:#fff;width:100%;max-width:720px;max-height:91vh;overflow:auto;border-radius:18px;padding:22px;animation:slideUp .25s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{margin:0 0 18px;font-size:21px}
+.close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:21px;cursor:pointer;flex-shrink:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .detail{background:#faf9f6;padding:13px;border-radius:10px;overflow-wrap:anywhere}
 .detail small{display:block;color:#999;margin-bottom:6px}
 .detail strong{font-size:14px}
 .full{grid-column:1/-1}
-.items-table{min-width:620px}
+.items-table{min-width:600px}
 .items-table th,.items-table td{padding:10px 7px}
-.option-tag{display:inline-block;background:#f5f0e4;color:#806b49;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:bold;white-space:nowrap}
+.option-tag{display:inline-block;background:#f5f0e4;color:#806b49;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:bold}
 .modal-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.review-reason{background:#faf8f2;border:1px solid #eee8dc;border-radius:12px;padding:15px;margin:15px 0;line-height:1.7;overflow-wrap:anywhere}
+.review-reason{background:#faf8f2;border:1px solid #eee8dc;border-radius:12px;padding:14px;margin:14px 0;line-height:1.7;overflow-wrap:anywhere}
 .review-reason small{display:block;color:#999;margin-bottom:5px}
 .mobile-nav{display:none}
-.empty{padding:30px;text-align:center;color:#999}
+.new-order-banner{display:none;background:#fff8e8;border:1px solid #ead7ac;padding:14px;border-radius:12px;margin-bottom:18px;align-items:center;justify-content:space-between;gap:10px}
+.new-order-banner.show{display:flex}
+.new-order-banner strong{color:#8b6a2e}
+.popup-icon{font-size:34px;margin-bottom:8px}
+.popup-order-number{font-size:13px;color:#9b8057;letter-spacing:1px}
+.popup-total{font-size:27px;font-weight:bold;margin:12px 0}
+.reason-options{display:grid;gap:9px;margin:15px 0}
+.reason-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #eee8dc;border-radius:10px;cursor:pointer}
+.reason-option input{width:auto}
+.reason-option:has(input:checked){border-color:#b99a6c;background:#faf7f0}
+#otherReason{width:100%;display:none;min-height:90px;resize:vertical}
+.review-reason{margin-top:12px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){
- header{height:65px;padding:0 14px}
- .brand{font-size:20px;letter-spacing:3px}
+ header{height:63px;padding:0 13px}
+ .brand{font-size:19px;letter-spacing:3px}
  .brand span{font-size:10px;margin-left:4px}
  aside{display:none}
  .layout{display:block}
- main{padding:22px 13px 100px}
- h1{font-size:27px}
- .stats{grid-template-columns:1fr 1fr;gap:9px}
- .stat{padding:13px}
- .stat strong{font-size:22px}
- .panel{padding:14px}
+ main{padding:21px 12px 100px}
+ h1{font-size:26px}
+ .stats{grid-template-columns:1fr 1fr;gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:21px}
+ .panel{padding:13px}
  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;z-index:10;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
  .mobile-nav a{text-decoration:none;color:#777;font-size:10px;text-align:center;padding:6px 3px}
  .mobile-nav a.active{color:#96784b;background:#f5f0e4;border-radius:9px}
@@ -93,6 +105,8 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
  .detail-grid{grid-template-columns:1fr}
  .full{grid-column:auto}
  .modal-box{padding:16px}
+ .modal-actions .btn{flex:1}
+ .new-order-banner{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
@@ -120,6 +134,14 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   <h1>Order Management</h1>
   <p class="subtitle">Manage customer orders and cancellation requests.</p>
 
+  <div class="new-order-banner" id="newOrderBanner">
+    <div>
+      <strong id="bannerText">New orders are waiting.</strong>
+      <div style="font-size:12px;color:#88795f;margin-top:5px">Review pending orders below.</div>
+    </div>
+    <button class="btn primary" onclick="showNextNewOrder()">Review New Order</button>
+  </div>
+
   <section class="stats">
     <div class="stat"><small>Total Orders</small><strong id="totalCount">0</strong></div>
     <div class="stat"><small>New Orders</small><strong id="pendingCount">0</strong></div>
@@ -133,29 +155,17 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
     <div class="toolbar" style="margin-bottom:15px">
       <div>
         <strong>Cancellation Requests</strong>
-        <div style="font-size:12px;color:#999;margin-top:5px">
-          Review customer requests to cancel their orders.
-        </div>
+        <div style="font-size:12px;color:#999;margin-top:5px">Review customer requests to cancel their orders.</div>
       </div>
       <button class="btn secondary" onclick="loadCancellationRequests()">↻ Refresh</button>
     </div>
-
-    <div id="requestMessage" class="message"></div>
     <div id="requestLoading">Loading cancellation requests...</div>
-
     <div class="table-wrap">
       <table id="requestsTable" style="display:none">
-        <thead>
-          <tr>
-            <th>ORDER</th>
-            <th>CUSTOMER</th>
-            <th>REASON</th>
-            <th>ORDER STATUS</th>
-            <th>REQUEST STATUS</th>
-            <th>DATE</th>
-            <th>ACTION</th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th>ORDER</th><th>CUSTOMER</th><th>REASON</th>
+          <th>ORDER STATUS</th><th>REQUEST STATUS</th><th>DATE</th><th>ACTION</th>
+        </tr></thead>
         <tbody id="requestRows"></tbody>
       </table>
     </div>
@@ -173,7 +183,7 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
         <option value="delivered">Delivered</option>
         <option value="cancelled">Cancelled</option>
       </select>
-      <button class="btn secondary" onclick="loadOrders()">↻ Refresh</button>
+      <button class="btn secondary" onclick="refreshAll()">↻ Refresh</button>
     </div>
   </section>
 
@@ -182,22 +192,13 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
       <strong>All Customer Orders</strong>
       <span id="count" style="color:#999;font-size:13px">0 orders</span>
     </div>
-
     <div id="loading">Loading orders...</div>
-
     <div class="table-wrap">
       <table id="ordersTable" style="display:none">
-        <thead>
-          <tr>
-            <th>ORDER</th>
-            <th>CUSTOMER</th>
-            <th>DATE</th>
-            <th>TOTAL</th>
-            <th>PAYMENT</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th>ORDER</th><th>CUSTOMER</th><th>DATE</th>
+          <th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th>ACTION</th>
+        </tr></thead>
         <tbody id="orderRows"></tbody>
       </table>
     </div>
@@ -213,43 +214,76 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   <a href="admin-customers.html"><span>♙</span>Customers</a>
 </nav>
 
+<!-- ORDER DETAILS -->
 <div class="modal" id="detailsModal">
   <div class="modal-box">
     <div class="modal-head">
       <h2>Order Details</h2>
-      <button class="close" onclick="closeDetails()">×</button>
+      <button class="close" onclick="closeModal('detailsModal')">×</button>
     </div>
     <div id="detailsContent"></div>
     <div class="modal-actions">
-      <button class="btn secondary" onclick="closeDetails()">Close</button>
+      <button class="btn secondary" onclick="closeModal('detailsModal')">Close</button>
     </div>
   </div>
 </div>
 
+<!-- NEW ORDER POPUP -->
+<div class="modal" id="newOrderModal">
+  <div class="modal-box" style="max-width:510px;text-align:center">
+    <div class="popup-icon">🔔</div>
+    <div class="eyebrow">NOORAA • NEW ORDER</div>
+    <h2 style="margin:10px 0">You have a new order!</h2>
+    <div id="popupOrderInfo"></div>
+    <div class="modal-actions">
+      <button class="btn approve" id="popupAcceptBtn" onclick="decideNewOrder('accept')">✓ Accept Order</button>
+      <button class="btn reject" id="popupCancelBtn" onclick="openCancelReason()">✕ Cancel Order</button>
+      <button class="btn secondary" onclick="closeNewOrderPopup()">Close</button>
+    </div>
+    <div id="popupMessage" class="message"></div>
+  </div>
+</div>
+
+<!-- CANCEL REASON POPUP -->
+<div class="modal" id="cancelReasonModal">
+  <div class="modal-box" style="max-width:510px">
+    <div class="modal-head">
+      <h2>Cancel Order</h2>
+      <button class="close" onclick="closeModal('cancelReasonModal')">×</button>
+    </div>
+    <p style="color:#888;font-size:13px">Please select the reason. This reason will be visible to the customer.</p>
+
+    <div class="reason-options">
+      <label class="reason-option"><input type="radio" name="cancelReason" value="Out of stock"> Out of stock</label>
+      <label class="reason-option"><input type="radio" name="cancelReason" value="Price issue"> Price issue</label>
+      <label class="reason-option"><input type="radio" name="cancelReason" value="Delivery issue"> Delivery issue</label>
+      <label class="reason-option"><input type="radio" name="cancelReason" value="Customer info incomplete"> Customer info incomplete</label>
+      <label class="reason-option"><input type="radio" name="cancelReason" value="Other"> Other</label>
+    </div>
+
+    <textarea id="otherReason" maxlength="500" placeholder="Please explain the reason..."></textarea>
+    <div id="cancelMessage" class="message"></div>
+    <div class="modal-actions">
+      <button class="btn reject" id="confirmCancelBtn" onclick="decideNewOrder('cancel')">Confirm Cancellation</button>
+      <button class="btn secondary" onclick="closeModal('cancelReasonModal')">Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER CANCELLATION REVIEW -->
 <div class="modal" id="reviewModal">
   <div class="modal-box" style="max-width:520px">
     <div class="modal-head">
       <h2>Review Cancellation</h2>
-      <button class="close" onclick="closeReview()">×</button>
+      <button class="close" onclick="closeModal('reviewModal')">×</button>
     </div>
-
     <div id="reviewInfo"></div>
-
-    <label style="display:block;font-size:12px;color:#88795f;margin:15px 0 7px">
-      ADMIN NOTE (OPTIONAL)
-    </label>
-    <textarea id="adminNote" rows="3" maxlength="500"
-      placeholder="Write a note for this decision..." style="width:100%;resize:vertical"></textarea>
-
+    <label style="display:block;font-size:12px;color:#88795f;margin:15px 0 7px">ADMIN NOTE (OPTIONAL)</label>
+    <textarea id="adminNote" rows="3" maxlength="500" placeholder="Write a note..." style="width:100%;resize:vertical"></textarea>
     <div class="modal-actions">
-      <button class="btn approve" id="approveBtn" onclick="submitReview('approve')">
-        Approve & Cancel Order
-      </button>
-      <button class="btn reject" id="rejectBtn" onclick="submitReview('reject')">
-        Reject Request
-      </button>
+      <button class="btn approve" id="approveBtn" onclick="submitReview('approve')">Approve & Cancel Order</button>
+      <button class="btn reject" id="rejectBtn" onclick="submitReview('reject')">Reject Request</button>
     </div>
-
     <div id="reviewMessage" class="message"></div>
   </div>
 </div>
@@ -262,6 +296,10 @@ const $ = id => document.getElementById(id);
 let orders = [];
 let cancellationRequests = [];
 let selectedRequest = null;
+let activeNewOrder = null;
+let dismissedPopupIds = new Set();
+let pollingTimer = null;
+let busyDecision = false;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -280,8 +318,23 @@ function formatDate(value, includeTime=false) {
   return includeTime ? date.toLocaleString() : date.toLocaleDateString();
 }
 
+function orderId(order) {
+  return String(order.id ?? "");
+}
+
+function getStatus(order) {
+  return String(order.status || "new").toLowerCase();
+}
+
 function showMessage(text, type="error") {
   const el = $("message");
+  el.className = "message " + type;
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function showInlineMessage(id, text, type="error") {
+  const el = $(id);
   el.className = "message " + type;
   el.textContent = text;
   el.style.display = "block";
@@ -302,7 +355,6 @@ async function api(path, options={}) {
   if (!response.ok) {
     throw new Error(data.error || data.message || "Request failed");
   }
-
   return data;
 }
 
@@ -315,12 +367,10 @@ async function checkAdmin() {
   try {
     const data = await api("/api/me");
     const user = data.user || data;
-
     if (user.role !== "admin") {
       location.href = "index.html";
       return false;
     }
-
     return true;
   } catch(error) {
     localStorage.removeItem("nooraa-token");
@@ -330,32 +380,30 @@ async function checkAdmin() {
 }
 
 function logout() {
+  if (pollingTimer) clearInterval(pollingTimer);
   localStorage.removeItem("nooraa-token");
   location.href = "index.html";
 }
 
-function getStatus(order) {
-  return String(order.status || "new").toLowerCase();
+function closeModal(id) {
+  $(id).classList.remove("show");
 }
 
 function updateStats() {
   $("totalCount").textContent = orders.length;
-
-  $("pendingCount").textContent =
-    orders.filter(o => getStatus(o) === "new").length;
-
-  $("processingCount").textContent =
-    orders.filter(o => ["accepted","processing","shipped"].includes(getStatus(o))).length;
-
-  $("deliveredCount").textContent =
-    orders.filter(o => getStatus(o) === "delivered").length;
+  $("pendingCount").textContent = orders.filter(o => getStatus(o) === "new").length;
+  $("processingCount").textContent = orders.filter(o =>
+    ["accepted","processing","shipped"].includes(getStatus(o))
+  ).length;
+  $("deliveredCount").textContent = orders.filter(o => getStatus(o) === "delivered").length;
 }
 
 /* LOAD ORDERS */
-async function loadOrders() {
-  $("loading").style.display = "block";
-  $("loading").textContent = "Loading orders...";
-  $("ordersTable").style.display = "none";
+async function loadOrders(silent=false) {
+  if (!silent) {
+    $("loading").style.display = "block";
+    $("loading").textContent = "Loading orders...";
+  }
 
   try {
     const data = await api("/api/admin/orders");
@@ -363,16 +411,18 @@ async function loadOrders() {
 
     updateStats();
     renderOrders();
+    updateNewOrderBanner();
+    showNextNewOrder();
 
     $("loading").style.display = "none";
     $("ordersTable").style.display = "table";
-
   } catch(error) {
-    $("loading").textContent = "Could not load orders: " + error.message;
+    if (!silent) {
+      $("loading").textContent = "Could not load orders: " + error.message;
+    }
   }
 }
 
-/* RENDER ORDERS */
 function renderOrders() {
   const query = $("search").value.trim().toLowerCase();
   const status = $("statusFilter").value;
@@ -382,56 +432,40 @@ function renderOrders() {
     const email = String(o.customer_email || "").toLowerCase();
     const code = String(o.order_code || o.id || "").toLowerCase();
 
-    const matchesSearch =
-      customer.includes(query) ||
-      email.includes(query) ||
-      code.includes(query);
-
-    const matchesStatus =
-      status === "all" || getStatus(o) === status;
-
-    return matchesSearch && matchesStatus;
+    return (customer.includes(query) || email.includes(query) || code.includes(query))
+      && (status === "all" || getStatus(o) === status);
   });
 
   $("count").textContent = filtered.length + " orders";
 
   if (!filtered.length) {
-    $("orderRows").innerHTML =
-      '<tr><td colspan="7" class="empty">No orders found.</td></tr>';
+    $("orderRows").innerHTML = '<tr><td colspan="7" class="empty">No orders found.</td></tr>';
     return;
   }
 
   $("orderRows").innerHTML = filtered.map(o => {
-    const id = Number(o.id);
-    const code = o.order_code || ("#" + id);
-    const customer = o.customer_name || "Customer";
-    const date = formatDate(o.created_at);
+    const id = orderId(o);
     const statusValue = getStatus(o);
-    const payment = o.payment_method || "—";
+    const code = o.order_code || ("#" + id);
 
     return `
       <tr>
         <td><strong>${escapeHTML(code)}</strong></td>
-        <td>
-          ${escapeHTML(customer)}
-          <div style="font-size:11px;color:#999;margin-top:4px">
-            ${escapeHTML(o.customer_email || "")}
-          </div>
+        <td>${escapeHTML(o.customer_name || "Customer")}
+          <div style="font-size:11px;color:#999;margin-top:4px">${escapeHTML(o.customer_email || "")}</div>
         </td>
-        <td>${escapeHTML(date)}</td>
+        <td>${escapeHTML(formatDate(o.created_at))}</td>
         <td><strong>${money(o.total)}</strong></td>
-        <td>${escapeHTML(payment)}</td>
-        <td>
-          <span class="status ${escapeHTML(statusValue)}">
-            ${escapeHTML(statusValue)}
-          </span>
-        </td>
+        <td>${escapeHTML(o.payment_method || "—")}</td>
+        <td><span class="status ${escapeHTML(statusValue)}">${escapeHTML(statusValue)}</span></td>
         <td>
           <div class="actions">
-            <button class="btn secondary" onclick="viewOrder(${id})">Details</button>
-            ${["cancelled","delivered"].includes(statusValue)
-              ? `<span style="font-size:11px;color:#999">Locked</span>`
-              : `<button class="btn primary" onclick="changeStatus(${id})">Status</button>`}
+            <button class="btn secondary" onclick="viewOrder('${escapeHTML(id)}')">Details</button>
+            ${statusValue === "new"
+              ? `<button class="btn primary" onclick="openNewOrder('${escapeHTML(id)}')">Review</button>`
+              : ["cancelled","delivered"].includes(statusValue)
+                ? `<span style="font-size:11px;color:#999">Locked</span>`
+                : `<button class="btn primary" onclick="changeStatus('${escapeHTML(id)}')">Status</button>`}
           </div>
         </td>
       </tr>
@@ -439,100 +473,191 @@ function renderOrders() {
   }).join("");
 }
 
-/* LOAD CANCELLATION REQUESTS */
-async function loadCancellationRequests() {
-  $("requestLoading").style.display = "block";
-  $("requestLoading").textContent = "Loading cancellation requests...";
-  $("requestsTable").style.display = "none";
-  $("requestMessage").style.display = "none";
+/* NEW ORDER POPUP */
+function getNewOrders() {
+  return orders.filter(o => getStatus(o) === "new");
+}
+
+function updateNewOrderBanner() {
+  const pending = getNewOrders();
+  $("newOrderBanner").classList.toggle("show", pending.length > 0);
+  $("bannerText").textContent = pending.length
+    ? pending.length + " new order(s) waiting for your decision."
+    : "No new orders.";
+}
+
+function showNextNewOrder() {
+  if ($("newOrderModal").classList.contains("show")) return;
+  if ($("cancelReasonModal").classList.contains("show")) return;
+
+  const next = getNewOrders().find(o => !dismissedPopupIds.has(orderId(o)));
+  if (next) openNewOrder(orderId(next));
+}
+
+function openNewOrder(id) {
+  const order = orders.find(o => orderId(o) === String(id));
+  if (!order || getStatus(order) !== "new") return;
+
+  activeNewOrder = order;
+  $("popupMessage").style.display = "none";
+
+  $("popupOrderInfo").innerHTML = `
+    <div class="popup-order-number">${escapeHTML(order.order_code || ("ORDER #" + id))}</div>
+    <div style="margin-top:12px;color:#555">
+      <strong>${escapeHTML(order.customer_name || "Customer")}</strong>
+      <div style="font-size:13px;color:#888;margin-top:5px">${escapeHTML(order.phone || "")}</div>
+    </div>
+    <div class="popup-total">${money(order.total)}</div>
+    <div style="font-size:12px;color:#999">${escapeHTML(formatDate(order.created_at, true))}</div>
+    <button class="btn secondary" style="margin-top:12px" onclick="viewOrder('${escapeHTML(id)}')">View Full Details</button>
+  `;
+
+  $("newOrderModal").classList.add("show");
+}
+
+function closeNewOrderPopup() {
+  if (activeNewOrder) dismissedPopupIds.add(orderId(activeNewOrder));
+  closeModal("newOrderModal");
+  activeNewOrder = null;
+}
+
+function openCancelReason() {
+  if (!activeNewOrder) return;
+  document.querySelectorAll('input[name="cancelReason"]').forEach(el => el.checked = false);
+  $("otherReason").value = "";
+  $("otherReason").style.display = "none";
+  $("cancelMessage").style.display = "none";
+  $("cancelReasonModal").classList.add("show");
+}
+
+document.querySelectorAll('input[name="cancelReason"]').forEach(input => {
+  input.addEventListener("change", () => {
+    $("otherReason").style.display =
+      document.querySelector('input[name="cancelReason"]:checked')?.value === "Other"
+        ? "block" : "none";
+  });
+});
+
+/* ACCEPT OR CANCEL NEW ORDER */
+async function decideNewOrder(decision) {
+  if (!activeNewOrder || busyDecision) return;
+
+  const id = orderId(activeNewOrder);
+  let payload = { decision };
+
+  if (decision === "cancel") {
+    const selected = document.querySelector('input[name="cancelReason"]:checked');
+
+    if (!selected) {
+      showInlineMessage("cancelMessage", "Please select a cancellation reason.");
+      return;
+    }
+
+    payload.reason = selected.value;
+
+    if (selected.value === "Other") {
+      payload.other_reason = $("otherReason").value.trim();
+      if (!payload.other_reason) {
+        showInlineMessage("cancelMessage", "Please explain the reason.");
+        return;
+      }
+    }
+  }
+
+  busyDecision = true;
+  $("popupAcceptBtn").disabled = true;
+  $("popupCancelBtn").disabled = true;
+  $("confirmCancelBtn").disabled = true;
 
   try {
-    const data = await api("/api/admin/cancellation-requests");
+    await api("/api/admin/orders/" + encodeURIComponent(id) + "/decision", {
+      method:"POST",
+      body:JSON.stringify(payload)
+    });
 
-    cancellationRequests = Array.isArray(data)
-      ? data
-      : (data.requests || []);
+    closeModal("newOrderModal");
+    closeModal("cancelReasonModal");
+    dismissedPopupIds.add(id);
+    activeNewOrder = null;
 
-    renderCancellationRequests();
+    showMessage(
+      decision === "accept"
+        ? "Order accepted successfully."
+        : "Order cancelled. Cancellation reason saved.",
+      "success"
+    );
 
-    $("requestLoading").style.display = "none";
-    $("requestsTable").style.display = "table";
-
+    await refreshAll();
   } catch(error) {
-    $("requestLoading").textContent =
-      "Could not load cancellation requests: " + error.message;
+    showInlineMessage(
+      decision === "cancel" ? "cancelMessage" : "popupMessage",
+      error.message
+    );
+  } finally {
+    busyDecision = false;
+    $("popupAcceptBtn").disabled = false;
+    $("popupCancelBtn").disabled = false;
+    $("confirmCancelBtn").disabled = false;
   }
 }
 
-/* RENDER CANCELLATION REQUESTS */
+/* CUSTOMER CANCELLATION REQUESTS */
+async function loadCancellationRequests() {
+  $("requestLoading").style.display = "block";
+  $("requestLoading").textContent = "Loading cancellation requests...";
+
+  try {
+    const data = await api("/api/admin/cancellation-requests");
+    cancellationRequests = Array.isArray(data) ? data : (data.requests || []);
+    renderCancellationRequests();
+    $("requestLoading").style.display = "none";
+    $("requestsTable").style.display = "table";
+  } catch(error) {
+    $("requestLoading").textContent = "Could not load cancellation requests: " + error.message;
+  }
+}
+
 function renderCancellationRequests() {
   if (!cancellationRequests.length) {
-    $("requestRows").innerHTML =
-      '<tr><td colspan="7" class="empty">No cancellation requests found.</td></tr>';
+    $("requestRows").innerHTML = '<tr><td colspan="7" class="empty">No cancellation requests found.</td></tr>';
     return;
   }
 
   $("requestRows").innerHTML = cancellationRequests.map(r => {
-    const requestId = Number(r.request_id || r.id);
-    const orderCode = r.order_code || ("#" + r.order_id);
-    const customer = r.customer_name || "Customer";
-
+    const id = String(r.request_id || r.id);
     const reason = r.reason === "Other"
       ? "Other: " + (r.other_reason || "Not specified")
       : (r.reason || "—");
-
     const requestStatus = String(r.request_status || r.status || "pending").toLowerCase();
     const orderStatus = String(r.order_status || "—").toLowerCase();
-    const date = formatDate(r.requested_at || r.created_at);
-
-    const action = requestStatus === "pending"
-      ? `<button class="btn primary" onclick="openReview(${requestId})">Review</button>`
-      : `<span style="font-size:12px;color:#999">Reviewed</span>`;
 
     return `
       <tr>
-        <td><strong>${escapeHTML(orderCode)}</strong></td>
-        <td>
-          <strong>${escapeHTML(customer)}</strong>
-          <div style="font-size:11px;color:#999;margin-top:4px">
-            ${escapeHTML(r.phone || "")}
-          </div>
+        <td><strong>${escapeHTML(r.order_code || ("#" + r.order_id))}</strong></td>
+        <td>${escapeHTML(r.customer_name || "Customer")}
+          <div style="font-size:11px;color:#999">${escapeHTML(r.phone || "")}</div>
         </td>
-        <td style="max-width:220px;white-space:normal">
-          ${escapeHTML(reason)}
+        <td style="max-width:220px;white-space:normal">${escapeHTML(reason)}</td>
+        <td><span class="status ${escapeHTML(orderStatus)}">${escapeHTML(orderStatus)}</span></td>
+        <td><span class="status ${escapeHTML(requestStatus)}">${escapeHTML(requestStatus)}</span></td>
+        <td>${escapeHTML(formatDate(r.requested_at || r.created_at))}</td>
+        <td>${requestStatus === "pending"
+          ? `<button class="btn primary" onclick="openReview('${escapeHTML(id)}')">Review</button>`
+          : `<span style="font-size:12px;color:#999">Reviewed</span>`}
         </td>
-        <td>
-          <span class="status ${escapeHTML(orderStatus)}">
-            ${escapeHTML(orderStatus)}
-          </span>
-        </td>
-        <td>
-          <span class="status ${escapeHTML(requestStatus)}">
-            ${escapeHTML(requestStatus)}
-          </span>
-        </td>
-        <td>${escapeHTML(date)}</td>
-        <td>${action}</td>
       </tr>
     `;
   }).join("");
 }
 
-/* OPEN REVIEW MODAL */
 function openReview(requestId) {
   const request = cancellationRequests.find(r =>
-    Number(r.request_id || r.id) === Number(requestId)
+    String(r.request_id || r.id) === String(requestId)
   );
-
   if (!request) return;
 
-  const requestStatus = String(
-    request.request_status || request.status || "pending"
-  ).toLowerCase();
-
-  if (requestStatus !== "pending") {
-    return;
-  }
+  const status = String(request.request_status || request.status || "pending").toLowerCase();
+  if (status !== "pending") return;
 
   selectedRequest = request;
   $("adminNote").value = "";
@@ -544,86 +669,46 @@ function openReview(requestId) {
 
   $("reviewInfo").innerHTML = `
     <div class="detail-grid">
-      <div class="detail">
-        <small>Order Number</small>
-        <strong>${escapeHTML(request.order_code || ("#" + request.order_id))}</strong>
-      </div>
-      <div class="detail">
-        <small>Customer</small>
-        <strong>${escapeHTML(request.customer_name || "—")}</strong>
-      </div>
-      <div class="detail">
-        <small>Phone</small>
-        <strong>${escapeHTML(request.phone || "—")}</strong>
-      </div>
-      <div class="detail">
-        <small>Order Total</small>
-        <strong>${money(request.total)}</strong>
-      </div>
+      <div class="detail"><small>Order Number</small><strong>${escapeHTML(request.order_code || ("#" + request.order_id))}</strong></div>
+      <div class="detail"><small>Customer</small><strong>${escapeHTML(request.customer_name || "—")}</strong></div>
+      <div class="detail"><small>Phone</small><strong>${escapeHTML(request.phone || "—")}</strong></div>
+      <div class="detail"><small>Order Total</small><strong>${money(request.total)}</strong></div>
     </div>
-
-    <div class="review-reason">
-      <small>CUSTOMER CANCELLATION REASON</small>
-      <strong>${escapeHTML(reason)}</strong>
-    </div>
-
-    <p style="font-size:13px;color:#888;line-height:1.6">
-      Approving this request will cancel the order.
-      Rejecting it will leave the order status unchanged.
-    </p>
+    <div class="review-reason"><small>CUSTOMER CANCELLATION REASON</small><strong>${escapeHTML(reason)}</strong></div>
+    <p style="font-size:13px;color:#888">Approving cancels the order. Rejecting leaves the order status unchanged.</p>
   `;
 
   $("reviewModal").classList.add("show");
 }
 
-function closeReview() {
-  $("reviewModal").classList.remove("show");
-  selectedRequest = null;
-}
-
-/* APPROVE OR REJECT REQUEST */
 async function submitReview(decision) {
   if (!selectedRequest) return;
 
-  const requestId = Number(
-    selectedRequest.request_id || selectedRequest.id
-  );
-
+  const id = selectedRequest.request_id || selectedRequest.id;
   const note = $("adminNote").value.trim();
-
-  if (!["approve","reject"].includes(decision)) return;
 
   $("approveBtn").disabled = true;
   $("rejectBtn").disabled = true;
-  $("reviewMessage").style.display = "none";
 
   try {
-    await api("/api/admin/cancellation-requests/" + requestId, {
+    await api("/api/admin/cancellation-requests/" + encodeURIComponent(id), {
       method:"PATCH",
-      body:JSON.stringify({
-        decision:decision,
-        admin_note:note
-      })
+      body:JSON.stringify({decision, admin_note:note})
     });
 
-    closeReview();
+    closeModal("reviewModal");
+    selectedRequest = null;
 
     showMessage(
       decision === "approve"
-        ? "Cancellation approved. The order has been cancelled."
+        ? "Cancellation request approved."
         : "Cancellation request rejected.",
       "success"
     );
 
-    await Promise.all([
-      loadOrders(),
-      loadCancellationRequests()
-    ]);
-
+    await refreshAll();
   } catch(error) {
-    $("reviewMessage").className = "message error";
-    $("reviewMessage").textContent = error.message;
-    $("reviewMessage").style.display = "block";
+    showInlineMessage("reviewMessage", error.message);
   } finally {
     $("approveBtn").disabled = false;
     $("rejectBtn").disabled = false;
@@ -632,30 +717,21 @@ async function submitReview(decision) {
 
 /* ORDER DETAILS */
 function viewOrder(id) {
-  const o = orders.find(item => Number(item.id) === Number(id));
+  const o = orders.find(item => orderId(item) === String(id));
   if (!o) return;
 
   const items = Array.isArray(o.items) ? o.items : [];
-  const code = o.order_code || ("#" + o.id);
-  const customer = o.customer_name || "—";
-  const email = o.customer_email || "—";
-  const phone = o.phone || "—";
-  const address = [o.address, o.district].filter(Boolean).join(", ") || "—";
   const status = getStatus(o);
-  const payment = o.payment_method || "—";
-  const date = formatDate(o.created_at, true);
 
   const itemRows = items.length ? items.map(item => {
-    const size = item.selected_size || "";
-    const color = item.selected_color || "";
     const quantity = Number(item.quantity || 0);
     const price = Number(item.unit_price || item.price || 0);
 
     return `
       <tr>
         <td><strong>${escapeHTML(item.product_name || item.name || "Product")}</strong></td>
-        <td>${size ? `<span class="option-tag">${escapeHTML(size)}</span>` : "—"}</td>
-        <td>${color ? `<span class="option-tag">${escapeHTML(color)}</span>` : "—"}</td>
+        <td>${item.selected_size ? `<span class="option-tag">${escapeHTML(item.selected_size)}</span>` : "—"}</td>
+        <td>${item.selected_color ? `<span class="option-tag">${escapeHTML(item.selected_color)}</span>` : "—"}</td>
         <td>${quantity}</td>
         <td>${money(price)}</td>
         <td>${money(quantity * price)}</td>
@@ -664,55 +740,45 @@ function viewOrder(id) {
   }).join("") : '<tr><td colspan="6">No item details available.</td></tr>';
 
   const history = Array.isArray(o.history) ? o.history : [];
-
-  const historyHTML = history.length
-    ? `
-      <h3 style="margin:23px 0 10px">Order Status History</h3>
-      <div style="border-left:2px solid #e8dfcf;padding-left:15px">
-        ${history.map(h => `
-          <div style="margin-bottom:15px">
-            <strong>${escapeHTML(h.new_status || "Status updated")}</strong>
-            <div style="font-size:12px;color:#999;margin-top:4px">
-              ${escapeHTML(formatDate(h.created_at, true))}
-            </div>
-            ${h.note
-              ? `<div style="font-size:12px;color:#777;margin-top:4px">${escapeHTML(h.note)}</div>`
-              : ""}
-          </div>
-        `).join("")}
+  const historyHTML = history.length ? `
+    <h3 style="margin:22px 0 10px">Order Status History</h3>
+    ${history.map(h => `
+      <div class="review-reason">
+        <strong>${escapeHTML(h.new_status || "Status updated")}</strong>
+        <div style="font-size:12px;color:#999;margin-top:4px">${escapeHTML(formatDate(h.created_at,true))}</div>
+        ${h.note ? `<div style="font-size:12px;color:#777;margin-top:5px">${escapeHTML(h.note)}</div>` : ""}
       </div>
-    `
-    : "";
+    `).join("")}
+  ` : "";
+
+  const cancellationHTML = o.cancellation_reason ? `
+    <div class="review-reason full">
+      <small>ADMIN CANCELLATION REASON</small>
+      <strong>${escapeHTML(o.cancellation_reason)}</strong>
+    </div>
+  ` : "";
 
   let statusControl = "";
 
   if (status === "cancelled" || status === "delivered") {
+    statusControl = `<div class="detail full"><small>ORDER STATUS</small><strong>${escapeHTML(status.toUpperCase())}</strong></div>`;
+  } else if (status === "new") {
     statusControl = `
-      <div class="detail full">
-        <small>ORDER STATUS</small>
-        <strong>${escapeHTML(status.toUpperCase())}</strong>
+      <div class="full">
+        <p style="color:#987027;font-size:13px">This order is waiting for Accept or Cancel.</p>
+        <button class="btn primary" style="width:100%" onclick="closeModal('detailsModal');openNewOrder('${escapeHTML(orderId(o))}')">Review New Order</button>
       </div>
     `;
   } else {
     statusControl = `
       <div class="full">
-        <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">
-          CHANGE ORDER STATUS
-        </label>
-
+        <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">CHANGE ORDER STATUS</label>
         <select id="detailStatus" style="width:100%">
           ${["accepted","processing","shipped","delivered"].map(s =>
-            `<option value="${s}" ${s === status ? "selected" : ""}>
-              ${s.toUpperCase()}
-            </option>`
+            `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
           ).join("")}
         </select>
-
-        <button class="btn primary" style="width:100%;margin-top:10px"
-          onclick="saveStatus(${Number(o.id)}, 'detailStatus')">
-          Update Order Status
-        </button>
-
+        <button class="btn primary" style="width:100%;margin-top:10px" onclick="saveStatus('${escapeHTML(orderId(o))}')">Update Order Status</button>
         <div id="detailMessage" class="message"></div>
       </div>
     `;
@@ -720,144 +786,112 @@ function viewOrder(id) {
 
   $("detailsContent").innerHTML = `
     <div class="detail-grid">
-      <div class="detail"><small>Order Number</small><strong>${escapeHTML(code)}</strong></div>
+      <div class="detail"><small>Order Number</small><strong>${escapeHTML(o.order_code || ("#" + orderId(o)))}</strong></div>
       <div class="detail"><small>Order Status</small><strong>${escapeHTML(status)}</strong></div>
-      <div class="detail"><small>Customer Name</small><strong>${escapeHTML(customer)}</strong></div>
-      <div class="detail"><small>Email</small><strong>${escapeHTML(email)}</strong></div>
-      <div class="detail"><small>Phone</small><strong>${escapeHTML(phone)}</strong></div>
-      <div class="detail"><small>Payment Method</small><strong>${escapeHTML(payment)}</strong></div>
-      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
-      <div class="detail full"><small>Order Date</small><strong>${escapeHTML(date)}</strong></div>
+      <div class="detail"><small>Customer Name</small><strong>${escapeHTML(o.customer_name || "—")}</strong></div>
+      <div class="detail"><small>Email</small><strong>${escapeHTML(o.customer_email || "—")}</strong></div>
+      <div class="detail"><small>Phone</small><strong>${escapeHTML(o.phone || "—")}</strong></div>
+      <div class="detail"><small>Payment Method</small><strong>${escapeHTML(o.payment_method || "—")}</strong></div>
+      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML([o.address,o.district].filter(Boolean).join(", ") || "—")}</strong></div>
+      <div class="detail full"><small>Order Date</small><strong>${escapeHTML(formatDate(o.created_at,true))}</strong></div>
+      ${cancellationHTML}
     </div>
 
-    <h3 style="margin:23px 0 10px">Ordered Products</h3>
-
+    <h3 style="margin:22px 0 10px">Ordered Products</h3>
     <div class="table-wrap">
       <table class="items-table">
-        <thead>
-          <tr>
-            <th>PRODUCT</th>
-            <th>SIZE</th>
-            <th>COLOR</th>
-            <th>QTY</th>
-            <th>PRICE</th>
-            <th>TOTAL</th>
-          </tr>
-        </thead>
+        <thead><tr><th>PRODUCT</th><th>SIZE</th><th>COLOR</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead>
         <tbody>${itemRows}</tbody>
       </table>
     </div>
 
-    <div style="text-align:right;margin-top:17px;line-height:2">
+    <div style="text-align:right;margin-top:15px;line-height:2">
       <div>Subtotal: ${money(o.subtotal)}</div>
       <div>Delivery: ${money(o.delivery_fee)}</div>
       <strong style="font-size:19px">Grand Total: ${money(o.total)}</strong>
     </div>
 
     ${historyHTML}
-
-    <div class="detail-grid" style="margin-top:20px">
-      ${statusControl}
-    </div>
+    <div class="detail-grid" style="margin-top:18px">${statusControl}</div>
   `;
 
+  closeModal("newOrderModal");
   $("detailsModal").classList.add("show");
 }
 
-function closeDetails() {
-  $("detailsModal").classList.remove("show");
-}
-
-/* CHANGE STATUS */
 async function changeStatus(id) {
-  const order = orders.find(o => Number(o.id) === Number(id));
+  const order = orders.find(o => orderId(o) === String(id));
   if (!order) return;
 
   const current = getStatus(order);
-
-  if (["cancelled","delivered"].includes(current)) {
-    showMessage("This order cannot be changed.");
-    return;
-  }
+  if (["cancelled","delivered","new"].includes(current)) return;
 
   const next = prompt(
     "Enter new status:\naccepted / processing / shipped / delivered",
-    current === "new" ? "accepted" : current
+    current
   );
-
   if (next === null) return;
 
   const status = next.trim().toLowerCase();
-
   if (!["accepted","processing","shipped","delivered"].includes(status)) {
-    showMessage("Invalid status. Please enter a valid status.");
+    showMessage("Invalid status.");
     return;
   }
 
   await updateOrderStatus(id, status);
 }
 
-async function saveStatus(id, selectId) {
-  const status = $(selectId).value;
-
+async function saveStatus(id) {
+  const status = $("detailStatus").value;
   try {
     await updateOrderStatus(id, status);
-
-    const message = $("detailMessage");
-    if (message) {
-      message.className = "message success";
-      message.textContent = "Order status updated.";
-      message.style.display = "block";
-    }
+    if ($("detailsModal").classList.contains("show")) viewOrder(id);
   } catch(error) {
-    const message = $("detailMessage");
-    if (message) {
-      message.className = "message error";
-      message.textContent = error.message;
-      message.style.display = "block";
-    }
+    showInlineMessage("detailMessage", error.message);
   }
 }
 
 async function updateOrderStatus(id, status) {
   const allowed = ["accepted","processing","shipped","delivered"];
-
-  if (!allowed.includes(status)) {
-    throw new Error("Invalid order status.");
-  }
+  if (!allowed.includes(status)) throw new Error("Invalid order status.");
 
   try {
-    await api("/api/admin/orders/" + id, {
+    await api("/api/admin/orders/" + encodeURIComponent(id), {
       method:"PATCH",
       body:JSON.stringify({status})
     });
-
     showMessage("Order status updated successfully.", "success");
-
-    await loadOrders();
-
-    const updated = orders.find(o => Number(o.id) === Number(id));
-
-    if (updated && $("detailsModal").classList.contains("show")) {
-      viewOrder(id);
-    }
-
+    await loadOrders(true);
+    if ($("detailsModal").classList.contains("show")) viewOrder(id);
   } catch(error) {
     showMessage(error.message);
     throw error;
   }
 }
 
+/* REFRESH AND LIVE POLLING */
+async function refreshAll() {
+  await Promise.all([
+    loadOrders(true),
+    loadCancellationRequests()
+  ]);
+}
+
+async function silentPoll() {
+  if (document.hidden) return;
+  await loadOrders(true);
+  await loadCancellationRequests();
+}
+
 /* START */
 (async function init() {
   const allowed = await checkAdmin();
+  if (!allowed) return;
 
-  if (allowed) {
-    await Promise.all([
-      loadOrders(),
-      loadCancellationRequests()
-    ]);
-  }
+  await refreshAll();
+
+  // Check for new orders every 10 seconds.
+  pollingTimer = setInterval(silentPoll, 10000);
 })();
 </script>
 
