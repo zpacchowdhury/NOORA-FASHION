@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOORAA | Coupon Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292720;font-family:Arial,sans-serif}
+header{background:#211f1a;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:19px;letter-spacing:2px}
+button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.primary{background:#292720;color:white}
+.secondary{background:#e8e4da;color:#292720}
+.danger{background:#a73535;color:white}
+.wrap{max-width:1100px;margin:25px auto;padding:0 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:white;border:1px solid #e8e4da;border-radius:13px;padding:18px;margin-top:18px}
+input,select{width:100%;padding:12px;border:1px solid #ddd8cd;border-radius:8px;margin:7px 0 14px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee;font-size:13px}
+th{background:#f7f5f0}
+.table-wrap{overflow-x:auto}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:8px 10px;font-size:12px}
+.status{padding:5px 9px;border-radius:20px;background:#e6f2e8;color:#28743a;font-size:12px}
+.inactive{background:#f5e7e7;color:#a73535}
+.empty{text-align:center;padding:30px;color:#777}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:560px;border-radius:16px;padding:22px;animation:pop .25s ease;max-height:90vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal h3{margin-top:0}
+.modal-buttons{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:13px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.muted{color:#777;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:15px}header h2{font-size:16px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+<h2>NOORAA ADMIN</h2>
+<button class="secondary" onclick="location.href='admin.html'">Dashboard</button>
+</header>
+
+<main class="wrap">
+<div class="top">
+<div>
+<h2 style="margin:0">Coupon Management</h2>
+<p class="muted">Create and manage discount coupons</p>
+</div>
+<button class="primary" onclick="openAdd()">+ Create Coupon</button>
+</div>
+
+<div class="panel">
+<input id="search" placeholder="Search coupon code..." oninput="render()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Code</th><th>Discount</th><th>Minimum Order</th><th>Usage</th><th>Status</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="rows"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+</table>
+</div>
+</div>
+</main>
+
+<div class="overlay" id="editor">
+<div class="modal">
+<h3 id="formTitle">Create Coupon</h3>
+<form id="couponForm">
+<div class="grid">
+<div>
+<label>Coupon Code *</label>
+<input id="code" required maxlength="40" placeholder="NOORAA20">
+</div>
+<div>
+<label>Discount Type *</label>
+<select id="type" required>
+<option value="percentage">Percentage (%)</option>
+<option value="fixed">Fixed Amount (BDT)</option>
+</select>
+</div>
+<div>
+<label>Discount Value *</label>
+<input id="value" type="number" min="0.01" step="0.01" required>
+</div>
+<div>
+<label>Minimum Order (BDT)</label>
+<input id="minimum" type="number" min="0" step="0.01" value="0">
+</div>
+<div>
+<label>Maximum Discount (BDT)</label>
+<input id="maximum" type="number" min="0" step="0.01" placeholder="Optional">
+</div>
+<div>
+<label>Usage Limit</label>
+<input id="limit" type="number" min="1" step="1" placeholder="Optional">
+</div>
+<div>
+<label>Start Date</label>
+<input id="start" type="datetime-local">
+</div>
+<div>
+<label>Expiry Date</label>
+<input id="expiry" type="datetime-local">
+</div>
+<div>
+<label>Status</label>
+<select id="active">
+<option value="1">Active</option>
+<option value="0">Inactive</option>
+</select>
+</div>
+</div>
+<p class="muted">ফাঁকা রাখলে Maximum Discount, Usage Limit বা Date-এর সীমা নির্ধারণ হবে না (যদি API তা সমর্থন করে)।</p>
+<div class="modal-buttons">
+<button type="button" class="secondary" onclick="closeEditor()">Cancel</button>
+<button type="submit" class="primary" id="saveButton">Save Coupon</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="overlay" id="confirmBox">
+<div class="modal" style="max-width:400px">
+<h3>Confirm Action</h3>
+<p id="confirmMessage"></p>
+<div class="modal-buttons">
+<button class="secondary" onclick="closeConfirm()">Cancel</button>
+<button class="primary" id="confirmAction">Confirm</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN_KEY="nooraa-token";
+let token=localStorage.getItem(TOKEN_KEY);
+let coupons=[];
+let editingId=null;
+let pendingAction=null;
+
+function headers(){
+ return {Authorization:"Bearer "+token,"Content-Type":"application/json"};
+}
+async function api(path,options={}){
+ const r=await fetch(path,{...options,headers:{...headers(),...(options.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401||r.status===403)throw Error(d.message||"Admin login required");
+ if(!r.ok)throw Error(d.message||d.error||"Request failed");
+ return d;
+}
+function toast(msg){
+ const e=document.getElementById("toast");
+ e.textContent=msg;e.classList.add("show");
+ setTimeout(()=>e.classList.remove("show"),2800);
+}
+function listOf(d){return Array.isArray(d)?d:(d.coupons||d.data||[]);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function init(){
+ if(!token){location.href="admin-login.html";return;}
+ try{await api("/api/me");await load();}
+ catch(e){toast(e.message);document.getElementById("rows").innerHTML='<tr><td colspan="6" class="empty">Could not load coupons.</td></tr>';}
+}
+async function load(){
+ const d=await api("/api/admin/coupons");
+ coupons=listOf(d);render();
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=coupons.filter(c=>String(c.code||"").toLowerCase().includes(q));
+ const rows=document.getElementById("rows");
+ if(!filtered.length){rows.innerHTML='<tr><td colspan="6" class="empty">No coupons found.</td></tr>';return;}
+ rows.innerHTML=filtered.map(c=>{
+  const active=c.active===1||c.active===true||c.is_active===1||c.is_active===true;
+  const discount=(c.discount_type||c.type)==="percentage"?
+   (c.discount_value??c.value??0)+"%":
+   "BDT "+(c.discount_value??c.value??0);
+  return `<tr>
+  <td><b>${esc(c.code)}</b></td>
+  <td>${esc(discount)}</td>
+  <td>BDT ${esc(c.minimum_order??c.min_order??0)}</td>
+  <td>${esc(c.used_count??c.usage_count??0)} / ${esc(c.usage_limit??c.max_uses??"∞")}</td>
+  <td><span class="status ${active?"":"inactive"}">${active?"Active":"Inactive"}</span></td>
+  <td><div class="actions">
+  <button class="secondary" onclick="editCoupon('${esc(c.id)}')">Edit</button>
+  <button class="secondary" onclick="toggleCoupon('${esc(c.id)}',${active})">${active?"Stop":"Activate"}</button>
+  </div></td></tr>`;
+ }).join("");
+}
+function openAdd(){
+ editingId=null;
+ document.getElementById("formTitle").textContent="Create Coupon";
+ document.getElementById("couponForm").reset();
+ document.getElementById("minimum").value="0";
+ document.getElementById("active").value="1";
+ document.getElementById("editor").classList.add("show");
+}
+function closeEditor(){document.getElementById("editor").classList.remove("show");}
+function editCoupon(id){
+ const c=coupons.find(x=>String(x.id)===String(id));if(!c)return;
+ editingId=id;
+ document.getElementById("formTitle").textContent="Edit Coupon";
+ document.getElementById("code").value=c.code||"";
+ document.getElementById("type").value=c.discount_type||c.type||"percentage";
+ document.getElementById("value").value=c.discount_value??c.value??"";
+ document.getElementById("minimum").value=c.minimum_order??c.min_order??0;
+ document.getElementById("maximum").value=c.maximum_discount??c.max_discount??"";
+ document.getElementById("limit").value=c.usage_limit??c.max_uses??"";
+ document.getElementById("start").value=toLocal(c.starts_at||c.start_date);
+ document.getElementById("expiry").value=toLocal(c.expires_at||c.expiry_date);
+ document.getElementById("active").value=(c.active===0||c.active===false)?"0":"1";
+ document.getElementById("editor").classList.add("show");
+}
+function toLocal(value){
+ if(!value)return "";
+ const d=new Date(value);if(isNaN(d))return "";
+ const p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+document.getElementById("couponForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const value=Number(document.getElementById("value").value);
+ const type=document.getElementById("type").value;
+ if(value<=0||(type==="percentage"&&value>100)){toast("Discount value is invalid");return;}
+ const payload={
+  code:document.getElementById("code").value.trim().toUpperCase(),
+  discount_type:type,
+  discount_value:value,
+  minimum_order:Number(document.getElementById("minimum").value||0),
+  maximum_discount:document.getElementById("maximum").value===""?null:Number(document.getElementById("maximum").value),
+  usage_limit:document.getElementById("limit").value===""?null:Number(document.getElementById("limit").value),
+  starts_at:document.getElementById("start").value||null,
+  expires_at:document.getElementById("expiry").value||null,
+  active:Number(document.getElementById("active").value)
+ };
+ const b=document.getElementById("saveButton");b.disabled=true;b.textContent="Saving...";
+ try{
+  if(editingId){
+   await api("/api/admin/coupons/"+encodeURIComponent(editingId),{method:"PATCH",body:JSON.stringify(payload)});
+   toast("Coupon updated");
+  }else{
+   await api("/api/admin/coupons",{method:"POST",body:JSON.stringify(payload)});
+   toast("Coupon created");
+  }
+  closeEditor();await load();
+ }catch(err){toast(err.message);}
+ finally{b.disabled=false;b.textContent="Save Coupon";}
+});
+function toggleCoupon(id,active){
+ pendingAction=async()=>{
+  await api("/api/admin/coupons/"+encodeURIComponent(id),{
+   method:"PATCH",body:JSON.stringify({active:active?0:1})
+  });
+  await load();toast(active?"Coupon stopped":"Coupon activated");
+ };
+ document.getElementById("confirmMessage").textContent=active?"এই Coupon বন্ধ করতে চান?":"এই Coupon আবার চালু করতে চান?";
+ document.getElementById("confirmBox").classList.add("show");
+}
+function closeConfirm(){
+ document.getElementById("confirmBox").classList.remove("show");pendingAction=null;
+}
+document.getElementById("confirmAction").addEventListener("click",async()=>{
+ if(!pendingAction)return;const fn=pendingAction;closeConfirm();
+ try{await fn();}catch(e){toast(e.message);}
+});
+init();
+</script>
+</body>
+</html>
