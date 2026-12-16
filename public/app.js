@@ -486,9 +486,12 @@ async function handleAuth(event) {
       return;
     }
 
-    alert(language === "bn"
-      ? "লগইন সফল হয়েছে।"
-      : "Login successful.");
+    showToast(
+  language === "bn"
+    ? "লগইন সফল হয়েছে।"
+    : "Login successful.",
+  "success"
+);
 
   } catch (error) {
     console.error("Authentication Error:", error);
@@ -765,3 +768,47 @@ async function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+function showToast(message, type = "success") {
+  let toast = document.getElementById("nooraa-toast");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "nooraa-toast";
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent =
+    (type === "success" ? "✓  " : "⚠  ") + message;
+
+  Object.assign(toast.style, {
+    position: "fixed",
+    top: "25px",
+    left: "50%",
+    transform: "translate(-50%, -20px)",
+    background: type === "success" ? "#176b45" : "#9b3535",
+    color: "#fff",
+    padding: "15px 25px",
+    borderRadius: "12px",
+    fontSize: "15px",
+    fontWeight: "600",
+    boxShadow: "0 8px 30px rgba(0,0,0,.2)",
+    zIndex: "999999",
+    opacity: "0",
+    transition: "all .3s ease",
+    textAlign: "center",
+    maxWidth: "90%",
+    width: "max-content"
+  });
+
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translate(-50%, 0)";
+  });
+
+  clearTimeout(window.nooraaToastTimer);
+
+  window.nooraaToastTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translate(-50%, -20px)";
+  }, 3000);
+}
