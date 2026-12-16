@@ -153,6 +153,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .popup-actions{grid-template-columns:1fr}
 }
 </style>
+
+<link rel="stylesheet" href="admin-popups.css">
+<script src="admin-popups.js"></script>
 </head>
 
 <body>
@@ -514,7 +517,7 @@ async function acceptCurrentOrder() {
 
   const id = getOrderId(currentOrder);
   if (!id) {
-    alert("Order ID is missing.");
+    NooraaPopups.alert("Order ID is missing.");
     return;
   }
 
@@ -538,7 +541,7 @@ async function acceptCurrentOrder() {
     await loadSummary();
     await loadNewOrders();
   } catch (error) {
-    alert("Order could not be accepted: " + error.message);
+    NooraaPopups.error("Order could not be accepted: " + error.message);
     $("acceptOrderBtn").disabled = false;
     $("startCancelBtn").disabled = false;
   } finally {
@@ -655,7 +658,7 @@ async function checkAdmin() {
     const role = String(adminUser.role || "").toLowerCase();
 
     if (!["admin", "super_admin"].includes(role)) {
-      alert("Admin access required.");
+      NooraaPopups.error("Admin access required.");
       localStorage.removeItem("nooraa-token");
       window.location.replace("admin-login.html");
       return;
@@ -676,15 +679,15 @@ async function checkAdmin() {
   } catch (error) {
     localStorage.removeItem("nooraa-token");
     token = null;
-    alert("Session expired. Please log in again.");
+    NooraaPopups.error("Session expired. Please log in again.");
     window.location.replace("admin-login.html");
   }
 }
 
 /* LOGOUT */
-function logout() {
-  if (!confirm("Are you sure you want to log out?")) return;
-
+async function logout() {
+  const approved = await NooraaPopups.confirm("Are you sure you want to log out?", "Log out");
+  if (!approved) return;
   localStorage.removeItem("nooraa-token");
   token = null;
   window.location.replace("admin-login.html");
