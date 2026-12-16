@@ -379,6 +379,9 @@ td strong{font-size:13px}
   .modal{padding:18px}
 }
 </style>
+
+<link rel="stylesheet" href="admin-popups.css">
+<script src="admin-popups.js"></script>
 </head>
 
 <body>
@@ -814,10 +817,10 @@ async function loadCustomers() {
 
 $("refreshBtn").addEventListener("click", loadCustomers);
 
-$("logoutBtn").addEventListener("click", event => {
+$("logoutBtn").addEventListener("click", async event => {
   event.preventDefault();
-  if (!confirm("Are you sure you want to log out?")) return;
-
+  const approved = await NooraaPopups.confirm("Are you sure you want to log out?", "Log out");
+  if (!approved) return;
   localStorage.removeItem("nooraa-token");
   location.href = "index.html";
 });
