@@ -83,9 +83,7 @@ function togglePassword(){
 }
 
 function popup(title,message){
- document.getElementById("popupTitle").textContent=title;
- document.getElementById("popupMessage").textContent=message;
- document.getElementById("popup").classList.add("show");
+ NooraaPopups.alert(message,title);
 }
 function closePopup(){
  document.getElementById("popup").classList.remove("show");
