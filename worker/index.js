@@ -1285,7 +1285,7 @@ async function handle(request, env) {
           }, 400, origin);
         }
 
-        const key = productId;
+        const key = productId + "::" + size.toLowerCase() + "::" + color.toLowerCase();
         const existingItem = itemMap.get(key);
         if (existingItem) {
           existingItem.quantity += quantity;
@@ -1296,20 +1296,21 @@ async function handle(request, env) {
 
       const cleanItems = [...itemMap.values()];
       let subtotal = 0;
+      const stockTotals = new Map();
 
       for (const item of cleanItems) {
-        if (item.quantity > 20) {
+        const totalForProduct = (stockTotals.get(item.product.id)?.quantity || 0) + item.quantity;
+        stockTotals.set(item.product.id, { product: item.product, quantity: totalForProduct });
+        subtotal += item.unitPrice * item.quantity;
+      }
+
+      for (const entry of stockTotals.values()) {
+        if (entry.quantity > 20) {
           return json({ error: "Maximum quantity is 20 per product" }, 400, origin);
         }
-
-        if (Number(item.product.stock) < item.quantity) {
-          return json({
-            error: "Insufficient stock",
-            product_id: item.product.id
-          }, 400, origin);
+        if (Number(entry.product.stock) < entry.quantity) {
+          return json({ error: "Insufficient product stock", product_id: entry.product.id, available_stock: entry.product.stock }, 400, origin);
         }
-
-        subtotal += item.unitPrice * item.quantity;
       }
 
       // Delivery fee is not accepted from the browser.
@@ -1324,11 +1325,11 @@ async function handle(request, env) {
       const statements = [];
 
       // Only the total product stock is decremented, regardless of size/color.
-      for (const item of cleanItems) {
+      for (const entry of stockTotals.values()) {
         statements.push(env.DB.prepare(`
           UPDATE products SET stock=stock-?,updated_at=?
           WHERE id=? AND status='published' AND active=1 AND stock>=?
-        `).bind(item.quantity, now(), item.product.id, item.quantity));
+        `).bind(entry.quantity, now(), entry.product.id, entry.quantity));
       }
 
       statements.push(
