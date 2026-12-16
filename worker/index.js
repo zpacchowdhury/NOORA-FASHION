@@ -1896,18 +1896,23 @@ async function handle(request, env) {
     }
 
     // ADMIN REVIEW CANCELLATION
+    
     const adminCancelMatch =
       path.match(/^\/api\/admin\/cancellation-requests\/([^/]+)$/);
 
     if (adminCancelMatch && method === "PATCH") {
       const admin = await requireAdmin(request, env);
-      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
 
       const data = await body(request);
       const decision = String(data.decision || "");
 
       if (!["approve", "reject"].includes(decision)) {
-        return json({ error: "Decision must be approve or reject" }, 400, origin);
+        return json({
+          error: "Decision must be approve or reject"
+        }, 400, origin);
       }
 
       const cancellation = await env.DB.prepare(
@@ -1915,60 +1920,117 @@ async function handle(request, env) {
       ).bind(adminCancelMatch[1]).first();
 
       if (!cancellation) {
-        return json({ error: "Cancellation request not found" }, 404, origin);
+        return json({
+          error: "Cancellation request not found"
+        }, 404, origin);
       }
 
       if (cancellation.status !== "pending") {
-        return json({ error: "This request has already been reviewed" }, 409, origin);
+        return json({
+          error: "This request has already been reviewed"
+        }, 409, origin);
       }
 
       const order = await env.DB.prepare(
         "SELECT * FROM orders WHERE id=?"
       ).bind(cancellation.order_id).first();
 
-      if (!order) return json({ error: "Order not found" }, 404, origin);
+      if (!order) {
+        return json({ error: "Order not found" }, 404, origin);
+      }
 
       const reviewedAt = now();
       const note = String(data.admin_note || "");
 
       if (decision === "approve") {
-        await env.DB.prepare(
-          "UPDATE cancellation_requests SET status='approved',admin_note=?,reviewed_at=? WHERE id=? AND status='pending'"
-        ).bind(note, reviewedAt, cancellation.id).run();
+        const items = await env.DB.prepare(`
+          SELECT product_id,quantity,variant_id
+          FROM order_items
+          WHERE order_id=?
+        `).bind(order.id).all();
 
-        await env.DB.prepare(`
-          UPDATE orders SET
-            status='cancelled',
-            cancellation_request_status='approved',
-            cancellation_reviewed_at=?,
-            cancellation_reason=?
-          WHERE id=?
-        `).bind(
-          reviewedAt,
-          cancellation.reason,
-          order.id
-        ).run();
+        const statements = [];
 
-        const items = await env.DB.prepare(
-          "SELECT product_id,quantity FROM order_items WHERE order_id=?"
-        ).bind(order.id).all();
+        for (const item of items.results || []) {
+          if (!item.product_id) continue;
 
-        for (const item of items.results) {
-          if (item.product_id) {
-            await env.DB.prepare(
-              "UPDATE products SET stock=stock+? WHERE id=?"
-            ).bind(item.quantity, item.product_id).run();
+          if (item.variant_id) {
+            statements.push(
+              env.DB.prepare(`
+                UPDATE product_variants
+                SET stock=stock+?,updated_at=?
+                WHERE id=? AND product_id=?
+              `).bind(
+                item.quantity,
+                reviewedAt,
+                item.variant_id,
+                item.product_id
+              )
+            );
           }
+
+          statements.push(
+            env.DB.prepare(`
+              UPDATE products
+              SET stock=stock+?
+              WHERE id=?
+            `).bind(
+              item.quantity,
+              item.product_id
+            )
+          );
         }
 
+        statements.push(
+          env.DB.prepare(`
+            UPDATE cancellation_requests
+            SET status='approved',admin_note=?,reviewed_at=?
+            WHERE id=? AND status='pending'
+          `).bind(note, reviewedAt, cancellation.id)
+        );
+
+        statements.push(
+          env.DB.prepare(`
+            UPDATE orders SET
+              status='cancelled',
+              cancellation_request_status='approved',
+              cancellation_reviewed_at=?,
+              cancellation_reason=?
+            WHERE id=?
+          `).bind(
+            reviewedAt,
+            cancellation.reason,
+            order.id
+          )
+        );
+
+        await env.DB.batch(statements);
+
         await addHistory(
-          env, order.id, order.status, "cancelled",
-          admin.id, "admin", note || "Cancellation approved"
+          env,
+          order.id,
+          order.status,
+          "cancelled",
+          admin.id,
+          "admin",
+          note || "Cancellation approved"
         );
       } else {
-        await env.DB.prepare(
-          "UPDATE cancellation_requests SET status='rejected',admin_note=?,reviewed_at=? WHERE id=? AND status='pending'"
-        ).bind(note, reviewedAt, cancellation.id).run();
+        const result = await env.DB.prepare(`
+          UPDATE cancellation_requests
+          SET status='rejected',admin_note=?,reviewed_at=?
+          WHERE id=? AND status='pending'
+        `).bind(
+          note,
+          reviewedAt,
+          cancellation.id
+        ).run();
+
+        if (!result.meta.changes) {
+          return json({
+            error: "This request has already been reviewed"
+          }, 409, origin);
+        }
 
         await env.DB.prepare(`
           UPDATE orders SET
@@ -1978,7 +2040,10 @@ async function handle(request, env) {
         `).bind(reviewedAt, order.id).run();
       }
 
-      return json({ ok: true, decision }, 200, origin);
+      return json({
+        ok: true,
+        decision
+      }, 200, origin);
     }
 
     // ADMIN NOTIFICATIONS
