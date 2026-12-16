@@ -87,6 +87,7 @@ h2{font-size:18px;margin:0 0 12px}
   background:#f0eee8;color:#514d44;
   padding:12px 16px;border-radius:8px;
 }
+.refresh:disabled{opacity:.6;cursor:wait}
 .cards{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:15px;margin:25px 0;
@@ -138,7 +139,6 @@ h2{font-size:18px;margin:0 0 12px}
 .error{background:#fff0ed;color:#a8322b}
 .loading{text-align:center;padding:25px;color:var(--muted)}
 .footer{text-align:center;margin:35px 0 5px;color:#aaa397;font-size:11px}
-.mobile-nav{display:none}
 
 @media(max-width:1000px){
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -325,30 +325,30 @@ h2{font-size:18px;margin:0 0 12px}
 <script>
 "use strict";
 
-const API_BASE="";
-const token=localStorage.getItem("nooraa-token");
-const $=id=>document.getElementById(id);
+const API_BASE = "";
+const token = localStorage.getItem("nooraa-token");
+const $ = id => document.getElementById(id);
 
 function money(value){
-  return "৳"+Number(value||0).toLocaleString("en-BD");
+  return "৳" + Number(value || 0).toLocaleString("en-BD");
 }
 
-async function api(path,options={}){
+async function api(path, options = {}){
   if(!token) throw new Error("Please login again.");
 
-  const response=await fetch(API_BASE+path,{
+  const response = await fetch(API_BASE + path, {
     ...options,
-    headers:{
-      "Content-Type":"application/json",
-      "Authorization":"Bearer "+token,
-      ...(options.headers||{})
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
     }
   });
 
-  const data=await response.json().catch(()=>({}));
+  const data = await response.json().catch(() => ({}));
 
   if(!response.ok){
-    throw new Error(data.error||"Request failed");
+    throw new Error(data.error || "Request failed");
   }
 
   return data;
@@ -356,9 +356,10 @@ async function api(path,options={}){
 
 function logout(){
   localStorage.removeItem("nooraa-token");
-  window.location.href="/";
+  window.location.href = "/";
 }
-$("logoutBtn").onclick=logout;
+
+$("logoutBtn").onclick = logout;
 
 async function checkAdmin(){
   if(!token){
@@ -367,16 +368,16 @@ async function checkAdmin(){
   }
 
   try{
-    const data=await api("/api/me");
-    const user=data.user||data;
+    const data = await api("/api/me");
+    const user = data.user || data;
 
-    if(user.role!=="admin"){
+    if(user.role !== "admin"){
       alert("Admin access required.");
       window.location.replace("/");
       return false;
     }
 
-    $("adminName").textContent=user.name||user.email||"Admin";
+    $("adminName").textContent = user.name || user.email || "Admin";
     return true;
 
   }catch(error){
@@ -388,45 +389,52 @@ async function checkAdmin(){
 }
 
 async function loadSummary(){
-  const data=await api("/api/admin/summary");
+  const data = await api("/api/admin/summary");
 
-  $("totalOrders").textContent=Number(data.orders||0);
-  $("totalProducts").textContent=Number(data.products||0);
-  $("totalUsers").textContent=Number(data.customers||0);
-  $("totalRevenue").textContent=money(data.sales||0);
+  $("totalOrders").textContent =
+    Number(data.orders || 0).toLocaleString("en-BD");
+
+  $("totalProducts").textContent =
+    Number(data.products || 0).toLocaleString("en-BD");
+
+  $("totalUsers").textContent =
+    Number(data.customers || 0).toLocaleString("en-BD");
+
+  // Worker API returns revenue, not sales.
+  $("totalRevenue").textContent = money(data.revenue || 0);
 }
 
-function showError(text){
-  const box=$("globalMessage");
-  box.textContent=text;
-  box.className="message error";
-  box.style.display="block";
+function showError(message){
+  const box = $("globalMessage");
+  box.textContent = message;
+  box.className = "message error";
+  box.style.display = "block";
 }
 
 async function refreshDashboard(){
-  const button=$("refreshBtn");
-  button.disabled=true;
-  button.textContent="Refreshing...";
+  const button = $("refreshBtn");
+  button.disabled = true;
+  button.textContent = "Refreshing...";
 
   try{
     await loadSummary();
-    $("globalMessage").style.display="none";
+    $("globalMessage").style.display = "none";
   }catch(error){
     showError(error.message);
   }finally{
-    button.disabled=false;
-    button.textContent="↻ Refresh Data";
+    button.disabled = false;
+    button.textContent = "↻ Refresh Data";
   }
 }
 
-$("refreshBtn").onclick=refreshDashboard;
+$("refreshBtn").onclick = refreshDashboard;
 
 (async function start(){
-  const allowed=await checkAdmin();
-  if(!allowed)return;
+  const allowed = await checkAdmin();
+  if(!allowed) return;
 
-  $("loading").style.display="none";
-  $("dashboard").style.display="grid";
+  $("loading").style.display = "none";
+  $("dashboard").style.display = "grid";
 
   try{
     await loadSummary();
