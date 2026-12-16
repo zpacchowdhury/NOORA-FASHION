@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOORAA | Admin Profile</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292720;font-family:Arial,sans-serif}
+header{background:#211f1a;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:19px;letter-spacing:2px}
+button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.secondary{background:#e8e4da;color:#292720}
+.primary{background:#292720;color:white}
+.wrap{max-width:850px;margin:28px auto;padding:0 15px}
+.panel{background:white;border:1px solid #e8e4da;border-radius:14px;padding:23px;margin-top:18px}
+.profile-head{display:flex;align-items:center;gap:17px;padding-bottom:20px;border-bottom:1px solid #eee}
+.avatar{width:70px;height:70px;border-radius:50%;background:#292720;color:white;display:flex;align-items:center;justify-content:center;font-size:26px}
+.profile-head h2{margin:0 0 7px}
+.role{display:inline-block;padding:6px 12px;background:#e8e4da;border-radius:20px;font-size:12px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.info{background:#faf9f6;padding:16px;border-radius:9px;min-width:0}
+.info small{display:block;color:#888;margin-bottom:8px}
+.info strong{font-size:14px;overflow-wrap:anywhere}
+.section-title{font-size:17px;margin:5px 0 0}
+.security{line-height:1.7;color:#666;font-size:14px}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:390px;border-radius:16px;padding:24px;text-align:center;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal h3{margin-top:0}
+.modal p{color:#666;line-height:1.6;font-size:14px}
+.modal button{margin-top:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:13px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.info-grid{grid-template-columns:1fr}header{padding:15px}header h2{font-size:16px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+<h2>NOORAA ADMIN</h2>
+<button class="secondary" onclick="location.href='admin.html'">Dashboard</button>
+</header>
+
+<main class="wrap">
+<h2>Admin Profile</h2>
+<p style="color:#888;font-size:13px">Your account information and security</p>
+
+<section class="panel">
+<div class="profile-head">
+<div class="avatar" id="avatar">A</div>
+<div>
+<h2 id="profileName">Loading...</h2>
+<span class="role" id="profileRole">Admin</span>
+</div>
+</div>
+
+<div class="info-grid">
+<div class="info">
+<small>ADMIN NAME</small>
+<strong id="name">Loading...</strong>
+</div>
+<div class="info">
+<small>EMAIL ADDRESS</small>
+<strong id="email">Loading...</strong>
+</div>
+<div class="info">
+<small>ACCOUNT ROLE</small>
+<strong id="role">Loading...</strong>
+</div>
+<div class="info">
+<small>ACCOUNT ID</small>
+<strong id="accountId">Loading...</strong>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h3 class="section-title">Account Security</h3>
+<p class="security">
+Your account is protected by the NOORAA authentication system.
+Your login session uses a secure authentication token.
+<br><br>
+For your security:
+</p>
+<ul class="security">
+<li>Never share your password.</li>
+<li>Always log out on shared devices.</li>
+<li>Use a strong, unique password.</li>
+<li>Never share your login token.</li>
+</ul>
+<button class="primary" onclick="showSecurity()">Security Information</button>
+</section>
+
+<section class="panel">
+<h3 class="section-title">Account Actions</h3>
+<p class="security">You can end your current Admin session from here.</p>
+<button class="primary" onclick="confirmLogout()">Logout</button>
+</section>
+</main>
+
+<div class="overlay" id="popup">
+<div class="modal">
+<h3 id="popupTitle">Information</h3>
+<p id="popupMessage"></p>
+<button class="primary" onclick="closePopup()">Close</button>
+</div>
+</div>
+
+<div class="overlay" id="logoutPopup">
+<div class="modal">
+<h3>Confirm Logout</h3>
+<p>আপনি কি Admin Account থেকে Logout করতে চান?</p>
+<button class="secondary" onclick="closeLogout()">Cancel</button>
+<button class="primary" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token=localStorage.getItem("nooraa-token");
+
+function showPopup(title,message){
+ document.getElementById("popupTitle").textContent=title;
+ document.getElementById("popupMessage").textContent=message;
+ document.getElementById("popup").classList.add("show");
+}
+function closePopup(){
+ document.getElementById("popup").classList.remove("show");
+}
+function showSecurity(){
+ showPopup("Account Security","আপনার Password বা Login Token কারও সঙ্গে শেয়ার করবেন না। Password পরিবর্তনের জন্য অনুমোদিত Account Security ব্যবস্থা ব্যবহার করুন।");
+}
+function confirmLogout(){
+ document.getElementById("logoutPopup").classList.add("show");
+}
+function closeLogout(){
+ document.getElementById("logoutPopup").classList.remove("show");
+}
+function logout(){
+ localStorage.removeItem("nooraa-token");
+ location.replace("admin-login.html");
+}
+
+async function loadProfile(){
+ if(!token){location.replace("admin-login.html");return;}
+ try{
+  const r=await fetch("/api/me",{
+   headers:{Authorization:"Bearer "+token}
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.message||"Authentication failed");
+  const u=d.user||d;
+  if(u.role!=="admin"&&u.role!=="super_admin"){
+   throw Error("Admin access required");
+  }
+
+  const name=u.name||u.full_name||"NOORAA Admin";
+  const email=u.email||"";
+  const role=u.role||"admin";
+  const id=u.id||u.user_id||"Not available";
+
+  document.getElementById("profileName").textContent=name;
+  document.getElementById("name").textContent=name;
+  document.getElementById("email").textContent=email||"Not available";
+  document.getElementById("role").textContent=role;
+  document.getElementById("profileRole").textContent=role;
+  document.getElementById("accountId").textContent=id;
+  document.getElementById("avatar").textContent=(name.trim()[0]||"A").toUpperCase();
+
+ }catch(e){
+  showPopup("Profile Error",e.message);
+  if(e.message.toLowerCase().includes("auth")||e.message.toLowerCase().includes("token")){
+   localStorage.removeItem("nooraa-token");
+   setTimeout(()=>location.replace("admin-login.html"),1500);
+  }
+ }
+}
+loadProfile();
+</script>
+</body>
+</html>
