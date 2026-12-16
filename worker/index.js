@@ -1464,12 +1464,13 @@ async function handle(request, env) {
 
     return json({ error: "API route not found", path }, 404, origin);
 
+  
   } catch (error) {
-    const debug = env.DEBUG_ERRORS === "true";
+    console.error("NOORAA REGISTER/API ERROR:", error);
 
     return json({
       error: "Server error",
-      ...(debug ? { details: String(error?.stack || error) } : {})
+      details: String(error?.stack || error)
     }, 500, origin);
   }
 }
