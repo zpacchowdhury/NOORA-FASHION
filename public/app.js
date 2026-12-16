@@ -454,96 +454,36 @@ async function submitCheckout(event) {
 // ======================================
 
 function renderProducts() {
-  const grid = $("productGrid");
-  if (!grid) return;
-
-  const search = ($("searchInput")?.value || "")
-    .trim()
-    .toLowerCase();
-
-  const category = $("categoryFilter")?.value || "";
-  const sort = $("sortFilter")?.value || "latest";
-
-  let filtered = products.filter(product => {
-    const name = (
-      `${product.name_en || ""} ${product.name_bn || ""}`
-    ).toLowerCase();
-
-    const brand = String(product.brand || "").toLowerCase();
-
-    const categoryName = String(
-      product.category_name || product.category || ""
-    ).toLowerCase();
-
-    const matchesSearch =
-      name.includes(search) || brand.includes(search);
-
-    const matchesCategory = !category ||
-      categoryName === category.toLowerCase() ||
-      String(product.category_id || "") === category ||
-      categoryName.includes(category.toLowerCase());
-
-    return matchesSearch && matchesCategory;
-  });
-
-  if (sort === "low") {
-    filtered.sort((a, b) => productPrice(a) - productPrice(b));
-  } else if (sort === "high") {
-    filtered.sort((a, b) => productPrice(b) - productPrice(a));
-  } else {
-    filtered.sort((a, b) =>
-      String(b.created_at || "").localeCompare(
-        String(a.created_at || "")
-      )
-    );
-  }
-
-  if (!filtered.length) {
-    grid.innerHTML = `
-      <div class="empty-message">
-        ${language === "bn"
-          ? "কোনো পণ্য পাওয়া যায়নি।"
-          : "No products found."}
-      </div>`;
-    return;
-  }
-
-  grid.innerHTML = filtered.map(product => {
-    const name = productName(product);
-    const price = productPrice(product);
-    const oldPrice = Number(product.compare_price || 0);
-    const image = product.image_url || "";
-
-    return `
-      <article class="product-card">
-        <img class="product-image"
-             src="${escapeHTML(image)}"
-             alt="${escapeHTML(name)}"
-             loading="lazy"
-             onerror="this.style.background='#eee8dc';this.removeAttribute('src')">
-
-        <div class="product-info">
-          <h3>${escapeHTML(name)}</h3>
-
-          <div>
-            <span class="product-price">${money(price)}</span>
-
-            ${oldPrice > price
-              ? `<span class="product-old-price">${money(oldPrice)}</span>`
-              : ""}
-          </div>
-
-          <button class="primary-btn"
-                  type="button"
-                  data-add="${escapeHTML(product.id)}">
-            ${language === "bn" ? "কার্টে যোগ করুন" : "ADD TO BAG"}
-          </button>
-        </div>
-      </article>
-    `;
-  }).join("");
+ const grid=$("productGrid"); if(!grid)return;
+ const search=($("searchInput")?.value||"").trim().toLowerCase();
+ const category=$("categoryFilter")?.value||"", sort=$("sortFilter")?.value||"latest";
+ let filtered=products.filter(p=>{
+  const name=(String(p.name_en||"")+" "+String(p.name_bn||"")).toLowerCase();
+  const brand=String(p.brand||"").toLowerCase();
+  const catName=String(p.category_name_en||p.category_name_bn||p.category_name||p.category||"").toLowerCase();
+  const selected=categories.find(x=>String(x.id)===category||String(x.slug)===category);
+  const matches=!category||String(p.category_id||"")===category||catName===String(selected?.name_en||"").toLowerCase()||catName===String(selected?.name_bn||"").toLowerCase()||catName===category.toLowerCase();
+  return (name.includes(search)||brand.includes(search))&&matches;
+ });
+ if(sort==="low")filtered.sort((x,y)=>productPrice(x)-productPrice(y));
+ else if(sort==="high")filtered.sort((x,y)=>productPrice(y)-productPrice(x));
+ else filtered.sort((x,y)=>String(y.created_at||"").localeCompare(String(x.created_at||"")));
+ if(!filtered.length){grid.innerHTML='<div class="empty-message">'+(language==="bn"?"এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি।":"No products found in this category.")+'</div>';return;}
+ grid.innerHTML=filtered.map(p=>{
+  const name=productName(p),price=productPrice(p),old=Number(p.compare_price||0),img=p.image_url||"";
+  return '<article class="product-card"><button type="button" class="product-view-trigger" data-view="'+escapeHTML(p.id)+'"><img class="product-image" src="'+escapeHTML(img)+'" alt="'+escapeHTML(name)+'" loading="lazy"></button><div class="product-info"><button type="button" class="product-name-trigger" data-view="'+escapeHTML(p.id)+'"><h3>'+escapeHTML(name)+'</h3></button><div><span class="product-price">'+money(price)+'</span>'+(old>price?'<span class="product-old-price">'+money(old)+'</span>':'')+'</div><button class="primary-btn" type="button" data-add="'+escapeHTML(p.id)+'">'+(language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG")+'</button></div></article>';
+ }).join("");
 }
 
+function renderCategoryCards(){
+ const grid=$("categoryGrid");if(!grid)return;
+ if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
+ grid.innerHTML=categories.map((cat,i)=>{
+  const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
+  const initial=String(label||"N").trim().charAt(0).toUpperCase();
+  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'"><span class="category-art category-art-'+(i%3)+'">'+escapeHTML(initial)+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"পণ্য দেখুন":"DISCOVER")+'</span></button>';
+ }).join("");
+}
 async function loadProducts() {
   const grid = $("productGrid");
 
@@ -579,9 +519,10 @@ async function loadCategories() {
   try {
     const data = await api("/api/categories");
 
-    categories = Array.isArray(data)
-      ? data
-      : data.categories || [];
+    categories = Array.isArray(data) ? data : data.categories || [];
+    const select=$("categoryFilter");
+    if(select){const current=select.value;select.innerHTML='<option value="">'+(language==="bn"?"সব ক্যাটাগরি":"All Categories")+'</option>'+categories.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML(language==="bn"?(x.name_bn||x.name_en):(x.name_en||x.name_bn))+'</option>').join("");if(categories.some(x=>String(x.id)===current))select.value=current;}
+    renderCategoryCards();renderProducts();
 
   } catch (error) {
     console.error("Categories Error:", error);
@@ -982,6 +923,7 @@ function setLanguage(nextLanguage) {
   }
 
   setAuthMode(authMode);
+  renderCategoryCards();
   renderProducts();
   renderCart();
 }
@@ -1089,16 +1031,7 @@ function bindEvents() {
   $("categoryFilter")?.addEventListener("change", renderProducts);
   $("sortFilter")?.addEventListener("change", renderProducts);
 
-  document.querySelectorAll(".category-card").forEach(card => {
-    card.addEventListener("click", () => {
-      const category = card.dataset.category;
-
-      if ($("categoryFilter")) {
-        $("categoryFilter").value = category;
-        renderProducts();
-      }
-    });
-  });
+  $("categoryGrid")?.addEventListener("click",event=>{const card=event.target.closest("[data-category-id]");if(!card)return;if($("categoryFilter"))$("categoryFilter").value=card.dataset.categoryId;renderProducts();$("products")?.scrollIntoView({behavior:"smooth",block:"start"});});
 
   // PRODUCT OPTIONS + CHECKOUT
   $("productOptionsForm")?.addEventListener("submit",event=>{
