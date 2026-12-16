@@ -307,7 +307,7 @@ async function updateStatus(id,status){
  if(!confirm("Change product status to "+status+"?"))return;
  try{
   await api("/api/admin/products/"+encodeURIComponent(id),{
-   method:"PUT",
+   method:"PATCH",
    body:JSON.stringify({status})
   });
   showMessage("Product status updated.");
@@ -370,7 +370,7 @@ $("editForm").addEventListener("submit",async event=>{
 
  try{
   await api("/api/admin/products/"+encodeURIComponent(id),{
-   method:"PUT",
+   method:"PATCH",
    body:JSON.stringify(body)
   });
   $("editModal").classList.remove("show");
