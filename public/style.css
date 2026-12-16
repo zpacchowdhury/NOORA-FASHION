@@ -775,3 +775,5 @@ button {
     grid-column: auto;
   }
 }
+
+.category-card-dynamic{border:0;background:transparent;padding:0;cursor:pointer;color:inherit}.category-art{transition:transform .35s ease}.category-card-dynamic:hover .category-art{transform:scale(1.025)}.category-art-0{background:linear-gradient(145deg,#9d8e78,#e2d5c2)}.category-art-1{background:linear-gradient(145deg,#b99b91,#e6d4cb)}.category-art-2{background:linear-gradient(145deg,#777063,#c5b69b)}.category-card-name{display:block;font:normal 23px Georgia,serif;margin:14px 0 3px}.category-discover{display:block;color:var(--gold-dark);font-size:10px;letter-spacing:2px}.product-view-trigger{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in}.product-name-trigger{border:0;padding:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.product-name-trigger h3{margin:0 0 6px}
