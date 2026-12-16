@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOORAA | Notifications</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#292720;font-family:Arial,sans-serif}
+header{background:#211f1a;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:19px;letter-spacing:2px}
+button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.primary{background:#292720;color:white}
+.secondary{background:#e8e4da;color:#292720}
+.wrap{max-width:950px;margin:25px auto;padding:0 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:white;border:1px solid #e8e4da;border-radius:13px;padding:18px;margin-top:18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.filters button.selected{background:#292720;color:white}
+.notification{padding:15px;border:1px solid #eee9df;border-radius:11px;margin:10px 0;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:.2s}
+.notification:hover{transform:translateY(-2px);box-shadow:0 5px 15px #0000000d}
+.notification.unread{background:#fbf8ef;border-color:#e9dfc8}
+.dot{width:9px;height:9px;border-radius:50%;background:#b28b43;flex-shrink:0;margin-top:6px}
+.dot.read{background:#ccc}
+.note-content{flex:1;min-width:0}
+.note-content h3{font-size:15px;margin:0 0 6px}
+.note-content p{font-size:13px;color:#666;margin:0;line-height:1.5;overflow-wrap:anywhere}
+.note-content small{display:block;color:#999;margin-top:8px;font-size:11px}
+.badge{font-size:11px;background:#eee9df;padding:5px 8px;border-radius:15px;white-space:nowrap}
+.empty{text-align:center;padding:35px;color:#777}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.overlay.show{display:flex}
+.modal{background:white;width:100%;max-width:460px;border-radius:16px;padding:22px;animation:pop .25s ease;max-height:90vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal h3{margin-top:0}
+.modal-buttons{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:13px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.muted{color:#777;font-size:13px}
+@media(max-width:600px){header{padding:15px}header h2{font-size:16px}.panel{padding:13px}.top button{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<h2>NOORAA ADMIN</h2>
+<button class="secondary" onclick="location.href='admin.html'">Dashboard</button>
+</header>
+
+<main class="wrap">
+<div class="top">
+<div>
+<h2 style="margin:0">Notifications</h2>
+<p class="muted" id="summary">Loading notifications...</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="secondary" onclick="loadNotifications()">Refresh</button>
+<button class="primary" onclick="markAllRead()">Read All</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="filters">
+<button class="secondary selected" data-filter="all" onclick="setFilter('all',this)">All</button>
+<button class="secondary" data-filter="unread" onclick="setFilter('unread',this)">Unread</button>
+<button class="secondary" data-filter="read" onclick="setFilter('read',this)">Read</button>
+</div>
+<div id="notificationList">
+<div class="empty">Loading...</div>
+</div>
+</div>
+</main>
+
+<div class="overlay" id="detailBox">
+<div class="modal">
+<h3 id="detailTitle">Notification</h3>
+<p id="detailMessage" style="line-height:1.7;color:#555"></p>
+<p class="muted" id="detailDate"></p>
+<div class="modal-buttons">
+<button class="secondary" onclick="closeDetail()">Close</button>
+<button class="primary" id="readButton" onclick="markCurrentRead()">Mark as Read</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token=localStorage.getItem("nooraa-token");
+let notifications=[];
+let filter="all";
+let currentNotification=null;
+
+function headers(){
+ return {Authorization:"Bearer "+token,"Content-Type":"application/json"};
+}
+async function api(path,options={}){
+ const r=await fetch(path,{...options,headers:{...headers(),...(options.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401||r.status===403)throw Error(d.message||"Admin login required");
+ if(!r.ok)throw Error(d.message||d.error||"Request failed");
+ return d;
+}
+function toast(msg){
+ const el=document.getElementById("toast");
+ el.textContent=msg;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2500);
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isRead(n){return n.is_read===1||n.is_read===true;}
+function dateText(v){
+ if(!v)return "";
+ const d=new Date(v);
+ return isNaN(d)?"":d.toLocaleString();
+}
+async function init(){
+ if(!token){location.href="admin-login.html";return;}
+ try{
+  await api("/api/me");
+  await loadNotifications();
+ }catch(e){
+  toast(e.message);
+  document.getElementById("notificationList").innerHTML='<div class="empty">Notifications could not be loaded.</div>';
+ }
+}
+async function loadNotifications(){
+ try{
+  const d=await api("/api/admin/notifications");
+  notifications=Array.isArray(d)?d:(d.notifications||d.data||[]);
+  render();
+ }catch(e){toast(e.message);}
+}
+function setFilter(value,button){
+ filter=value;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ render();
+}
+function render(){
+ const unread=notifications.filter(n=>!isRead(n)).length;
+ document.getElementById("summary").textContent=
+ notifications.length+" total · "+unread+" unread";
+ let list=notifications;
+ if(filter==="unread")list=list.filter(n=>!isRead(n));
+ if(filter==="read")list=list.filter(n=>isRead(n));
+ const container=document.getElementById("notificationList");
+ if(!list.length){
+  container.innerHTML='<div class="empty">No notifications found.</div>';return;
+ }
+ container.innerHTML=list.map((n,i)=>`
+ <div class="notification ${isRead(n)?"":"unread"}" onclick="openDetail('${esc(n.id)}')">
+  <span class="dot ${isRead(n)?"read":""}"></span>
+  <div class="note-content">
+   <h3>${esc(n.title||"Notification")}</h3>
+   <p>${esc(n.message||"")}</p>
+   <small>${esc(dateText(n.created_at))}</small>
+  </div>
+  <span class="badge">${isRead(n)?"Read":"New"}</span>
+ </div>`).join("");
+}
+function openDetail(id){
+ const n=notifications.find(x=>String(x.id)===String(id));
+ if(!n)return;
+ currentNotification=n;
+ document.getElementById("detailTitle").textContent=n.title||"Notification";
+ document.getElementById("detailMessage").textContent=n.message||"";
+ document.getElementById("detailDate").textContent=dateText(n.created_at);
+ document.getElementById("readButton").style.display=isRead(n)?"none":"inline-block";
+ document.getElementById("detailBox").classList.add("show");
+}
+function closeDetail(){
+ document.getElementById("detailBox").classList.remove("show");
+}
+async function markCurrentRead(){
+ if(!currentNotification)return;
+ try{
+  await api("/api/admin/notifications/"+encodeURIComponent(currentNotification.id)+"/read",{method:"PATCH"});
+  currentNotification.is_read=1;
+  closeDetail();render();toast("Notification marked as read");
+ }catch(e){toast(e.message);}
+}
+async function markAllRead(){
+ try{
+  await api("/api/admin/notifications/read-all",{method:"PATCH"});
+  notifications=notifications.map(n=>({...n,is_read:1}));
+  render();toast("All notifications marked as read");
+ }catch(e){toast(e.message);}
+}
+init();
+</script>
+</body>
+</html>
