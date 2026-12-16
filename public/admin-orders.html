@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f5f0">
+<meta name="theme-color" content="#f5f0e6">
 <title>NOORAA | Order Management</title>
 
 <style>
@@ -42,18 +42,19 @@ table{width:100%;border-collapse:collapse;min-width:800px}
 th,td{text-align:left;padding:15px 11px;border-bottom:1px solid #f0eee9;font-size:13px;vertical-align:middle}
 th{color:#9a896e;font-size:11px;letter-spacing:1px}
 .status{display:inline-block;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:bold;text-transform:capitalize;background:#f2eee5;color:#77664c}
-.status.pending{background:#fff5df;color:#987027}
-.status.confirmed{background:#e9f2ff;color:#386a9e}
+.status.new{background:#fff5df;color:#987027}
+.status.accepted{background:#e9f2ff;color:#386a9e}
+.status.processing{background:#e9f2ff;color:#386a9e}
 .status.shipped{background:#eee9ff;color:#6852a3}
 .status.delivered,.status.approved{background:#e8f5e9;color:#387744}
 .status.cancelled,.status.rejected{background:#fff0ed;color:#b34c40}
 .status.none{background:#f2eee5;color:#77664c}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
 .message{padding:13px;border-radius:10px;margin:12px 0;display:none}
 .error{background:#fff0ed;color:#a33}
 .success{background:#edf7ed;color:#286b38}
 #loading,#requestLoading{text-align:center;padding:30px;color:#888}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.actions button{white-space:nowrap;font-size:12px;padding:9px 11px}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
 .modal-box{background:#fff;width:100%;max-width:750px;max-height:90vh;overflow:auto;border-radius:18px;padding:23px}
@@ -121,14 +122,13 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
 
   <section class="stats">
     <div class="stat"><small>Total Orders</small><strong id="totalCount">0</strong></div>
-    <div class="stat"><small>Pending Orders</small><strong id="pendingCount">0</strong></div>
-    <div class="stat"><small>Processing</small><strong id="processingCount">0</strong></div>
+    <div class="stat"><small>New Orders</small><strong id="pendingCount">0</strong></div>
+    <div class="stat"><small>Processing / Shipping</small><strong id="processingCount">0</strong></div>
     <div class="stat"><small>Delivered</small><strong id="deliveredCount">0</strong></div>
   </section>
 
   <div id="message" class="message"></div>
 
-  <!-- CANCELLATION REQUESTS -->
   <section class="panel">
     <div class="toolbar" style="margin-bottom:15px">
       <div>
@@ -161,14 +161,14 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
     </div>
   </section>
 
-  <!-- ALL ORDERS -->
   <section class="panel">
     <div class="toolbar">
       <input id="search" class="search" placeholder="Search order or customer..." oninput="renderOrders()">
       <select id="statusFilter" onchange="renderOrders()">
         <option value="all">All Status</option>
-        <option value="pending">Pending</option>
-        <option value="confirmed">Confirmed</option>
+        <option value="new">New</option>
+        <option value="accepted">Accepted</option>
+        <option value="processing">Processing</option>
         <option value="shipped">Shipped</option>
         <option value="delivered">Delivered</option>
         <option value="cancelled">Cancelled</option>
@@ -213,7 +213,6 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   <a href="admin-customers.html"><span>♙</span>Customers</a>
 </nav>
 
-<!-- ORDER DETAILS MODAL -->
 <div class="modal" id="detailsModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -227,7 +226,6 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
   </div>
 </div>
 
-<!-- CANCELLATION REVIEW MODAL -->
 <div class="modal" id="reviewModal">
   <div class="modal-box" style="max-width:520px">
     <div class="modal-head">
@@ -244,10 +242,10 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
       placeholder="Write a note for this decision..." style="width:100%;resize:vertical"></textarea>
 
     <div class="modal-actions">
-      <button class="btn approve" id="approveBtn" onclick="submitReview('approved')">
+      <button class="btn approve" id="approveBtn" onclick="submitReview('approve')">
         Approve & Cancel Order
       </button>
-      <button class="btn reject" id="rejectBtn" onclick="submitReview('rejected')">
+      <button class="btn reject" id="rejectBtn" onclick="submitReview('reject')">
         Reject Request
       </button>
     </div>
@@ -264,7 +262,6 @@ const $ = id => document.getElementById(id);
 let orders = [];
 let cancellationRequests = [];
 let selectedRequest = null;
-let currentDetailOrderId = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -285,13 +282,6 @@ function formatDate(value, includeTime=false) {
 
 function showMessage(text, type="error") {
   const el = $("message");
-  el.className = "message " + type;
-  el.textContent = text;
-  el.style.display = "block";
-}
-
-function showRequestMessage(text, type="error") {
-  const el = $("requestMessage");
   el.className = "message " + type;
   el.textContent = text;
   el.style.display = "block";
@@ -318,7 +308,7 @@ async function api(path, options={}) {
 
 async function checkAdmin() {
   if (!token) {
-    location.href = "admin.html";
+    location.href = "index.html";
     return false;
   }
 
@@ -327,32 +317,36 @@ async function checkAdmin() {
     const user = data.user || data;
 
     if (user.role !== "admin") {
-      location.href = "admin.html";
+      location.href = "index.html";
       return false;
     }
+
     return true;
   } catch(error) {
     localStorage.removeItem("nooraa-token");
-    location.href = "admin.html";
+    location.href = "index.html";
     return false;
   }
 }
 
 function logout() {
   localStorage.removeItem("nooraa-token");
-  location.href = "admin.html";
+  location.href = "index.html";
 }
 
 function getStatus(order) {
-  return String(order.status || "pending").toLowerCase();
+  return String(order.status || "new").toLowerCase();
 }
 
 function updateStats() {
   $("totalCount").textContent = orders.length;
+
   $("pendingCount").textContent =
-    orders.filter(o => getStatus(o) === "pending").length;
+    orders.filter(o => getStatus(o) === "new").length;
+
   $("processingCount").textContent =
-    orders.filter(o => ["confirmed","shipped"].includes(getStatus(o))).length;
+    orders.filter(o => ["accepted","processing","shipped"].includes(getStatus(o))).length;
+
   $("deliveredCount").textContent =
     orders.filter(o => getStatus(o) === "delivered").length;
 }
@@ -366,10 +360,13 @@ async function loadOrders() {
   try {
     const data = await api("/api/admin/orders");
     orders = Array.isArray(data) ? data : (data.orders || []);
+
     updateStats();
     renderOrders();
+
     $("loading").style.display = "none";
     $("ordersTable").style.display = "table";
+
   } catch(error) {
     $("loading").textContent = "Could not load orders: " + error.message;
   }
@@ -381,10 +378,18 @@ function renderOrders() {
   const status = $("statusFilter").value;
 
   const filtered = orders.filter(o => {
-    const customer = String(o.customer_name || o.customerName || "").toLowerCase();
-    const code = String(o.order_code || o.orderCode || o.id || "").toLowerCase();
-    const matchesSearch = customer.includes(query) || code.includes(query);
-    const matchesStatus = status === "all" || getStatus(o) === status;
+    const customer = String(o.customer_name || "").toLowerCase();
+    const email = String(o.customer_email || "").toLowerCase();
+    const code = String(o.order_code || o.id || "").toLowerCase();
+
+    const matchesSearch =
+      customer.includes(query) ||
+      email.includes(query) ||
+      code.includes(query);
+
+    const matchesStatus =
+      status === "all" || getStatus(o) === status;
+
     return matchesSearch && matchesStatus;
   });
 
@@ -398,26 +403,35 @@ function renderOrders() {
 
   $("orderRows").innerHTML = filtered.map(o => {
     const id = Number(o.id);
-    const code = o.order_code || o.orderCode || ("#" + id);
-    const customer = o.customer_name || o.customerName || "Customer";
+    const code = o.order_code || ("#" + id);
+    const customer = o.customer_name || "Customer";
     const date = formatDate(o.created_at);
     const statusValue = getStatus(o);
-    const payment = o.payment_method || o.paymentMethod || "—";
+    const payment = o.payment_method || "—";
 
     return `
       <tr>
         <td><strong>${escapeHTML(code)}</strong></td>
-        <td>${escapeHTML(customer)}</td>
+        <td>
+          ${escapeHTML(customer)}
+          <div style="font-size:11px;color:#999;margin-top:4px">
+            ${escapeHTML(o.customer_email || "")}
+          </div>
+        </td>
         <td>${escapeHTML(date)}</td>
         <td><strong>${money(o.total)}</strong></td>
         <td>${escapeHTML(payment)}</td>
-        <td><span class="status ${escapeHTML(statusValue)}">${escapeHTML(statusValue)}</span></td>
+        <td>
+          <span class="status ${escapeHTML(statusValue)}">
+            ${escapeHTML(statusValue)}
+          </span>
+        </td>
         <td>
           <div class="actions">
             <button class="btn secondary" onclick="viewOrder(${id})">Details</button>
-            ${statusValue !== "cancelled"
-              ? `<button class="btn primary" onclick="changeStatus(${id})">Status</button>`
-              : `<span style="font-size:11px;color:#b34c40">Locked</span>`}
+            ${["cancelled","delivered"].includes(statusValue)
+              ? `<span style="font-size:11px;color:#999">Locked</span>`
+              : `<button class="btn primary" onclick="changeStatus(${id})">Status</button>`}
           </div>
         </td>
       </tr>
@@ -437,7 +451,7 @@ async function loadCancellationRequests() {
 
     cancellationRequests = Array.isArray(data)
       ? data
-      : (data.requests || data.cancellationRequests || []);
+      : (data.requests || []);
 
     renderCancellationRequests();
 
@@ -462,6 +476,7 @@ function renderCancellationRequests() {
     const requestId = Number(r.request_id || r.id);
     const orderCode = r.order_code || ("#" + r.order_id);
     const customer = r.customer_name || "Customer";
+
     const reason = r.reason === "Other"
       ? "Other: " + (r.other_reason || "Not specified")
       : (r.reason || "—");
@@ -479,11 +494,23 @@ function renderCancellationRequests() {
         <td><strong>${escapeHTML(orderCode)}</strong></td>
         <td>
           <strong>${escapeHTML(customer)}</strong>
-          <div style="font-size:11px;color:#999;margin-top:4px">${escapeHTML(r.phone || "")}</div>
+          <div style="font-size:11px;color:#999;margin-top:4px">
+            ${escapeHTML(r.phone || "")}
+          </div>
         </td>
-        <td style="max-width:220px;white-space:normal">${escapeHTML(reason)}</td>
-        <td><span class="status ${escapeHTML(orderStatus)}">${escapeHTML(orderStatus)}</span></td>
-        <td><span class="status ${escapeHTML(requestStatus)}">${escapeHTML(requestStatus)}</span></td>
+        <td style="max-width:220px;white-space:normal">
+          ${escapeHTML(reason)}
+        </td>
+        <td>
+          <span class="status ${escapeHTML(orderStatus)}">
+            ${escapeHTML(orderStatus)}
+          </span>
+        </td>
+        <td>
+          <span class="status ${escapeHTML(requestStatus)}">
+            ${escapeHTML(requestStatus)}
+          </span>
+        </td>
         <td>${escapeHTML(date)}</td>
         <td>${action}</td>
       </tr>
@@ -499,8 +526,11 @@ function openReview(requestId) {
 
   if (!request) return;
 
-  if (String(request.request_status || request.status || "pending").toLowerCase() !== "pending") {
-    showRequestMessage("This request has already been reviewed.");
+  const requestStatus = String(
+    request.request_status || request.status || "pending"
+  ).toLowerCase();
+
+  if (requestStatus !== "pending") {
     return;
   }
 
@@ -531,13 +561,15 @@ function openReview(requestId) {
         <strong>${money(request.total)}</strong>
       </div>
     </div>
+
     <div class="review-reason">
       <small>CUSTOMER CANCELLATION REASON</small>
       <strong>${escapeHTML(reason)}</strong>
     </div>
+
     <p style="font-size:13px;color:#888;line-height:1.6">
-      Approving this request will cancel the order. Rejecting it will leave
-      the order status unchanged.
+      Approving this request will cancel the order.
+      Rejecting it will leave the order status unchanged.
     </p>
   `;
 
@@ -550,13 +582,16 @@ function closeReview() {
 }
 
 /* APPROVE OR REJECT REQUEST */
-async function submitReview(status) {
+async function submitReview(decision) {
   if (!selectedRequest) return;
 
-  const requestId = Number(selectedRequest.request_id || selectedRequest.id);
+  const requestId = Number(
+    selectedRequest.request_id || selectedRequest.id
+  );
+
   const note = $("adminNote").value.trim();
 
-  if (!["approved","rejected"].includes(status)) return;
+  if (!["approve","reject"].includes(decision)) return;
 
   $("approveBtn").disabled = true;
   $("rejectBtn").disabled = true;
@@ -566,15 +601,15 @@ async function submitReview(status) {
     await api("/api/admin/cancellation-requests/" + requestId, {
       method:"PATCH",
       body:JSON.stringify({
-        status:status,
-        adminNote:note
+        decision:decision,
+        admin_note:note
       })
     });
 
     closeReview();
 
     showMessage(
-      status === "approved"
+      decision === "approve"
         ? "Cancellation approved. The order has been cancelled."
         : "Cancellation request rejected.",
       "success"
@@ -600,61 +635,49 @@ function viewOrder(id) {
   const o = orders.find(item => Number(item.id) === Number(id));
   if (!o) return;
 
-  currentDetailOrderId = Number(id);
-
   const items = Array.isArray(o.items) ? o.items : [];
-  const code = o.order_code || o.orderCode || ("#" + o.id);
-  const customer = o.customer_name || o.customerName || "—";
+  const code = o.order_code || ("#" + o.id);
+  const customer = o.customer_name || "—";
+  const email = o.customer_email || "—";
   const phone = o.phone || "—";
   const address = [o.address, o.district].filter(Boolean).join(", ") || "—";
   const status = getStatus(o);
-  const payment = o.payment_method || o.paymentMethod || "—";
+  const payment = o.payment_method || "—";
   const date = formatDate(o.created_at, true);
 
   const itemRows = items.length ? items.map(item => {
-    const size = item.selected_size || item.selectedSize || item.size || "";
-    const color = item.selected_color || item.selectedColor || item.color || "";
+    const size = item.selected_size || "";
+    const color = item.selected_color || "";
+    const quantity = Number(item.quantity || 0);
+    const price = Number(item.unit_price || item.price || 0);
 
     return `
       <tr>
         <td><strong>${escapeHTML(item.product_name || item.name || "Product")}</strong></td>
         <td>${size ? `<span class="option-tag">${escapeHTML(size)}</span>` : "—"}</td>
         <td>${color ? `<span class="option-tag">${escapeHTML(color)}</span>` : "—"}</td>
-        <td>${Number(item.quantity || 0)}</td>
-        <td>${money(item.unit_price || item.price)}</td>
-        <td>${money(Number(item.quantity || 0) * Number(item.unit_price || item.price || 0))}</td>
+        <td>${quantity}</td>
+        <td>${money(price)}</td>
+        <td>${money(quantity * price)}</td>
       </tr>
     `;
   }).join("") : '<tr><td colspan="6">No item details available.</td></tr>';
 
-  const cancellationStatus = String(o.cancellation_request_status || "none").toLowerCase();
-  const cancellationReason = o.cancellation_reason ||
-    o.cancellation_request_reason || "";
-
-  const cancellationInfo = cancellationStatus !== "none" || cancellationReason
-    ? `
-      <div class="detail full">
-        <small>Cancellation Request</small>
-        <strong>${escapeHTML(cancellationStatus)}</strong>
-        ${cancellationReason
-          ? `<div style="margin-top:7px;font-size:13px;color:#777">${escapeHTML(cancellationReason)}</div>`
-          : ""}
-      </div>
-    `
-    : "";
-
   const history = Array.isArray(o.history) ? o.history : [];
+
   const historyHTML = history.length
     ? `
       <h3 style="margin:23px 0 10px">Order Status History</h3>
       <div style="border-left:2px solid #e8dfcf;padding-left:15px">
         ${history.map(h => `
           <div style="margin-bottom:15px">
-            <strong>${escapeHTML(h.new_status || h.newStatus || "Status updated")}</strong>
+            <strong>${escapeHTML(h.new_status || "Status updated")}</strong>
             <div style="font-size:12px;color:#999;margin-top:4px">
-              ${escapeHTML(formatDate(h.created_at || h.createdAt, true))}
+              ${escapeHTML(formatDate(h.created_at, true))}
             </div>
-            ${h.note ? `<div style="font-size:12px;color:#777;margin-top:4px">${escapeHTML(h.note)}</div>` : ""}
+            ${h.note
+              ? `<div style="font-size:12px;color:#777;margin-top:4px">${escapeHTML(h.note)}</div>`
+              : ""}
           </div>
         `).join("")}
       </div>
@@ -663,11 +686,11 @@ function viewOrder(id) {
 
   let statusControl = "";
 
-  if (status === "cancelled") {
+  if (status === "cancelled" || status === "delivered") {
     statusControl = `
       <div class="detail full">
         <small>ORDER STATUS</small>
-        <strong style="color:#b34c40">CANCELLED — This order is locked.</strong>
+        <strong>${escapeHTML(status.toUpperCase())}</strong>
       </div>
     `;
   } else {
@@ -676,15 +699,20 @@ function viewOrder(id) {
         <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">
           CHANGE ORDER STATUS
         </label>
+
         <select id="detailStatus" style="width:100%">
-          ${["pending","confirmed","shipped","delivered"].map(s =>
-            `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
+          ${["accepted","processing","shipped","delivered"].map(s =>
+            `<option value="${s}" ${s === status ? "selected" : ""}>
+              ${s.toUpperCase()}
+            </option>`
           ).join("")}
         </select>
+
         <button class="btn primary" style="width:100%;margin-top:10px"
           onclick="saveStatus(${Number(o.id)}, 'detailStatus')">
           Update Order Status
         </button>
+
         <div id="detailMessage" class="message"></div>
       </div>
     `;
@@ -695,20 +723,25 @@ function viewOrder(id) {
       <div class="detail"><small>Order Number</small><strong>${escapeHTML(code)}</strong></div>
       <div class="detail"><small>Order Status</small><strong>${escapeHTML(status)}</strong></div>
       <div class="detail"><small>Customer Name</small><strong>${escapeHTML(customer)}</strong></div>
+      <div class="detail"><small>Email</small><strong>${escapeHTML(email)}</strong></div>
       <div class="detail"><small>Phone</small><strong>${escapeHTML(phone)}</strong></div>
-      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
       <div class="detail"><small>Payment Method</small><strong>${escapeHTML(payment)}</strong></div>
-      <div class="detail"><small>Order Date</small><strong>${escapeHTML(date)}</strong></div>
-      ${cancellationInfo}
+      <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML(address)}</strong></div>
+      <div class="detail full"><small>Order Date</small><strong>${escapeHTML(date)}</strong></div>
     </div>
 
     <h3 style="margin:23px 0 10px">Ordered Products</h3>
+
     <div class="table-wrap">
       <table class="items-table">
         <thead>
           <tr>
-            <th>PRODUCT</th><th>SIZE</th><th>COLOR</th>
-            <th>QTY</th><th>PRICE</th><th>TOTAL</th>
+            <th>PRODUCT</th>
+            <th>SIZE</th>
+            <th>COLOR</th>
+            <th>QTY</th>
+            <th>PRICE</th>
+            <th>TOTAL</th>
           </tr>
         </thead>
         <tbody>${itemRows}</tbody>
@@ -733,30 +766,30 @@ function viewOrder(id) {
 
 function closeDetails() {
   $("detailsModal").classList.remove("show");
-  currentDetailOrderId = null;
 }
 
 /* CHANGE STATUS */
 async function changeStatus(id) {
-  const o = orders.find(item => Number(item.id) === Number(id));
-  if (!o) return;
+  const order = orders.find(o => Number(o.id) === Number(id));
+  if (!order) return;
 
-  if (getStatus(o) === "cancelled") {
-    showMessage("Cancelled orders cannot be changed.");
+  const current = getStatus(order);
+
+  if (["cancelled","delivered"].includes(current)) {
+    showMessage("This order cannot be changed.");
     return;
   }
 
-  const choices = ["pending","confirmed","shipped","delivered"];
   const next = prompt(
-    "Enter new status:\npending / confirmed / shipped / delivered",
-    getStatus(o)
+    "Enter new status:\naccepted / processing / shipped / delivered",
+    current === "new" ? "accepted" : current
   );
 
   if (next === null) return;
 
   const status = next.trim().toLowerCase();
 
-  if (!choices.includes(status)) {
+  if (!["accepted","processing","shipped","delivered"].includes(status)) {
     showMessage("Invalid status. Please enter a valid status.");
     return;
   }
@@ -787,6 +820,12 @@ async function saveStatus(id, selectId) {
 }
 
 async function updateOrderStatus(id, status) {
+  const allowed = ["accepted","processing","shipped","delivered"];
+
+  if (!allowed.includes(status)) {
+    throw new Error("Invalid order status.");
+  }
+
   try {
     await api("/api/admin/orders/" + id, {
       method:"PATCH",
@@ -794,6 +833,7 @@ async function updateOrderStatus(id, status) {
     });
 
     showMessage("Order status updated successfully.", "success");
+
     await loadOrders();
 
     const updated = orders.find(o => Number(o.id) === Number(id));
