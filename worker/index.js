@@ -335,7 +335,197 @@ async function saveProductVariants(
   const totalStock = cleanVariants.reduce(
     (sum, variant) => sum + variant.stock,
     0
+
+// PRODUCT VARIANT HELPERS
+
+function normalizeVariants(input, existingVariants = []) {
+  if (!Array.isArray(input)) {
+    throw new Error("Variants must be an array");
+  }
+
+  const existingMap = new Map(
+    existingVariants.map(item => [
+      `${item.size.toLowerCase()}::${item.color.toLowerCase()}`,
+      item
+    ])
   );
+
+  const seen = new Set();
+  const skuSeen = new Set();
+
+  return input.map(item => {
+    const size = String(item.size || "").trim();
+    const color = String(item.color || "").trim();
+    const stock = Number(item.stock);
+
+    const price =
+      item.price === null ||
+      item.price === undefined ||
+      item.price === ""
+        ? null
+        : Number(item.price);
+
+    if (!size || !color) {
+      throw new Error("Every variant needs a size and color");
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Variant stock must be a non-negative whole number");
+    }
+
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      throw new Error("Invalid variant price");
+    }
+
+    const combo = `${size.toLowerCase()}::${color.toLowerCase()}`;
+
+    if (seen.has(combo)) {
+      throw new Error("Duplicate size and color combination");
+    }
+
+    seen.add(combo);
+
+    const old = existingMap.get(combo);
+    const sku = String(item.sku || old?.sku || "").trim().toUpperCase();
+
+    if (sku && skuSeen.has(sku)) {
+      throw new Error("Duplicate variant SKU");
+    }
+
+    if (sku) skuSeen.add(sku);
+
+    return {
+      id: old?.id || item.id || randomId(),
+      sku,
+      size,
+      color,
+      stock,
+      price,
+      is_active: item.is_active === false ? 0 : 1
+    };
+  });
+}
+
+async function saveProductVariants(
+  env,
+  productId,
+  variants,
+  productSku = ""
+) {
+  const existingResult = await env.DB.prepare(
+    "SELECT * FROM product_variants WHERE product_id=?"
+  ).bind(productId).all();
+
+  const existingVariants = existingResult.results || [];
+
+  const cleanVariants = normalizeVariants(
+    variants,
+    existingVariants
+  );
+
+  const statements = [];
+
+  const skuBase = String(
+    productSku || `NR-${productId.slice(0, 8)}`
+  )
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]+/g, "-");
+
+  const activeIds = new Set();
+
+  for (const variant of cleanVariants) {
+    activeIds.add(variant.id);
+
+    const generatedSku = [
+      skuBase,
+      variant.size,
+      variant.color
+    ].join("-")
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]+/g, "-");
+
+    const sku = variant.sku || generatedSku;
+
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM product_variants WHERE sku=? AND id!=?"
+    ).bind(sku, variant.id).first();
+
+    if (duplicate) {
+      throw new Error(`Variant SKU already exists: ${sku}`);
+    }
+
+    const old = existingVariants.find(
+      item => item.id === variant.id
+    );
+
+    if (old) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE product_variants SET
+            sku=?,
+            size=?,
+            color=?,
+            stock=?,
+            price=?,
+            is_active=?,
+            updated_at=?
+          WHERE id=? AND product_id=?
+        `).bind(
+          sku,
+          variant.size,
+          variant.color,
+          variant.stock,
+          variant.price,
+          variant.is_active,
+          now(),
+          variant.id,
+          productId
+        )
+      );
+    } else {
+      statements.push(
+        env.DB.prepare(`
+          INSERT INTO product_variants
+          (id,product_id,sku,size,color,stock,price,is_active,created_at,updated_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?)
+        `).bind(
+          variant.id,
+          productId,
+          sku,
+          variant.size,
+          variant.color,
+          variant.stock,
+          variant.price,
+          variant.is_active,
+          now(),
+          now()
+        )
+      );
+    }
+  }
+
+  // Keep old variants for existing order references.
+  // Removed combinations become inactive instead of being deleted.
+  for (const old of existingVariants) {
+    if (!activeIds.has(old.id)) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE product_variants
+          SET is_active=0, stock=0, updated_at=?
+          WHERE id=? AND product_id=?
+        `).bind(now(), old.id, productId)
+      );
+    }
+  }
+
+  if (statements.length > 0) {
+    await env.DB.batch(statements);
+  }
+
+  const totalStock = cleanVariants
+    .filter(item => item.is_active === 1)
+    .reduce((sum, item) => sum + item.stock, 0);
 
   await env.DB.prepare(
     "UPDATE products SET stock=? WHERE id=?"
@@ -355,7 +545,7 @@ async function getProductVariants(env, productId) {
     ORDER BY size,color
   `).bind(productId).all();
 
-  return result.results;
+  return result.results || [];
 }
 
 async function handle(request, env) {
