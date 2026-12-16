@@ -1098,43 +1098,89 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    
     // ADMIN CREATE PRODUCT
     if (path === "/api/admin/products" && method === "POST") {
       const admin = await requireAdmin(request, env);
-      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
 
       const data = await body(request);
 
-      if (!data.name_en || !Number.isFinite(Number(data.price))) {
-        return json({ error: "Product name and valid price required" }, 400, origin);
+      const name = String(data.name_en || "").trim();
+      const price = Number(data.price);
+      const sku = String(data.sku || "").trim().toUpperCase();
+
+      if (!name || !Number.isFinite(price) || price < 0) {
+        return json({
+          error: "Product name and valid price required"
+        }, 400, origin);
+      }
+
+      if (sku) {
+        const duplicate = await env.DB.prepare(
+          "SELECT id FROM products WHERE sku=?"
+        ).bind(sku).first();
+
+        if (duplicate) {
+          return json({ error: "Product SKU already exists" }, 409, origin);
+        }
+      }
+
+      const hasVariants = Array.isArray(data.variants) &&
+        data.variants.length > 0;
+
+      let variants = [];
+
+      if (hasVariants) {
+        try {
+          variants = normalizeVariants(data.variants);
+        } catch (error) {
+          return json({ error: error.message }, 400, origin);
+        }
       }
 
       const status = ["draft", "published", "archived"].includes(data.status)
-        ? data.status : "draft";
+        ? data.status
+        : "draft";
 
       const id = randomId();
 
+      const totalStock = hasVariants
+        ? variants.reduce((sum, item) => sum + item.stock, 0)
+        : Math.max(0, Math.floor(Number(data.stock || 0)));
+
       await env.DB.prepare(`
         INSERT INTO products
-        (id,category_id,name_en,name_bn,description_en,description_bn,
+        (id,sku,category_id,name_en,name_bn,description_en,description_bn,
          price,compare_price,image_url,images_json,stock,active,
          sizes_json,colors_json,brand,gender,status,is_featured,created_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       `).bind(
         id,
+        sku || null,
         data.category_id || null,
-        String(data.name_en),
+        name,
         String(data.name_bn || ""),
         String(data.description_en || ""),
         String(data.description_bn || ""),
-        Number(data.price),
+        price,
         Number(data.compare_price || 0),
         String(data.image_url || ""),
         JSON.stringify(Array.isArray(data.images) ? data.images : []),
-        Math.max(0, Number(data.stock || 0)),
+        totalStock,
         status === "published" ? 1 : 0,
-        JSON.stringify(Array.isArray(data.sizes) ? data.sizes : []),
-        JSON.stringify(Array.isArray(data.colors) ? data.colors : []),
+        JSON.stringify(
+          hasVariants
+            ? [...new Set(variants.map(item => item.size))]
+            : (Array.isArray(data.sizes) ? data.sizes : [])
+        ),
+        JSON.stringify(
+          hasVariants
+            ? [...new Set(variants.map(item => item.color))]
+            : (Array.isArray(data.colors) ? data.colors : [])
+        ),
         String(data.brand || "NOORAA"),
         String(data.gender || "Unisex"),
         status,
@@ -1142,8 +1188,28 @@ async function handle(request, env) {
         now()
       ).run();
 
-      return json({ ok: true, id }, 201, origin);
+      let variantCount = 0;
+
+      if (hasVariants) {
+        const saved = await saveProductVariants(
+          env,
+          id,
+          variants,
+          sku
+        );
+
+        variantCount = saved.count;
+      }
+
+      return json({
+        ok: true,
+        id,
+        sku,
+        stock: totalStock,
+        variant_count: variantCount
+      }, 201, origin);
     }
+
 
     // ADMIN UPDATE PRODUCT
     const adminProductMatch =
