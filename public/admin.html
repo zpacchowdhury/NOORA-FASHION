@@ -2,695 +2,326 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f0e6">
-  <title>NOORAA | Admin Dashboard</title>
-  <link rel="stylesheet" href="style.css">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      background: #f7f5f0;
-      min-height: 100vh;
-    }
-
-    .admin-layout {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      width: 250px;
-      flex-shrink: 0;
-      background: #25231f;
-      color: white;
-      padding: 25px 16px;
-    }
-
-    .sidebar .logo {
-      color: white;
-      display: block;
-      padding: 0 12px 30px;
-    }
-
-    .sidebar-label {
-      color: #c6a66b;
-      font-size: 10px;
-      letter-spacing: 2px;
-      padding: 15px 12px 8px;
-    }
-
-    .side-link {
-      display: block;
-      padding: 12px;
-      color: #ddd5c8;
-      font-size: 13px;
-      margin-bottom: 5px;
-      border-radius: 4px;
-    }
-
-    .side-link:hover,
-    .side-link.active {
-      background: #39352e;
-      color: #d9b97e;
-    }
-
-    .admin-main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .admin-topbar {
-      min-height: 75px;
-      padding: 15px 30px;
-      background: white;
-      border-bottom: 1px solid #e9e2d5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-    }
-
-    .admin-topbar h2 {
-      font-family: Georgia, serif;
-      font-size: 24px;
-      font-weight: normal;
-    }
-
-    .admin-user {
-      font-size: 12px;
-      color: #77736b;
-    }
-
-    .admin-content {
-      padding: 30px;
-      max-width: 1450px;
-      margin: auto;
-    }
-
-    .welcome-box {
-      background: linear-gradient(120deg, #302d27, #62533c);
-      color: white;
-      padding: 32px;
-      margin-bottom: 28px;
-    }
-
-    .welcome-box h1 {
-      font-family: Georgia, serif;
-      font-size: 30px;
-      font-weight: normal;
-      margin-bottom: 8px;
-    }
-
-    .welcome-box p {
-      color: #e2d5c1;
-      font-size: 13px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .stat-card {
-      background: white;
-      padding: 23px;
-      border: 1px solid #e9e2d5;
-      min-height: 125px;
-    }
-
-    .stat-card span {
-      font-size: 12px;
-      color: #77736b;
-    }
-
-    .stat-card strong {
-      display: block;
-      font-family: Georgia, serif;
-      font-size: 30px;
-      font-weight: normal;
-      margin-top: 10px;
-      overflow-wrap: anywhere;
-    }
-
-    .stat-card.gold {
-      border-top: 3px solid #c6a66b;
-    }
-
-    .admin-section-title {
-      font-family: Georgia, serif;
-      font-size: 25px;
-      font-weight: normal;
-      margin: 35px 0 17px;
-    }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 15px;
-    }
-
-    .quick-card {
-      background: white;
-      border: 1px solid #e9e2d5;
-      padding: 22px;
-      transition: .2s;
-    }
-
-    .quick-card:hover {
-      border-color: #c6a66b;
-      transform: translateY(-3px);
-    }
-
-    .quick-card strong {
-      display: block;
-      font-family: Georgia, serif;
-      font-size: 19px;
-      font-weight: normal;
-      margin-bottom: 7px;
-    }
-
-    .quick-card span {
-      color: #77736b;
-      font-size: 12px;
-    }
-
-    .admin-message {
-      margin: 15px 0;
-      padding: 12px;
-      background: #fff4e0;
-      color: #785a23;
-      font-size: 13px;
-      display: none;
-    }
-
-    .admin-message.show {
-      display: block;
-    }
-
-    .refresh-btn,
-    .logout-btn {
-      border: 1px solid #c6a66b;
-      background: white;
-      padding: 9px 15px;
-      color: #51452f;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .logout-btn {
-      background: #25231f;
-      color: white;
-      border-color: #25231f;
-    }
-
-    .loading {
-      padding: 30px;
-      text-align: center;
-      color: #77736b;
-    }
-
-    /* NEW ORDER POPUP */
-
-    .order-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(20, 18, 15, .72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      backdrop-filter: blur(5px);
-    }
-
-    .order-overlay.show {
-      display: flex;
-      animation: overlayFade .25s ease;
-    }
-
-    .order-popup {
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 8px;
-      padding: 25px;
-      position: relative;
-      box-shadow: 0 20px 70px rgba(0,0,0,.3);
-      animation: popupEnter .35s ease;
-    }
-
-    @keyframes overlayFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes popupEnter {
-      from { opacity: 0; transform: translateY(25px) scale(.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .popup-close {
-      position: absolute;
-      right: 14px;
-      top: 12px;
-      border: 0;
-      background: transparent;
-      font-size: 25px;
-      cursor: pointer;
-      color: #777;
-    }
-
-    .popup-label {
-      display: inline-block;
-      background: #f8edda;
-      color: #795d2c;
-      padding: 7px 12px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      margin-bottom: 13px;
-    }
-
-    .order-popup h2 {
-      font-family: Georgia, serif;
-      font-weight: normal;
-      font-size: 27px;
-      margin: 0 30px 8px 0;
-      color: #25231f;
-    }
-
-    .popup-subtitle {
-      font-size: 12px;
-      color: #888;
-      margin-bottom: 20px;
-    }
-
-    .order-info {
-      background: #f8f6f1;
-      padding: 15px;
-      margin-bottom: 15px;
-    }
-
-    .order-info-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 7px 0;
-      border-bottom: 1px solid #e8e2d8;
-      font-size: 12px;
-    }
-
-    .order-info-row:last-child {
-      border-bottom: 0;
-    }
-
-    .order-info-row span:first-child {
-      color: #777;
-    }
-
-    .order-info-row strong {
-      text-align: right;
-      overflow-wrap: anywhere;
-      color: #302d27;
-    }
-
-    .order-items {
-      font-size: 12px;
-      color: #555;
-      line-height: 1.8;
-      white-space: pre-line;
-      margin: 10px 0 18px;
-      padding: 12px;
-      border: 1px solid #eee8dc;
-    }
-
-    .popup-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 20px;
-    }
-
-    .popup-btn {
-      border: 0;
-      padding: 13px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: .2s;
-    }
-
-    .popup-btn:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .accept-btn {
-      background: #292720;
-      color: white;
-    }
-
-    .accept-btn:hover {
-      background: #51452f;
-    }
-
-    .cancel-btn {
-      background: #f5e9e6;
-      color: #963f32;
-    }
-
-    .cancel-btn:hover {
-      background: #ecd5d0;
-    }
-
-    .secondary-btn {
-      background: #eeeae2;
-      color: #51452f;
-    }
-
-    .popup-field {
-      margin: 15px 0;
-    }
-
-    .popup-field label {
-      display: block;
-      font-size: 12px;
-      margin-bottom: 7px;
-      color: #555;
-    }
-
-    .popup-field select,
-    .popup-field textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd5c8;
-      background: white;
-      font: inherit;
-      font-size: 13px;
-      border-radius: 3px;
-    }
-
-    .popup-field textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .popup-error {
-      color: #a33b2d;
-      font-size: 12px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .popup-error.show {
-      display: block;
-    }
-
-    .popup-counter {
-      color: #8a806e;
-      font-size: 11px;
-      margin-top: 12px;
-      text-align: center;
-    }
-
-    .popup-notice {
-      font-size: 12px;
-      color: #777;
-      line-height: 1.6;
-      margin-top: 15px;
-    }
-
-    @media(max-width: 850px) {
-      .sidebar { width: 205px; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .quick-grid { grid-template-columns: repeat(2, 1fr); }
-      .admin-content { padding: 20px; }
-    }
-
-    @media(max-width: 600px) {
-      .admin-layout { display: block; }
-
-      .sidebar {
-        width: 100%;
-        padding: 12px;
-      }
-
-      .sidebar .logo {
-        padding: 5px 8px 12px;
-      }
-
-      .sidebar-label { display: none; }
-
-      .sidebar nav {
-        display: flex;
-        gap: 5px;
-        overflow-x: auto;
-      }
-
-      .side-link {
-        white-space: nowrap;
-        padding: 9px 12px;
-        margin: 0;
-        font-size: 11px;
-      }
-
-      .admin-topbar {
-        padding: 14px;
-      }
-
-      .admin-topbar h2 { font-size: 19px; }
-      .admin-user { display: none; }
-
-      .admin-content { padding: 15px; }
-
-      .welcome-box { padding: 23px 18px; }
-      .welcome-box h1 { font-size: 25px; }
-
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .stat-card { padding: 15px; min-height: 105px; }
-      .stat-card strong { font-size: 23px; }
-
-      .quick-grid { grid-template-columns: 1fr 1fr; }
-      .quick-card { padding: 15px; }
-      .quick-card strong { font-size: 16px; }
-
-      .order-popup {
-        padding: 21px 17px;
-      }
-
-      .order-popup h2 {
-        font-size: 24px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#25231f">
+<title>NOORAA | Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;min-height:100vh;font-family:Arial,sans-serif;color:#25231f}
+a{text-decoration:none}
+button{font-family:inherit}
+.admin-layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+ width:250px;flex-shrink:0;background:#25231f;color:white;
+ padding:24px 15px;min-height:100vh;
+}
+.sidebar .logo{color:white;display:block;padding:0 12px 25px;font-family:Georgia,serif;font-size:27px}
+.sidebar .logo span{color:#c6a66b}
+.sidebar-label{color:#c6a66b;font-size:10px;letter-spacing:2px;padding:15px 12px 8px}
+.sidebar nav{display:flex;flex-direction:column}
+.side-link{
+ display:block;padding:11px 12px;color:#ddd5c8;font-size:13px;
+ margin-bottom:4px;border-radius:4px;transition:.2s
+}
+.side-link:hover,.side-link.active{background:#39352e;color:#d9b97e}
+.sidebar-bottom{margin-top:20px;border-top:1px solid #49443a;padding-top:12px}
+.mobile-menu-btn{
+ display:none;border:1px solid #c6a66b;background:#25231f;color:white;
+ padding:9px 13px;cursor:pointer;font-size:13px
+}
+
+/* MAIN */
+.admin-main{flex:1;min-width:0}
+.admin-topbar{
+ min-height:75px;padding:15px 30px;background:white;
+ border-bottom:1px solid #e9e2d5;display:flex;
+ align-items:center;justify-content:space-between;gap:12px
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.admin-topbar h2{font-family:Georgia,serif;font-size:24px;font-weight:normal;margin:0}
+.admin-user{font-size:12px;color:#77736b;margin-right:10px}
+.admin-content{padding:30px;max-width:1450px;margin:auto}
+.welcome-box{
+ background:linear-gradient(120deg,#302d27,#62533c);
+ color:white;padding:32px;margin-bottom:28px
+}
+.welcome-box h1{font-family:Georgia,serif;font-size:30px;font-weight:normal;margin:0 0 8px}
+.welcome-box p{color:#e2d5c1;font-size:13px;margin:0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stat-card{background:white;padding:23px;border:1px solid #e9e2d5;min-height:125px}
+.stat-card span{font-size:12px;color:#77736b}
+.stat-card strong{display:block;font-family:Georgia,serif;font-size:30px;font-weight:normal;margin-top:10px;overflow-wrap:anywhere}
+.stat-card.gold{border-top:3px solid #c6a66b}
+.admin-section-title{font-family:Georgia,serif;font-size:25px;font-weight:normal;margin:35px 0 17px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.quick-card{background:white;border:1px solid #e9e2d5;padding:22px;transition:.2s;color:#25231f}
+.quick-card:hover{border-color:#c6a66b;transform:translateY(-3px)}
+.quick-card strong{display:block;font-family:Georgia,serif;font-size:19px;font-weight:normal;margin-bottom:7px}
+.quick-card span{color:#77736b;font-size:12px}
+.admin-message{margin:15px 0;padding:12px;background:#fff4e0;color:#785a23;font-size:13px;display:none}
+.admin-message.show{display:block}
+.refresh-btn,.logout-btn{
+ border:1px solid #c6a66b;background:white;padding:9px 15px;
+ color:#51452f;font-size:12px;cursor:pointer
+}
+.logout-btn{background:#25231f;color:white;border-color:#25231f}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* ORDER POPUP */
+.order-overlay{
+ position:fixed;inset:0;z-index:9999;background:rgba(20,18,15,.72);
+ display:none;align-items:center;justify-content:center;padding:16px;
+ backdrop-filter:blur(5px)
+}
+.order-overlay.show{display:flex;animation:overlayFade .25s ease}
+.order-popup{
+ width:100%;max-width:480px;max-height:90vh;overflow-y:auto;
+ background:#fff;border-radius:8px;padding:25px;position:relative;
+ box-shadow:0 20px 70px rgba(0,0,0,.3);animation:popupEnter .35s ease
+}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+@keyframes popupEnter{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.popup-close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:25px;cursor:pointer;color:#777}
+.popup-label{display:inline-block;background:#f8edda;color:#795d2c;padding:7px 12px;font-size:11px;letter-spacing:1px;margin-bottom:13px}
+.order-popup h2{font-family:Georgia,serif;font-weight:normal;font-size:27px;margin:0 30px 8px 0;color:#25231f}
+.popup-subtitle{font-size:12px;color:#888;margin-bottom:20px}
+.order-info{background:#f8f6f1;padding:15px;margin-bottom:15px}
+.order-info-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e8e2d8;font-size:12px}
+.order-info-row:last-child{border-bottom:0}
+.order-info-row span:first-child{color:#777}
+.order-info-row strong{text-align:right;overflow-wrap:anywhere;color:#302d27}
+.order-items{font-size:12px;color:#555;line-height:1.8;white-space:pre-line;margin:10px 0 18px;padding:12px;border:1px solid #eee8dc}
+.popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.popup-btn{border:0;padding:13px;cursor:pointer;font-size:13px;transition:.2s}
+.accept-btn{background:#292720;color:white}
+.accept-btn:hover{background:#51452f}
+.cancel-btn{background:#f5e9e6;color:#963f32}
+.cancel-btn:hover{background:#ecd5d0}
+.secondary-btn{background:#eeeae2;color:#51452f}
+.popup-field{margin:15px 0}
+.popup-field label{display:block;font-size:12px;margin-bottom:7px;color:#555}
+.popup-field select,.popup-field textarea{
+ width:100%;padding:12px;border:1px solid #ddd5c8;background:white;
+ font:inherit;font-size:13px;border-radius:3px
+}
+.popup-field textarea{min-height:85px;resize:vertical}
+.popup-error{color:#a33b2d;font-size:12px;margin-top:10px;display:none}
+.popup-error.show{display:block}
+.popup-counter{text-align:center;color:#8a806e;font-size:11px;margin-top:12px}
+.popup-notice{font-size:12px;color:#777;line-height:1.6;margin-top:15px}
+.loading{padding:30px;text-align:center;color:#777}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+ .sidebar{width:215px}
+ .stats-grid{grid-template-columns:repeat(2,1fr)}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
+ .admin-content{padding:20px}
+}
+@media(max-width:600px){
+ .admin-layout{display:block}
+ .sidebar{width:100%;min-height:auto;padding:12px;position:relative}
+ .sidebar .logo{padding:5px 8px 12px}
+ .mobile-menu-btn{display:block}
+ .sidebar nav{display:none;flex-direction:column;gap:3px;margin-top:10px}
+ .sidebar.menu-open nav{display:flex}
+ .sidebar-label{display:block;padding:12px 8px 5px}
+ .side-link{padding:10px 12px;margin:0;font-size:12px}
+ .sidebar-bottom{margin-top:10px}
+ .admin-topbar{padding:14px;min-height:60px}
+ .admin-topbar h2{font-size:19px}
+ .admin-user{display:none}
+ .admin-content{padding:15px}
+ .welcome-box{padding:23px 18px}
+ .welcome-box h1{font-size:25px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat-card{padding:15px;min-height:105px}
+ .stat-card strong{font-size:23px}
+ .quick-grid{grid-template-columns:1fr 1fr;gap:10px}
+ .quick-card{padding:15px}
+ .quick-card strong{font-size:16px}
+ .order-popup{padding:21px 17px}
+ .order-popup h2{font-size:24px}
+}
+@media(max-width:360px){
+ .quick-grid{grid-template-columns:1fr}
+ .popup-actions{grid-template-columns:1fr}
+}
+</style>
 </head>
 
 <body>
-
 <div class="admin-layout">
 
-  <aside class="sidebar">
-    <a href="index.html" class="logo">NOORAA<span>.</span></a>
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="logo">NOORAA<span>.</span></a>
 
+  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">
+    ☰ Admin Menu
+  </button>
+
+  <nav id="adminNavigation">
     <div class="sidebar-label">MAIN MENU</div>
+    <a href="admin.html" class="side-link active">▦ Dashboard</a>
+    <a href="admin-products.html" class="side-link">◇ All Products</a>
+    <a href="admin-add-product.html" class="side-link">＋ Add Product</a>
+    <a href="admin-orders.html" class="side-link">▤ Orders</a>
+    <a href="admin-customers.html" class="side-link">♙ Customers</a>
 
-    <nav>
-      <a href="admin.html" class="side-link active">▦ Dashboard</a>
-      <a href="admin-products.html" class="side-link">◇ All Products</a>
-      <a href="admin-add-product.html" class="side-link">＋ Add Product</a>
-      <a href="admin-orders.html" class="side-link">▤ Orders</a>
-      <a href="admin-customers.html" class="side-link">♙ Customers</a>
-      <a href="admin-reports.html" class="side-link">▥ Reports</a>
-      <a href="admin-settings.html" class="side-link">⚙ Settings</a>
-    </nav>
+    <div class="sidebar-label">STORE MANAGEMENT</div>
+    <a href="admin-categories.html" class="side-link">▧ Categories</a>
+    <a href="admin-coupons.html" class="side-link">％ Coupons</a>
+    <a href="admin-notifications.html" class="side-link">♢ Notifications</a>
+
+    <div class="sidebar-label">ANALYTICS & SETTINGS</div>
+    <a href="admin-reports.html" class="side-link">▥ Reports</a>
+    <a href="admin-settings.html" class="side-link">⚙ Settings</a>
+    <a href="admin-profile.html" class="side-link">♙ Admin Profile</a>
 
     <div class="sidebar-label">STORE</div>
     <a href="index.html" class="side-link">↗ View Website</a>
+  </nav>
+
+  <div class="sidebar-bottom">
     <a href="#" id="logoutBtn" class="side-link">⇥ Logout</a>
-  </aside>
+  </div>
+</aside>
 
-  <main class="admin-main">
+<main class="admin-main">
+<header class="admin-topbar">
+  <div class="topbar-left">
+    <h2>Admin Dashboard</h2>
+  </div>
+  <div>
+    <span class="admin-user" id="adminEmail">Checking account...</span>
+    <button class="logout-btn" id="topLogout" type="button">Logout</button>
+  </div>
+</header>
 
-    <header class="admin-topbar">
-      <h2>Admin Dashboard</h2>
-      <div>
-        <span class="admin-user" id="adminEmail">Checking account...</span>
-        <button class="logout-btn" id="topLogout">Logout</button>
-      </div>
-    </header>
+<section class="admin-content">
 
-    <section class="admin-content">
+  <div class="welcome-box">
+    <h1>Welcome to NOORAA</h1>
+    <p>Manage your luxury fashion store from one place.</p>
+  </div>
 
-      <div class="welcome-box">
-        <h1>Welcome to NOORAA</h1>
-        <p>Manage your luxury fashion store from one place.</p>
-      </div>
+  <div id="adminMessage" class="admin-message"></div>
 
-      <div id="adminMessage" class="admin-message"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
+    <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
+    <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh Data</button>
+  </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
-        <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
-        <button class="refresh-btn" id="refreshBtn">↻ Refresh Data</button>
-      </div>
+  <div class="stats-grid">
+    <div class="stat-card gold"><span>Total Products</span><strong id="totalProducts">—</strong></div>
+    <div class="stat-card"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
+    <div class="stat-card"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
+    <div class="stat-card gold"><span>Total Revenue</span><strong id="totalRevenue">—</strong></div>
+    <div class="stat-card"><span>New Orders</span><strong id="newOrders">—</strong></div>
+    <div class="stat-card"><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
+  </div>
 
-      <div class="stats-grid">
+  <h2 class="admin-section-title">Quick Management</h2>
 
-        <div class="stat-card gold">
-          <span>Total Products</span>
-          <strong id="totalProducts">—</strong>
-        </div>
+  <div class="quick-grid">
+    <a href="admin-products.html" class="quick-card">
+      <strong>All Products</strong><span>View and manage your products</span>
+    </a>
+    <a href="admin-add-product.html" class="quick-card">
+      <strong>Add New Product</strong><span>Add products to your store</span>
+    </a>
+    <a href="admin-orders.html" class="quick-card">
+      <strong>Order Management</strong><span>Review and update customer orders</span>
+    </a>
+    <a href="admin-customers.html" class="quick-card">
+      <strong>Customers</strong><span>View registered customers</span>
+    </a>
+    <a href="admin-categories.html" class="quick-card">
+      <strong>Categories</strong><span>Manage product categories</span>
+    </a>
+    <a href="admin-coupons.html" class="quick-card">
+      <strong>Coupons</strong><span>Manage discount coupons</span>
+    </a>
+    <a href="admin-notifications.html" class="quick-card">
+      <strong>Notifications</strong><span>View store notifications</span>
+    </a>
+    <a href="admin-reports.html" class="quick-card">
+      <strong>Reports</strong><span>View store performance</span>
+    </a>
+    <a href="admin-settings.html" class="quick-card">
+      <strong>Store Settings</strong><span>View store configuration</span>
+    </a>
+  </div>
 
-        <div class="stat-card">
-          <span>Total Customers</span>
-          <strong id="totalCustomers">—</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Total Orders</span>
-          <strong id="totalOrders">—</strong>
-        </div>
-
-        <div class="stat-card gold">
-          <span>Total Revenue</span>
-          <strong id="totalRevenue">—</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>New Orders</span>
-          <strong id="newOrders">—</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Pending Cancellations</span>
-          <strong id="pendingCancellations">—</strong>
-        </div>
-
-      </div>
-
-      <h2 class="admin-section-title">Quick Management</h2>
-
-      <div class="quick-grid">
-
-        <a href="admin-products.html" class="quick-card">
-          <strong>All Products</strong>
-          <span>View and manage your products</span>
-        </a>
-
-        <a href="admin-add-product.html" class="quick-card">
-          <strong>Add New Product</strong>
-          <span>Add products to your store</span>
-        </a>
-
-        <a href="admin-orders.html" class="quick-card">
-          <strong>Order Management</strong>
-          <span>Review and update customer orders</span>
-        </a>
-
-        <a href="admin-customers.html" class="quick-card">
-          <strong>Customers</strong>
-          <span>View registered customers</span>
-        </a>
-
-        <a href="admin-reports.html" class="quick-card">
-          <strong>Reports</strong>
-          <span>View store performance</span>
-        </a>
-
-        <a href="admin-settings.html" class="quick-card">
-          <strong>Store Settings</strong>
-          <span>Manage store configuration</span>
-        </a>
-
-      </div>
-
-    </section>
-  </main>
+</section>
+</main>
 </div>
 
 <!-- NEW ORDER POPUP -->
 <div class="order-overlay" id="orderOverlay">
-  <div class="order-popup">
+<div class="order-popup">
 
-    <button class="popup-close" id="closeOrderPopup" aria-label="Close">&times;</button>
+<button class="popup-close" id="closeOrderPopup" aria-label="Close" type="button">&times;</button>
 
-    <div id="orderDetailsView">
-      <div class="popup-label">NOORAA · NEW ORDER</div>
-      <h2>New Customer Order</h2>
-      <p class="popup-subtitle" id="popupOrderCode">Order received</p>
+<div id="orderDetailsView">
+  <div class="popup-label">NOORAA · NEW ORDER</div>
+  <h2>New Customer Order</h2>
+  <p class="popup-subtitle" id="popupOrderCode">Order received</p>
 
-      <div class="order-info">
-        <div class="order-info-row">
-          <span>Customer</span>
-          <strong id="popupCustomer">—</strong>
-        </div>
-        <div class="order-info-row">
-          <span>Phone</span>
-          <strong id="popupPhone">—</strong>
-        </div>
-        <div class="order-info-row">
-          <span>Address</span>
-          <strong id="popupAddress">—</strong>
-        </div>
-        <div class="order-info-row">
-          <span>Total</span>
-          <strong id="popupTotal">—</strong>
-        </div>
-      </div>
-
-      <div class="order-items" id="popupItems">Loading order items...</div>
-
-      <div class="popup-actions">
-        <button class="popup-btn accept-btn" id="acceptOrderBtn">✓ Accept Order</button>
-        <button class="popup-btn cancel-btn" id="startCancelBtn">✕ Cancel Order</button>
-      </div>
-
-      <div class="popup-counter" id="popupCounter"></div>
-
-      <p class="popup-notice">
-        Closing this window will not accept or cancel the order.
-        You can review it later from Order Management.
-      </p>
-    </div>
-
-    <div id="cancelOrderView" hidden>
-      <div class="popup-label">ORDER CANCELLATION</div>
-      <h2>Cancel Order</h2>
-      <p class="popup-subtitle">Please select a reason before cancelling.</p>
-
-      <div class="popup-field">
-        <label for="cancelReason">Cancellation reason *</label>
-        <select id="cancelReason">
-          <option value="">Select a reason</option>
-          <option value="Out of stock">Out of stock</option>
-          <option value="Price issue">Price issue</option>
-          <option value="Delivery issue">Delivery issue</option>
-          <option value="Customer info incomplete">Customer info incomplete</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-
-      <div class="popup-field" id="otherReasonField" hidden>
-        <label for="otherReason">Write the reason *</label>
-        <textarea id="otherReason" placeholder="Write cancellation reason..."></textarea>
-      </div>
-
-      <div class="popup-error" id="cancelError"></div>
-
-      <div class="popup-actions">
-        <button class="popup-btn secondary-btn" id="backToOrderBtn">Back</button>
-        <button class="popup-btn cancel-btn" id="confirmCancelBtn">Confirm Cancel</button>
-      </div>
-    </div>
-
+  <div class="order-info">
+    <div class="order-info-row"><span>Customer</span><strong id="popupCustomer">—</strong></div>
+    <div class="order-info-row"><span>Phone</span><strong id="popupPhone">—</strong></div>
+    <div class="order-info-row"><span>Address</span><strong id="popupAddress">—</strong></div>
+    <div class="order-info-row"><span>Total</span><strong id="popupTotal">—</strong></div>
   </div>
+
+  <div class="order-items" id="popupItems">Loading order items...</div>
+
+  <div class="popup-actions">
+    <button class="popup-btn accept-btn" id="acceptOrderBtn" type="button">✓ Accept Order</button>
+    <button class="popup-btn cancel-btn" id="startCancelBtn" type="button">✕ Cancel Order</button>
+  </div>
+
+  <div class="popup-counter" id="popupCounter"></div>
+  <p class="popup-notice">Closing this window will not accept or cancel the order. You can review it later from Order Management.</p>
+</div>
+
+<div id="cancelOrderView" hidden>
+  <div class="popup-label">ORDER CANCELLATION</div>
+  <h2>Cancel Order</h2>
+  <p class="popup-subtitle">Please select a reason before cancelling.</p>
+
+  <div class="popup-field">
+    <label for="cancelReason">Cancellation reason *</label>
+    <select id="cancelReason">
+      <option value="">Select a reason</option>
+      <option value="Out of stock">Out of stock</option>
+      <option value="Price issue">Price issue</option>
+      <option value="Delivery issue">Delivery issue</option>
+      <option value="Customer info incomplete">Customer info incomplete</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div class="popup-field" id="otherReasonField" hidden>
+    <label for="otherReason">Write the reason *</label>
+    <textarea id="otherReason" placeholder="Write cancellation reason..."></textarea>
+  </div>
+
+  <div class="popup-error" id="cancelError"></div>
+
+  <div class="popup-actions">
+    <button class="popup-btn secondary-btn" id="backToOrderBtn" type="button">Back</button>
+    <button class="popup-btn cancel-btn" id="confirmCancelBtn" type="button">Confirm Cancel</button>
+  </div>
+</div>
+
+</div>
 </div>
 
 <script>
@@ -730,6 +361,14 @@ function money(value) {
   });
 }
 
+/* MOBILE MENU */
+$("mobileMenuBtn").addEventListener("click", () => {
+  const sidebar = $("sidebar");
+  const opened = sidebar.classList.toggle("menu-open");
+  $("mobileMenuBtn").textContent = opened ? "✕ Close Menu" : "☰ Admin Menu";
+});
+
+/* DASHBOARD SUMMARY */
 async function loadSummary() {
   $("refreshBtn").disabled = true;
 
@@ -745,7 +384,6 @@ async function loadSummary() {
       Number(data.pending_cancellations || 0).toLocaleString();
 
     $("adminMessage").classList.remove("show");
-
   } catch (error) {
     showMessage("Dashboard data could not load: " + error.message);
   } finally {
@@ -754,7 +392,6 @@ async function loadSummary() {
 }
 
 /* NEW ORDER SYSTEM */
-
 let pendingOrders = [];
 let currentOrder = null;
 let orderPollingBusy = false;
@@ -770,8 +407,7 @@ function getOrdersArray(data) {
 
 function safeText(value) {
   return value === null || value === undefined || value === ""
-    ? "—"
-    : String(value);
+    ? "—" : String(value);
 }
 
 function getOrderId(order) {
@@ -805,16 +441,11 @@ function showOrderPopup(order) {
 
   $("popupOrderCode").textContent =
     "Order: " + safeText(order.order_code || order.id);
-
   $("popupCustomer").textContent =
     safeText(order.customer_name || order.name);
-
   $("popupPhone").textContent = safeText(order.phone);
-
   $("popupAddress").textContent = safeText(order.address);
-
   $("popupTotal").textContent = money(order.total);
-
   $("popupItems").textContent = getOrderItemsText(order);
 
   $("popupCounter").textContent =
@@ -824,7 +455,6 @@ function showOrderPopup(order) {
 
   $("acceptOrderBtn").disabled = false;
   $("startCancelBtn").disabled = false;
-
   $("orderOverlay").classList.add("show");
 }
 
@@ -835,7 +465,6 @@ function hideOrderPopup(dismissCurrent = false) {
 
   $("orderOverlay").classList.remove("show");
   currentOrder = null;
-
   setTimeout(showNextPendingOrder, 250);
 }
 
@@ -843,13 +472,11 @@ function showNextPendingOrder() {
   if ($("orderOverlay").classList.contains("show")) return;
   if (orderActionBusy) return;
 
-  const next = pendingOrders.find(order => {
-    return !dismissedOrderIds.has(getOrderId(order));
-  });
+  const next = pendingOrders.find(order =>
+    !dismissedOrderIds.has(getOrderId(order))
+  );
 
-  if (next) {
-    showOrderPopup(next);
-  }
+  if (next) showOrderPopup(next);
 }
 
 async function loadNewOrders() {
@@ -861,20 +488,19 @@ async function loadNewOrders() {
     const data = await api("/api/admin/orders");
     const orders = getOrdersArray(data);
 
-    pendingOrders = orders.filter(order => {
-      return String(order.status || "").toLowerCase() === "new";
-    });
+    pendingOrders = orders.filter(order =>
+      String(order.status || "").toLowerCase() === "new"
+    );
 
-    if (
-      currentOrder &&
-      !pendingOrders.some(order => getOrderId(order) === getOrderId(currentOrder))
-    ) {
+    if (currentOrder &&
+      !pendingOrders.some(order =>
+        getOrderId(order) === getOrderId(currentOrder)
+      )) {
       $("orderOverlay").classList.remove("show");
       currentOrder = null;
     }
 
     showNextPendingOrder();
-
   } catch (error) {
     console.error("New order check failed:", error.message);
   } finally {
@@ -882,6 +508,7 @@ async function loadNewOrders() {
   }
 }
 
+/* ACCEPT ORDER */
 async function acceptCurrentOrder() {
   if (!currentOrder || orderActionBusy) return;
 
@@ -898,8 +525,8 @@ async function acceptCurrentOrder() {
   try {
     await api("/api/admin/orders/" + encodeURIComponent(id), {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "accepted" })
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({status: "accepted"})
     });
 
     dismissedOrderIds.add(id);
@@ -910,7 +537,6 @@ async function acceptCurrentOrder() {
 
     await loadSummary();
     await loadNewOrders();
-
   } catch (error) {
     alert("Order could not be accepted: " + error.message);
     $("acceptOrderBtn").disabled = false;
@@ -921,9 +547,9 @@ async function acceptCurrentOrder() {
   }
 }
 
+/* CANCEL ORDER */
 function openCancelForm() {
   if (!currentOrder) return;
-
   $("orderDetailsView").hidden = true;
   $("cancelOrderView").hidden = false;
   $("cancelError").classList.remove("show");
@@ -963,7 +589,7 @@ async function confirmCancelOrder() {
   try {
     await api("/api/admin/orders/" + encodeURIComponent(id) + "/cancel", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
         reason,
         other_reason: reason === "Other" ? otherReason : ""
@@ -978,7 +604,6 @@ async function confirmCancelOrder() {
 
     await loadSummary();
     await loadNewOrders();
-
   } catch (error) {
     showCancelError("Cancellation failed: " + error.message);
   } finally {
@@ -989,6 +614,7 @@ async function confirmCancelOrder() {
   }
 }
 
+/* POPUP EVENTS */
 $("acceptOrderBtn").addEventListener("click", acceptCurrentOrder);
 $("startCancelBtn").addEventListener("click", openCancelForm);
 $("confirmCancelBtn").addEventListener("click", confirmCancelOrder);
@@ -1015,11 +641,10 @@ $("orderOverlay").addEventListener("click", event => {
   }
 });
 
-/* ADMIN LOGIN CHECK */
-
+/* ADMIN AUTHENTICATION */
 async function checkAdmin() {
   if (!token) {
-    window.location.replace("index.html");
+    window.location.replace("admin-login.html");
     return;
   }
 
@@ -1027,10 +652,12 @@ async function checkAdmin() {
     const data = await api("/api/me");
     adminUser = data.user || data;
 
-    if (adminUser.role !== "admin") {
+    const role = String(adminUser.role || "").toLowerCase();
+
+    if (!["admin", "super_admin"].includes(role)) {
       alert("Admin access required.");
       localStorage.removeItem("nooraa-token");
-      window.location.replace("index.html");
+      window.location.replace("admin-login.html");
       return;
     }
 
@@ -1040,25 +667,27 @@ async function checkAdmin() {
     await loadSummary();
     await loadNewOrders();
 
-    // Check for new orders every 10 seconds.
+    // New order check every 10 seconds.
     setInterval(loadNewOrders, 10000);
 
-    // Refresh dashboard figures periodically.
+    // Dashboard summary refresh every 30 seconds.
     setInterval(loadSummary, 30000);
 
   } catch (error) {
     localStorage.removeItem("nooraa-token");
     token = null;
     alert("Session expired. Please log in again.");
-    window.location.replace("index.html");
+    window.location.replace("admin-login.html");
   }
 }
 
+/* LOGOUT */
 function logout() {
   if (!confirm("Are you sure you want to log out?")) return;
 
   localStorage.removeItem("nooraa-token");
-  window.location.replace("index.html");
+  token = null;
+  window.location.replace("admin-login.html");
 }
 
 $("refreshBtn").addEventListener("click", async () => {
@@ -1073,8 +702,8 @@ $("logoutBtn").addEventListener("click", event => {
 
 $("topLogout").addEventListener("click", logout);
 
+/* START */
 checkAdmin();
 </script>
-
 </body>
 </html>
