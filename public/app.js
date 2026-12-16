@@ -8,6 +8,7 @@ let token = localStorage.getItem("nooraa-token");
 let currentUser = null;
 let language = localStorage.getItem("nooraa-language") || "en";
 let authMode = "login";
+let pendingProduct = null;
 
 const $ = id => document.getElementById(id);
 
@@ -361,7 +362,7 @@ function renderCart() {
 
       <div class="cart-item-info">
         <h4>${escapeHTML(item.name)}</h4>
-        <p>${money(item.price)} × ${item.quantity}</p>
+        <p>${money(item.price)} × ${item.quantity}</p>\n        <small>${[item.size ? "Size: " + escapeHTML(item.size) : "", item.color ? "Color: " + escapeHTML(item.color) : ""].filter(Boolean).join(" · ")}</small>
 
         <button type="button" data-remove="${index}">
           ${language === "bn" ? "সরিয়ে ফেলুন" : "Remove"}
@@ -372,66 +373,82 @@ function renderCart() {
 }
 
 function addToCart(id) {
-  const product = products.find(
-    p => String(p.id) === String(id)
-  );
-
-  if (!product) {
-    showToast(
-      language === "bn" ? "পণ্যটি পাওয়া যায়নি।" : "Product not found.",
-      "error"
-    );
+  const product = products.find(p => String(p.id) === String(id));
+  if (!product) { showToast(language === "bn" ? "পণ্যটি পাওয়া যায়নি।" : "Product not found.", "error"); return; }
+  if (Number(product.stock) <= 0) { showToast(language === "bn" ? "এই পণ্যটি স্টকে নেই।" : "This product is out of stock.", "warning"); return; }
+  const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+  const colors = Array.isArray(product.colors) ? product.colors : [];
+  if (sizes.length || colors.length) {
+    pendingProduct = product;
+    $("optionsProductName").textContent = productName(product);
+    const fields = [];
+    if (sizes.length) fields.push('<label for="productSize">Size</label><select id="productSize" required><option value="">Choose size</option>' + sizes.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
+    if (colors.length) fields.push('<label for="productColor">Color</label><select id="productColor" required><option value="">Choose color</option>' + colors.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
+    $("productOptionFields").innerHTML = fields.join("");
+    $("productOptionsModal").classList.add("show");
     return;
   }
+  addProductToCart(product, "", "");
+}
 
-  if (Number(product.stock) <= 0) {
-    showToast(
-      language === "bn"
-        ? "এই পণ্যটি স্টকে নেই।"
-        : "This product is out of stock.",
-      "warning"
-    );
+function addProductToCart(product, size, color) {
+  const totalForProduct = cart.filter(item => String(item.id) === String(product.id)).reduce((sum,item) => sum + Number(item.quantity || 0),0);
+  if (totalForProduct >= Number(product.stock)) {
+    showToast(language === "bn" ? "পর্যাপ্ত স্টক নেই।" : "Not enough stock.", "warning");
     return;
   }
-
-  const existing = cart.find(
-    item => String(item.id) === String(id)
-  );
-
-  if (existing) {
-    if (existing.quantity >= Number(product.stock)) {
-      showToast(
-        language === "bn"
-          ? "পর্যাপ্ত স্টক নেই।"
-          : "Not enough stock.",
-        "warning"
-      );
-      return;
-    }
-
-    existing.quantity++;
-  } else {
-    cart.push({
-      id: product.id,
-      name: productName(product),
-      price: productPrice(product),
-      image_url: product.image_url || "",
-      quantity: 1
-    });
-  }
-
+  const existing = cart.find(item => String(item.id) === String(product.id) && String(item.size || "") === size && String(item.color || "") === color);
+  if (existing) existing.quantity++;
+  else cart.push({id:product.id,name:productName(product),price:productPrice(product),image_url:product.image_url||"",quantity:1,size,color});
   saveCart();
-
-  showToast(
-    language === "bn"
-      ? "পণ্যটি কার্টে যোগ হয়েছে।"
-      : "Product added to your bag.",
-    "success"
-  );
-
+  $("productOptionsModal")?.classList.remove("show");
+  pendingProduct = null;
+  showToast(language === "bn" ? "পণ্যটি কার্টে যোগ হয়েছে।" : "Product added to your bag.", "success");
   openCart();
 }
 
+function openCheckout() {
+  if (!cart.length) { showToast(language === "bn" ? "আপনার কার্ট খালি।" : "Your shopping bag is empty.", "warning"); return; }
+  if (!token || !currentUser) {
+    closeCart(); setAuthMode("login"); openLogin();
+    showToast(language === "bn" ? "অর্ডার করতে প্রথমে লগইন করুন।" : "Please log in before checkout.", "warning");
+    return;
+  }
+  $("checkoutName").value = currentUser.name || currentUser.full_name || "";
+  $("checkoutPhone").value = currentUser.phone || "";
+  $("checkoutTotal").textContent = money(cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0));
+  closeCart();
+  $("checkoutModal").classList.add("show");
+}
+
+async function submitCheckout(event) {
+  event.preventDefault();
+  if (!cart.length) { showToast("Your cart is empty.", "warning"); return; }
+  const button = $("placeOrderBtn");
+  button.disabled = true; button.textContent = language === "bn" ? "অর্ডার পাঠানো হচ্ছে..." : "PLACING ORDER...";
+  try {
+    const result = await api("/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_name: $("checkoutName").value.trim(),
+        phone: $("checkoutPhone").value.trim(),
+        address: $("checkoutAddress").value.trim(),
+        district: $("checkoutDistrict").value.trim(),
+        payment_method: $("checkoutPayment").value,
+        items: cart.map(item => ({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
+      })
+    });
+    cart = [];
+    saveCart();
+    $("checkoutForm").reset();
+    $("checkoutModal").classList.remove("show");
+    showToast((language === "bn" ? "অর্ডার সফল হয়েছে। অর্ডার নম্বর: " : "Order placed successfully. Order number: ") + (result.order_code || result.order_id), "success", 6000);
+  } catch(error) {
+    showToast(error.message || "Order could not be placed.", "error", 6000);
+  } finally {
+    button.disabled = false; button.textContent = language === "bn" ? "অর্ডার নিশ্চিত করুন" : "PLACE ORDER";
+  }
+}
 // ======================================
 // PRODUCTS
 // ======================================
@@ -1083,41 +1100,16 @@ function bindEvents() {
     });
   });
 
-  // CHECKOUT STATUS
-  $("checkoutBtn")?.addEventListener("click", () => {
-    if (!cart.length) {
-      showToast(
-        language === "bn"
-          ? "আপনার কার্ট খালি।"
-          : "Your shopping bag is empty.",
-        "warning"
-      );
-      return;
-    }
-
-    if (!token || !currentUser) {
-      closeCart();
-      setAuthMode("login");
-      openLogin();
-
-      showToast(
-        language === "bn"
-          ? "অর্ডার করতে প্রথমে লগইন করুন।"
-          : "Please log in before checkout.",
-        "warning"
-      );
-
-      return;
-    }
-
-    showToast(
-      language === "bn"
-        ? "আপনার কার্ট প্রস্তুত। অর্ডার ফর্ম সংযোগ এখনো বাকি।"
-        : "Your cart is ready. Order form integration is still pending.",
-      "info",
-      5000
-    );
+  // PRODUCT OPTIONS + CHECKOUT
+  $("productOptionsForm")?.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(!pendingProduct)return;
+    addProductToCart(pendingProduct,$("productSize")?.value||"",$("productColor")?.value||"");
   });
+  $("closeProductOptions")?.addEventListener("click",()=>{$("productOptionsModal").classList.remove("show");pendingProduct=null;});
+  $("closeCheckout")?.addEventListener("click",()=>$("checkoutModal").classList.remove("show"));
+  $("checkoutForm")?.addEventListener("submit",submitCheckout);
+  $("checkoutBtn")?.addEventListener("click",openCheckout);
 }
 
 // ======================================
