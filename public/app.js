@@ -1068,8 +1068,6 @@ $("loginBtn")?.addEventListener("click", () => {
 });
 
 
-    if (currentUser) {
-
       if (String(currentUser.role).toLowerCase() === "admin") {
         window.location.href = "admin.html";
         return;
