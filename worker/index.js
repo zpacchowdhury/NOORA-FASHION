@@ -532,6 +532,10 @@ async function handle(request, env) {
 
     // DATABASE CHECK
     if (path === "/api/db-check" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
       const result = await env.DB.prepare(`
         SELECT name
         FROM sqlite_master
@@ -806,6 +810,7 @@ async function handle(request, env) {
       const result = await env.DB.prepare(`
         SELECT id,name_en,name_bn,slug
         FROM categories
+        WHERE is_active=1
         ORDER BY name_en
       `).all();
 
@@ -2272,6 +2277,39 @@ async function handle(request, env) {
       return json({ ok: true, id }, 201, origin);
     }
 
+    const adminCategoryMatch = path.match(/^\/api\/admin\/categories\/([^/]+)$/);
+    if (adminCategoryMatch && method === "PATCH") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      const data = await body(request);
+      const id = adminCategoryMatch[1];
+      const old = await env.DB.prepare("SELECT * FROM categories WHERE id=?").bind(id).first();
+      if (!old) return json({ error: "Category not found" }, 404, origin);
+      const name = String(data.name_en ?? old.name_en).trim();
+      const nameBn = String(data.name_bn ?? old.name_bn).trim();
+      const slug = slugify(data.slug ?? old.slug);
+      const activeValue = data.is_active ?? data.active;
+      const isActive = activeValue === undefined ? old.is_active : (activeValue === false || activeValue === 0 ? 0 : 1);
+      if (!name || !slug) return json({ error: "Category name and slug required" }, 400, origin);
+      const duplicate = await env.DB.prepare("SELECT id FROM categories WHERE LOWER(slug)=LOWER(?) AND id!=?").bind(slug, id).first();
+      if (duplicate) return json({ error: "Category slug already exists" }, 409, origin);
+      await env.DB.prepare("UPDATE categories SET name_en=?,name_bn=?,slug=?,is_active=? WHERE id=?").bind(name, nameBn, slug, isActive, id).run();
+      return json({ ok: true }, 200, origin);
+    }
+
+    if (adminCategoryMatch && method === "DELETE") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      const id = adminCategoryMatch[1];
+      const category = await env.DB.prepare("SELECT id FROM categories WHERE id=?").bind(id).first();
+      if (!category) return json({ error: "Category not found" }, 404, origin);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE products SET category_id=NULL,updated_at=? WHERE category_id=?").bind(now(), id),
+        env.DB.prepare("DELETE FROM categories WHERE id=?").bind(id)
+      ]);
+      return json({ ok: true }, 200, origin);
+    }
+
     // ADMIN CUSTOMERS
     if (path === "/api/admin/customers" && method === "GET") {
       const admin = await requireAdmin(request, env);
@@ -2878,6 +2916,15 @@ async function handle(request, env) {
       return json({ ok: true }, 200, origin);
     }
 
+    const notificationReadMatch = path.match(/^\/api\/admin\/notifications\/([^/]+)\/read$/);
+    if (notificationReadMatch && method === "PATCH") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      const result = await env.DB.prepare("UPDATE admin_notifications SET is_read=1 WHERE id=?").bind(notificationReadMatch[1]).run();
+      if (!result.meta.changes) return json({ error: "Notification not found" }, 404, origin);
+      return json({ ok: true }, 200, origin);
+    }
+
     // CHECK COUPON
     if (path === "/api/coupons/check" && method === "POST") {
       const data = await body(request);
@@ -2985,6 +3032,27 @@ async function handle(request, env) {
       ).run();
 
       return json({ ok: true }, 201, origin);
+    }
+
+    const adminCouponMatch = path.match(/^\/api\/admin\/coupons\/([^/]+)$/);
+    if (adminCouponMatch && method === "PATCH") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      const id = adminCouponMatch[1];
+      const old = await env.DB.prepare("SELECT * FROM coupons WHERE id=?").bind(id).first();
+      if (!old) return json({ error: "Coupon not found" }, 404, origin);
+      const data = await body(request);
+      const code = String(data.code ?? old.code).trim().toUpperCase();
+      const discount = Number(data.discount_percent ?? old.discount_percent);
+      const active = data.active === undefined ? old.active : (data.active === false || data.active === 0 ? 0 : 1);
+      const expiresAt = data.expires_at === undefined ? old.expires_at : (data.expires_at || null);
+      if (!code || !Number.isFinite(discount) || discount < 1 || discount > 100) {
+        return json({ error: "Valid code and discount from 1 to 100 required" }, 400, origin);
+      }
+      const duplicate = await env.DB.prepare("SELECT id FROM coupons WHERE UPPER(code)=? AND id!=?").bind(code, id).first();
+      if (duplicate) return json({ error: "Coupon code already exists" }, 409, origin);
+      await env.DB.prepare("UPDATE coupons SET code=?,discount_percent=?,active=?,expires_at=? WHERE id=?").bind(code, discount, active, expiresAt, id).run();
+      return json({ ok: true }, 200, origin);
     }
 
     // CUSTOMER REVIEWS - PUBLIC LIST
