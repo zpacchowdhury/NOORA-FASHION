@@ -11,9 +11,244 @@ let authMode = "login";
 
 const $ = id => document.getElementById(id);
 
-// ===============================
+// ======================================
+// LUXURY POPUP SYSTEM
+// ======================================
+
+let toastTimer = null;
+
+function showToast(message, type = "success", duration = 3000) {
+  let toast = $("nooraa-toast");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "nooraa-toast";
+    document.body.appendChild(toast);
+  }
+
+  const settings = {
+    success: { icon: "✓", color: "#c5a45b" },
+    error: { icon: "✕", color: "#d66b6b" },
+    warning: { icon: "!", color: "#d8a94d" },
+    info: { icon: "i", color: "#8da9c8" }
+  };
+
+  const style = settings[type] || settings.info;
+
+  toast.innerHTML = `
+    <span class="nooraa-toast-icon">${style.icon}</span>
+    <span class="nooraa-toast-message"></span>
+    <button class="nooraa-toast-close" type="button"
+      aria-label="Close">×</button>
+  `;
+
+  toast.querySelector(".nooraa-toast-message").textContent = message;
+
+  Object.assign(toast.style, {
+    position: "fixed",
+    top: "22px",
+    left: "50%",
+    transform: "translate(-50%, -25px)",
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    padding: "15px 18px",
+    width: "max-content",
+    maxWidth: "calc(100% - 28px)",
+    background: "#171714",
+    color: "#fff",
+    border: `1px solid ${style.color}`,
+    borderRadius: "10px",
+    boxShadow: "0 12px 40px rgba(0,0,0,.35)",
+    zIndex: "999999",
+    opacity: "0",
+    transition: "opacity .3s ease, transform .3s ease",
+    fontSize: "14px",
+    fontFamily: "Arial,sans-serif"
+  });
+
+  const icon = toast.querySelector(".nooraa-toast-icon");
+
+  Object.assign(icon.style, {
+    width: "27px",
+    height: "27px",
+    minWidth: "27px",
+    borderRadius: "50%",
+    background: style.color,
+    color: "#171714",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "bold"
+  });
+
+  const close = toast.querySelector(".nooraa-toast-close");
+
+  Object.assign(close.style, {
+    border: "0",
+    background: "transparent",
+    color: "#aaa",
+    fontSize: "22px",
+    cursor: "pointer",
+    marginLeft: "5px"
+  });
+
+  const hide = () => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translate(-50%, -25px)";
+  };
+
+  close.onclick = () => {
+    clearTimeout(toastTimer);
+    hide();
+  };
+
+  clearTimeout(toastTimer);
+
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translate(-50%, 0)";
+  });
+
+  if (duration > 0) {
+    toastTimer = setTimeout(hide, duration);
+  }
+}
+
+// ======================================
+// CUSTOM CONFIRM POPUP
+// ======================================
+
+function showConfirm(message, title) {
+  return new Promise(resolve => {
+    const old = $("nooraa-confirm");
+    if (old) old.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "nooraa-confirm";
+
+    const isBn = language === "bn";
+
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      background: "rgba(0,0,0,.72)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px",
+      zIndex: "1000000",
+      opacity: "0",
+      transition: "opacity .25s ease"
+    });
+
+    const box = document.createElement("div");
+
+    Object.assign(box.style, {
+      width: "100%",
+      maxWidth: "360px",
+      background: "#191916",
+      color: "#fff",
+      border: "1px solid #b99a55",
+      borderRadius: "14px",
+      padding: "28px 22px",
+      textAlign: "center",
+      boxShadow: "0 15px 50px rgba(0,0,0,.4)",
+      transform: "scale(.94)",
+      transition: "transform .25s ease"
+    });
+
+    const heading = document.createElement("h3");
+    heading.textContent = title || (isBn ? "নিশ্চিত করুন" : "Please Confirm");
+
+    Object.assign(heading.style, {
+      color: "#c5a45b",
+      margin: "0 0 14px",
+      fontSize: "20px"
+    });
+
+    const text = document.createElement("p");
+    text.textContent = message;
+
+    Object.assign(text.style, {
+      color: "#ddd",
+      lineHeight: "1.7",
+      fontSize: "14px",
+      marginBottom: "24px"
+    });
+
+    const actions = document.createElement("div");
+
+    Object.assign(actions.style, {
+      display: "flex",
+      gap: "12px",
+      justifyContent: "center"
+    });
+
+    const cancel = document.createElement("button");
+    cancel.textContent = isBn ? "বাতিল" : "Cancel";
+
+    const confirm = document.createElement("button");
+    confirm.textContent = isBn ? "হ্যাঁ, নিশ্চিত" : "Confirm";
+
+    [cancel, confirm].forEach(button => {
+      Object.assign(button.style, {
+        flex: "1",
+        padding: "12px 8px",
+        borderRadius: "7px",
+        cursor: "pointer",
+        fontSize: "13px",
+        fontWeight: "600"
+      });
+    });
+
+    Object.assign(cancel.style, {
+      background: "transparent",
+      border: "1px solid #777",
+      color: "#fff"
+    });
+
+    Object.assign(confirm.style, {
+      background: "#b99a55",
+      border: "1px solid #b99a55",
+      color: "#171714"
+    });
+
+    let finished = false;
+
+    function close(result) {
+      if (finished) return;
+      finished = true;
+
+      overlay.style.opacity = "0";
+      box.style.transform = "scale(.94)";
+
+      setTimeout(() => overlay.remove(), 250);
+      resolve(result);
+    }
+
+    cancel.onclick = () => close(false);
+    confirm.onclick = () => close(true);
+
+    overlay.onclick = event => {
+      if (event.target === overlay) close(false);
+    };
+
+    actions.append(cancel, confirm);
+    box.append(heading, text, actions);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+      overlay.style.opacity = "1";
+      box.style.transform = "scale(1)";
+    });
+  });
+}
+
+// ======================================
 // API CONNECTION
-// ===============================
+// ======================================
 
 async function api(path, options = {}) {
   const headers = {
@@ -34,7 +269,9 @@ async function api(path, options = {}) {
     });
   } catch (error) {
     throw new Error(
-      "Server connection failed. Please check your internet and try again."
+      language === "bn"
+        ? "সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট পরীক্ষা করুন।"
+        : "Server connection failed. Please check your internet."
     );
   }
 
@@ -42,19 +279,18 @@ async function api(path, options = {}) {
 
   if (!response.ok) {
     throw new Error(
-  data.details ||
-  data.error ||
-  data.message ||
-  `Request failed (${response.status})`
-);
+      data.error ||
+      data.message ||
+      `Request failed (${response.status})`
+    );
   }
 
   return data;
 }
 
-// ===============================
+// ======================================
 // HELPERS
-// ===============================
+// ======================================
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -86,9 +322,9 @@ function getUser(data) {
   return data?.user || data?.customer || data?.data?.user || null;
 }
 
-// ===============================
+// ======================================
 // CART
-// ===============================
+// ======================================
 
 function saveCart() {
   localStorage.setItem("nooraa-cart", JSON.stringify(cart));
@@ -150,12 +386,21 @@ function addToCart(id) {
     p => String(p.id) === String(id)
   );
 
-  if (!product) return;
+  if (!product) {
+    showToast(
+      language === "bn" ? "পণ্যটি পাওয়া যায়নি।" : "Product not found.",
+      "error"
+    );
+    return;
+  }
 
   if (Number(product.stock) <= 0) {
-    alert(language === "bn"
-      ? "এই পণ্যটি স্টকে নেই।"
-      : "This product is out of stock.");
+    showToast(
+      language === "bn"
+        ? "এই পণ্যটি স্টকে নেই।"
+        : "This product is out of stock.",
+      "warning"
+    );
     return;
   }
 
@@ -165,9 +410,12 @@ function addToCart(id) {
 
   if (existing) {
     if (existing.quantity >= Number(product.stock)) {
-      alert(language === "bn"
-        ? "পর্যাপ্ত স্টক নেই।"
-        : "Not enough stock.");
+      showToast(
+        language === "bn"
+          ? "পর্যাপ্ত স্টক নেই।"
+          : "Not enough stock.",
+        "warning"
+      );
       return;
     }
 
@@ -183,12 +431,20 @@ function addToCart(id) {
   }
 
   saveCart();
+
+  showToast(
+    language === "bn"
+      ? "পণ্যটি কার্টে যোগ হয়েছে।"
+      : "Product added to your bag.",
+    "success"
+  );
+
   openCart();
 }
 
-// ===============================
+// ======================================
 // PRODUCTS
-// ===============================
+// ======================================
 
 function renderProducts() {
   const grid = $("productGrid");
@@ -317,6 +573,13 @@ async function loadProducts() {
             : "Could not load products. Please try again."}
         </div>`;
     }
+
+    showToast(
+      language === "bn"
+        ? "পণ্য লোড করা যায়নি।"
+        : "Could not load products.",
+      "error"
+    );
   }
 }
 
@@ -330,12 +593,19 @@ async function loadCategories() {
 
   } catch (error) {
     console.error("Categories Error:", error);
+
+    showToast(
+      language === "bn"
+        ? "ক্যাটাগরি লোড করা যায়নি।"
+        : "Could not load categories.",
+      "error"
+    );
   }
 }
 
-// ===============================
+// ======================================
 // CART DRAWER
-// ===============================
+// ======================================
 
 function openCart() {
   $("cartDrawer")?.classList.add("show");
@@ -347,9 +617,9 @@ function closeCart() {
   $("cartOverlay")?.classList.remove("show");
 }
 
-// ===============================
+// ======================================
 // LOGIN MODAL
-// ===============================
+// ======================================
 
 function openLogin() {
   $("loginModal")?.classList.add("show");
@@ -406,13 +676,14 @@ function setAuthMode(mode) {
   }
 }
 
-// ===============================
+// ======================================
 // LOGIN & REGISTER
-// ===============================
+// ======================================
 
 async function handleAuth(event) {
   event.preventDefault();
 
+  const isRegister = authMode === "register";
   const name = $("authName")?.value.trim() || "";
   const email = $("authEmail")?.value.trim() || "";
   const password = $("authPassword")?.value || "";
@@ -420,12 +691,21 @@ async function handleAuth(event) {
   const button = $("authSubmit");
   const message = $("authMessage");
 
+  if (isRegister && !name) {
+    showToast(
+      language === "bn" ? "আপনার নাম লিখুন।" : "Please enter your name.",
+      "warning"
+    );
+    return;
+  }
+
   if (!email || !password) {
-    if (message) {
-      message.textContent = language === "bn"
+    showToast(
+      language === "bn"
         ? "ইমেইল ও পাসওয়ার্ড দিন।"
-        : "Please enter your email and password.";
-    }
+        : "Please enter your email and password.",
+      "warning"
+    );
     return;
   }
 
@@ -436,16 +716,14 @@ async function handleAuth(event) {
       : "PLEASE WAIT...";
   }
 
-  if (message) {
-    message.textContent = "";
-  }
+  if (message) message.textContent = "";
 
   try {
-    const endpoint = authMode === "register"
+    const endpoint = isRegister
       ? "/api/register"
       : "/api/login";
 
-    const body = authMode === "register"
+    const body = isRegister
       ? { name, email, password }
       : { email, password };
 
@@ -457,9 +735,7 @@ async function handleAuth(event) {
     const newToken = data.token || data.accessToken;
 
     if (!newToken) {
-      throw new Error(
-        "Server did not return a login token."
-      );
+      throw new Error("Server did not return a login token.");
     }
 
     token = newToken;
@@ -473,25 +749,37 @@ async function handleAuth(event) {
     }
 
     if (!currentUser || !currentUser.role) {
-      throw new Error(
-        "User information could not be verified."
-      );
+      throw new Error("User information could not be verified.");
     }
 
     closeLogin();
     updateLoginButton();
 
     if (String(currentUser.role).toLowerCase() === "admin") {
-      window.location.href = "admin.html";
+      showToast(
+        language === "bn"
+          ? "অ্যাডমিন লগইন সফল হয়েছে।"
+          : "Admin login successful.",
+        "success"
+      );
+
+      setTimeout(() => {
+        window.location.href = "admin.html";
+      }, 900);
+
       return;
     }
 
     showToast(
-  language === "bn"
-    ? "লগইন সফল হয়েছে।"
-    : "Login successful.",
-  "success"
-);
+      isRegister
+        ? (language === "bn"
+            ? "আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।"
+            : "Your account has been created successfully.")
+        : (language === "bn"
+            ? "লগইন সফল হয়েছে।"
+            : "Login successful."),
+      "success"
+    );
 
   } catch (error) {
     console.error("Authentication Error:", error);
@@ -501,11 +789,17 @@ async function handleAuth(event) {
 
     localStorage.removeItem("nooraa-token");
 
-    if (message) {
-      message.textContent = error.message ||
+    showToast(
+      error.message ||
         (language === "bn"
           ? "লগইন করা যায়নি। আবার চেষ্টা করুন।"
-          : "Login failed. Please try again.");
+          : "Authentication failed. Please try again."),
+      "error",
+      5000
+    );
+
+    if (message) {
+      message.textContent = "";
     }
 
   } finally {
@@ -518,9 +812,9 @@ async function handleAuth(event) {
   }
 }
 
-// ===============================
+// ======================================
 // CHECK LOGIN SESSION
-// ===============================
+// ======================================
 
 async function checkLogin() {
   if (!token) {
@@ -554,12 +848,20 @@ async function checkLogin() {
     localStorage.removeItem("nooraa-token");
 
     updateLoginButton();
+
+    showToast(
+      language === "bn"
+        ? "আপনার লগইন সেশন শেষ হয়েছে। আবার লগইন করুন।"
+        : "Your login session has expired. Please log in again.",
+      "warning",
+      4500
+    );
   }
 }
 
-// ===============================
+// ======================================
 // LOGIN BUTTON
-// ===============================
+// ======================================
 
 function updateLoginButton() {
   const button = $("loginBtn");
@@ -572,9 +874,9 @@ function updateLoginButton() {
     : "Login";
 }
 
-// ===============================
+// ======================================
 // LANGUAGE
-// ===============================
+// ======================================
 
 function setLanguage(nextLanguage) {
   language = nextLanguage;
@@ -606,9 +908,9 @@ function setLanguage(nextLanguage) {
   renderCart();
 }
 
-// ===============================
+// ======================================
 // EVENT LISTENERS
-// ===============================
+// ======================================
 
 function bindEvents() {
 
@@ -624,9 +926,14 @@ function bindEvents() {
 
   $("languageBtn")?.addEventListener("click", () => {
     setLanguage(language === "en" ? "bn" : "en");
+
+    showToast(
+      language === "bn" ? "ভাষা পরিবর্তন হয়েছে।" : "Language changed.",
+      "success"
+    );
   });
 
-  $("loginBtn")?.addEventListener("click", () => {
+  $("loginBtn")?.addEventListener("click", async () => {
 
     if (currentUser) {
 
@@ -635,19 +942,27 @@ function bindEvents() {
         return;
       }
 
-      const logout = confirm(
+      const confirmed = await showConfirm(
         language === "bn"
-          ? "লগআউট করবেন?"
-          : "Do you want to log out?"
+          ? "আপনি কি আপনার অ্যাকাউন্ট থেকে লগআউট করতে চান?"
+          : "Do you want to log out of your account?",
+        language === "bn" ? "লগআউট নিশ্চিত করুন" : "Confirm Logout"
       );
 
-      if (logout) {
+      if (confirmed) {
         token = null;
         currentUser = null;
 
         localStorage.removeItem("nooraa-token");
 
         updateLoginButton();
+
+        showToast(
+          language === "bn"
+            ? "আপনি সফলভাবে লগআউট করেছেন।"
+            : "You have logged out successfully.",
+          "success"
+        );
       }
 
     } else {
@@ -689,8 +1004,20 @@ function bindEvents() {
 
     if (!button) return;
 
-    cart.splice(Number(button.dataset.remove), 1);
+    const index = Number(button.dataset.remove);
+    if (!Number.isInteger(index) || !cart[index]) return;
+
+    const removedName = cart[index].name;
+
+    cart.splice(index, 1);
     saveCart();
+
+    showToast(
+      language === "bn"
+        ? `${removedName} কার্ট থেকে সরানো হয়েছে।`
+        : `${removedName} removed from your bag.`,
+      "success"
+    );
   });
 
   $("productGrid")?.addEventListener("click", event => {
@@ -718,14 +1045,16 @@ function bindEvents() {
     });
   });
 
-  // Checkout placeholder: real order submission
-  // must be connected to the verified backend request format.
+  // CHECKOUT STATUS
   $("checkoutBtn")?.addEventListener("click", () => {
 
     if (!cart.length) {
-      alert(language === "bn"
-        ? "আপনার কার্ট খালি।"
-        : "Your cart is empty.");
+      showToast(
+        language === "bn"
+          ? "আপনার কার্ট খালি।"
+          : "Your shopping bag is empty.",
+        "warning"
+      );
       return;
     }
 
@@ -734,22 +1063,29 @@ function bindEvents() {
       setAuthMode("login");
       openLogin();
 
-      alert(language === "bn"
-        ? "অর্ডার করতে প্রথমে লগইন করুন।"
-        : "Please log in before checkout.");
+      showToast(
+        language === "bn"
+          ? "অর্ডার করতে প্রথমে লগইন করুন।"
+          : "Please log in before checkout.",
+        "warning"
+      );
 
       return;
     }
 
-    alert(language === "bn"
-      ? "আপনার কার্ট প্রস্তুত। Checkout ও Order Form সংযোগের কাজ বাকি আছে।"
-      : "Your cart is ready. Checkout and Order Form connection is still pending.");
+    showToast(
+      language === "bn"
+        ? "আপনার কার্ট প্রস্তুত। অর্ডার ফর্ম সংযোগ এখনো বাকি।"
+        : "Your cart is ready. Order form integration is still pending.",
+      "info",
+      5000
+    );
   });
 }
 
-// ===============================
+// ======================================
 // START WEBSITE
-// ===============================
+// ======================================
 
 async function init() {
   bindEvents();
@@ -768,47 +1104,3 @@ async function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
-function showToast(message, type = "success") {
-  let toast = document.getElementById("nooraa-toast");
-
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "nooraa-toast";
-    document.body.appendChild(toast);
-  }
-
-  toast.textContent =
-    (type === "success" ? "✓  " : "⚠  ") + message;
-
-  Object.assign(toast.style, {
-    position: "fixed",
-    top: "25px",
-    left: "50%",
-    transform: "translate(-50%, -20px)",
-    background: type === "success" ? "#176b45" : "#9b3535",
-    color: "#fff",
-    padding: "15px 25px",
-    borderRadius: "12px",
-    fontSize: "15px",
-    fontWeight: "600",
-    boxShadow: "0 8px 30px rgba(0,0,0,.2)",
-    zIndex: "999999",
-    opacity: "0",
-    transition: "all .3s ease",
-    textAlign: "center",
-    maxWidth: "90%",
-    width: "max-content"
-  });
-
-  requestAnimationFrame(() => {
-    toast.style.opacity = "1";
-    toast.style.transform = "translate(-50%, 0)";
-  });
-
-  clearTimeout(window.nooraaToastTimer);
-
-  window.nooraaToastTimer = setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translate(-50%, -20px)";
-  }, 3000);
-}
