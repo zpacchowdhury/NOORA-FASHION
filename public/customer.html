@@ -103,10 +103,12 @@ main{margin:23px auto}
 <section id="profile" class="dashboard-section hidden">
 <div class="card">
 <h2 class="section-title">My Profile</h2>
-<div class="info-row"><span>Full Name</span><strong id="detailName">-</strong></div>
-<div class="info-row"><span>Email</span><strong id="detailEmail">-</strong></div>
-<div class="info-row"><span>Phone</span><strong id="detailPhone">-</strong></div>
-<p style="color:#888;font-size:12px">Profile editing will be available when the profile update API is connected.</p>
+<form id="profileForm">
+<label for="editName">Full Name</label><input id="editName" type="text" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
+<label for="editEmail">Email Address</label><input id="editEmail" type="email" readonly style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px;background:#f7f5f0">
+<label for="editPhone">Phone Number</label><input id="editPhone" type="tel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
+<button type="submit" id="saveProfileBtn" class="cancel-primary" style="padding:11px 16px;border:0;border-radius:6px">Save Profile</button>
+</form>
 </div>
 </section>
 
@@ -226,9 +228,9 @@ async function loadDashboard(){
 
   $("profileName").textContent=user.name||"Customer";
   $("profileEmail").textContent=user.email||"";
-  $("detailName").textContent=user.name||"-";
-  $("detailEmail").textContent=user.email||"-";
-  $("detailPhone").textContent=user.phone||"-";
+  $("editName").value=user.name||"";
+  $("editEmail").value=user.email||"";
+  $("editPhone").value=user.phone||"";
 
   // Order API connection is added after confirming the backend route.
   const ordersData=await api("/api/my-orders");
@@ -257,7 +259,13 @@ $("customerCancelForm")?.addEventListener("submit",async event=>{
  const button=$("sendCustomerCancel");button.disabled=true;button.textContent="Sending...";
  try{
   await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason:$("customerCancelReason").value,other_reason:$("customerCancelOther").value.trim()})});
-  closeCustomerCancel();await loadDashboard();
+  closeCustomerCancel();await $("profileForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("saveProfileBtn");button.disabled=true;button.textContent="Saving...";
+ try{await api("/api/profile",{method:"PATCH",body:JSON.stringify({name:$("editName").value.trim(),phone:$("editPhone").value.trim()})});await loadDashboard();alert("Profile updated successfully.");}
+ catch(error){alert(error.message||"Could not update profile.");}
+ finally{button.disabled=false;button.textContent="Save Profile";}
+});
+loadDashboard();
   alert("Cancellation request sent to NOORAA Admin.");
  }catch(error){alert(error.message||"Could not send cancellation request.");}
  finally{button.disabled=false;button.textContent="Send Request";}
