@@ -1448,7 +1448,7 @@ async function handle(request, env) {
 
       if (variantsProvided) {
         try {
-          variants = normalizeVariants(data.variants);
+          variants = normalizeVariants(data.variants, currentVariants);
         } catch (error) {
           return json({ error: error.message }, 400, origin);
         }
