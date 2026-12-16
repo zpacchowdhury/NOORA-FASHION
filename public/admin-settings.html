@@ -156,6 +156,18 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </section>
 
   <section class="panel">
+    <div class="setting-icon">🔐</div>
+    <h2>Change Administrator Password</h2>
+    <form id="changePasswordForm">
+      <div class="field"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" autocomplete="current-password" required minlength="8"></div>
+      <div class="field"><label for="newPassword">New Password</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="8"></div>
+      <div class="field"><label for="confirmPassword">Confirm New Password</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8"></div>
+      <button type="submit" id="changePasswordBtn">Update Password</button>
+    </form>
+    <p class="hint">Your new password is securely saved to your NOORAA account. Use at least 8 characters.</p>
+  </section>
+
+  <section class="panel">
     <div class="setting-icon">🏬</div>
     <h2>Store Information</h2>
 
@@ -315,6 +327,25 @@ async function init(){
   }
 }
 
+document.getElementById("changePasswordForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("changePasswordBtn");
+  const current=$("currentPassword").value;
+  const next=$("newPassword").value;
+  const confirm=$("confirmPassword").value;
+  if(next.length<8){await NooraaPopups.alert("New password must be at least 8 characters.");return;}
+  if(next!==confirm){await NooraaPopups.alert("New password and confirmation do not match.");return;}
+  if(current===next){await NooraaPopups.alert("Choose a different password from your current password.");return;}
+  button.disabled=true;button.textContent="Updating...";
+  try{
+    const response=await fetch("/api/password",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({old_password:current,new_password:next})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||data.message||"Password update failed.");
+    $("changePasswordForm").reset();
+    await NooraaPopups.success("Administrator password updated successfully.");
+  }catch(error){await NooraaPopups.error(error.message||"Password update failed.");}
+  finally{button.disabled=false;button.textContent="Update Password";}
+});
 function loadStore(){
   try{
     const settings = JSON.parse(
