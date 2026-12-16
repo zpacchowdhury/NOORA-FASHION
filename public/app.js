@@ -992,7 +992,7 @@ function bindEvents() {
   $("cartItems")?.addEventListener("click",event=>{
     const rm=event.target.closest("[data-remove]");if(rm){cart.splice(Number(rm.dataset.remove),1);saveCart();return;}
     const q=event.target.closest("[data-qty]");if(q){const i=Number(q.dataset.qty),item=cart[i],p=products.find(x=>String(x.id)===String(item?.id));if(!item)return;const n=Number(item.quantity||1)+Number(q.dataset.step);if(n<1)return;if(n>Number(p?.stock??99)){showToast("Not enough stock","warning");return;}item.quantity=n;saveCart();return;}
-    const edit=event.target.closest("[data-edit-cart]");if(edit)openCartEditor(Number(edit.dataset.editCart));
+    const edit=event.target.closest("[data-edit-cart]");if(edit){openCartEditor(Number(edit.dataset.editCart));return;}const view=event.target.closest("[data-view]");if(view)openProductDetails(view.dataset.view);
   });
 
   // PRODUCT ADD TO CART
