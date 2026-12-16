@@ -1695,6 +1695,8 @@ async function handle(request, env) {
         }
       }
 
+      const status = ["draft","published","archived"].includes(data.status) ? data.status : "draft";
+      const id = randomId();
       const totalStock = Math.max(0, Math.floor(Number(data.stock || 0)));
       const sizes = Array.isArray(data.sizes) ? data.sizes : [];
       const colors = Array.isArray(data.colors) ? data.colors : [];
