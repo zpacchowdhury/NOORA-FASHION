@@ -898,53 +898,13 @@ async function handle(request, env) {
       }
 
       if (color) {
-        sql += `
-          AND (
-            EXISTS (
-              SELECT 1
-              FROM product_variants v
-              WHERE v.product_id=p.id
-                AND LOWER(v.color)=LOWER(?)
-                AND v.is_active=1
-                AND v.stock>0
-            )
-            OR (
-              NOT EXISTS (
-                SELECT 1
-                FROM product_variants v
-                WHERE v.product_id=p.id
-              )
-              AND p.colors_json LIKE ?
-            )
-          )
-        `;
-
-        values.push(color, `%${color}%`);
+        sql += " AND LOWER(p.colors_json) LIKE LOWER(?)";
+        values.push('%"' + color + '"%');
       }
 
       if (size) {
-        sql += `
-          AND (
-            EXISTS (
-              SELECT 1
-              FROM product_variants v
-              WHERE v.product_id=p.id
-                AND LOWER(v.size)=LOWER(?)
-                AND v.is_active=1
-                AND v.stock>0
-            )
-            OR (
-              NOT EXISTS (
-                SELECT 1
-                FROM product_variants v
-                WHERE v.product_id=p.id
-              )
-              AND p.sizes_json LIKE ?
-            )
-          )
-        `;
-
-        values.push(size, `%${size}%`);
+        sql += " AND LOWER(p.sizes_json) LIKE LOWER(?)";
+        values.push('%"' + size + '"%');
       }
 
       if (sort === "price_low") {
@@ -963,30 +923,13 @@ async function handle(request, env) {
         .bind(...values)
         .all();
 
-      const products = await Promise.all(
-        result.results.map(async row => {
-          const variantsResult = await env.DB.prepare(`
-            SELECT id,sku,size,color,stock,price,is_active
-            FROM product_variants
-            WHERE product_id=?
-              AND is_active=1
-            ORDER BY size,color
-          `).bind(row.id).all();
-
-          const variants = variantsResult.results || [];
-
-          return {
-            ...productOutput(row),
-            sku: row.sku || "",
-            variants,
-            variant_count: variants.length,
-            variant_stock: variants.reduce(
-              (sum, item) => sum + item.stock,
-              0
-            )
-          };
-        })
-      );
+      const products = (result.results || []).map(row => ({
+        ...productOutput(row),
+        sku: row.sku || "",
+        variants: [],
+        variant_count: 0,
+        variant_stock: 0
+      }));
 
       return json({ products }, 200, origin);
     }
@@ -1010,26 +953,13 @@ async function handle(request, env) {
         return json({ error: "Product not found" }, 404, origin);
       }
 
-      const variantsResult = await env.DB.prepare(`
-        SELECT id,sku,size,color,stock,price,is_active
-        FROM product_variants
-        WHERE product_id=?
-          AND is_active=1
-        ORDER BY size,color
-      `).bind(product.id).all();
-
-      const variants = variantsResult.results || [];
-
       return json({
         product: {
           ...productOutput(product),
           sku: product.sku || "",
-          variants,
-          variant_count: variants.length,
-          variant_stock: variants.reduce(
-            (sum, item) => sum + item.stock,
-            0
-          )
+          variants: [],
+          variant_count: 0,
+          variant_stock: 0
         }
       }, 200, origin);
     }
@@ -1333,76 +1263,20 @@ async function handle(request, env) {
           }, 400, origin);
         }
 
-        const variantRows = await env.DB.prepare(`
-          SELECT id,sku,size,color,stock,price,is_active
-          FROM product_variants
-          WHERE product_id=?
-          ORDER BY size,color
-        `).bind(productId).all();
-
-        const allVariants = variantRows.results || [];
-        const hasVariants = allVariants.length > 0;
-
         const size = String(item.selected_size || "").trim();
         const color = String(item.selected_color || "").trim();
+        const sizes = parseJSON(product.sizes_json);
+        const colors = parseJSON(product.colors_json);
+        const unitPrice = Number(product.price);
 
-        let variant = null;
-        let unitPrice = Number(product.price);
-
-        if (hasVariants) {
-          if (!size || !color) {
-            return json({
-              error: "Please select size and color",
-              product_id: productId
-            }, 400, origin);
-          }
-
-          variant = allVariants.find(v =>
-            String(v.size).toLowerCase() === size.toLowerCase() &&
-            String(v.color).toLowerCase() === color.toLowerCase() &&
-            Number(v.is_active) === 1
-          );
-
-          if (!variant) {
-            return json({
-              error: "Selected size and color are unavailable",
-              product_id: productId
-            }, 400, origin);
-          }
-
-          if (Number(variant.stock) < quantity) {
-            return json({
-              error: "Insufficient stock for selected variant",
-              product_id: productId,
-              available_stock: variant.stock
-            }, 400, origin);
-          }
-
-          if (variant.price !== null && variant.price !== undefined) {
-            unitPrice = Number(variant.price);
-          }
-        } else {
-          const sizes = parseJSON(product.sizes_json);
-          const colors = parseJSON(product.colors_json);
-
-          if (sizes.length && !sizes.includes(size)) {
-            return json({
-              error: "Please select a valid size"
-            }, 400, origin);
-          }
-
-          if (colors.length && !colors.includes(color)) {
-            return json({
-              error: "Please select a valid color"
-            }, 400, origin);
-          }
-
-          if (Number(product.stock) < quantity) {
-            return json({
-              error: "Insufficient product stock",
-              product_id: productId
-            }, 400, origin);
-          }
+        if (sizes.length && !sizes.some(value => String(value).toLowerCase() === size.toLowerCase())) {
+          return json({ error: "Please select a valid size", product_id: productId }, 400, origin);
+        }
+        if (colors.length && !colors.some(value => String(value).toLowerCase() === color.toLowerCase())) {
+          return json({ error: "Please select a valid color", product_id: productId }, 400, origin);
+        }
+        if (Number(product.stock) < quantity) {
+          return json({ error: "Insufficient product stock", product_id: productId, available_stock: product.stock }, 400, origin);
         }
 
         if (!Number.isFinite(unitPrice) || unitPrice < 0) {
@@ -1411,23 +1285,12 @@ async function handle(request, env) {
           }, 400, origin);
         }
 
-        const key = variant
-          ? `${productId}:${variant.id}`
-          : `${productId}:standard`;
-
+        const key = productId;
         const existingItem = itemMap.get(key);
-
         if (existingItem) {
           existingItem.quantity += quantity;
         } else {
-          itemMap.set(key, {
-            product,
-            variant,
-            quantity,
-            size,
-            color,
-            unitPrice
-          });
+          itemMap.set(key, { product, quantity, size, color, unitPrice });
         }
       }
 
@@ -1436,16 +1299,10 @@ async function handle(request, env) {
 
       for (const item of cleanItems) {
         if (item.quantity > 20) {
-          return json({
-            error: "Maximum quantity is 20 per product variant"
-          }, 400, origin);
+          return json({ error: "Maximum quantity is 20 per product" }, 400, origin);
         }
 
-        const availableStock = item.variant
-          ? Number(item.variant.stock)
-          : Number(item.product.stock);
-
-        if (availableStock < item.quantity) {
+        if (Number(item.product.stock) < item.quantity) {
           return json({
             error: "Insufficient stock",
             product_id: item.product.id
@@ -1466,51 +1323,12 @@ async function handle(request, env) {
 
       const statements = [];
 
-      // Stock decrements are conditional. If stock has changed
-      // since validation, the transaction must not create an order.
+      // Only the total product stock is decremented, regardless of size/color.
       for (const item of cleanItems) {
-        if (item.variant) {
-          statements.push(
-            env.DB.prepare(`
-              UPDATE product_variants
-              SET stock=stock-?,updated_at=?
-              WHERE id=?
-                AND product_id=?
-                AND is_active=1
-                AND stock>=?
-            `).bind(
-              item.quantity,
-              now(),
-              item.variant.id,
-              item.product.id,
-              item.quantity
-            )
-          );
-
-          statements.push(
-            env.DB.prepare(`
-              UPDATE products
-              SET stock=stock-?
-              WHERE id=? AND stock>=?
-            `).bind(
-              item.quantity,
-              item.product.id,
-              item.quantity
-            )
-          );
-        } else {
-          statements.push(
-            env.DB.prepare(`
-              UPDATE products
-              SET stock=stock-?
-              WHERE id=? AND stock>=?
-            `).bind(
-              item.quantity,
-              item.product.id,
-              item.quantity
-            )
-          );
-        }
+        statements.push(env.DB.prepare(`
+          UPDATE products SET stock=stock-?,updated_at=?
+          WHERE id=? AND status='published' AND active=1 AND stock>=?
+        `).bind(item.quantity, now(), item.product.id, item.quantity));
       }
 
       statements.push(
@@ -1552,10 +1370,8 @@ async function handle(request, env) {
             item.quantity,
             item.size,
             item.color,
-            item.variant ? item.variant.id : null,
-            item.variant
-              ? item.variant.sku
-              : (item.product.sku || null)
+            null,
+            item.product.sku || null
           )
         );
       }
@@ -1829,26 +1645,13 @@ async function handle(request, env) {
         ORDER BY p.created_at DESC
       `).all();
 
-      const products = await Promise.all(
-        (result.results || []).map(async row => {
-          const variants = await getProductVariants(env, row.id);
-
-          const activeVariants = variants.filter(
-            item => Number(item.is_active) === 1
-          );
-
-          return {
-            ...productOutput(row),
-            sku: row.sku || "",
-            variants,
-            variant_count: activeVariants.length,
-            variant_stock: activeVariants.reduce(
-              (sum, item) => sum + Number(item.stock),
-              0
-            )
-          };
-        })
-      );
+      const products = (result.results || []).map(row => ({
+        ...productOutput(row),
+        sku: row.sku || "",
+        variants: [],
+        variant_count: 0,
+        variant_stock: 0
+      }));
 
       return json({ products }, 200, origin);
     }
@@ -1891,53 +1694,9 @@ async function handle(request, env) {
         }
       }
 
-      const hasVariants =
-        Array.isArray(data.variants) &&
-        data.variants.length > 0;
-
-      let variants = [];
-
-      if (hasVariants) {
-        try {
-          variants = normalizeVariants(data.variants);
-        } catch (error) {
-          return json({
-            error: error.message
-          }, 400, origin);
-        }
-      }
-
-      const status = [
-        "draft",
-        "published",
-        "archived"
-      ].includes(data.status)
-        ? data.status
-        : "draft";
-
-      const id = randomId();
-
-      const totalStock = hasVariants
-        ? variants
-            .filter(item => item.is_active === 1)
-            .reduce((sum, item) => sum + item.stock, 0)
-        : Math.max(0, Math.floor(Number(data.stock || 0)));
-
-      const sizes = hasVariants
-        ? [...new Set(
-            variants
-              .filter(item => item.is_active === 1)
-              .map(item => item.size)
-          )]
-        : (Array.isArray(data.sizes) ? data.sizes : []);
-
-      const colors = hasVariants
-        ? [...new Set(
-            variants
-              .filter(item => item.is_active === 1)
-              .map(item => item.color)
-          )]
-        : (Array.isArray(data.colors) ? data.colors : []);
+      const totalStock = Math.max(0, Math.floor(Number(data.stock || 0)));
+      const sizes = Array.isArray(data.sizes) ? data.sizes : [];
+      const colors = Array.isArray(data.colors) ? data.colors : [];
 
       const images = Array.isArray(data.images)
         ? data.images
@@ -1979,14 +1738,6 @@ async function handle(request, env) {
           now()
         ).run();
 
-        if (hasVariants) {
-          await saveProductVariants(
-            env,
-            id,
-            variants,
-            sku
-          );
-        }
       } catch (error) {
         // Remove an incomplete product if variant saving failed.
         try {
@@ -2005,7 +1756,7 @@ async function handle(request, env) {
         id,
         sku,
         stock: totalStock,
-        variant_count: hasVariants ? variants.length : 0
+        variant_count: 0
       }, 201, origin);
     }
 
@@ -2060,47 +1811,9 @@ async function handle(request, env) {
         }
       }
 
-      const currentVariants = await getProductVariants(env, id);
-      const variantsProvided = Array.isArray(data.variants);
-
-      let variants = currentVariants;
-
-      if (variantsProvided) {
-        try {
-          variants = normalizeVariants(
-            data.variants,
-            currentVariants
-          );
-        } catch (error) {
-          return json({
-            error: error.message
-          }, 400, origin);
-        }
-      }
-
-      const hasVariants = variants.length > 0;
-
-      const activeVariants = variants.filter(
-        item => Number(item.is_active) === 1
-      );
-
-      const totalStock = hasVariants
-        ? activeVariants.reduce(
-            (sum, item) => sum + item.stock,
-            0
-          )
-        : Math.max(
-            0,
-            Math.floor(Number(data.stock ?? existing.stock))
-          );
-
-      const sizes = hasVariants
-        ? [...new Set(activeVariants.map(item => item.size))]
-        : (data.sizes ?? parseJSON(existing.sizes_json));
-
-      const colors = hasVariants
-        ? [...new Set(activeVariants.map(item => item.color))]
-        : (data.colors ?? parseJSON(existing.colors_json));
+      const totalStock = Math.max(0, Math.floor(Number(data.stock ?? existing.stock)));
+      const sizes = data.sizes ?? parseJSON(existing.sizes_json);
+      const colors = data.colors ?? parseJSON(existing.colors_json);
 
       const images = data.images === undefined
         ? parseJSON(existing.images_json)
@@ -2162,14 +1875,6 @@ async function handle(request, env) {
           id
         ).run();
 
-        if (variantsProvided) {
-          await saveProductVariants(
-            env,
-            id,
-            variants,
-            sku
-          );
-        }
       } catch (error) {
         console.error("Product update failed:", error);
         throw error;
@@ -2184,7 +1889,7 @@ async function handle(request, env) {
         id,
         sku,
         stock: updated?.stock ?? totalStock,
-        variant_count: activeVariants.length
+        variant_count: 0
       }, 200, origin);
     }
 
