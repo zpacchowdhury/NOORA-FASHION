@@ -780,6 +780,7 @@ async function handle(request, env) {
       return json({ categories: result.results }, 200, origin);
     }
 
+    
     // PUBLIC PRODUCTS + FILTERS
     if (path === "/api/products" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim();
@@ -831,28 +832,94 @@ async function handle(request, env) {
       }
 
       if (color) {
-        sql += " AND p.colors_json LIKE ?";
-        values.push(`%${color}%`);
+        sql += `
+          AND (
+            EXISTS (
+              SELECT 1 FROM product_variants v
+              WHERE v.product_id=p.id
+                AND v.color=?
+                AND v.is_active=1
+                AND v.stock>0
+            )
+            OR (
+              NOT EXISTS (
+                SELECT 1 FROM product_variants v
+                WHERE v.product_id=p.id
+              )
+              AND p.colors_json LIKE ?
+            )
+          )
+        `;
+        values.push(color, `%${color}%`);
       }
 
       if (size) {
-        sql += " AND p.sizes_json LIKE ?";
-        values.push(`%${size}%`);
+        sql += `
+          AND (
+            EXISTS (
+              SELECT 1 FROM product_variants v
+              WHERE v.product_id=p.id
+                AND v.size=?
+                AND v.is_active=1
+                AND v.stock>0
+            )
+            OR (
+              NOT EXISTS (
+                SELECT 1 FROM product_variants v
+                WHERE v.product_id=p.id
+              )
+              AND p.sizes_json LIKE ?
+            )
+          )
+        `;
+        values.push(size, `%${size}%`);
       }
 
-      if (sort === "price_low") sql += " ORDER BY p.price ASC";
-      else if (sort === "price_high") sql += " ORDER BY p.price DESC";
-      else if (sort === "name") sql += " ORDER BY p.name_en ASC";
-      else sql += " ORDER BY p.created_at DESC";
+      if (sort === "price_low") {
+        sql += " ORDER BY p.price ASC";
+      } else if (sort === "price_high") {
+        sql += " ORDER BY p.price DESC";
+      } else if (sort === "name") {
+        sql += " ORDER BY p.name_en ASC";
+      } else {
+        sql += " ORDER BY p.created_at DESC";
+      }
 
       sql += " LIMIT 100";
 
       const result = await env.DB.prepare(sql).bind(...values).all();
 
+      const products = await Promise.all(
+        result.results.map(async (row) => {
+          const product = productOutput(row);
+
+          const variantResult = await env.DB.prepare(`
+            SELECT id,sku,size,color,stock,price,is_active
+            FROM product_variants
+            WHERE product_id=? AND is_active=1
+            ORDER BY size,color
+          `).bind(row.id).all();
+
+          const variants = variantResult.results || [];
+
+          return {
+            ...product,
+            sku: row.sku || "",
+            variants,
+            variant_count: variants.length,
+            variant_stock: variants.reduce(
+              (sum, item) => sum + item.stock,
+              0
+            )
+          };
+        })
+      );
+
       return json({
-        products: result.results.map(productOutput)
+        products
       }, 200, origin);
     }
+
 
     // PRODUCT DETAILS
     const productDetailMatch = path.match(/^\/api\/products\/([^/]+)$/);
