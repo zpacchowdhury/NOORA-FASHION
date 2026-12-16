@@ -793,11 +793,6 @@ async function checkLogin() {
 
     updateLoginButton();
 
-    if (String(currentUser.role).toLowerCase() === "admin") {
-      window.location.href = "admin.html";
-      return;
-    }
-
   } catch (error) {
     console.error("Session Error:", error);
 
