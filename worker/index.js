@@ -332,9 +332,31 @@ async function saveProductVariants(
 
   await env.DB.batch(statements);
 
-  const totalStock = cleanVariants.reduce(
+    const totalStock = cleanVariants.reduce(
     (sum, variant) => sum + variant.stock,
     0
+  );
+
+  await env.DB.prepare(
+    "UPDATE products SET stock=? WHERE id=?"
+  ).bind(totalStock, productId).run();
+
+  return {
+    count: cleanVariants.length,
+    stock: totalStock
+  };
+}
+
+async function getProductVariants(env, productId) {
+  const result = await env.DB.prepare(`
+    SELECT id,product_id,sku,size,color,stock,price,is_active
+    FROM product_variants
+    WHERE product_id=?
+    ORDER BY size,color
+  `).bind(productId).all();
+
+  return result.results || [];
+}
 
 // PRODUCT VARIANT HELPERS
 
