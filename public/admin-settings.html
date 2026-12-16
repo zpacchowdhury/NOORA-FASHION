@@ -10,85 +10,69 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#f5f0e6;
-  --white:#fff;
-  --gold:#c6a66b;
-  --dark:#292821;
-  --muted:#89877f;
-  --line:#eee9df;
-  --green:#27845b;
-  --red:#c75c52;
+  --bg:#f5f0e6;--white:#fff;--gold:#c6a66b;
+  --dark:#292821;--muted:#89877f;--line:#eee9df;
+  --green:#27845b;--red:#c75c52;
 }
 body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
-.sidebar{
-  position:fixed;left:0;top:0;bottom:0;width:230px;
-  background:#fff;border-right:1px solid var(--line);
-  padding:25px 17px;z-index:5
-}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid var(--line);padding:25px 17px;z-index:5}
 .logo{font-family:Georgia,serif;font-size:27px;letter-spacing:4px;margin:8px 10px 35px}
 .logo span{color:var(--gold)}
 .nav-title{font-size:10px;color:#aaa;letter-spacing:2px;padding:12px}
-.nav a{
-  display:block;text-decoration:none;color:#777;
-  padding:13px 14px;border-radius:10px;margin:5px 0;font-size:14px
-}
+.nav a{display:block;text-decoration:none;color:#777;padding:13px 14px;border-radius:10px;margin:5px 0;font-size:14px}
 .nav a:hover,.nav a.active{background:#f5f0e7;color:#96723d}
 .main{margin-left:230px;padding:30px;max-width:1250px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
 h1{font-family:Georgia,serif;font-size:29px;font-weight:500;margin:7px 0}
 .sub{color:var(--muted);font-size:13px}
 .admin-pill{background:white;border:1px solid var(--line);padding:10px 15px;border-radius:25px;font-size:12px}
-.panel{
-  background:white;border:1px solid var(--line);
-  border-radius:15px;padding:24px;margin-bottom:20px
-}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;margin-bottom:20px}
 .panel h2{font-size:17px;margin:0 0 20px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{margin-bottom:16px}
 label{display:block;font-size:12px;color:#77746b;margin-bottom:8px}
-input{
-  width:100%;padding:13px;border:1px solid #e7e2d9;
-  border-radius:9px;font-size:14px;outline:none;background:#fff
-}
+input{width:100%;padding:13px;border:1px solid #e7e2d9;border-radius:9px;font-size:14px;outline:none;background:#fff;color:var(--dark)}
 input:focus{border-color:var(--gold)}
 input[readonly]{background:#f8f7f3;color:#777}
-button{
-  border:0;border-radius:9px;padding:13px 18px;
-  background:var(--gold);color:white;cursor:pointer;font-weight:bold
-}
-button:hover{background:#a88752}
+button{border:0;border-radius:9px;padding:13px 18px;background:var(--gold);color:white;cursor:pointer;font-weight:bold;transition:.2s}
+button:hover{background:#a88752;transform:translateY(-1px)}
+button:disabled{opacity:.6;cursor:not-allowed}
 .danger{background:#a8453e}
 .danger:hover{background:#87342e}
-.message{display:none;padding:12px;border-radius:9px;margin:12px 0;font-size:13px}
-.success{background:#edf7ed;color:#286333}
-.error{background:#fff0ed;color:#a43d35}
-.info{
-  background:#f8f5ed;border:1px solid #eee5d3;
-  padding:14px;border-radius:10px;font-size:13px;
-  color:#756548;line-height:1.6;margin-bottom:16px
-}
+.secondary{background:#eee9df;color:#514b40}
+.secondary:hover{background:#e2dccf}
+.info{background:#f8f5ed;border:1px solid #eee5d3;padding:14px;border-radius:10px;font-size:13px;color:#756548;line-height:1.6;margin-bottom:16px}
 .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
-.profile-icon{
-  width:55px;height:55px;border-radius:50%;
-  background:#f3eddf;color:#96723d;
-  display:flex;align-items:center;justify-content:center;
-  font-size:22px;margin-bottom:15px
-}
+.profile-icon{width:55px;height:55px;border-radius:50%;background:#f3eddf;color:#96723d;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:15px}
+.message{font-size:13px;color:var(--muted);margin-top:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;padding:6px 10px;border-radius:20px;background:#edf7ed;color:#286333;font-size:11px}
+.setting-icon{width:38px;height:38px;border-radius:10px;background:#f5f0e7;color:#96723d;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:13px}
 .mobile-nav{display:none}
+
+/* Animated popup */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(25,23,18,.55);z-index:50;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.modal-backdrop.show{display:flex;animation:fadeIn .2s ease}
+.modal{background:white;width:100%;max-width:420px;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0003;animation:popIn .25s ease;text-align:center}
+.modal-icon{width:58px;height:58px;border-radius:50%;background:#f5f0e7;color:#96723d;display:flex;align-items:center;justify-content:center;font-size:25px;margin:0 auto 15px}
+.modal h2{font-family:Georgia,serif;font-weight:500;font-size:23px;margin:0 0 10px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.modal-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;bottom:25px;right:25px;z-index:80;background:#292821;color:white;padding:14px 20px;border-radius:12px;box-shadow:0 8px 30px #0002;display:none;max-width:90%;animation:popIn .25s ease;font-size:13px}
+.toast.show{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 @media(max-width:900px){
-  .sidebar{display:none}
-  .main{margin:0;padding:22px 14px 90px}
-  .grid{grid-template-columns:1fr}
-  .panel{padding:19px}
-  .top{align-items:flex-start}
-  h1{font-size:25px}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;
-    background:white;border-top:1px solid #eee;
-    justify-content:space-around;padding:12px 4px;z-index:10
-  }
-  .mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
-  .mobile-nav a.active{color:#987644;font-weight:bold}
+ .sidebar{display:none}
+ .main{margin:0;padding:22px 14px 90px}
+ .grid{grid-template-columns:1fr}
+ .panel{padding:19px}
+ .top{align-items:flex-start}
+ h1{font-size:25px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;justify-content:space-around;padding:12px 4px;z-index:10}
+ .mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
+ .mobile-nav a.active{color:#987644;font-weight:bold}
 }
 </style>
 </head>
@@ -108,9 +92,7 @@ button:hover{background:#a88752}
     <a class="active" href="admin-settings.html">⚙ Settings</a>
   </nav>
   <div class="nav-title">STORE</div>
-  <nav class="nav">
-    <a href="index.html">↗ Visit Store</a>
-  </nav>
+  <nav class="nav"><a href="index.html">↗ Visit Store</a></nav>
 </aside>
 
 <main class="main">
@@ -125,41 +107,43 @@ button:hover{background:#a88752}
   </div>
 
   <section class="panel">
-    <h2>Administrator Profile</h2>
+    <div class="section-head">
+      <h2>Administrator Profile</h2>
+      <span class="tag">Verified Session</span>
+    </div>
 
     <div class="profile-icon">♙</div>
 
     <div class="grid">
       <div class="field">
         <label>Admin Name</label>
-        <input id="adminName" type="text" readonly>
+        <input id="adminName" type="text" readonly placeholder="Loading...">
       </div>
-
       <div class="field">
         <label>Admin Email</label>
-        <input id="adminEmail" type="email" readonly>
+        <input id="adminEmail" type="email" readonly placeholder="Loading...">
       </div>
-
       <div class="field">
         <label>Account Role</label>
-        <input id="adminRole" type="text" readonly>
+        <input id="adminRole" type="text" readonly placeholder="Loading...">
       </div>
     </div>
 
     <div id="profileMessage" class="message"></div>
 
     <div class="info">
-      Your administrator information is loaded directly from your NOORAA account.
+      Your administrator information is loaded from your NOORAA account.
       Name and email editing are not currently supported by the backend.
     </div>
   </section>
 
   <section class="panel">
+    <div class="setting-icon">🔒</div>
     <h2>Password & Security</h2>
 
     <div class="info">
-      Password changing is not yet connected to the administrator backend.
-      No password will be collected or sent from this page.
+      Password changing is not connected to the administrator backend yet.
+      This page does not collect or send your password.
     </div>
 
     <p class="hint">
@@ -169,6 +153,7 @@ button:hover{background:#a88752}
   </section>
 
   <section class="panel">
+    <div class="setting-icon">🏬</div>
     <h2>Store Information</h2>
 
     <div class="grid">
@@ -193,26 +178,25 @@ button:hover{background:#a88752}
       </div>
     </div>
 
-    <div id="storeMessage" class="message"></div>
-
-    <button type="button" onclick="saveStore()">
+    <button type="button" id="saveBtn" onclick="confirmSave()">
       Save Store Information
     </button>
 
     <p class="hint">
-      These settings are saved only in this browser.
-      They do not automatically change the public website or server.
+      Store information is saved only in this browser. It does not automatically
+      change the public website or server.
     </p>
   </section>
 
   <section class="panel">
+    <div class="setting-icon">🛡️</div>
     <h2>Account Security</h2>
 
     <p class="hint">
       When you finish using the NOORAA Admin Panel, sign out to protect your account.
     </p>
 
-    <button class="danger" type="button" onclick="logout()">
+    <button class="danger" type="button" onclick="openLogoutModal()">
       Logout
     </button>
   </section>
@@ -227,111 +211,109 @@ button:hover{background:#a88752}
   <a class="active" href="admin-settings.html">⚙<br>Settings</a>
 </nav>
 
+<!-- Save confirmation popup -->
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal">
+    <div class="modal-icon">✓</div>
+    <h2>Save Store Information?</h2>
+    <p>Your store information will be saved in this browser only.</p>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeModal('saveModal')">Cancel</button>
+      <button onclick="saveStore()">Confirm Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Logout confirmation popup -->
+<div class="modal-backdrop" id="logoutModal">
+  <div class="modal">
+    <div class="modal-icon">↗</div>
+    <h2>Logout from NOORAA?</h2>
+    <p>Are you sure you want to sign out of your administrator account?</p>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeModal('logoutModal')">Stay Logged In</button>
+      <button class="danger" onclick="logout()">Yes, Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
 const API_BASE = "";
 const token = localStorage.getItem("nooraa-token");
-
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, type) {
-  const el = $(id);
-  el.textContent = message;
-  el.className = "message " + type;
-  el.style.display = "block";
+function closeModal(id){
+  $(id).classList.remove("show");
 }
 
-async function api(path) {
-  const response = await fetch(API_BASE + path, {
-    headers: {
-      Authorization: "Bearer " + token
-    }
+function showModal(id){
+  $(id).classList.add("show");
+}
+
+function showToast(message){
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(()=>toast.classList.remove("show"),3000);
+}
+
+async function api(path){
+  const response = await fetch(API_BASE + path,{
+    headers:{Authorization:"Bearer "+token}
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(()=>({}));
 
-  if (!response.ok || data.ok === false) {
+  if(!response.ok || data.ok === false){
     throw new Error(data.error || data.message || "Request failed");
   }
 
   return data;
 }
 
-async function init() {
-  if (!token) {
-    location.href = "index.html";
+async function init(){
+  if(!token){
+    location.href = "admin-login.html";
     return;
   }
 
-  try {
+  try{
     const data = await api("/api/me");
     const user = data.user || data;
 
-    if (user.role !== "admin") {
-      throw new Error("Admin access required.");
+    if(user.role !== "admin"){
+      throw new Error("Admin access required. Please login as Admin.");
     }
 
     $("adminName").value = user.name || "";
     $("adminEmail").value = user.email || "";
     $("adminRole").value = user.role || "admin";
+    $("profileMessage").textContent = "Administrator account loaded successfully.";
 
-  } catch (error) {
-    showMessage("profileMessage", error.message, "error");
+  }catch(error){
+    $("profileMessage").textContent = error.message || "Could not load administrator profile.";
 
-    if (
-      error.message.toLowerCase().includes("admin") ||
-      error.message.toLowerCase().includes("token") ||
-      error.message.toLowerCase().includes("login")
-    ) {
-      setTimeout(() => {
+    const message = String(error.message || "").toLowerCase();
+
+    if(
+      message.includes("admin") ||
+      message.includes("token") ||
+      message.includes("login") ||
+      message.includes("unauthorized")
+    ){
+      setTimeout(()=>{
         localStorage.removeItem("nooraa-token");
-        location.href = "index.html";
-      }, 2000);
+        location.href = "admin-login.html";
+      },2000);
     }
   }
 }
 
-function saveStore() {
-  const settings = {
-    name: $("storeName").value.trim(),
-    email: $("storeEmail").value.trim(),
-    phone: $("storePhone").value.trim()
-  };
-
-  if (!settings.name) {
-    showMessage("storeMessage", "Please enter your store name.", "error");
-    return;
-  }
-
-  if (
-    settings.email &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)
-  ) {
-    showMessage("storeMessage", "Please enter a valid email address.", "error");
-    return;
-  }
-
-  try {
-    localStorage.setItem(
-      "nooraa-store-settings",
-      JSON.stringify(settings)
-    );
-
-    showMessage(
-      "storeMessage",
-      "Store information saved in this browser successfully.",
-      "success"
-    );
-  } catch (error) {
-    showMessage(
-      "storeMessage",
-      "Could not save information in this browser.",
-      "error"
-    );
-  }
-}
-
-function loadStore() {
-  try {
+function loadStore(){
+  try{
     const settings = JSON.parse(
       localStorage.getItem("nooraa-store-settings") || "{}"
     );
@@ -340,17 +322,71 @@ function loadStore() {
     $("storeEmail").value = settings.email || "";
     $("storePhone").value = settings.phone || "";
 
-  } catch (error) {
+  }catch(error){
     $("storeName").value = "NOORAA";
   }
 }
 
-function logout() {
-  if (!confirm("Are you sure you want to logout?")) return;
+function confirmSave(){
+  const settings = {
+    name:$("storeName").value.trim(),
+    email:$("storeEmail").value.trim(),
+    phone:$("storePhone").value.trim()
+  };
 
-  localStorage.removeItem("nooraa-token");
-  location.href = "index.html";
+  if(!settings.name){
+    showToast("Please enter your store name.");
+    $("storeName").focus();
+    return;
+  }
+
+  if(settings.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)){
+    showToast("Please enter a valid email address.");
+    $("storeEmail").focus();
+    return;
+  }
+
+  showModal("saveModal");
 }
+
+function saveStore(){
+  const settings = {
+    name:$("storeName").value.trim(),
+    email:$("storeEmail").value.trim(),
+    phone:$("storePhone").value.trim()
+  };
+
+  if(!settings.name){
+    closeModal("saveModal");
+    showToast("Please enter your store name.");
+    return;
+  }
+
+  try{
+    localStorage.setItem("nooraa-store-settings",JSON.stringify(settings));
+    closeModal("saveModal");
+    showToast("Store information saved successfully.");
+  }catch(error){
+    closeModal("saveModal");
+    showToast("Could not save information in this browser.");
+  }
+}
+
+function openLogoutModal(){
+  showModal("logoutModal");
+}
+
+function logout(){
+  localStorage.removeItem("nooraa-token");
+  location.href = "admin-login.html";
+}
+
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape"){
+    closeModal("saveModal");
+    closeModal("logoutModal");
+  }
+});
 
 loadStore();
 init();
