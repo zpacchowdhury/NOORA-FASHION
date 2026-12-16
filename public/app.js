@@ -67,9 +67,7 @@ function showToast(message, type = "success", duration = 3000) {
     fontFamily: "Arial,sans-serif"
   });
 
-  const icon = toast.querySelector(".nooraa-toast-icon");
-
-  Object.assign(icon.style, {
+  Object.assign(toast.querySelector(".nooraa-toast-icon").style, {
     width: "27px",
     height: "27px",
     minWidth: "27px",
@@ -82,9 +80,7 @@ function showToast(message, type = "success", duration = 3000) {
     fontWeight: "bold"
   });
 
-  const close = toast.querySelector(".nooraa-toast-close");
-
-  Object.assign(close.style, {
+  Object.assign(toast.querySelector(".nooraa-toast-close").style, {
     border: "0",
     background: "transparent",
     color: "#aaa",
@@ -98,7 +94,7 @@ function showToast(message, type = "success", duration = 3000) {
     toast.style.transform = "translate(-50%, -25px)";
   };
 
-  close.onclick = () => {
+  toast.querySelector(".nooraa-toast-close").onclick = () => {
     clearTimeout(toastTimer);
     hide();
   };
@@ -121,8 +117,7 @@ function showToast(message, type = "success", duration = 3000) {
 
 function showConfirm(message, title) {
   return new Promise(resolve => {
-    const old = $("nooraa-confirm");
-    if (old) old.remove();
+    $("nooraa-confirm")?.remove();
 
     const overlay = document.createElement("div");
     overlay.id = "nooraa-confirm";
@@ -342,13 +337,8 @@ function renderCart() {
     0
   );
 
-  if ($("cartCount")) {
-    $("cartCount").textContent = count;
-  }
-
-  if ($("cartTotal")) {
-    $("cartTotal").textContent = money(total);
-  }
+  if ($("cartCount")) $("cartCount").textContent = count;
+  if ($("cartTotal")) $("cartTotal").textContent = money(total);
 
   const container = $("cartItems");
   if (!container) return;
@@ -480,13 +470,9 @@ function renderProducts() {
   });
 
   if (sort === "low") {
-    filtered.sort(
-      (a, b) => productPrice(a) - productPrice(b)
-    );
+    filtered.sort((a, b) => productPrice(a) - productPrice(b));
   } else if (sort === "high") {
-    filtered.sort(
-      (a, b) => productPrice(b) - productPrice(a)
-    );
+    filtered.sort((a, b) => productPrice(b) - productPrice(a));
   } else {
     filtered.sort((a, b) =>
       String(b.created_at || "").localeCompare(
@@ -513,7 +499,6 @@ function renderProducts() {
 
     return `
       <article class="product-card">
-
         <img class="product-image"
              src="${escapeHTML(image)}"
              alt="${escapeHTML(name)}"
@@ -521,29 +506,21 @@ function renderProducts() {
              onerror="this.style.background='#eee8dc';this.removeAttribute('src')">
 
         <div class="product-info">
-
           <h3>${escapeHTML(name)}</h3>
 
           <div>
-            <span class="product-price">
-              ${money(price)}
-            </span>
+            <span class="product-price">${money(price)}</span>
 
             ${oldPrice > price
-              ? `<span class="product-old-price">
-                   ${money(oldPrice)}
-                 </span>`
+              ? `<span class="product-old-price">${money(oldPrice)}</span>`
               : ""}
           </div>
 
           <button class="primary-btn"
                   type="button"
                   data-add="${escapeHTML(product.id)}">
-            ${language === "bn"
-              ? "কার্টে যোগ করুন"
-              : "ADD TO BAG"}
+            ${language === "bn" ? "কার্টে যোগ করুন" : "ADD TO BAG"}
           </button>
-
         </div>
       </article>
     `;
@@ -575,9 +552,7 @@ async function loadProducts() {
     }
 
     showToast(
-      language === "bn"
-        ? "পণ্য লোড করা যায়নি।"
-        : "Could not load products.",
+      language === "bn" ? "পণ্য লোড করা যায়নি।" : "Could not load products.",
       "error"
     );
   }
@@ -642,12 +617,8 @@ function setAuthMode(mode) {
 
   if (title) {
     title.textContent = isRegister
-      ? (language === "bn"
-          ? "নতুন অ্যাকাউন্ট তৈরি করুন"
-          : "Create Account")
-      : (language === "bn"
-          ? "আবার স্বাগতম"
-          : "Welcome Back");
+      ? (language === "bn" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "Create Account")
+      : (language === "bn" ? "আবার স্বাগতম" : "Welcome Back");
   }
 
   if (name) {
@@ -671,9 +642,7 @@ function setAuthMode(mode) {
           : "Create an account");
   }
 
-  if (message) {
-    message.textContent = "";
-  }
+  if (message) message.textContent = "";
 }
 
 // ======================================
@@ -711,17 +680,13 @@ async function handleAuth(event) {
 
   if (button) {
     button.disabled = true;
-    button.textContent = language === "bn"
-      ? "অপেক্ষা করুন..."
-      : "PLEASE WAIT...";
+    button.textContent = language === "bn" ? "অপেক্ষা করুন..." : "PLEASE WAIT...";
   }
 
   if (message) message.textContent = "";
 
   try {
-    const endpoint = isRegister
-      ? "/api/register"
-      : "/api/login";
+    const endpoint = isRegister ? "/api/register" : "/api/login";
 
     const body = isRegister
       ? { name, email, password }
@@ -757,9 +722,7 @@ async function handleAuth(event) {
 
     if (String(currentUser.role).toLowerCase() === "admin") {
       showToast(
-        language === "bn"
-          ? "অ্যাডমিন লগইন সফল হয়েছে।"
-          : "Admin login successful.",
+        language === "bn" ? "অ্যাডমিন লগইন সফল হয়েছে।" : "Admin login successful.",
         "success"
       );
 
@@ -775,9 +738,7 @@ async function handleAuth(event) {
         ? (language === "bn"
             ? "আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।"
             : "Your account has been created successfully.")
-        : (language === "bn"
-            ? "লগইন সফল হয়েছে।"
-            : "Login successful."),
+        : (language === "bn" ? "লগইন সফল হয়েছে।" : "Login successful."),
       "success"
     );
 
@@ -798,9 +759,7 @@ async function handleAuth(event) {
       5000
     );
 
-    if (message) {
-      message.textContent = "";
-    }
+    if (message) message.textContent = "";
 
   } finally {
     if (button) {
@@ -859,7 +818,6 @@ async function checkLogin() {
   }
 }
 
-
 // ======================================
 // CUSTOMER PROFILE MENU
 // ======================================
@@ -876,7 +834,7 @@ function updateLoginButton() {
 }
 
 function closeProfileMenu() {
-  document.getElementById("nooraa-profile-menu")?.remove();
+  $("nooraa-profile-menu")?.remove();
 }
 
 function openProfileMenu() {
@@ -1008,8 +966,7 @@ function setLanguage(nextLanguage) {
   });
 
   if ($("languageBtn")) {
-    $("languageBtn").textContent =
-      language === "en" ? "BN" : "EN";
+    $("languageBtn").textContent = language === "en" ? "BN" : "EN";
   }
 
   setAuthMode(authMode);
@@ -1022,7 +979,6 @@ function setLanguage(nextLanguage) {
 // ======================================
 
 function bindEvents() {
-
   $("menuBtn")?.addEventListener("click", () => {
     $("navLinks")?.classList.toggle("open");
   });
@@ -1042,58 +998,18 @@ function bindEvents() {
     );
   });
 
-  
-$("loginBtn")?.addEventListener("click", () => {
-
-  if (currentUser) {
-
-    if (String(currentUser.role).toLowerCase() === "admin") {
-      window.location.href = "admin.html";
-      return;
-    }
-
-    const existingMenu = $("nooraa-profile-menu");
-
-    if (existingMenu) {
-      closeProfileMenu();
-    } else {
-      openProfileMenu();
-    }
-
-  } else {
-    setAuthMode("login");
-    openLogin();
-  }
-
-});
-
-
+  // LOGIN BUTTON - CUSTOMER PROFILE / ADMIN
+  $("loginBtn")?.addEventListener("click", () => {
+    if (currentUser) {
       if (String(currentUser.role).toLowerCase() === "admin") {
         window.location.href = "admin.html";
         return;
       }
 
-      const confirmed = await showConfirm(
-        language === "bn"
-          ? "আপনি কি আপনার অ্যাকাউন্ট থেকে লগআউট করতে চান?"
-          : "Do you want to log out of your account?",
-        language === "bn" ? "লগআউট নিশ্চিত করুন" : "Confirm Logout"
-      );
-
-      if (confirmed) {
-        token = null;
-        currentUser = null;
-
-        localStorage.removeItem("nooraa-token");
-
-        updateLoginButton();
-
-        showToast(
-          language === "bn"
-            ? "আপনি সফলভাবে লগআউট করেছেন।"
-            : "You have logged out successfully.",
-          "success"
-        );
+      if ($("nooraa-profile-menu")) {
+        closeProfileMenu();
+      } else {
+        openProfileMenu();
       }
 
     } else {
@@ -1111,9 +1027,7 @@ $("loginBtn")?.addEventListener("click", () => {
   });
 
   $("switchAuth")?.addEventListener("click", () => {
-    setAuthMode(
-      authMode === "login" ? "register" : "login"
-    );
+    setAuthMode(authMode === "login" ? "register" : "login");
   });
 
   $("authForm")?.addEventListener("submit", handleAuth);
@@ -1124,15 +1038,13 @@ $("loginBtn")?.addEventListener("click", () => {
     }
   });
 
+  // CART
   $("cartBtn")?.addEventListener("click", openCart);
-
   $("closeCart")?.addEventListener("click", closeCart);
-
   $("cartOverlay")?.addEventListener("click", closeCart);
 
   $("cartItems")?.addEventListener("click", event => {
     const button = event.target.closest("[data-remove]");
-
     if (!button) return;
 
     const index = Number(button.dataset.remove);
@@ -1151,6 +1063,7 @@ $("loginBtn")?.addEventListener("click", () => {
     );
   });
 
+  // PRODUCT ADD TO CART
   $("productGrid")?.addEventListener("click", event => {
     const button = event.target.closest("[data-add]");
 
@@ -1159,10 +1072,9 @@ $("loginBtn")?.addEventListener("click", () => {
     }
   });
 
+  // SEARCH / FILTER / SORT
   $("searchInput")?.addEventListener("input", renderProducts);
-
   $("categoryFilter")?.addEventListener("change", renderProducts);
-
   $("sortFilter")?.addEventListener("change", renderProducts);
 
   document.querySelectorAll(".category-card").forEach(card => {
@@ -1178,7 +1090,6 @@ $("loginBtn")?.addEventListener("click", () => {
 
   // CHECKOUT STATUS
   $("checkoutBtn")?.addEventListener("click", () => {
-
     if (!cart.length) {
       showToast(
         language === "bn"
