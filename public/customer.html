@@ -524,6 +524,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .support-admin-reply p{margin:7px 0;color:#37332c;line-height:1.6;white-space:pre-wrap}
 .support-admin-reply small{color:#8a8173;font-size:10px}
 .support-awaiting-reply{margin-top:10px;padding:9px 11px;border-radius:9px;background:#f7f6f2;color:#8a8173;font-size:11px}
+</style><style>
+.customer-notification-item.is-unread{border-color:#d7c18f}
+.customer-notification-item.is-unread .customer-notification-title{color:#8d6c35}
 </style></head>
 <body>
 
@@ -777,7 +780,7 @@ function activateCustomerSection(section, pushHistory=false){
  if(section==="addresses")loadAddresses();
  if(section==="wishlist")loadCustomerWishlist();
  if(section==="notifications")loadCustomerNotifications();
- if(section==="support"){loadSupportOrders();loadSupportRequests();}
+ if(section==="support"){loadSupportOrders();loadSupportRequests();loadCustomerNotifications();}
 }
 
 const allowedSections=["overview","profile","addresses","orders","wishlist","notifications","support"];
@@ -813,13 +816,13 @@ async function loadCustomerNotifications(){
  const list=$("customerNotificationList");if(!list)return;
  list.innerHTML='<div class="order-list-empty">Loading notifications...</div>';
  try{
-  const data=await api("/api/my-notifications"),items=Array.isArray(data.notifications)?data.notifications:[];
+  const data=await api("/api/my-notifications"),items=Array.isArray(data.notifications)?data.notifications:[],supportItems=Array.isArray(data.support_notifications)?data.support_notifications:[];
   const unread=Number(data.unread_count||0),badge=$("customerNotificationBadge");
   badge.textContent=unread>99?"99+":String(unread);badge.hidden=unread===0;
-  $("customerNotificationCount").textContent=items.length+" UPDATES · "+unread+" UNREAD";
+  $("customerNotificationCount").textContent=(items.length+supportItems.length)+" UPDATES · "+unread+" UNREAD";
   $("markAllCustomerNotifications").disabled=unread===0;
-  if(!items.length){list.innerHTML='<div class="order-list-empty">You are all caught up. New order updates will appear here.</div>';return;}
-  list.innerHTML=items.map(item=>{
+  if(!items.length&&!supportItems.length){list.innerHTML='<div class="order-list-empty">You are all caught up. New order updates and Customer Care replies will appear here.</div>';return;}
+  const orderHtml=items.map(item=>{
    const status=String(item.new_status||"").toLowerCase();let title="Order update",message="There is an update to your order.";
    if(status==="new"){title="Order received";message="Your order has been successfully placed.";}
    else if(status==="accepted"){title="Order accepted";message="NOORAA has accepted your order.";}
@@ -831,14 +834,21 @@ async function loadCustomerNotifications(){
    const date=item.created_at?new Date(item.created_at).toLocaleString():"";
    return '<article class="customer-notification-item '+(item.is_read?'is-read':'is-unread')+'"><span class="customer-notification-icon">'+(item.is_read?'✓':'✦')+'</span><div class="customer-notification-copy"><div class="customer-notification-title">'+escapeHTML(title)+'</div><p>'+escapeHTML(message)+'</p><small>ORDER '+escapeHTML(item.order_code||item.order_id||"")+' · '+escapeHTML(date)+'</small></div><div class="customer-notification-actions">'+(item.is_read?'':'<button type="button" data-read-customer-notification="'+escapeHTML(item.id)+'">MARK READ</button>')+'<button type="button" data-view-customer-order="'+escapeHTML(item.order_id)+'">VIEW ORDER</button></div></article>';
   }).join("");
+  const supportHtml=supportItems.map(item=>{
+   const date=item.created_at?new Date(item.created_at).toLocaleString():"";
+   return '<article class="customer-notification-item '+(item.is_read?'is-read':'is-unread')+'"><span class="customer-notification-icon">'+(item.is_read?'✓':'✦')+'</span><div class="customer-notification-copy"><div class="customer-notification-title">NOORAA Customer Care replied</div><p>'+escapeHTML(item.message)+'</p><small>SUPPORT '+escapeHTML(item.ticket_code||"")+' · '+escapeHTML(item.subject||"")+' · '+escapeHTML(date)+'</small></div><div class="customer-notification-actions">'+(item.is_read?'':'<button type="button" data-read-support-reply="'+escapeHTML(item.reply_id)+'">MARK READ</button>')+'<button type="button" data-view-support-reply="'+escapeHTML(item.support_request_id)+'">VIEW REPLY</button></div></article>';
+  }).join("");
+  list.innerHTML=supportHtml+orderHtml;
  }catch(error){list.innerHTML='<div class="order-list-empty">Could not load notifications. <button type="button" id="retryCustomerNotifications">Try again</button></div>';$("customerNotificationCount").textContent="NOTIFICATIONS UNAVAILABLE";$("customerNotificationBadge").hidden=true;}
 }
 $("refreshCustomerNotifications")?.addEventListener("click",loadCustomerNotifications);
 $("markAllCustomerNotifications")?.addEventListener("click",async()=>{const button=$("markAllCustomerNotifications");button.disabled=true;try{await api("/api/my-notifications/read-all",{method:"PATCH"});await loadCustomerNotifications();}catch(error){button.disabled=false;await NooraaPopups.error(error.message||"Could not update notifications.");}});
 $("customerNotificationList")?.addEventListener("click",async event=>{
- const readButton=event.target.closest("[data-read-customer-notification]"),orderButton=event.target.closest("[data-view-customer-order]");
+ const readButton=event.target.closest("[data-read-customer-notification]"),orderButton=event.target.closest("[data-view-customer-order]"),supportRead=event.target.closest("[data-read-support-reply]"),supportView=event.target.closest("[data-view-support-reply]");
  if(readButton){readButton.disabled=true;try{await api("/api/my-notifications/"+encodeURIComponent(readButton.dataset.readCustomerNotification)+"/read",{method:"PATCH"});await loadCustomerNotifications();}catch(error){readButton.disabled=false;await NooraaPopups.error(error.message||"Could not mark notification as read.");}}
+ if(supportRead){supportRead.disabled=true;try{await api("/api/my-support-replies/"+encodeURIComponent(supportRead.dataset.readSupportReply)+"/read",{method:"PATCH"});await loadCustomerNotifications();await loadSupportRequests();}catch(error){supportRead.disabled=false;await NooraaPopups.error(error.message||"Could not mark reply as read.");}}
  if(orderButton){document.querySelector('[data-section="orders"]')?.click();const order=customerOrders.find(item=>String(item.id)===String(orderButton.dataset.viewCustomerOrder));if(order)openOrderDetails(order.id);}
+ if(supportView){await api("/api/my-support-replies/"+encodeURIComponent(supportView.dataset.viewReply||"")+"/read",{method:"PATCH"}).catch(()=>{});document.querySelector('[data-section="support"]')?.click();await loadSupportRequests();}
  if(event.target.id==="retryCustomerNotifications")loadCustomerNotifications();
 });
 
