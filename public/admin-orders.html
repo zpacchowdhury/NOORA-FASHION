@@ -128,6 +128,26 @@ tr:hover td{background:#fcfaf6}
  .panel,.card,.stat,.stat-card,.table-wrap,.table-container,.chart-card,.report-card{border-radius:12px!important}
  table{min-width:620px}
 }
+
+/* Compact NOORAA Order Management summary cards */
+.order-summary-stats{gap:10px;margin-bottom:17px}
+.order-summary-stats .order-summary-card{position:relative;display:flex;align-items:center;gap:11px;min-width:0;padding:12px 14px;border-radius:13px;background:linear-gradient(135deg,#fff 0%,#fbf8f2 100%);box-shadow:0 4px 15px #29272008;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.order-summary-stats .order-summary-card:hover{transform:translateY(-2px);border-color:#c5a36b!important;box-shadow:0 9px 20px #29272010!important}
+.order-summary-card:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:4px;background:linear-gradient(#c5a36b,#eadfc9)}
+.order-summary-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#f5eddf,#e9dcc5);border:1px solid #e8dcc8;color:#8a6b3e;font-size:17px;box-shadow:inset 0 1px #ffffff}
+.order-summary-copy{min-width:0}
+.order-summary-copy small{display:block;color:#817969;font-size:9px;letter-spacing:.35px;font-weight:700}
+.order-summary-copy strong{display:block;font:600 21px Georgia,serif!important;color:#302b24;margin-top:4px;line-height:1.1}
+.order-summary-copy em{display:block;margin-top:3px;color:#938b7e;font-size:8px;font-style:normal}
+@media(max-width:760px){
+ .order-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .order-summary-stats .order-summary-card{gap:8px;padding:10px 9px;border-radius:10px}
+ .order-summary-icon{width:30px;height:30px;border-radius:9px;font-size:14px}
+ .order-summary-copy small{font-size:8px;line-height:1.25}
+ .order-summary-copy strong{font-size:18px!important;margin-top:3px}
+ .order-summary-copy em{font-size:7px}
+}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -165,11 +185,11 @@ tr:hover td{background:#fcfaf6}
     <button class="btn primary" onclick="showNextNewOrder()">Review New Order</button>
   </div>
 
-  <section class="stats">
-    <div class="stat"><small>Total Orders</small><strong id="totalCount">0</strong></div>
-    <div class="stat"><small>New Orders</small><strong id="pendingCount">0</strong></div>
-    <div class="stat"><small>Processing / Shipping</small><strong id="processingCount">0</strong></div>
-    <div class="stat"><small>Delivered</small><strong id="deliveredCount">0</strong></div>
+  <section class="stats order-summary-stats">
+    <div class="stat order-summary-card"><span class="order-summary-icon">▤</span><div class="order-summary-copy"><small>Total Orders</small><strong id="totalCount">0</strong><em>All customer orders</em></div></div>
+    <div class="stat order-summary-card"><span class="order-summary-icon">✦</span><div class="order-summary-copy"><small>New Orders</small><strong id="pendingCount">0</strong><em>Awaiting review</em></div></div>
+    <div class="stat order-summary-card"><span class="order-summary-icon">↗</span><div class="order-summary-copy"><small>Processing / Shipping</small><strong id="processingCount">0</strong><em>In progress</em></div></div>
+    <div class="stat order-summary-card"><span class="order-summary-icon">✓</span><div class="order-summary-copy"><small>Delivered</small><strong id="deliveredCount">0</strong><em>Successfully delivered</em></div></div>
   </section>
 
   <div id="message" class="message"></div>
