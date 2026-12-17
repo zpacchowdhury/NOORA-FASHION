@@ -175,6 +175,43 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
  .quick-card .quick-icon{left:7px;width:24px;height:24px}
 }
 
+/* Premium Live Performance Overview */
+.performance-panel{margin:26px 0 30px;padding:22px;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);border:1px solid #e8dfd0;border-radius:18px;box-shadow:0 8px 25px #30291b08}
+.performance-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.performance-head h2{font:normal 25px Georgia,serif;color:#302d26;margin:5px 0}
+.performance-head p{font-size:11px;color:#827d72;margin:0;line-height:1.5}
+.performance-live{display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:1px;color:#6f805a;border:1px solid #dce5d3;background:#f5f8f1;border-radius:999px;padding:7px 9px;white-space:nowrap}
+.performance-live i{width:6px;height:6px;border-radius:50%;background:#7b9a62;box-shadow:0 0 0 3px #7b9a621c}
+.performance-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:13px}
+.performance-metric{background:#fff;border:1px solid #eee6d8;border-radius:13px;padding:14px 15px;min-width:0}
+.performance-metric span{display:block;font-size:10px;color:#817969}
+.performance-metric strong{display:block;font:normal clamp(19px,2.2vw,26px) Georgia,serif;color:#403522;margin:8px 0 4px;overflow-wrap:anywhere}
+.performance-metric small{font-size:9px;color:#a09685}
+.performance-chart-grid,.performance-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.performance-card{min-width:0;background:#fff;border:1px solid #eee6d8;border-radius:13px;padding:15px}
+.performance-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.performance-card-head h3{font:normal 17px Georgia,serif;margin:0 0 4px;color:#302d26}
+.performance-card-head p{font-size:9px;color:#999080;margin:0}
+.performance-card-head>span{font-size:8px;letter-spacing:.8px;color:#987644;background:#f8f2e7;border-radius:999px;padding:6px 7px;white-space:nowrap}
+.performance-card-head>a{font-size:9px;color:#8a6b3e;white-space:nowrap}
+.performance-bars{height:170px;display:flex;align-items:stretch;gap:7px;border-bottom:1px solid #eee8dd;padding:8px 2px 0;overflow:hidden}
+.performance-bar-item{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.performance-bar-value{font-size:8px;color:#82745f;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.performance-bar{width:min(100%,26px);min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#d7bd8e,#9c7b4b);transition:height .35s}
+.performance-bar-label{font-size:8px;color:#918879;white-space:nowrap}
+.performance-empty{width:100%;display:grid;place-items:center;color:#9a9285;font-size:10px;text-align:center}
+.performance-list{display:flex;flex-direction:column;gap:0}
+.performance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f0ece4;min-width:0}
+.performance-row:last-child{border-bottom:0}
+.performance-row-main{min-width:0;display:flex;align-items:center;gap:9px}
+.performance-rank{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;background:#f6f0e5;color:#8a6b3e;font:12px Georgia,serif}
+.performance-row-main strong{display:block;font-size:10px;color:#403b32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.performance-row-main small{display:block;font-size:8px;color:#9a9285;margin-top:3px}
+.performance-row-value{font-size:10px;color:#6d5734;font-weight:700;white-space:nowrap}
+.performance-foot{display:flex;justify-content:space-between;gap:10px;margin-top:13px;color:#a09788;font-size:8px}
+@media(max-width:850px){.performance-chart-grid,.performance-lists{grid-template-columns:1fr}}
+@media(max-width:600px){.performance-panel{padding:14px 12px;border-radius:15px;margin:20px 0}.performance-head h2{font-size:21px}.performance-head p{font-size:9px}.performance-periods{gap:7px}.performance-metric{padding:10px 8px;border-radius:10px}.performance-metric span{font-size:8px}.performance-metric strong{font-size:16px;margin:7px 0 3px}.performance-metric small{font-size:7px}.performance-card{padding:12px}.performance-card-head h3{font-size:15px}.performance-bars{height:145px;gap:4px}.performance-bar-label{font-size:7px}.performance-foot{font-size:7px;flex-direction:column}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -278,6 +315,27 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     <div class="stat-card"><div class="stat-icon">✦</div><span>New Orders</span><strong id="newOrders">—</strong></div>
     <div class="stat-card"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
   </div>
+
+  <section class="performance-panel" aria-labelledby="performanceTitle">
+    <div class="performance-head">
+      <div><span class="notification-kicker">STORE ANALYTICS</span><h2 id="performanceTitle">Performance Overview</h2><p>Live sales and product performance from your NOORAA database.</p></div>
+      <span class="performance-live"><i></i> LIVE DATA</span>
+    </div>
+    <div class="performance-periods">
+      <article class="performance-metric"><span>Today's Sales</span><strong id="salesToday">৳—</strong><small>Today</small></article>
+      <article class="performance-metric"><span>Last 7 Days</span><strong id="salesWeek">৳—</strong><small>Rolling 7-day total</small></article>
+      <article class="performance-metric"><span>This Month</span><strong id="salesMonth">৳—</strong><small>Current calendar month</small></article>
+    </div>
+    <div class="performance-chart-grid">
+      <article class="performance-card"><div class="performance-card-head"><div><h3>Daily Sales</h3><p>Last 7 days · QAR/BDT store currency</p></div><span>7 DAYS</span></div><div id="dailySalesChart" class="performance-bars"><div class="performance-empty">Loading daily sales…</div></div></article>
+      <article class="performance-card"><div class="performance-card-head"><div><h3>Monthly Sales Trend</h3><p>Last 6 months</p></div><span>6 MONTHS</span></div><div id="monthlySalesChart" class="performance-bars"><div class="performance-empty">Loading monthly sales…</div></div></article>
+    </div>
+    <div class="performance-lists">
+      <article class="performance-card"><div class="performance-card-head"><div><h3>Top Selling Products</h3><p>Ranked by units sold</p></div><a href="admin-products.html">Manage ↗</a></div><div id="topProductsList" class="performance-list"><div class="performance-empty">Loading products…</div></div></article>
+      <article class="performance-card"><div class="performance-card-head"><div><h3>Recent Orders</h3><p>Latest 5 active orders</p></div><a href="admin-orders.html">View all ↗</a></div><div id="recentOrdersList" class="performance-list"><div class="performance-empty">Loading orders…</div></div></article>
+    </div>
+    <div class="performance-foot"><span id="performanceUpdated">Waiting for live data…</span><span>Cancelled orders are excluded from sales.</span></div>
+  </section>
 
   <div class="quick-section-heading">
     <div><span class="notification-kicker">SHORTCUTS & TOOLS</span><h2 class="admin-section-title">Quick Action Panel</h2><p>Reach your most-used store tools in one tap.</p></div>
@@ -451,10 +509,50 @@ async function loadSummary() {
       Number(data.pending_cancellations || 0).toLocaleString();
 
     $("adminMessage").classList.remove("show");
+    await loadPerformance();
   } catch (error) {
     showMessage("Dashboard data could not load: " + error.message);
   } finally {
     $("refreshBtn").disabled = false;
+  }
+}
+
+/* LIVE PERFORMANCE OVERVIEW */
+function renderPerformanceBars(elementId,rows,labelKey){
+  const el=$(elementId);
+  if(!Array.isArray(rows)||!rows.length){el.innerHTML='<div class="performance-empty">No sales data available yet.</div>';return;}
+  const max=Math.max(...rows.map(x=>Number(x.revenue||0)),1);
+  el.innerHTML=rows.map(row=>{
+    const value=Number(row.revenue||0);
+    const raw=String(row[labelKey]||"");
+    let label=raw;
+    if(labelKey==="day"){const d=new Date(raw+"T00:00:00");label=Number.isNaN(d.getTime())?raw:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"});}
+    if(labelKey==="month"){const p=raw.split("-");const d=new Date(Number(p[0]),Number(p[1])-1,1);label=Number.isNaN(d.getTime())?raw:d.toLocaleDateString("en-GB",{month:"short"});}
+    const height=Math.max(3,value/max*112);
+    return '<div class="performance-bar-item" title="'+escapeActivityText(label+": "+money(value))+'"><small class="performance-bar-value">'+(value?escapeActivityText(money(value)):"—")+'</small><div class="performance-bar" style="height:'+height+'px"></div><small class="performance-bar-label">'+escapeActivityText(label)+'</small></div>';
+  }).join("");
+}
+async function loadPerformance(){
+  const updated=$("performanceUpdated");
+  try{
+    const data=await api("/api/admin/performance");
+    const periods=data.periods||{};
+    $("salesToday").textContent=money(periods.today);
+    $("salesWeek").textContent=money(periods.last_7_days);
+    $("salesMonth").textContent=money(periods.this_month);
+    renderPerformanceBars("dailySalesChart",data.daily_sales||[],"day");
+    renderPerformanceBars("monthlySalesChart",data.monthly_sales||[],"month");
+    const products=data.top_products||[];
+    $("topProductsList").innerHTML=products.length?products.map((p,i)=>'<div class="performance-row"><div class="performance-row-main"><span class="performance-rank">'+(i+1)+'</span><div><strong>'+escapeActivityText(p.product_name||"Product")+'</strong><small>'+Number(p.units_sold||0).toLocaleString()+" units sold"+'</small></div></div><span class="performance-row-value">'+escapeActivityText(money(p.sales))+'</span></div>').join(""):'<div class="performance-empty">No product sales yet.</div>';
+    const orders=data.recent_orders||[];
+    $("recentOrdersList").innerHTML=orders.length?orders.map(o=>'<div class="performance-row"><div class="performance-row-main"><span class="performance-rank">#</span><div><strong>'+escapeActivityText(o.order_code||o.id||"Order")+'</strong><small>'+escapeActivityText(o.customer_name||"Customer")+" · "+escapeActivityText(new Date(o.created_at).toLocaleDateString("en-GB"))+'</small></div></div><span class="performance-row-value">'+escapeActivityText(money(o.total))+'</span></div>').join(""):'<div class="performance-empty">No recent orders.</div>';
+    if(updated)updated.textContent="Updated "+new Date().toLocaleTimeString();
+  }catch(error){
+    if(updated)updated.textContent="Performance data unavailable: "+error.message;
+    $("dailySalesChart").innerHTML='<div class="performance-empty">Could not load sales data.</div>';
+    $("monthlySalesChart").innerHTML='<div class="performance-empty">Could not load sales data.</div>';
+    $("topProductsList").innerHTML='<div class="performance-empty">Could not load products.</div>';
+    $("recentOrdersList").innerHTML='<div class="performance-empty">Could not load orders.</div>';
   }
 }
 
