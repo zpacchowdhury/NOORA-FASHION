@@ -1246,7 +1246,7 @@ async function handle(request, env) {
         }
 
         const product = await env.DB.prepare(`
-          SELECT id,sku,name_en,name_bn,price,stock,
+          SELECT id,sku,name_en,name_bn,price,sale_price,stock,
                  sizes_json,colors_json,status,active
           FROM products
           WHERE id=?
@@ -1267,7 +1267,7 @@ async function handle(request, env) {
         const color = String(item.selected_color || "").trim();
         const sizes = parseJSON(product.sizes_json);
         const colors = parseJSON(product.colors_json);
-        const unitPrice = Number(product.price);
+        const unitPrice = Number(product.sale_price || product.price);
 
         if (sizes.length && !sizes.some(value => String(value).toLowerCase() === size.toLowerCase())) {
           return json({ error: "Please select a valid size", product_id: productId }, 400, origin);
@@ -1313,10 +1313,26 @@ async function handle(request, env) {
         }
       }
 
-      // Delivery fee is not accepted from the browser.
-      // Configure the actual fee on the server later.
+      // Validate and calculate any coupon on the server; never trust browser totals.
+      const couponCode = String(data.coupon_code || "").trim().toUpperCase();
+      let discountAmount = 0;
+      if (couponCode) {
+        const coupon = await env.DB.prepare(`
+          SELECT code,discount_percent FROM coupons
+          WHERE UPPER(code)=? AND active=1
+            AND (expires_at IS NULL OR expires_at='' OR expires_at>?)
+        `).bind(couponCode, now()).first();
+        if (!coupon) return json({ error: "Invalid or expired coupon" }, 400, origin);
+        discountAmount = Math.round(subtotal * Number(coupon.discount_percent) / 100 * 100) / 100;
+      }
       const deliveryFee = 0;
-      const total = subtotal + deliveryFee;
+      const total = Math.max(0, subtotal - discountAmount) + deliveryFee;
+      const orderColumnsResult = await env.DB.prepare("PRAGMA table_info(orders)").all();
+      const orderColumnNames = new Set((orderColumnsResult.results || []).map(column => column.name));
+      const supportsCouponFields = orderColumnNames.has("coupon_code") && orderColumnNames.has("discount_amount");
+      if (couponCode && !supportsCouponFields) {
+        return json({ error: "Coupon checkout needs a one-time database update. Please contact the store administrator." }, 503, origin);
+      }
 
       const orderId = randomId();
       const orderCode =
@@ -1332,28 +1348,23 @@ async function handle(request, env) {
         `).bind(entry.quantity, now(), entry.product.id, entry.quantity));
       }
 
-      statements.push(
-        env.DB.prepare(`
+      if (supportsCouponFields) {
+        statements.push(env.DB.prepare(`
+          INSERT INTO orders
+          (id,user_id,order_code,customer_name,phone,address,district,
+           payment_method,subtotal,discount_amount,coupon_code,delivery_fee,total,status,created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        `).bind(orderId,user.id,orderCode,customerName,phone,address,district,
+          payment,subtotal,discountAmount,couponCode||null,deliveryFee,total,"new",now()));
+      } else {
+        statements.push(env.DB.prepare(`
           INSERT INTO orders
           (id,user_id,order_code,customer_name,phone,address,district,
            payment_method,subtotal,delivery_fee,total,status,created_at)
           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-        `).bind(
-          orderId,
-          user.id,
-          orderCode,
-          customerName,
-          phone,
-          address,
-          district,
-          payment,
-          subtotal,
-          deliveryFee,
-          total,
-          "new",
-          now()
-        )
-      );
+        `).bind(orderId,user.id,orderCode,customerName,phone,address,district,
+          payment,subtotal,deliveryFee,total,"new",now()));
+      }
 
       for (const item of cleanItems) {
         statements.push(
@@ -1411,6 +1422,8 @@ async function handle(request, env) {
         order_id: orderId,
         order_code: orderCode,
         subtotal,
+        discount_amount: discountAmount,
+        coupon_code: couponCode || null,
         delivery_fee: deliveryFee,
         total
       }, 201, origin);
