@@ -127,8 +127,8 @@ function addToCart(id) {
     pendingProduct = product;
     $("optionsProductName").textContent = productName(product);
     const fields = [];
-    if (sizes.length) fields.push('<label for="productSize">Size</label><select id="productSize" required><option value="">Choose size</option>' + sizes.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
-    if (colors.length) fields.push('<label for="productColor">Color</label><select id="productColor" required><option value="">Choose color</option>' + colors.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
+    if (sizes.length) fields.push('<label for="productSize">'+(language === "bn" ? "সাইজ নির্বাচন করুন" : "Choose Size")+'</label><select id="productSize" required><option value="">'+(language === "bn" ? "সাইজ বেছে নিন" : "Select a size")+'</option>' + sizes.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
+    if (colors.length) fields.push('<label for="productColor">'+(language === "bn" ? "রং নির্বাচন করুন" : "Choose Color")+'</label><select id="productColor" required><option value="">'+(language === "bn" ? "রং বেছে নিন" : "Select a color")+'</option>' + colors.map(v => '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>').join("") + '</select>');
     $("productOptionFields").innerHTML = fields.join("");
     $("productOptionsModal").classList.add("show");
     return;
@@ -139,7 +139,7 @@ function addToCart(id) {
 function addProductToCart(product, size, color) {
   const totalForProduct = cart.filter(item => String(item.id) === String(product.id)).reduce((sum,item) => sum + Number(item.quantity || 0),0);
   if (totalForProduct >= Number(product.stock)) {
-    showToast(language === "bn" ? "পর্যাপ্ত স্টক নেই।" : "Not enough stock.", "warning");
+    showToast(language === "bn" ? "এই পণ্যের পর্যাপ্ত স্টক নেই।" : "Not enough stock for this product.", "warning");
     return;
   }
   const existing = cart.find(item => String(item.id) === String(product.id) && String(item.size || "") === size && String(item.color || "") === color);
@@ -148,8 +148,7 @@ function addProductToCart(product, size, color) {
   saveCart();
   $("productOptionsModal")?.classList.remove("show");
   pendingProduct = null;
-  showToast(language === "bn" ? "পণ্যটি কার্টে যোগ হয়েছে।" : "Product added to your bag.", "success");
-  openCart();
+  showToast(language === "bn" ? "✓ পণ্যটি আপনার কার্টে যোগ হয়েছে। আরও পণ্য বেছে নিতে থাকুন।" : "✓ Added to your bag. Keep shopping to add more items.", "success", 3500);
 }
 
 function openCheckout() {
