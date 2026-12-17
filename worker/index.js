@@ -2462,9 +2462,9 @@ async function handle(request, env) {
 
         const rawImages = Array.isArray(item.images) ? item.images : [];
         const images = rawImages.map(value => String(value || "").trim())
-          .filter(value => /^https?:\\/\\//i.test(value)).slice(0, 8);
+          .filter(value => value.startsWith("https://") || value.startsWith("http://")).slice(0, 8);
         const imageUrl = String(item.image_url || images[0] || "").trim();
-        const safeImage = /^https?:\\/\\//i.test(imageUrl) ? imageUrl : "";
+        const safeImage = (imageUrl.startsWith("https://") || imageUrl.startsWith("http://")) ? imageUrl : "";
         const sizes = Array.isArray(item.sizes) ? item.sizes.map(String).slice(0, 30) : [];
         const colors = Array.isArray(item.colors) ? item.colors.map(String).slice(0, 30) : [];
 
