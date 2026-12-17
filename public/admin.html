@@ -209,7 +209,31 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 .performance-row-main small{display:block;font-size:8px;color:#9a9285;margin-top:3px}
 .performance-row-value{font-size:10px;color:#6d5734;font-weight:700;white-space:nowrap}
 .performance-foot{display:flex;justify-content:space-between;gap:10px;margin-top:13px;color:#a09788;font-size:8px}
+/* Advanced Sales Analytics */
+.advanced-analytics{margin:0 0 30px;padding:22px;background:#fbfaf7;border:1px solid #e8dfd0;border-radius:18px;box-shadow:0 8px 25px #30291b08}
+.advanced-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:13px}
+.advanced-metric{background:#fff;border:1px solid #eee6d8;border-radius:13px;padding:14px;min-width:0}
+.advanced-metric span{display:block;color:#817969;font-size:10px}
+.advanced-metric strong{display:block;color:#403522;font:normal clamp(18px,2vw,25px) Georgia,serif;margin:8px 0 4px;overflow-wrap:anywhere}
+.advanced-metric small{font-size:9px;color:#a09685}
+.advanced-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.advanced-detail-card{background:#fff;border:1px solid #eee6d8;border-radius:13px;padding:15px;min-width:0}
+.advanced-detail-card h3{font:normal 17px Georgia,serif;color:#302d26;margin:0 0 4px}
+.advanced-detail-card>p{font-size:9px;color:#999080;margin:0 0 10px}
+.advanced-list{display:flex;flex-direction:column}
+.advanced-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 0;border-bottom:1px solid #f0ece4;min-width:0}
+.advanced-row:last-child{border-bottom:0}
+.advanced-row strong{display:block;font-size:10px;color:#403b32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.advanced-row small{display:block;font-size:8px;color:#9a9285;margin-top:3px}
+.advanced-row-value{font-size:10px;color:#6d5734;font-weight:700;white-space:nowrap}
+.advanced-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.advanced-insight{background:#faf7f0;border:1px solid #f0e8d9;border-radius:10px;padding:10px 8px}
+.advanced-insight strong{display:block;font:normal 20px Georgia,serif;color:#6d5734}
+.advanced-insight span{font-size:8px;color:#8e8678}
+.advanced-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#a09788;font-size:8px}
 @media(max-width:850px){.performance-chart-grid,.performance-lists{grid-template-columns:1fr}}
+@media(max-width:850px){.advanced-detail-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.advanced-analytics{padding:14px 12px;border-radius:15px}.advanced-grid{gap:7px}.advanced-metric{padding:10px 8px}.advanced-metric span{font-size:8px}.advanced-metric strong{font-size:16px}.advanced-metric small{font-size:7px}.advanced-detail-card{padding:12px}.advanced-insights{gap:5px}.advanced-insight{padding:8px 5px}.advanced-insight strong{font-size:17px}.advanced-foot{font-size:7px;flex-direction:column}}
 @media(max-width:600px){.performance-panel{padding:14px 12px;border-radius:15px;margin:20px 0}.performance-head h2{font-size:21px}.performance-head p{font-size:9px}.performance-periods{gap:7px}.performance-metric{padding:10px 8px;border-radius:10px}.performance-metric span{font-size:8px}.performance-metric strong{font-size:16px;margin:7px 0 3px}.performance-metric small{font-size:7px}.performance-card{padding:12px}.performance-card-head h3{font-size:15px}.performance-bars{height:145px;gap:4px}.performance-bar-label{font-size:7px}.performance-foot{font-size:7px;flex-direction:column}}
 
 </style>
@@ -335,6 +359,27 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
       <article class="performance-card"><div class="performance-card-head"><div><h3>Recent Orders</h3><p>Latest 5 active orders</p></div><a href="admin-orders.html">View all ↗</a></div><div id="recentOrdersList" class="performance-list"><div class="performance-empty">Loading orders…</div></div></article>
     </div>
     <div class="performance-foot"><span id="performanceUpdated">Waiting for live data…</span><span>Cancelled orders are excluded from sales.</span></div>
+  </section>
+
+  <section class="advanced-analytics" aria-labelledby="advancedAnalyticsTitle">
+    <div class="performance-head">
+      <div><span class="notification-kicker">BUSINESS INTELLIGENCE</span><h2 id="advancedAnalyticsTitle">Advanced Sales Analytics</h2><p>Monthly growth, average order value, category performance and customer purchasing insights.</p></div>
+      <span class="performance-live"><i></i> LIVE DATA</span>
+    </div>
+    <div class="advanced-grid">
+      <article class="advanced-metric"><span>Month-over-Month Sales Growth</span><strong id="salesGrowth">—</strong><small id="salesGrowthNote">Compared with previous calendar month</small></article>
+      <article class="advanced-metric"><span>Average Order Value · This Month</span><strong id="averageOrderValue">৳—</strong><small>Current month revenue ÷ non-cancelled orders</small></article>
+      <article class="advanced-metric"><span>Orders · This Month</span><strong id="monthOrderCount">—</strong><small id="monthOrderCompare">Previous month: —</small></article>
+    </div>
+    <div class="advanced-detail-grid">
+      <article class="advanced-detail-card"><h3>Top Selling Categories</h3><p>Ranked by sales value · Cancelled orders excluded</p><div id="topCategoriesList" class="advanced-list"><div class="performance-empty">Loading category insights…</div></div></article>
+      <article class="advanced-detail-card"><h3>Customer Purchase Insights</h3><p>Customer activity based on order records</p><div class="advanced-insights">
+        <div class="advanced-insight"><strong id="repeatCustomers">—</strong><span>Repeat buyers</span></div>
+        <div class="advanced-insight"><strong id="purchasingCustomers">—</strong><span>Purchasing customers</span></div>
+        <div class="advanced-insight"><strong id="newCustomersMonth">—</strong><span>New registrations this month</span></div>
+      </div><div id="topCustomersList" class="advanced-list"><div class="performance-empty">Loading customer insights…</div></div></article>
+    </div>
+    <div class="advanced-foot"><span id="advancedAnalyticsStatus">Waiting for live data…</span><span>All sales calculations exclude cancelled orders.</span></div>
   </section>
 
   <div class="quick-section-heading">
@@ -510,6 +555,7 @@ async function loadSummary() {
 
     $("adminMessage").classList.remove("show");
     await loadPerformance();
+    await loadAdvancedAnalytics();
   } catch (error) {
     showMessage("Dashboard data could not load: " + error.message);
   } finally {
@@ -553,6 +599,36 @@ async function loadPerformance(){
     $("monthlySalesChart").innerHTML='<div class="performance-empty">Could not load sales data.</div>';
     $("topProductsList").innerHTML='<div class="performance-empty">Could not load products.</div>';
     $("recentOrdersList").innerHTML='<div class="performance-empty">Could not load orders.</div>';
+  }
+}
+
+/* ADVANCED SALES ANALYTICS */
+async function loadAdvancedAnalytics(){
+  const status=$("advancedAnalyticsStatus");
+  try{
+    const data=await api("/api/admin/advanced-analytics");
+    const m=data.month_comparison||{};
+    const growth=m.growth_percent;
+    $("salesGrowth").textContent=growth===null||growth===undefined?"—":(growth>0?"+":"")+Number(growth).toFixed(1)+"%";
+    $("salesGrowthNote").textContent=Number(m.previous_revenue||0)>0
+      ?"Previous month: "+money(m.previous_revenue)+" · This month: "+money(m.current_revenue)
+      :"No previous-month sales baseline";
+    $("averageOrderValue").textContent=money(m.average_order_value);
+    $("monthOrderCount").textContent=Number(m.current_orders||0).toLocaleString();
+    $("monthOrderCompare").textContent="Previous month: "+Number(m.previous_orders||0).toLocaleString()+" orders";
+    const categories=data.top_categories||[];
+    $("topCategoriesList").innerHTML=categories.length?categories.map(item=>'<div class="advanced-row"><div><strong>'+escapeActivityText(item.category_name||"Category")+'</strong><small>'+Number(item.units_sold||0).toLocaleString()+" units sold"+'</small></div><span class="advanced-row-value">'+escapeActivityText(money(item.sales))+'</span></div>').join(""):'<div class="performance-empty">No category sales yet.</div>';
+    const insights=data.customer_insights||{};
+    $("repeatCustomers").textContent=Number(insights.repeat_customers||0).toLocaleString();
+    $("purchasingCustomers").textContent=Number(insights.purchasing_customers||0).toLocaleString();
+    $("newCustomersMonth").textContent=Number(insights.new_customers_this_month||0).toLocaleString();
+    const customers=data.top_customers||[];
+    $("topCustomersList").innerHTML=customers.length?customers.map(item=>'<div class="advanced-row"><div><strong>'+escapeActivityText(item.customer_name||"Customer")+'</strong><small>'+Number(item.order_count||0).toLocaleString()+" orders"+'</small></div><span class="advanced-row-value">'+escapeActivityText(money(item.total_spent))+'</span></div>').join(""):'<div class="performance-empty">No customer purchases yet.</div>';
+    if(status)status.textContent="Updated "+new Date().toLocaleTimeString();
+  }catch(error){
+    if(status)status.textContent="Analytics unavailable: "+error.message;
+    $("topCategoriesList").innerHTML='<div class="performance-empty">Could not load category analytics.</div>';
+    $("topCustomersList").innerHTML='<div class="performance-empty">Could not load customer analytics.</div>';
   }
 }
 
