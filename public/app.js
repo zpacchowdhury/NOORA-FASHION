@@ -842,11 +842,9 @@ function bindEvents() {
         return;
       }
 
-      if ($("nooraa-profile-menu")) {
-        closeProfileMenu();
-      } else {
-        openProfileMenu();
-      }
+      // Customer profile icon opens the Customer Dashboard directly.
+      window.location.href = "customer.html";
+      return;
 
     } else {
       setAuthMode("login");
