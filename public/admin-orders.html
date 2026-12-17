@@ -807,6 +807,7 @@ function viewOrder(id) {
 
     <div style="text-align:right;margin-top:15px;line-height:2">
       <div>Subtotal: ${money(o.subtotal)}</div>
+      ${Number(o.discount_amount||0)>0?`<div style="color:#287447">Coupon ${escapeHTML(o.coupon_code||"")}: −${money(o.discount_amount)}</div>`:""}
       <div>Delivery: ${money(o.delivery_fee)}</div>
       <strong style="font-size:19px">Grand Total: ${money(o.total)}</strong>
     </div>
