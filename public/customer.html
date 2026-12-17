@@ -86,6 +86,8 @@ main{max-width:1180px}
 #saveProfileBtn{background:#1c1b17;color:#d4b56f;padding:13px 20px!important;letter-spacing:.5px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.profile{position:static}.heading h1{font-size:31px}.card{padding:19px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:25px}}
 </style>
+ <link rel="stylesheet" href="admin-popups.css">
+ <script src="admin-popups.js"></script>
 </head>
 <body>
 
@@ -245,7 +247,7 @@ function renderOrders(orders){
 
 async function loadDashboard(){
  if(!token){
-  alert("Please login first.");
+  await NooraaPopups.alert("Please login first.","Login Required");
   window.location.href="index.html";
   return;
  }
@@ -294,8 +296,8 @@ $("customerCancelForm")?.addEventListener("submit",async event=>{
   await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason:$("customerCancelReason").value,other_reason:$("customerCancelOther").value.trim()})});
   closeCustomerCancel();
   await loadDashboard();
-  alert("Cancellation request sent to NOORAA Admin.");
- }catch(error){alert(error.message||"Could not send cancellation request.");}
+  await NooraaPopups.success("Cancellation request sent to NOORAA Admin.");
+ }catch(error){await NooraaPopups.error(error.message||"Could not send cancellation request.");}
  finally{button.disabled=false;button.textContent="Send Request";}
 });
 $("profileForm")?.addEventListener("submit",async event=>{
@@ -303,8 +305,8 @@ $("profileForm")?.addEventListener("submit",async event=>{
  const button=$("saveProfileBtn");button.disabled=true;button.textContent="Saving...";
  try{
   await api("/api/profile",{method:"PATCH",body:JSON.stringify({name:$("editName").value.trim(),phone:$("editPhone").value.trim()})});
-  await loadDashboard();alert("Profile updated successfully.");
- }catch(error){alert(error.message||"Could not update profile.");}
+  await loadDashboard();await NooraaPopups.success("Profile updated successfully.");
+ }catch(error){await NooraaPopups.error(error.message||"Could not update profile.");}
  finally{button.disabled=false;button.textContent="Save Profile";}
 });
 loadDashboard();
