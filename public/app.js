@@ -5,7 +5,7 @@ let products = [];
 let categories = [];
 let cart = JSON.parse(localStorage.getItem("nooraa-cart") || "[]");
 let token = localStorage.getItem("nooraa-token");
-let currentUser = null;
+let currentUser = (() => { try { return JSON.parse(localStorage.getItem("nooraa-user") || "null"); } catch { return null; } })();
 let language = localStorage.getItem("nooraa-language") || "en";
 let authMode = "login";
 let pendingProduct = null;
@@ -59,11 +59,9 @@ async function api(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
-      data.error ||
-      data.message ||
-      `Request failed (${response.status})`
-    );
+    const error = new Error(data.error || data.message || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -556,6 +554,7 @@ async function handleAuth(event) {
     if (!currentUser || !currentUser.role) {
       throw new Error("User information could not be verified.");
     }
+    localStorage.setItem("nooraa-user", JSON.stringify(currentUser));
 
     closeLogin();
     updateLoginButton();
@@ -589,6 +588,7 @@ async function handleAuth(event) {
     currentUser = null;
 
     localStorage.removeItem("nooraa-token");
+    localStorage.removeItem("nooraa-user");
 
     showToast(
       error.message ||
@@ -631,25 +631,26 @@ async function checkLogin() {
       throw new Error("Invalid user session.");
     }
 
+    localStorage.setItem("nooraa-user", JSON.stringify(currentUser));
     updateLoginButton();
 
   } catch (error) {
-    console.error("Session Error:", error);
+    console.error("Session Check Error:", error);
 
-    token = null;
-    currentUser = null;
+    if (error.status === 401) {
+      token = null;
+      currentUser = null;
+      localStorage.removeItem("nooraa-token");
+      localStorage.removeItem("nooraa-user");
+      updateLoginButton();
+      showToast(language === "bn" ? "আপনার লগইন সেশন শেষ হয়েছে। আবার লগইন করুন।" : "Your login session has expired. Please log in again.", "warning", 4500);
+      return;
+    }
 
-    localStorage.removeItem("nooraa-token");
-
+    // Keep the saved token during temporary network/server errors.
+    try { currentUser = JSON.parse(localStorage.getItem("nooraa-user") || "null"); } catch { currentUser = null; }
     updateLoginButton();
-
-    showToast(
-      language === "bn"
-        ? "আপনার লগইন সেশন শেষ হয়েছে। আবার লগইন করুন।"
-        : "Your login session has expired. Please log in again.",
-      "warning",
-      4500
-    );
+    showToast(language === "bn" ? "সার্ভার সাময়িকভাবে সাড়া দিচ্ছে না। আপনার লগইন সংরক্ষিত আছে; পরে আবার চেষ্টা করুন।" : "The server is temporarily unavailable. Your saved login has been kept; please try again shortly.", "warning", 5000);
   }
 }
 
@@ -723,6 +724,7 @@ function openProfileMenu() {
           currentUser = null;
 
           localStorage.removeItem("nooraa-token");
+          localStorage.removeItem("nooraa-user");
 
           updateLoginButton();
 
