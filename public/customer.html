@@ -207,6 +207,40 @@ main{max-width:1180px}
 .stats{gap:10px;margin-bottom:17px}.stat{min-height:104px;padding:14px 15px 13px 58px!important;text-align:left;display:flex;flex-direction:column;justify-content:center;position:relative;border:1px solid #51452f;background:linear-gradient(145deg,#191916,#373126);border-radius:11px;box-shadow:0 7px 17px #17171413;transition:transform .2s,box-shadow .2s}.stat:before{content:attr(data-icon);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1px solid #b99a5b66;border-radius:11px;background:#d4b56f16;color:#d4b56f;display:grid;place-items:center;font-size:17px}.stat strong{font:normal 25px Georgia,serif!important;margin:0 0 4px!important;line-height:1.1}.stat span{font-size:10px!important;letter-spacing:.6px;color:#e4ddce!important}.stat-action:after{margin-top:5px;font-size:8px}.stat:hover{transform:translateY(-3px);box-shadow:0 12px 22px #17171422}
 @media(max-width:700px){.customer-welcome{align-items:flex-start;flex-direction:column;padding:19px}.customer-welcome h2{font-size:22px}.customer-welcome-actions{width:100%}.customer-welcome-actions button{flex:1}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{min-height:93px;padding:12px 7px 10px!important;text-align:center;align-items:center}.stat:before{position:static;transform:none;width:26px;height:26px;margin:0 auto 6px;border-radius:8px;font-size:14px}.stat strong{font-size:22px!important}.stat span{font-size:9px!important}.stat-action:after{font-size:7px;letter-spacing:0}}
 @media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:span 2}.stats .stat{min-height:88px}}
+
+/* NOORAA premium customer profile studio */
+.profile-studio{position:relative;overflow:hidden;padding:25px;border:1px solid #e5d7ba;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f7f1e5);box-shadow:0 12px 30px #3027160c}
+.profile-studio:after{content:"N";position:absolute;right:18px;top:-45px;font:normal 190px Georgia,serif;color:#b99a5b0d;pointer-events:none}
+.profile-studio-head{display:flex;align-items:center;gap:18px;position:relative;z-index:1}
+.profile-studio-avatar{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#211f1a,#51452f);border:4px solid #e7d9b8;color:#d9b96f;font:normal 38px Georgia,serif;box-shadow:0 7px 20px #17171420}
+.profile-studio-name{font:normal 25px Georgia,serif;color:#29261f;margin:0 0 5px;overflow-wrap:anywhere}
+.profile-studio-email{font-size:12px;color:#857b69;overflow-wrap:anywhere}
+.profile-studio-tag{display:inline-block;margin-top:9px;padding:5px 9px;border:1px solid #e4d5b4;border-radius:30px;color:#96783d;font-size:9px;letter-spacing:1px;font-weight:700}
+.profile-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:22px 0 18px;position:relative;z-index:1}
+.profile-info-tile{padding:14px;border:1px solid #ebe2d2;border-radius:11px;background:#ffffffc9;min-width:0}
+.profile-info-tile span{display:block;font-size:9px;letter-spacing:1.2px;color:#9a8d76;font-weight:700;margin-bottom:7px}
+.profile-info-tile strong{display:block;font-size:13px;color:#302b20;overflow-wrap:anywhere;line-height:1.5}
+.profile-edit-btn{position:relative;z-index:1;width:100%;border:1px solid #b99a5b;border-radius:8px;background:#24221d;color:#e0c17f;padding:14px 18px;font-size:10px;font-weight:700;letter-spacing:1.2px;transition:.2s}
+.profile-edit-btn:hover{background:#51442d;transform:translateY(-2px);box-shadow:0 7px 18px #1717141c}
+.profile-modal{position:fixed;inset:0;z-index:2147483100;display:none;align-items:center;justify-content:center;padding:14px;background:#171714a8;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.profile-modal.show{display:flex}
+.profile-modal-box{width:100%;max-width:540px;max-height:92dvh;overflow:auto;border:1px solid #d9c69f;border-radius:17px;background:#fffefa;box-shadow:0 28px 90px #0005;animation:profileModalIn .28s ease}
+@keyframes profileModalIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.profile-modal-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:19px 22px;background:#24221d;color:#fff;border-bottom:1px solid #b99a5b}
+.profile-modal-head small{display:block;color:#d4b56f;font-size:9px;letter-spacing:2px;margin-bottom:5px}
+.profile-modal-head h3{font:normal 22px Georgia,serif;margin:0}
+.profile-modal-close{width:35px;height:35px;border:1px solid #c8aa6b;border-radius:50%;background:transparent;color:#e0c17f;font-size:22px}
+.profile-modal-body{padding:22px}
+.profile-form-field{margin-bottom:16px}
+.profile-form-field label{display:block;margin-bottom:7px;font-size:10px;letter-spacing:1px;font-weight:700;color:#81745e}
+.profile-form-field input{width:100%;height:47px;padding:0 13px;border:1px solid #e4dccd;border-radius:8px;background:#fff;font:13px Arial,sans-serif;color:#302b20}
+.profile-form-field input:focus{outline:0;border-color:#b99a5b;box-shadow:0 0 0 3px #b99a5b1c}
+.profile-form-field input[readonly]{background:#f5f1e8;color:#827b6d}
+.profile-modal-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:21px;padding-top:15px;border-top:1px solid #eee7da}
+.profile-modal-actions button{min-width:120px;padding:12px 15px;border-radius:7px;font-size:10px;font-weight:700;letter-spacing:.7px}
+.profile-cancel-btn{border:1px solid #ded5c5;background:#fff;color:#6d6558}
+@media(max-width:520px){.profile-studio{padding:19px}.profile-studio-avatar{width:70px;height:70px;flex-basis:70px;font-size:31px}.profile-studio-name{font-size:21px}.profile-info-grid{gap:8px}.profile-info-tile{padding:12px}.profile-modal{padding:8px}.profile-modal-box{max-height:95dvh;border-radius:14px}.profile-modal-body{padding:17px}.profile-modal-head{padding:16px 18px}.profile-modal-actions{flex-direction:column-reverse}.profile-modal-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.profile-modal-box{animation:none}.profile-edit-btn{transition:none}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -255,16 +289,20 @@ main{max-width:1180px}
 </section>
 
 <section id="profile" class="dashboard-section hidden">
-<div class="card">
-<h2 class="section-title">My Profile</h2>
-<form id="profileForm">
-<label for="editName">Full Name</label><input id="editName" type="text" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
-<label for="editEmail">Email Address</label><input id="editEmail" type="email" readonly style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px;background:#f7f5f0">
-<label for="editPhone">Phone Number</label><input id="editPhone" type="tel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
-<button type="submit" id="saveProfileBtn" class="cancel-primary" style="padding:11px 16px;border:0;border-radius:6px">Save Profile</button>
-</form>
+<div class="profile-studio">
+<div class="profile-studio-head"><div class="profile-studio-avatar" id="profileAvatar">N</div><div><h2 class="profile-studio-name" id="profileCardName">Customer</h2><div class="profile-studio-email" id="profileCardEmail"></div><span class="profile-studio-tag">NOORAA MEMBER</span></div></div>
+<div class="profile-info-grid"><div class="profile-info-tile"><span>FULL NAME</span><strong id="profileCardNameInfo">—</strong></div><div class="profile-info-tile"><span>EMAIL ADDRESS</span><strong id="profileCardEmailInfo">—</strong></div><div class="profile-info-tile" style="grid-column:1/-1"><span>PHONE NUMBER</span><strong id="profileCardPhone">Not added yet</strong></div></div>
+<button type="button" class="profile-edit-btn" id="openProfileEditor">✦ &nbsp; EDIT MY PROFILE</button>
 </div>
 </section>
+<div class="profile-modal" id="profileEditModal" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
+<div class="profile-modal-box"><div class="profile-modal-head"><div><small>NOORAA ACCOUNT DETAILS</small><h3 id="profileEditTitle">Edit Your Profile</h3></div><button type="button" class="profile-modal-close" id="closeProfileEditor" aria-label="Close">×</button></div>
+<div class="profile-modal-body"><form id="profileForm">
+<div class="profile-form-field"><label for="editName">FULL NAME</label><input id="editName" type="text" required maxlength="100" autocomplete="name"></div>
+<div class="profile-form-field"><label for="editEmail">EMAIL ADDRESS</label><input id="editEmail" type="email" readonly autocomplete="email"></div>
+<div class="profile-form-field"><label for="editPhone">PHONE NUMBER</label><input id="editPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="Enter your phone number"></div>
+<div class="profile-modal-actions"><button type="button" class="profile-cancel-btn" id="cancelProfileEditor">CANCEL</button><button type="submit" id="saveProfileBtn" class="cancel-primary">SAVE CHANGES</button></div>
+</form></div></div></div>
 
 <section id="addresses" class="dashboard-section hidden">
 <div class="card">
@@ -472,6 +510,13 @@ async function loadDashboard(){
   $("editName").value=user.name||"";
   $("editEmail").value=user.email||"";
   $("editPhone").value=user.phone||"";
+  const initials=String(user.name||"N").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"N";
+  $("profileAvatar").textContent=initials;
+  $("profileCardName").textContent=user.name||"Customer";
+  $("profileCardNameInfo").textContent=user.name||"Not added yet";
+  $("profileCardEmail").textContent=user.email||"";
+  $("profileCardEmailInfo").textContent=user.email||"Not available";
+  $("profileCardPhone").textContent=user.phone||"Not added yet";
 
   // Order API connection is added after confirming the backend route.
   const ordersData=await api("/api/my-orders");
@@ -609,12 +654,18 @@ $("addressForm")?.addEventListener("submit",async event=>{
  }catch(error){await NooraaPopups.error(error.message||"Could not save address.");}
  finally{button.disabled=false;button.textContent=editingAddressId?"Update Address":"Save Address";}
 });
+function closeProfileEditor(){$("profileEditModal")?.classList.remove("show");}
+$("openProfileEditor")?.addEventListener("click",()=>{$("profileEditModal").classList.add("show");$("editName").focus();});
+$("closeProfileEditor")?.addEventListener("click",closeProfileEditor);
+$("cancelProfileEditor")?.addEventListener("click",closeProfileEditor);
+$("profileEditModal")?.addEventListener("click",event=>{if(event.target.id==="profileEditModal")closeProfileEditor();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProfileEditor();});
 $("profileForm")?.addEventListener("submit",async event=>{
  event.preventDefault();
  const button=$("saveProfileBtn");button.disabled=true;button.textContent="Saving...";
  try{
   await api("/api/profile",{method:"PATCH",body:JSON.stringify({name:$("editName").value.trim(),phone:$("editPhone").value.trim()})});
-  await loadDashboard();await NooraaPopups.success("Profile updated successfully.");
+  await loadDashboard();$("profileEditModal").classList.remove("show");await NooraaPopups.success("Profile updated successfully.");
  }catch(error){await NooraaPopups.error(error.message||"Could not update profile.");}
  finally{button.disabled=false;button.textContent="Save Profile";}
 });
