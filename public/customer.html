@@ -198,6 +198,15 @@ main{max-width:1180px}
 #profileForm input,#addressForm input,#addressForm textarea,#addressForm select{transition:border-color .2s,box-shadow .2s}
 #profileForm input:focus,#addressForm input:focus,#addressForm textarea:focus,#addressForm select:focus{outline:0;border-color:#b99a5b!important;box-shadow:0 0 0 3px #b99a5b1c}
 @media(prefers-reduced-motion:reduce){.dashboard-section:not(.hidden),.stat,.order,.address-card,.menu button.active:after{animation:none!important}.stat,.order,.menu button{transition:none!important}}
+
+/* NOORAA customer dashboard premium refinement */
+.customer-welcome{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 17px;padding:23px 24px;border:1px solid #e4d5b4;border-radius:15px;background:linear-gradient(120deg,#24221d 0%,#403725 100%);color:#fff;box-shadow:0 12px 28px #17171418}
+.customer-welcome:after{content:"N";position:absolute;right:18px;top:-42px;font:normal 150px Georgia,serif;color:#d4b56f12;pointer-events:none}
+.customer-welcome-copy{position:relative;z-index:1}.customer-welcome-kicker{font-size:9px;letter-spacing:2.4px;color:#d4b56f;font-weight:700}.customer-welcome h2{font:normal 25px Georgia,serif;margin:8px 0 5px}.customer-welcome p{font-size:12px;line-height:1.6;color:#e3ddcf;margin:0;max-width:390px}
+.customer-welcome-actions{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap}.customer-welcome-actions button{border:1px solid #c9aa68;background:#d4b56f;color:#24221d;border-radius:7px;padding:10px 13px;font-size:10px;font-weight:700;letter-spacing:.5px;cursor:pointer}.customer-welcome-actions button.secondary{background:transparent;color:#e4c77f}
+.stats{gap:10px;margin-bottom:17px}.stat{min-height:104px;padding:14px 15px 13px 58px!important;text-align:left;display:flex;flex-direction:column;justify-content:center;position:relative;border:1px solid #51452f;background:linear-gradient(145deg,#191916,#373126);border-radius:11px;box-shadow:0 7px 17px #17171413;transition:transform .2s,box-shadow .2s}.stat:before{content:attr(data-icon);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1px solid #b99a5b66;border-radius:11px;background:#d4b56f16;color:#d4b56f;display:grid;place-items:center;font-size:17px}.stat strong{font:normal 25px Georgia,serif!important;margin:0 0 4px!important;line-height:1.1}.stat span{font-size:10px!important;letter-spacing:.6px;color:#e4ddce!important}.stat-action:after{margin-top:5px;font-size:8px}.stat:hover{transform:translateY(-3px);box-shadow:0 12px 22px #17171422}
+@media(max-width:700px){.customer-welcome{align-items:flex-start;flex-direction:column;padding:19px}.customer-welcome h2{font-size:22px}.customer-welcome-actions{width:100%}.customer-welcome-actions button{flex:1}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{min-height:93px;padding:12px 7px 10px!important;text-align:center;align-items:center}.stat:before{position:static;transform:none;width:26px;height:26px;margin:0 auto 6px;border-radius:8px;font-size:14px}.stat strong{font-size:22px!important}.stat span{font-size:9px!important}.stat-action:after{font-size:7px;letter-spacing:0}}
+@media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:span 2}.stats .stat{min-height:88px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -233,10 +242,11 @@ main{max-width:1180px}
 
 <div>
 <section id="overview" class="dashboard-section">
+<div class="customer-welcome"><div class="customer-welcome-copy"><div class="customer-welcome-kicker">WELCOME TO YOUR NOORAA SPACE</div><h2>Your account, beautifully organised.</h2><p>Track your orders, manage delivery addresses and keep your profile up to date — all in one place.</p></div><div class="customer-welcome-actions"><button type="button" data-section="orders">VIEW MY ORDERS →</button><button type="button" class="secondary" data-section="addresses">SAVED ADDRESSES</button></div></div>
 <div class="stats">
-<button type="button" class="stat stat-action" id="totalOrdersShortcut" aria-label="View all orders"><strong id="orderCount">0</strong><span>Total Orders</span></button>
-<div class="stat"><strong id="pendingCount">0</strong><span>Pending Orders</span></div>
-<div class="stat"><strong id="completedCount">0</strong><span>Completed</span></div>
+<button type="button" class="stat stat-action" id="totalOrdersShortcut" data-icon="▤" aria-label="View all orders"><strong id="orderCount">0</strong><span>Total Orders</span></button>
+<div class="stat" data-icon="◷"><strong id="pendingCount">0</strong><span>Pending Orders</span></div>
+<div class="stat" data-icon="✓"><strong id="completedCount">0</strong><span>Completed</span></div>
 </div>
 <div class="card">
 <div class="order-list-heading"><h2 class="section-title" style="margin:0">Recent Orders</h2><small>LATEST FIRST</small></div>
