@@ -1537,3 +1537,84 @@ body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-s
  .checkout-content h2{font-size:21px!important}
  .checkout-step-actions{gap:7px!important}
 }
+
+
+
+/* NOORAA — CHARCOAL BLACK + SOFT CHAMPAGNE / STOREFRONT PHASE 1 */
+:root{
+  --ivory:#f6f3ed;
+  --white:#fbfaf7;
+  --gold:#c5aa7a;
+  --gold-dark:#a98b59;
+  --dark:#222222;
+  --muted:#77736c;
+  --border:#e6e0d5;
+  --nooraa-ink:#222222;
+  --nooraa-champagne:#c5aa7a;
+  --nooraa-pearl:#f6f3ed;
+}
+body{background:#fbfaf7;color:#292929}
+.site-header{background:rgba(34,34,34,.98);color:#f6f3ed;box-shadow:0 8px 26px rgba(0,0,0,.14)}
+.site-header .topbar{background:#171717;color:#e8d8b8;border-bottom:1px solid rgba(197,170,122,.35)}
+.site-header .navbar{border-bottom:1px solid rgba(197,170,122,.24)}
+.site-header .logo{color:#f6f3ed}
+.site-header .logo span{color:#c5aa7a}
+.site-header .nav-links a{color:#eee9df}
+.site-header .nav-links a:hover{color:#d8bd8d}
+.site-header .icon-btn,.site-header .menu-btn{color:#f6f3ed}
+#cartCount{background:#c5aa7a;color:#222}
+.site-header .nav-links{background:#222}
+.site-header .nav-links.open{background:#222}
+.site-header .nav-links a{padding:5px 0}
+.hero{
+ min-height:clamp(410px,49vw,590px);
+ color:#f8f5ef;
+ background:
+  linear-gradient(90deg,rgba(18,18,18,.94) 0%,rgba(24,23,21,.78) 43%,rgba(24,23,21,.12) 100%),
+  url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88") center 34%/cover no-repeat;
+}
+.hero:before,.hero:after{display:none!important}
+.hero .eyebrow,.newsletter .eyebrow,.section-heading .eyebrow{color:#d3b985}
+.hero h1{color:#fbf8f1;text-shadow:0 3px 24px rgba(0,0,0,.22)}
+.hero p{color:#e4ded2}
+.hero-decoration{border-color:rgba(219,194,145,.55);background:rgba(20,20,20,.12)}
+.hero-decoration:before,.hero-decoration:after{border-color:rgba(219,194,145,.35)}
+.hero-decoration span{color:rgba(245,225,190,.68)}
+.primary-btn{background:#222;border-color:#c5aa7a;color:#f6f3ed;border-radius:3px}
+.primary-btn:hover{background:#c5aa7a;border-color:#c5aa7a;color:#222}
+.section-heading h2,.newsletter h2{color:#242424}
+.categories-section{background:#f6f3ed!important}
+.category-card-dynamic{background:#fff;border:1px solid #e7dfd1;box-shadow:0 8px 24px rgba(30,27,23,.07)}
+.category-card-name{color:#292929}
+.category-discover{color:#96794d}
+.products-section{background:#eeece6!important}
+.products-section .section-heading h2{color:#252525}
+.shop-toolbar input,.shop-toolbar select{background:#fbfaf7;border-color:#d8d0c2;color:#292929;border-radius:3px}
+.product-card{background:#fbfaf7!important;border:1px solid #ded8cc!important;box-shadow:0 6px 20px rgba(25,24,22,.055)!important}
+.product-card:hover{border-color:#c5aa7a!important;box-shadow:0 14px 30px rgba(25,24,22,.12)!important}
+.product-card .product-info h3{color:#292929}
+.product-price,.detail-price,.inline-detail-price{color:#8c7047!important}
+.product-card .primary-btn{background:#252525;border-color:#c5aa7a;color:#f6f3ed}
+.product-card .primary-btn:hover{background:#c5aa7a;color:#222}
+.choice-chip.selected{border-color:#a98b59!important;background:#f3ead9!important}
+.newsletter{background:linear-gradient(120deg,#252525,#34312b)!important;color:#f6f3ed}
+.newsletter h2{color:#f8f5ef}
+.newsletter p{color:#d5cfc3}
+.site-footer{background:#171717;color:#f6f3ed;border-top:2px solid #c5aa7a}
+.site-footer .logo{color:#f6f3ed}
+.site-footer p{color:#d8c8a8}
+.modal-content,.product-detail-content,.checkout-content,.cart-edit-content{background:#fbfaf7!important;border-color:rgba(197,170,122,.55)!important}
+.modal-content h2,.product-detail-info h2{color:#262626}
+.cart-drawer{background:#fbfaf7;border-left:1px solid #c5aa7a}
+.drawer-header h2{color:#262626}
+.cart-total strong:last-child{color:#8c7047}
+.checkout-progress span{color:#8c7047}
+.checkout-progress-track i{background:#c5aa7a}
+@media(max-width:650px){
+ .site-header .nav-links{background:#222!important;border-bottom:1px solid rgba(197,170,122,.3)}
+ .hero{min-height:390px!important;background-position:58% center!important}
+ .hero-content{max-width:88%!important}
+ .hero h1{color:#fff!important}
+ .hero p{color:#e8e1d5!important}
+ .hero-decoration{display:none!important}
+}
