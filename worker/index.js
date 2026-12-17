@@ -2460,6 +2460,7 @@ async function handle(request, env) {
           continue;
         }
 
+        // Accept only absolute HTTP(S) image URLs; avoid fragile escaped regex patterns.
         const rawImages = Array.isArray(item.images) ? item.images : [];
         const images = rawImages.map(value => String(value || "").trim())
           .filter(value => value.startsWith("https://") || value.startsWith("http://")).slice(0, 8);
