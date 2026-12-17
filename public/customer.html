@@ -240,6 +240,7 @@ function renderOrders(orders){
  <div class="order">
   <div class="order-top"><strong>Order ${escapeHTML(order.order_code||order.id)}</strong><span class="status">${escapeHTML(status)}</span></div>
   <p>Amount: ৳${Number(order.total||0).toLocaleString()}</p>
+  ${Number(order.discount_amount||0)>0?`<p style="color:#287447;font-size:12px">Coupon ${escapeHTML(order.coupon_code||"")}: −৳${Number(order.discount_amount).toLocaleString()}</p>`:""}
   <small>${escapeHTML(order.created_at||"")}</small>
   ${items.length?`<div style="margin-top:10px;font-size:13px">${items.map(item=>`<div>${escapeHTML(item.product_name||"Product")} × ${Number(item.quantity||1)} ${item.selected_size? " · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color? " · Color: "+escapeHTML(item.selected_color):""}</div>`).join("")}</div>`:""}
   ${pendingRequest?`<p style="color:#98733d;font-size:12px">Cancellation request pending admin review.</p>`:""}
