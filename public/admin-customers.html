@@ -427,6 +427,43 @@ tr:hover td{background:#fcfaf6}
 @media(max-width:600px){.customer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:11px}.customer-card{padding:12px;border-radius:13px}.customer-card-avatar{width:38px;height:38px;font-size:17px}.customer-card-name{font-size:13px}.customer-card-email{font-size:9px}.customer-card-contact{font-size:10px;margin:11px 0;padding:8px 0}.customer-metric{padding:8px}.customer-metric strong{font-size:12px}.customer-results-bar{padding:12px;align-items:flex-start;flex-direction:column;gap:4px;font-size:10px}.customer-card-footer{align-items:flex-start;flex-direction:column}.customer-card .view-btn{width:100%}}
 @media(max-width:360px){.customer-grid{grid-template-columns:1fr}.customer-card-footer{flex-direction:row;align-items:center}.customer-card .view-btn{width:auto}}
 
+
+/* Compact mini customer cards with premium icon details */
+.customer-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px}
+.customer-card{padding:12px;border-radius:13px;box-shadow:0 4px 15px #29272008}
+.customer-card-top{gap:9px}
+.customer-card-avatar{width:36px;height:36px;font-size:16px;box-shadow:inset 0 0 0 3px #ffffff80}
+.customer-card-name{font-size:13px;font-weight:600}
+.customer-card-email{font-size:9px;margin-top:3px;line-height:1.35}
+.customer-card-contact{display:flex;align-items:center;gap:7px;margin:10px 0;padding:8px 0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-icon{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:7px;background:#f3ecdf;color:#927344;font-size:11px}
+.customer-card-metrics{gap:6px}
+.customer-metric{display:flex;align-items:center;gap:7px;padding:8px 7px;border-radius:9px;min-width:0}
+.metric-icon{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#f4ead8,#e9ddc7);color:#8a6b3e;font-size:12px}
+.customer-metric small{font-size:8px;letter-spacing:.3px}
+.customer-metric strong{font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer-card-footer{margin-top:9px;gap:6px}
+.customer-card-tag{font-size:8px;padding:5px 7px}
+.customer-card .view-btn{padding:6px 10px;font-size:9px;white-space:nowrap}
+.customer-card:after{content:"";position:absolute;left:0;top:13px;bottom:13px;width:2px;border-radius:4px;background:linear-gradient(#c5a36b,#eee2cc);opacity:.9}
+@media(max-width:1100px){.customer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.customer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}}
+@media(max-width:600px){
+ .customer-card{padding:10px;border-radius:11px}
+ .customer-card-avatar{width:32px;height:32px;font-size:14px}
+ .customer-card-name{font-size:12px}
+ .customer-card-email{font-size:8px}
+ .customer-card-contact{font-size:9px;margin:8px 0;padding:6px 0}
+ .customer-metric{padding:6px 5px;gap:5px}
+ .metric-icon{width:20px;height:20px;font-size:10px}
+ .customer-metric small{font-size:7px}
+ .customer-metric strong{font-size:10px}
+ .customer-card-footer{margin-top:8px;align-items:center;flex-direction:row}
+ .customer-card-tag{font-size:7px;padding:4px 6px}
+ .customer-card .view-btn{width:auto;padding:6px 8px;font-size:8px}
+}
+@media(max-width:360px){.customer-grid{grid-template-columns:1fr}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -625,10 +662,10 @@ function renderCustomers(list) {
             <div class="customer-card-email">${escapeHTML(customer.email || "No email provided")}</div>
           </div>
         </div>
-        <div class="customer-card-contact">☎ &nbsp; ${escapeHTML(customer.phone || "Phone not provided")}</div>
+        <div class="customer-card-contact"><span class="mini-icon">☎</span><span>${escapeHTML(customer.phone || "Phone not provided")}</span></div>
         <div class="customer-card-metrics">
-          <div class="customer-metric"><small>Total Orders</small><strong>${orderCount.toLocaleString()}</strong></div>
-          <div class="customer-metric"><small>Total Spent</small><strong>${money(customer.total_spent)}</strong></div>
+          <div class="customer-metric"><span class="metric-icon">▤</span><div><small>Orders</small><strong>${orderCount.toLocaleString()}</strong></div></div>
+          <div class="customer-metric"><span class="metric-icon">◈</span><div><small>Total Spent</small><strong>${money(customer.total_spent)}</strong></div></div>
         </div>
         <div class="customer-card-footer">
           <span class="customer-card-tag">${orderCount>0?"Returning customer":"Registered customer"}</span>
