@@ -11,7 +11,6 @@ let authMode = "login";
 let pendingProduct = null;
 let appliedCoupon = null;
 let couponBusy = false;
-let checkoutLoyaltyBalance = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -212,24 +211,12 @@ $("checkoutSavedAddress")?.addEventListener("change",()=>{
 let checkoutStep=1;
 function checkoutSubtotal(){return cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0);}
 function checkoutDiscount(){return appliedCoupon?Math.round(checkoutSubtotal()*Number(appliedCoupon.discount_percent||0))/100:0;}
-function checkoutLoyaltyPoints(){return Math.max(0,Number($("checkoutLoyaltyPoints")?.value||0));}
-function validateLoyaltyRedemption(){
- const points=checkoutLoyaltyPoints(),status=$("checkoutLoyaltyStatus");
- let message="",valid=true;
- if(points!==0&&(!Number.isSafeInteger(points)||points<500||points%100!==0)){valid=false;message="Use at least 500 points in steps of 100.";}
- else if(points>checkoutLoyaltyBalance){valid=false;message="You do not have enough points.";}
- else if(points/10>Math.max(0,checkoutSubtotal()-checkoutDiscount())){valid=false;message="Points discount cannot exceed the remaining order amount.";}
- if(status){status.textContent=message||(points?"✓ "+points.toLocaleString()+" points = "+money(points/10)+" discount":"");status.dataset.state=valid?(points?"success":""):"error";}
- return valid;
-}
 function renderCheckoutTotals(){
- const subtotal=checkoutSubtotal(),discount=checkoutDiscount(),loyaltyDiscount=checkoutLoyaltyPoints()/10,total=Math.max(0,subtotal-discount-loyaltyDiscount),review=$("checkoutReview");
+ const subtotal=checkoutSubtotal(),discount=checkoutDiscount(),total=Math.max(0,subtotal-discount),review=$("checkoutReview");
  if(review){
   review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("")
    +'<div class="checkout-review-row"><span>'+(language==="bn"?"সাবটোটাল":"Subtotal")+'</span><strong>'+money(subtotal)+'</strong></div>'
-   +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')
-   +(loyaltyDiscount>0?'<div class="checkout-review-row coupon-discount-row"><span>Loyalty points ('+checkoutLoyaltyPoints().toLocaleString()+' pts)</span><strong>−'+money(loyaltyDiscount)+'</strong></div>':'')
-   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
+   +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
  }
  if($("checkoutTotal"))$("checkoutTotal").textContent=money(total);
 }
@@ -273,36 +260,22 @@ async function openCheckout() {
  if(!cart.length){showToast(language==="bn"?"আপনার কার্ট খালি।":"Your shopping bag is empty.","warning");return;}
  if(!token||!currentUser){closeCart();setAuthMode("login");openLogin();showToast(language==="bn"?"অর্ডার করতে প্রথমে লগইন করুন।":"Please log in before checkout.","warning");return;}
  $("checkoutName").value=currentUser.name||currentUser.full_name||"";
- $("checkoutPhone").value=currentUser.phone||"";
- checkoutLoyaltyBalance=0;
- if($("checkoutLoyaltyPoints"))$("checkoutLoyaltyPoints").value="0";
- if($("checkoutLoyaltyStatus"))$("checkoutLoyaltyStatus").textContent="Loading your available points...";
- try{
-  const loyalty=await api("/api/loyalty/me");
-  checkoutLoyaltyBalance=Number(loyalty.points||0);
-  if($("checkoutLoyaltyBalance"))$("checkoutLoyaltyBalance").textContent=checkoutLoyaltyBalance.toLocaleString();
-  if($("checkoutLoyaltyStatus"))$("checkoutLoyaltyStatus").textContent="Use points in steps of 100. Minimum 500 points.";
- }catch(error){
-  if($("checkoutLoyaltyStatus"))$("checkoutLoyaltyStatus").textContent="Loyalty points could not be loaded. You can continue without redeeming.";
- }
- closeCart();showCheckoutStep(1);$("checkoutModal").classList.add("show");renderCheckoutTotals();
+ $("checkoutPhone").value=currentUser.phone||"";$("checkoutModal").classList.add("show");renderCheckoutTotals();
 }
 async function submitCheckout(event){
  event.preventDefault();
  if(!validateCheckoutStep(3))return;
  if(!cart.length){showToast("Your cart is empty.","warning");return;}
- if(!validateLoyaltyRedemption()){showToast($("checkoutLoyaltyStatus")?.textContent||"Invalid loyalty points.","warning");return;}
- const button=$("placeOrderBtn");button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
+button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
  try{
   const result=await api("/api/orders",{method:"POST",body:JSON.stringify({
    customer_name:$("checkoutName").value.trim(),phone:$("checkoutPhone").value.trim(),
    address:$("checkoutAddress").value.trim(),district:$("checkoutDistrict").value.trim(),
    payment_method:$("checkoutPayment").value,
    coupon_code:appliedCoupon?.code||"",
-   loyalty_points:checkoutLoyaltyPoints(),
    items:cart.map(item=>({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
   })});
-  cart=[];appliedCoupon=null;checkoutLoyaltyBalance=0;saveCart();$("checkoutForm").reset();$("checkoutCouponStatus").textContent="";if($("checkoutLoyaltyBalance"))$("checkoutLoyaltyBalance").textContent="0";$("checkoutModal").classList.remove("show");
+  cart=[];appliedCoupon=null;saveCart();$("checkoutForm").reset();$("checkoutCouponStatus").textContent="";$("checkoutModal").classList.remove("show");
   showToast((language==="bn"?"অর্ডার সফল হয়েছে। অর্ডার নম্বর: ":"Order placed successfully. Order number: ")+(result.order_code||result.order_id),"success",6000);
  }catch(error){showToast(error.message||"Order could not be placed.","error",6000);}
  finally{button.disabled=false;button.textContent=language==="bn"?"অর্ডার নিশ্চিত করুন":"PLACE ORDER";}
@@ -977,7 +950,6 @@ function bindEvents() {
   $("checkoutForm")?.addEventListener("submit",submitCheckout);
   $("applyCheckoutCoupon")?.addEventListener("click",applyCheckoutCoupon);
   $("removeCheckoutCoupon")?.addEventListener("click",removeCheckoutCoupon);
-$("checkoutLoyaltyPoints")?.addEventListener("input",()=>{validateLoyaltyRedemption();renderCheckoutTotals();});
   $("checkoutCouponCode")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyCheckoutCoupon();}});
   document.querySelectorAll("[data-next-step]").forEach(b=>b.addEventListener("click",()=>{if(validateCheckoutStep(checkoutStep))showCheckoutStep(Number(b.dataset.nextStep));}));
   document.querySelectorAll("[data-prev-step]").forEach(b=>b.addEventListener("click",()=>showCheckoutStep(Number(b.dataset.prevStep))));
