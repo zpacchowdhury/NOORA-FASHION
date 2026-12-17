@@ -2528,40 +2528,46 @@ async function handle(request, env) {
         }, 404, origin);
       }
 
-      if (order.status === "cancelled") {
+      if (["cancelled", "delivered"].includes(order.status)) {
         return json({
-          error: "Order is already cancelled"
+          error: "This order can no longer be cancelled"
         }, 409, origin);
       }
 
-      const reviewedAt = now();
-      const note = String(data.admin_note || "");
+      // Use a unique review timestamp as an idempotency guard for stock updates.
+      const reviewedAt = new Date(
+        Date.now() + (crypto.getRandomValues(new Uint16Array(1))[0] % 1000)
+      ).toISOString();
+      const note = String(data.admin_note || "").trim().slice(0, 1000);
 
       if (decision === "reject") {
-        const result = await env.DB.prepare(`
-          UPDATE cancellation_requests
-          SET status='rejected',
-              admin_note=?,
-              reviewed_at=?
-          WHERE id=? AND status='pending'
-        `).bind(
-          note,
-          reviewedAt,
-          cancellation.id
-        ).run();
+        const result = await env.DB.batch([
+          env.DB.prepare(`
+            UPDATE cancellation_requests
+            SET status='rejected', admin_note=?, reviewed_at=?
+            WHERE id=? AND status='pending'
+              AND EXISTS (
+                SELECT 1 FROM orders
+                WHERE id=? AND status=?
+              )
+          `).bind(note, reviewedAt, cancellation.id, order.id, order.status),
+          env.DB.prepare(`
+            UPDATE orders
+            SET cancellation_request_status='rejected',
+                cancellation_reviewed_at=?
+            WHERE id=? AND status=?
+              AND EXISTS (
+                SELECT 1 FROM cancellation_requests
+                WHERE id=? AND status='rejected' AND reviewed_at=?
+              )
+          `).bind(reviewedAt, order.id, order.status, cancellation.id, reviewedAt)
+        ]);
 
-        if (!result.meta.changes) {
+        if (!result[0]?.meta?.changes || !result[1]?.meta?.changes) {
           return json({
-            error: "This request has already been reviewed"
+            error: "The order or request changed. Refresh and try again."
           }, 409, origin);
         }
-
-        await env.DB.prepare(`
-          UPDATE orders
-          SET cancellation_request_status='rejected',
-              cancellation_reviewed_at=?
-          WHERE id=?
-        `).bind(reviewedAt, order.id).run();
 
         try {
           await addHistory(
@@ -2583,92 +2589,104 @@ async function handle(request, env) {
         }, 200, origin);
       }
 
-      // Approval: claim the pending request first.
-      // A second admin cannot claim the same pending request.
-      const claim = await env.DB.prepare(`
-        UPDATE cancellation_requests
-        SET status='approved',
-            admin_note=?,
-            reviewed_at=?
-        WHERE id=? AND status='pending'
-      `).bind(
-        note,
-        reviewedAt,
-        cancellation.id
-      ).run();
-
-      if (!claim.meta.changes) {
-        return json({
-          error: "This request has already been reviewed"
-        }, 409, origin);
-      }
-
       const items = await env.DB.prepare(`
         SELECT product_id,quantity,variant_id
         FROM order_items
         WHERE order_id=?
       `).bind(order.id).all();
 
-      const stockStatements = [];
+      const statements = [
+        env.DB.prepare(`
+          UPDATE cancellation_requests
+          SET status='approved', admin_note=?, reviewed_at=?
+          WHERE id=? AND status='pending'
+            AND EXISTS (
+              SELECT 1 FROM orders
+              WHERE id=? AND status=?
+            )
+        `).bind(note, reviewedAt, cancellation.id, order.id, order.status)
+      ];
 
       for (const item of items.results || []) {
         if (!item.product_id) continue;
 
+        // Keep compatibility with historical variant-linked order rows.
         if (item.variant_id) {
-          stockStatements.push(
+          statements.push(
             env.DB.prepare(`
               UPDATE product_variants
-              SET stock=stock+?,
-                  updated_at=?
+              SET stock=stock+?, updated_at=?
               WHERE id=? AND product_id=?
+                AND EXISTS (
+                  SELECT 1 FROM cancellation_requests
+                  WHERE id=? AND status='approved' AND reviewed_at=?
+                )
             `).bind(
               item.quantity,
               reviewedAt,
               item.variant_id,
-              item.product_id
+              item.product_id,
+              cancellation.id,
+              reviewedAt
             )
           );
         }
 
-        stockStatements.push(
+        statements.push(
           env.DB.prepare(`
             UPDATE products
-            SET stock=stock+?
+            SET stock=stock+?, updated_at=?
             WHERE id=?
+              AND EXISTS (
+                SELECT 1 FROM cancellation_requests
+                WHERE id=? AND status='approved' AND reviewed_at=?
+              )
           `).bind(
             item.quantity,
-            item.product_id
+            reviewedAt,
+            item.product_id,
+            cancellation.id,
+            reviewedAt
           )
         );
       }
 
-      stockStatements.push(
+      statements.push(
         env.DB.prepare(`
           UPDATE orders
           SET status='cancelled',
               cancellation_request_status='approved',
               cancellation_reviewed_at=?,
               cancellation_reason=?
-          WHERE id=? AND status!='cancelled'
+          WHERE id=? AND status=?
+            AND EXISTS (
+              SELECT 1 FROM cancellation_requests
+              WHERE id=? AND status='approved' AND reviewed_at=?
+            )
         `).bind(
           reviewedAt,
           cancellation.reason,
-          order.id
+          order.id,
+          order.status,
+          cancellation.id,
+          reviewedAt
         )
       );
 
       try {
-        await env.DB.batch(stockStatements);
-      } catch (error) {
-        // The request has been claimed; do not automatically retry
-        // stock restoration without checking the database.
-        console.error(
-          "Cancellation approved but stock restoration failed:",
-          error
-        );
+        const results = await env.DB.batch(statements);
+        const requestClaimed = results[0]?.meta?.changes;
+        const orderUpdated = results[results.length - 1]?.meta?.changes;
 
+        if (!requestClaimed || !orderUpdated) {
+          return json({
+            error: "The order or request changed. Refresh and check its current status."
+          }, 409, origin);
+        }
+      } catch (error) {
+        console.error("Atomic cancellation approval failed:", error);
         return json({
-          error: "Cancellation was approved but stock restoration needs admin review"
+          error: "Cancellation could not be completed. No stock changes were saved; please retry."
         }, 500, origin);
       }
 
@@ -2691,7 +2709,8 @@ async function handle(request, env) {
         decision: "approve"
       }, 200, origin);
     }
-        // ADMIN NOTIFICATIONS
+
+    // ADMIN NOTIFICATIONS
     if (path === "/api/admin/notifications" && method === "GET") {
       const admin = await requireAdmin(request, env);
 
