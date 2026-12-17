@@ -829,9 +829,11 @@ async function changeStatus(id) {
   const current = getStatus(order);
   if (["cancelled","delivered","new"].includes(current)) return;
 
-  const next = prompt(
-    "Enter new status:\naccepted / processing / shipped / delivered",
-    current
+  const next = await NooraaPopups.prompt(
+    "Enter new status: accepted / processing / shipped / delivered",
+    "Update Order Status",
+    current,
+    "accepted / processing / shipped / delivered"
   );
   if (next === null) return;
 
