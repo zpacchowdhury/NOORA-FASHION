@@ -2315,3 +2315,46 @@ body{
 @media(prefers-reduced-motion:reduce){
   .product-card .product-added-popup{animation:none!important}
 }
+
+
+/* NOORAA — ICON-ONLY SIZE AND COLOR OPTION LABELS */
+.product-card-options .size-choice-group:before,
+.product-card-options .color-choice-group:before{
+  content:none!important;
+  display:none!important;
+}
+.product-card-options .choice-group{
+  align-items:center!important;
+  gap:8px!important;
+}
+.product-card-options .option-kind-icon{
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:#9a8055!important;
+  opacity:.95!important;
+}
+.product-card-options .option-kind-icon svg{
+  width:17px!important;
+  height:17px!important;
+  display:block!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.65!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+.product-card-options .color-kind-icon{
+  color:#c18d45!important;
+}
+.product-card-options .size-kind-icon{
+  color:#81745f!important;
+}
+@media(max-width:650px){
+  .product-card-options .choice-group{gap:6px!important}
+  .product-card-options .option-kind-icon{flex-basis:16px!important;width:16px!important;height:16px!important}
+  .product-card-options .option-kind-icon svg{width:15px!important;height:15px!important}
+}
