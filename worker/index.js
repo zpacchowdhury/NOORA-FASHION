@@ -1392,7 +1392,54 @@ async function handle(request, env) {
         );
       }
 
-      await env.DB.batch(statements);
+      const batchResults = await env.DB.batch(statements);
+
+      // A guarded stock UPDATE can succeed as SQL while changing zero rows.
+      // Check every stock result before treating the order as placed.
+      const stockEntries = [...stockTotals.values()];
+      const failedStockIndexes = stockEntries
+        .map((entry, index) => ({
+          entry,
+          index,
+          changes: Number(batchResults[index]?.meta?.changes || 0)
+        }))
+        .filter(result => result.changes !== 1);
+
+      if (failedStockIndexes.length) {
+        // Remove the unfulfillable order and restore only stock rows
+        // that this batch actually decremented.
+        const compensation = [];
+
+        for (let index = 0; index < stockEntries.length; index++) {
+          if (Number(batchResults[index]?.meta?.changes || 0) !== 1) continue;
+          const entry = stockEntries[index];
+          compensation.push(
+            env.DB.prepare(`
+              UPDATE products
+              SET stock=stock+?, updated_at=?
+              WHERE id=?
+            `).bind(entry.quantity, now(), entry.product.id)
+          );
+        }
+
+        compensation.push(
+          env.DB.prepare("DELETE FROM order_items WHERE order_id=?").bind(orderId),
+          env.DB.prepare("DELETE FROM orders WHERE id=?").bind(orderId)
+        );
+
+        try {
+          await env.DB.batch(compensation);
+        } catch (compensationError) {
+          console.error("Order stock compensation failed:", compensationError);
+          return json({
+            error: "Stock changed during checkout. Please contact the store administrator before retrying."
+          }, 500, origin);
+        }
+
+        return json({
+          error: "Some products are no longer available in the requested quantity. Please refresh your cart and try again."
+        }, 409, origin);
+      }
 
       // History/notification failures must not make a placed order
       // appear to have failed.
