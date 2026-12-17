@@ -1036,3 +1036,13 @@ button {
  .category-arrow{width:16px!important;height:16px!important;font-size:9px!important}
  .category-graphic{font-size:23px!important;top:6px!important;right:9px!important}
 }
+
+/* Full-width cinematic feature cards: Women, Men and Accessories */
+.category-card-featured{grid-column:1/-1!important}
+.category-card-featured .category-photo-wrap{aspect-ratio:2.39/1!important}
+.category-card-men .category-photo-image{object-position:center 42%!important}
+.category-card-accessories .category-photo-image{object-position:center 48%!important}
+@media(max-width:650px){
+ .category-card-featured{grid-column:1/-1!important}
+ .category-card-featured .category-photo-wrap{aspect-ratio:2.39/1!important}
+}
