@@ -521,9 +521,13 @@ $("orderDetailsContent")?.addEventListener("click",event=>{const cancel=event.ta
 $("customerCancelReason")?.addEventListener("change",()=>{if($("customerCancelReason").value!=="Other")$("customerCancelOther").value="";});
 $("customerCancelForm")?.addEventListener("submit",async event=>{
  event.preventDefault();if(!currentCancelOrderId)return;
+ const reason=$("customerCancelReason").value;
+ const otherReason=$("customerCancelOther").value.trim();
+ if(!reason){await NooraaPopups.warning("Please choose a cancellation reason.");$("customerCancelReason").focus();return;}
+ if(reason==="Other"&&!otherReason){await NooraaPopups.warning("Please explain your reason when selecting Other.");$("customerCancelOther").focus();return;}
  const button=$("sendCustomerCancel");button.disabled=true;button.textContent="Sending...";
  try{
-  await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason:$("customerCancelReason").value,other_reason:$("customerCancelOther").value.trim()})});
+  await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason,other_reason:otherReason})});
   closeCustomerCancel();
   await loadDashboard();
   await NooraaPopups.success("Cancellation request sent to NOORAA Admin.");
