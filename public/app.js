@@ -166,7 +166,41 @@ function openCheckout() {
   $("checkoutTotal").textContent = money(cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0));
   closeCart();
   $("checkoutModal").classList.add("show");
+  loadCheckoutAddresses();
 }
+
+let checkoutAddresses=[];
+async function loadCheckoutAddresses(){
+ const wrap=$("checkoutSavedAddressWrap"),select=$("checkoutSavedAddress");
+ if(!wrap||!select||!token)return;
+ try{
+  const data=await api("/api/addresses");
+  checkoutAddresses=Array.isArray(data.addresses)?data.addresses:[];
+  select.innerHTML='<option value="">Enter a new address</option>'+checkoutAddresses.map(a=>'<option value="'+escapeHTML(a.id)+'">'+escapeHTML(a.label||"Address")+' — '+escapeHTML(a.address||"")+'</option>').join("");
+  wrap.style.display=checkoutAddresses.length?"block":"none";
+  const preferred=checkoutAddresses.find(a=>Number(a.is_default)===1)||checkoutAddresses[0];
+  if(preferred){
+   select.value=String(preferred.id);
+   fillCheckoutAddress(preferred);
+  }
+ }catch(error){
+  checkoutAddresses=[];
+  wrap.style.display="none";
+  console.warn("Saved addresses unavailable:",error);
+ }
+}
+function fillCheckoutAddress(address){
+ if(!address)return;
+ $("checkoutName").value=address.customer_name||$("checkoutName").value;
+ $("checkoutPhone").value=address.phone||$("checkoutPhone").value;
+ $("checkoutAddress").value=address.address||"";
+ $("checkoutDistrict").value=address.district||"";
+}
+$("checkoutSavedAddress")?.addEventListener("change",()=>{
+ const address=checkoutAddresses.find(a=>String(a.id)===$("checkoutSavedAddress").value);
+ if(address)fillCheckoutAddress(address);
+ else{$("checkoutAddress").value="";$("checkoutDistrict").value="";}
+});
 
 let checkoutStep=1;
 function checkoutSubtotal(){return cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0);}
