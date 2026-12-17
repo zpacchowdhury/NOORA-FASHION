@@ -74,6 +74,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .mobile-nav a{font-size:11px;color:#777;text-decoration:none;text-align:center}
  .mobile-nav a.active{color:#987644;font-weight:bold}
 }
+
+.admin-security-form .admin-password-wrap{position:relative;display:flex;align-items:center;width:100%}
+.admin-security-form .admin-password-wrap input{padding-right:72px}
+.admin-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:1px solid #e7dfd1;border-radius:20px;background:#f8f5ed;color:#80683f;padding:6px 10px;font-size:9px;letter-spacing:.7px;cursor:pointer}
+.admin-password-toggle:focus-visible{outline:2px solid #c6a66b;outline-offset:2px}
+.password-strength-hint{font-size:11px;color:#89877f;margin:7px 2px 0;line-height:1.5}
+#adminPasswordStrength[data-strength="1"]{color:#a27a37}
+#adminPasswordStrength[data-strength="2"]{color:#6f8051}
+#adminPasswordStrength[data-strength="3"]{color:#39734d}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -158,10 +167,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <section class="panel">
     <div class="setting-icon">🔐</div>
     <h2>Change Administrator Password</h2>
-    <form id="changePasswordForm">
-      <div class="field"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" autocomplete="current-password" required minlength="8"></div>
-      <div class="field"><label for="newPassword">New Password</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="8"></div>
-      <div class="field"><label for="confirmPassword">Confirm New Password</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8"></div>
+    <form id="changePasswordForm" class="admin-security-form">
+      <div class="field"><label for="currentPassword">Current Password</label><div class="admin-password-wrap"><input id="currentPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Enter current password"><button class="admin-password-toggle" type="button" data-password-target="currentPassword">SHOW</button></div></div>
+      <div class="field"><label for="newPassword">New Password</label><div class="admin-password-wrap"><input id="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"><button class="admin-password-toggle" type="button" data-password-target="newPassword">SHOW</button></div><p id="adminPasswordStrength" class="password-strength-hint">Use at least 8 characters.</p></div>
+      <div class="field"><label for="confirmPassword">Confirm New Password</label><div class="admin-password-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Enter new password again"><button class="admin-password-toggle" type="button" data-password-target="confirmPassword">SHOW</button></div></div>
       <button type="submit" id="changePasswordBtn">Update Password</button>
     </form>
     <p class="hint">Your new password is securely saved to your NOORAA account. Use at least 8 characters.</p>
@@ -327,14 +336,41 @@ async function init(){
   }
 }
 
-document.getElementById("changePasswordForm").addEventListener("submit",async event=>{
+function updateAdminPasswordGuidance(){
+  const value=$("newPassword").value;
+  const hint=$("adminPasswordStrength");
+  const confirm=$("confirmPassword");
+  let score=0;
+  if(value.length>=8)score++;
+  if(/[A-Za-z]/.test(value)&&/[0-9]/.test(value))score++;
+  if(/[^A-Za-z0-9]/.test(value))score++;
+  if(!value)hint.textContent="Use at least 8 characters.";
+  else if(value.length<8)hint.textContent="Add "+(8-value.length)+" more character(s).";
+  else if(score===1)hint.textContent="Good length. Add numbers or symbols for extra strength.";
+  else if(score===2)hint.textContent="Good password.";
+  else hint.textContent="Strong password.";
+  hint.dataset.strength=String(score);
+  confirm.setCustomValidity(confirm.value&&confirm.value!==value?"Passwords do not match.":"");
+}
+document.querySelectorAll(".admin-password-toggle").forEach(toggle=>{
+  toggle.addEventListener("click",()=>{
+    const input=$(toggle.dataset.passwordTarget);
+    const visible=input.type==="password";
+    input.type=visible?"text":"password";
+    toggle.textContent=visible?"HIDE":"SHOW";
+    toggle.setAttribute("aria-label",visible?"Hide password":"Show password");
+  });
+});
+$("newPassword").addEventListener("input",updateAdminPasswordGuidance);
+$("confirmPassword").addEventListener("input",updateAdminPasswordGuidance);
+$("changePasswordForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const button=$("changePasswordBtn");
   const current=$("currentPassword").value;
   const next=$("newPassword").value;
   const confirm=$("confirmPassword").value;
-  if(next.length<8){await NooraaPopups.alert("New password must be at least 8 characters.");return;}
-  if(next!==confirm){await NooraaPopups.alert("New password and confirmation do not match.");return;}
+  if(next.length<8){await NooraaPopups.alert("New password must be at least 8 characters.");$("newPassword").focus();return;}
+  if(next!==confirm){await NooraaPopups.alert("New password and confirmation do not match.");$("confirmPassword").focus();return;}
   if(current===next){await NooraaPopups.alert("Choose a different password from your current password.");return;}
   button.disabled=true;button.textContent="Updating...";
   try{
@@ -342,6 +378,8 @@ document.getElementById("changePasswordForm").addEventListener("submit",async ev
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||data.message||"Password update failed.");
     $("changePasswordForm").reset();
+    document.querySelectorAll(".admin-password-toggle").forEach(toggle=>{toggle.textContent="SHOW";toggle.setAttribute("aria-label","Show password");});
+    updateAdminPasswordGuidance();
     await NooraaPopups.success("Administrator password updated successfully.");
   }catch(error){await NooraaPopups.error(error.message||"Password update failed.");}
   finally{button.disabled=false;button.textContent="Update Password";}
