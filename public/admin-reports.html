@@ -178,12 +178,6 @@ tbody tr:hover{background:#faf8f3}
     <div class="note">Number of orders by date, based on orders returned by the server.</div>
   </section>
 
-  <section class="panel" id="helpReportsPanel">
-    <h2>Customer Help Reports</h2>
-    <div class="note">Reports submitted by customers from delivered order details.</div>
-    <div id="helpReports"><div class="empty">Loading customer reports...</div></div>
-  </section>
-
   <section class="panel">
     <h2>Recent Orders</h2>
     <div class="table-wrap">
@@ -388,34 +382,6 @@ function backdropClose(event){
   if(event.target === $("orderModal")) closeOrderModal();
 }
 
-function showHelpReports(requests){
-  const box=$("helpReports");
-  if(!Array.isArray(requests)||!requests.length){box.innerHTML='<div class="empty">No customer help reports yet.</div>';return;}
-  box.innerHTML=requests.map(item=>{
-    const status=String(item.status||"open");
-    return '<article class="help-report"><div class="help-report-head"><strong>'+escapeHTML(item.subject||"Order support")+'</strong><span class="pill '+escapeHTML(status)+'">'+escapeHTML(status.replace("_"," "))+'</span></div>'+
-      '<small>Order: #'+escapeHTML(item.order_code||item.order_id)+' · '+escapeHTML(item.customer_name||"Customer")+' · '+escapeHTML(item.customer_email||"")+'</small>'+
-      '<p>'+escapeHTML(item.message||"")+'</p><small>Submitted: '+formatDateTime(item.created_at)+'</small>'+
-      '<label style="display:block;font-size:12px;margin-top:12px">Admin note</label><textarea id="helpNote_'+escapeHTML(item.id)+'" rows="2" placeholder="Optional internal note">'+escapeHTML(item.admin_note||"")+'</textarea>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="helpStatus_'+escapeHTML(item.id)+'"><option value="open" '+(status==="open"?"selected":"")+'>Open</option><option value="in_progress" '+(status==="in_progress"?"selected":"")+'>In progress</option><option value="resolved" '+(status==="resolved"?"selected":"")+'>Resolved</option></select><button type="button" onclick="updateHelpReport(\''+escapeHTML(item.id)+'\')">Save Report</button></div></article>';
-  }).join("");
-}
-async function updateHelpReport(id){
-  try{
-    const status=$("helpStatus_"+id).value;
-    const admin_note=$("helpNote_"+id).value;
-    const response=await fetch(API_BASE+"/api/admin/help-requests",{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({id,status,admin_note})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||"Could not update report");
-    showToast("Customer report updated.");
-    await loadHelpReports();
-  }catch(error){NooraaPopups.error(error.message||"Could not update report.");}
-}
-async function loadHelpReports(){
-  const data=await api("/api/admin/help-requests");
-  showHelpReports(data.requests||[]);
-}
-
 function showError(message){
   $("error").textContent = message;
   $("error").style.display = "block";
@@ -439,10 +405,9 @@ async function loadReports(){
       throw new Error("Admin access required. Please login as Admin.");
     }
 
-    const [summaryData,orderData,helpData] = await Promise.all([
+    const [summaryData,orderData] = await Promise.all([
       api("/api/admin/summary"),
-      api("/api/admin/orders"),
-      api("/api/admin/help-requests")
+      api("/api/admin/orders")
     ]);
 
     const summary = summaryData.summary || summaryData;
@@ -474,7 +439,6 @@ async function loadReports(){
 
     showChart(reportOrders);
     showOrders(reportOrders);
-    showHelpReports(helpData.requests || []);
     showToast("Reports updated successfully.");
 
   }catch(error){
