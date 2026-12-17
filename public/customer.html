@@ -50,7 +50,12 @@ main{margin:23px auto}
 .cancel-overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:99}
 .cancel-overlay.show{display:flex}
 .cancel-box{background:#fff;width:100%;max-width:430px;border-radius:14px;padding:22px;animation:fadeUp .25s ease}
-.cancel-box h3{margin:0 0 14px;font-family:Georgia,serif}
+.cancel-box h3{margin:0;font-family:Georgia,serif}
+.cancel-box-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cancel-close{width:36px;height:36px;border:1px solid #e6ddcc;border-radius:50%;background:#f3efe6;color:#292720;font-size:24px;line-height:1;cursor:pointer}
+.cancel-overlay{z-index:2147483000;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cancel-box{border:1px solid #d9c69f;box-shadow:0 28px 90px #0004}
+
 .cancel-box label{display:block;font-size:12px;margin:12px 0 6px}
 .cancel-box select,.cancel-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font:inherit}
 .cancel-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:15px}
@@ -155,7 +160,7 @@ main{max-width:1180px}
 <!-- Order cancellation request popup -->
 <div class="cancel-overlay" id="customerCancelModal">
  <div class="cancel-box">
-  <h3>Request Order Cancellation</h3>
+  <div class="cancel-box-head"><h3>Request Order Cancellation</h3><button type="button" class="cancel-close" id="closeCustomerCancelTop" aria-label="Close">×</button></div>
   <p style="font-size:13px;color:#777">Your request will be sent to NOORAA Admin for review.</p>
   <form id="customerCancelForm">
    <label for="customerCancelReason">Reason</label>
@@ -169,7 +174,7 @@ main{max-width:1180px}
    <label for="customerCancelOther">Additional details (if needed)</label>
    <textarea id="customerCancelOther" rows="3" placeholder="Write details"></textarea>
    <div class="cancel-actions">
-    <button type="button" class="cancel-secondary" id="closeCustomerCancel">Back</button>
+     
     <button type="submit" class="cancel-primary" id="sendCustomerCancel">Send Request</button>
    </div>
   </form>
@@ -282,6 +287,7 @@ async function loadDashboard(){
 function openCustomerCancel(id){currentCancelOrderId=id;$("customerCancelOther").value="";$("customerCancelReason").value="";$("customerCancelModal").classList.add("show");}
 function closeCustomerCancel(){ $("customerCancelModal").classList.remove("show");currentCancelOrderId=null;}
 $("closeCustomerCancel")?.addEventListener("click",closeCustomerCancel);
+$("closeCustomerCancelTop")?.addEventListener("click",closeCustomerCancel);
 function handleCancelButtonClick(event){
  const button=event.target.closest("[data-cancel-order]");
  if(button)openCustomerCancel(button.dataset.cancelOrder);
