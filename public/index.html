@@ -45,17 +45,6 @@
 .inline-detail-options{display:flex;flex-direction:column;gap:16px;margin:18px 0}
 .inline-detail-options .choice-chip{min-width:44px;min-height:40px;font-size:13px}
 @media(max-width:640px){.product-card-options{gap:8px}.choice-chip{min-width:34px;min-height:34px;padding:5px 8px;font-size:11px}.color-chip{min-width:40px}}
-/* Loyalty redemption checkout panel */
-.checkout-loyalty{margin:14px 0;padding:14px;background:linear-gradient(135deg,#fbf8f1,#f2eadb);border:1px solid #e3d4b8;border-radius:10px}
-.checkout-loyalty-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#6d5835;font-size:11px}
-.checkout-loyalty-head strong{font:normal 16px Georgia,serif}
-.checkout-loyalty-head span{font-size:10px;color:#82745e}
-.checkout-loyalty-head b{color:#4b3b20}
-.checkout-loyalty label{margin-top:11px!important}
-.checkout-loyalty input{margin-bottom:0!important}
-.checkout-loyalty-status{font-size:10px;line-height:1.5;color:#82745e;margin:7px 0 0}
-.checkout-loyalty-status[data-state="success"]{color:#287447}
-.checkout-loyalty-status[data-state="error"]{color:#b33b32}
 </style>
   <link rel="stylesheet" href="admin-popups.css">
   <script src="admin-popups.js"></script>
@@ -306,12 +295,6 @@
             <button type="button" id="removeCheckoutCoupon" class="checkout-coupon-remove" data-en="Remove" data-bn="সরান">Remove</button>
           </div>
           <p id="checkoutCouponStatus" class="checkout-coupon-status" aria-live="polite"></p>
-        </div>
-        <div class="checkout-loyalty">
-          <div class="checkout-loyalty-head"><strong>✦ NOORAA Rewards</strong><span>Available: <b id="checkoutLoyaltyBalance">0</b> points</span></div>
-          <label for="checkoutLoyaltyPoints">Redeem loyalty points</label>
-          <input id="checkoutLoyaltyPoints" type="number" min="0" step="100" value="0" inputmode="numeric" placeholder="Enter points (minimum 500)">
-          <p id="checkoutLoyaltyStatus" class="checkout-loyalty-status" aria-live="polite">100 points = ৳10 discount. Minimum redemption: 500 points.</p>
         </div>
         <div class="checkout-review" id="checkoutReview"></div>
         <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
