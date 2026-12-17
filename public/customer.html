@@ -641,9 +641,13 @@ document.querySelectorAll("[data-section]").forEach(button=>{
 });
 
 window.addEventListener("popstate",event=>{
+ const modal=$("orderDetailsModal");
+ if(modal?.classList.contains("show") && !event.state?.nooraaOrderDetails){
+  closeOrderDetails(true);
+ }
  const section=event.state?.nooraaCustomerSection;
  if(allowedSections.includes(section)) activateCustomerSection(section,false);
- else activateCustomerSection("overview",false);
+ else if(!event.state?.nooraaOrderDetails) activateCustomerSection("overview",false);
 });
 
 async function loadSupportOrders(){const select=$("supportOrder");if(!select)return;try{const data=await api("/api/my-orders"),orders=Array.isArray(data.orders)?data.orders:[];select.innerHTML='<option value="">No specific order</option>'+orders.slice(0,50).map(o=>'<option value="'+escapeHTML(o.id)+'">'+escapeHTML(o.order_code||o.id)+' · '+escapeHTML(o.status||"")+'</option>').join("");}catch(error){select.innerHTML='<option value="">Order list unavailable</option>';}}
@@ -810,6 +814,9 @@ function openOrderDetails(id){
  ${cancellationHTML}${reviewHTML}
  <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">↩ &nbsp; Request Cancellation</button>`:""}</div>`;
  $("orderDetailsModal").classList.add("show");
+ if(!history.state?.nooraaOrderDetails){
+  history.pushState({...(history.state||{}),nooraaOrderDetails:true,nooraaOrderId:String(id)},"",location.pathname+location.search+location.hash);
+ }
 }
 
 async function loadDashboard(){
@@ -888,8 +895,20 @@ $("orderDetailsContent")?.addEventListener("submit",async event=>{
   openOrderDetails(orderId);await NooraaPopups.success("Thank you! Your rating and feedback have been saved.");
  }catch(error){button.disabled=false;button.textContent="Submit Rating & Feedback";await NooraaPopups.error(error.message||"Could not submit feedback.");}
 });
-$("closeOrderDetails")?.addEventListener("click",()=> $("orderDetailsModal").classList.remove("show"));
-$("orderDetailsModal")?.addEventListener("click",event=>{if(event.target.id==="orderDetailsModal")$("orderDetailsModal").classList.remove("show");});
+function closeOrderDetails(fromPopState=false){
+ const modal=$("orderDetailsModal");
+ if(!modal?.classList.contains("show"))return;
+ modal.classList.remove("show");
+ if(!fromPopState && history.state?.nooraaOrderDetails)history.back();
+}
+$("closeOrderDetails")?.addEventListener("click",()=>closeOrderDetails());
+$("orderDetailsModal")?.addEventListener("click",event=>{if(event.target.id==="orderDetailsModal")closeOrderDetails();});
+window.addEventListener("popstate",event=>{
+ const modal=$("orderDetailsModal");
+ if(modal?.classList.contains("show") && !event.state?.nooraaOrderDetails){
+  closeOrderDetails(true);
+ }
+});
 $("orderDetailsContent")?.addEventListener("click",event=>{const cancel=event.target.closest("[data-cancel-order]");if(cancel){$("orderDetailsModal").classList.remove("show");openCustomerCancel(cancel.dataset.cancelOrder);}});
 $("customerCancelReason")?.addEventListener("change",()=>{const isOther=$("customerCancelReason").value==="Other";$("customerCancelOther").required=isOther;if(!isOther)$("customerCancelOther").value="";$("customerCancelOther").placeholder=isOther?"Please explain why you need to cancel":"Write details (optional)";});
 $("customerCancelForm")?.addEventListener("submit",async event=>{
