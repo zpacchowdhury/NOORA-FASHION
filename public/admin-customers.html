@@ -494,6 +494,34 @@ tr:hover td{background:#fcfaf6}
 @media(max-width:700px){.customer-summary-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.customer-summary-stats .summary-card{gap:7px;padding:10px 8px;border-radius:10px}.summary-icon{width:29px;height:29px;border-radius:9px;font-size:14px}.customer-summary-stats .summary-copy small{font-size:8px;line-height:1.25}.customer-summary-stats .summary-copy h2{font-size:16px;margin:4px 0 2px}.customer-summary-stats .summary-copy p{font-size:7px}}
 @media(max-width:390px){.customer-summary-stats{gap:5px}.customer-summary-stats .summary-card{display:block;padding:9px 7px}.summary-icon{margin-bottom:6px}.customer-summary-stats .summary-copy h2{font-size:15px}}
 
+
+/* Admin Loyalty Management Centre */
+.loyalty-admin-centre{margin:0 0 22px;padding:21px;border:1px solid #e7dcc8;border-radius:17px;background:linear-gradient(135deg,#302d26 0%,#484032 58%,#282720 100%);color:#fff;box-shadow:0 12px 30px #29272012}
+.loyalty-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.loyalty-admin-heading span:first-child{font-size:9px;letter-spacing:1.8px;color:#d8bd8c}
+.loyalty-admin-heading h2{font:normal 24px Georgia,serif;margin:7px 0;color:#fff8e9}
+.loyalty-admin-heading p{font-size:11px;line-height:1.5;color:#d3c9b7;margin:0}
+.loyalty-admin-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #c5a36b66;border-radius:50%;color:#e5c58e;font-size:22px;flex:none}
+.loyalty-admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.loyalty-admin-overview>div{padding:12px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff0b}
+.loyalty-admin-overview small{display:block;font-size:8px;letter-spacing:.6px;color:#cfc1a9}
+.loyalty-admin-overview strong{display:block;margin-top:7px;font:normal 22px Georgia,serif;color:#f3dfb9}
+.loyalty-tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.loyalty-tier-tile{padding:10px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff20}
+.loyalty-tier-tile span{display:block;font-size:8px;letter-spacing:.8px;color:#e6d6b9}
+.loyalty-tier-tile strong{display:block;margin:5px 0 2px;font:normal 20px Georgia,serif;color:#fff}
+.loyalty-tier-tile small{font-size:8px;color:#cfc5b5}
+.loyalty-tier-tile.silver{border-color:#aeb9c055}.loyalty-tier-tile.gold{border-color:#d7b66d77}.loyalty-tier-tile.platinum{border-color:#bca7d277}
+.loyalty-filter{width:auto;min-width:145px;background:#fff}
+.customer-card-rank{font-size:8px;color:#8a6b3e;background:#f6f0e5;border-radius:20px;padding:4px 7px;white-space:nowrap}
+.loyalty-detail-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loyalty-detail-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.loyalty-detail-extra>div{padding:9px 7px;border-radius:9px;background:#fff;border:1px solid #eee6d9}
+.loyalty-detail-extra small{display:block;font-size:8px;color:#918778}
+.loyalty-detail-extra strong{display:block;margin-top:5px;font-size:12px;color:#4c402e;overflow-wrap:anywhere}
+@media(max-width:700px){.loyalty-admin-centre{padding:15px;border-radius:13px}.loyalty-admin-heading h2{font-size:20px}.loyalty-admin-overview{gap:6px}.loyalty-admin-overview>div{padding:9px 7px}.loyalty-admin-overview small{font-size:7px}.loyalty-admin-overview strong{font-size:17px}.loyalty-tier-grid{gap:6px}.loyalty-tier-tile{padding:8px 6px}.loyalty-tier-tile span{font-size:7px}.loyalty-tier-tile strong{font-size:17px}.loyalty-filter{width:100%;min-width:0}.panel-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.panel-tools .search{width:100%;min-width:0}.panel-tools #search{grid-column:1/-1}}
+@media(max-width:420px){.loyalty-detail-extra{grid-template-columns:1fr}.loyalty-detail-extra>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.loyalty-detail-extra strong{margin:0}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -558,16 +586,34 @@ tr:hover td{background:#fcfaf6}
     </div>
   </section>
 
+  <section class="loyalty-admin-centre">
+    <div class="loyalty-admin-heading">
+      <div><span>NOORAA REWARDS CLUB</span><h2>Loyalty Management Centre</h2><p>Membership distribution, reward points and customer retention at a glance.</p></div>
+      <span class="loyalty-admin-mark">✦</span>
+    </div>
+    <div class="loyalty-admin-overview">
+      <div><small>REPEAT CUSTOMERS</small><strong id="loyaltyRepeatCustomers">—</strong></div>
+      <div><small>POINTS ISSUED</small><strong id="loyaltyPointsIssued">—</strong></div>
+      <div><small>POINTS REDEEMED</small><strong id="loyaltyPointsRedeemed">—</strong></div>
+    </div>
+    <div class="loyalty-tier-grid">
+      <div class="loyalty-tier-tile starter"><span>STARTER</span><strong id="loyaltyStarterCount">0</strong><small>Members</small></div>
+      <div class="loyalty-tier-tile silver"><span>SILVER</span><strong id="loyaltySilverCount">0</strong><small>Members</small></div>
+      <div class="loyalty-tier-tile gold"><span>GOLD</span><strong id="loyaltyGoldCount">0</strong><small>Members</small></div>
+      <div class="loyalty-tier-tile platinum"><span>PLATINUM</span><strong id="loyaltyPlatinumCount">0</strong><small>Members</small></div>
+    </div>
+  </section>
+
   <section class="panel">
-    <div class="panel-head">
       <h3>All Customers</h3>
       <div class="panel-tools">
-        <input
-          class="search"
-          id="search"
-          type="search"
-          placeholder="Search name, email or phone..."
-        >
+        <input class="search" id="search" type="search" placeholder="Search name, email or phone...">
+        <select class="search loyalty-filter" id="loyaltyTierFilter" aria-label="Filter by membership">
+          <option value="">All Memberships</option><option>Starter</option><option>Silver</option><option>Gold</option><option>Platinum</option>
+        </select>
+        <select class="search loyalty-filter" id="loyaltyRepeatFilter" aria-label="Filter repeat customers">
+          <option value="">All Customers</option><option value="repeat">Repeat Customers</option><option value="new">Not Yet Repeat</option>
+        </select>
         <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
       </div>
     </div>
