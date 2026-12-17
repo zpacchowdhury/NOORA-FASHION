@@ -1584,7 +1584,25 @@ async function handle(request, env) {
         WHERE o.user_id=? ORDER BY h.created_at DESC LIMIT 100
       `).bind(user.id,user.id).all();
       const notifications=result.results||[];
-      return json({notifications,unread_count:notifications.filter(item=>!item.is_read).length},200,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_support_reply_reads (
+        user_id TEXT NOT NULL,reply_id TEXT NOT NULL,read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,reply_id)
+      )`).run();
+      const supportResult=await env.DB.prepare(`
+        SELECT sr.id AS reply_id,s.id AS support_request_id,s.ticket_code,s.subject,sr.message,sr.created_at,
+          CASE WHEN rr.reply_id IS NULL THEN 0 ELSE 1 END AS is_read
+        FROM support_replies sr
+        JOIN support_requests s ON s.id=sr.support_request_id
+        LEFT JOIN customer_support_reply_reads rr ON rr.reply_id=sr.id AND rr.user_id=?
+        WHERE s.user_id=? ORDER BY sr.created_at DESC LIMIT 100
+      `).bind(user.id,user.id).all();
+      const support_notifications=supportResult.results||[];
+      const support_unread_count=support_notifications.filter(item=>!item.is_read).length;
+      return json({notifications,unread_count:notifications.filter(item=>!item.is_read).length+support_unread_count,support_notifications,support_unread_count},200,origin);
     }
 
     if (path === "/api/my-notifications/read-all" && method === "PATCH") {
@@ -1597,6 +1615,14 @@ async function handle(request, env) {
       await env.DB.prepare(`
         INSERT OR IGNORE INTO customer_notification_reads(user_id,history_id,read_at)
         SELECT ?,h.id,? FROM order_status_history h JOIN orders o ON o.id=h.order_id WHERE o.user_id=?
+      `).bind(user.id,now(),user.id).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_support_reply_reads (
+        user_id TEXT NOT NULL,reply_id TEXT NOT NULL,read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,reply_id)
+      )`).run();
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO customer_support_reply_reads(user_id,reply_id,read_at)
+        SELECT ?,sr.id,? FROM support_replies sr JOIN support_requests s ON s.id=sr.support_request_id WHERE s.user_id=?
       `).bind(user.id,now(),user.id).run();
       return json({ok:true},200,origin);
     }
@@ -1617,6 +1643,24 @@ async function handle(request, env) {
       await env.DB.prepare(`
         INSERT OR IGNORE INTO customer_notification_reads(user_id,history_id,read_at) VALUES(?,?,?)
       `).bind(user.id,history.id,now()).run();
+      return json({ok:true},200,origin);
+    }
+
+    const supportReplyReadMatch=path.match(/^\/api\/my-support-replies\/([^/]+)\/read$/);
+    if(supportReplyReadMatch&&method==="PATCH"){
+      const user=await requireUser(request,env);
+      if(!user)return json({error:"Unauthorized"},401,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_support_reply_reads (
+        user_id TEXT NOT NULL,reply_id TEXT NOT NULL,read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,reply_id)
+      )`).run();
+      const reply=await env.DB.prepare(`
+        SELECT sr.id FROM support_replies sr
+        JOIN support_requests s ON s.id=sr.support_request_id
+        WHERE sr.id=? AND s.user_id=?
+      `).bind(supportReplyReadMatch[1],user.id).first();
+      if(!reply)return json({error:"Support reply not found"},404,origin);
+      await env.DB.prepare("INSERT OR IGNORE INTO customer_support_reply_reads(user_id,reply_id,read_at) VALUES(?,?,?)").bind(user.id,reply.id,now()).run();
       return json({ok:true},200,origin);
     }
 
