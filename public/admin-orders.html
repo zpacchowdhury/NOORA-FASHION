@@ -557,15 +557,17 @@ function exportOrdersCSV() {
     ["Total", o => o.total]
   ];
   const safeCell = value => {
-    let text = String(value ?? "").replace(/[\\r\\n]/g, " ");
-    if (/^[=+\\-@\\t]/.test(text)) text = "'" + text;
-    return '"' + text.replace(/"/g, '""') + '"';
+    let cell = String(value ?? "")
+      .replaceAll(String.fromCharCode(13), " ")
+      .replaceAll(String.fromCharCode(10), " ");
+    if (["=", "+", "-", "@", "\t"].includes(cell[0])) cell = "'" + cell;
+    return '"' + cell.replace(/"/g, '""') + '"';
   };
   const csv = [
     columns.map(c => safeCell(c[0])).join(","),
     ...rows.map(o => columns.map(c => safeCell(c[1](o))).join(","))
-  ].join("\\r\\n");
-  const blob = new Blob(["\\uFEFF", csv], {type:"text/csv;charset=utf-8"});
+  ].join(String.fromCharCode(13, 10));
+  const blob = new Blob([String.fromCharCode(0xFEFF), csv], {type:"text/csv;charset=utf-8"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
