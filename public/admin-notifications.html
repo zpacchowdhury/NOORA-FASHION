@@ -39,7 +39,7 @@ button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:b
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .muted{color:#777;font-size:13px}
 @media(max-width:600px){header{padding:15px}header h2{font-size:16px}.panel{padding:13px}.top button{font-size:12px}}
-</style>
+ .filters select{border:1px solid #e5ddcf;background:#fff;color:#514936;border-radius:8px;padding:10px 12px;font-size:12px}.notification.unread{border-color:#d9c49b;box-shadow:inset 3px 0 #b18a4c}.notification .badge{background:#f2eee5;color:#78623e}.notification.unread .badge{background:#ead9b8;color:#674c23}@media(max-width:600px){.filters select{width:100%}}</style>
 
 <link rel="stylesheet" href="admin-popups.css">
 <script src="admin-popups.js"></script>
@@ -67,6 +67,8 @@ button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:b
 <button class="secondary selected" data-filter="all" onclick="setFilter('all',this)">All</button>
 <button class="secondary" data-filter="unread" onclick="setFilter('unread',this)">Unread</button>
 <button class="secondary" data-filter="read" onclick="setFilter('read',this)">Read</button>
+<select id="typeFilter" onchange="render()" aria-label="Filter category"><option value="all">All categories</option><option value="new_order">Orders</option><option value="new_customer">New Customers</option><option value="support_request">Support Requests</option><option value="support_reply">Customer Messages</option><option value="cancellation">Cancellations</option><option value="order_review">Ratings & Feedback</option><option value="help_report">Help Reports</option></select>
+<span style="font-size:10px;color:#64805b;font-weight:bold">● LIVE · 30 SEC</span>
 </div>
 <div id="notificationList">
 <div class="empty">Loading...</div>
@@ -144,10 +146,12 @@ function setFilter(value,button){
 function render(){
  const unread=notifications.filter(n=>!isRead(n)).length;
  document.getElementById("summary").textContent=
- notifications.length+" total · "+unread+" unread";
+ notifications.length+" store events · "+unread+" unread";
  let list=notifications;
  if(filter==="unread")list=list.filter(n=>!isRead(n));
  if(filter==="read")list=list.filter(n=>isRead(n));
+ const type=document.getElementById("typeFilter")?.value||"all";
+ if(type!=="all")list=list.filter(n=>n.type===type);
  const container=document.getElementById("notificationList");
  if(!list.length){
   container.innerHTML='<div class="empty">No notifications found.</div>';return;
@@ -192,6 +196,8 @@ async function markAllRead(){
  }catch(e){toast(e.message);}
 }
 init();
+setInterval(()=>{if(document.visibilityState==="visible")loadNotifications();},30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadNotifications();});
 </script>
 </body>
 </html>
