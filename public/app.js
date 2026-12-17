@@ -356,11 +356,21 @@ function renderCategoryCards(){
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
  const categoryType=cat=>{const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();if(/women|female|ladies|মহিলা|নারী/.test(n))return "women";if(/men|male|মেন|পুরুষ/.test(n))return "men";if(/dress|ড্রেস/.test(n))return "dress";if(/shirt|শার্ট/.test(n))return "shirt";if(/jacket|coat|জ্যাকেট|কোট/.test(n))return "jacket";if(/shoe|footwear|জুতা/.test(n))return "shoes";if(/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n))return "accessories";return "other";};
  const rank={women:0,men:1,dress:2,shirt:3,jacket:4,shoes:5,other:6,accessories:7};
+ const meta={
+  women:{icon:"♀",en:"THE WOMENSWEAR EDIT",bn:"নারীদের বিশেষ কালেকশন"},
+  men:{icon:"♂",en:"THE MENSWEAR EDIT",bn:"পুরুষদের বিশেষ কালেকশন"},
+  dress:{icon:"✧",en:"DRESSES, REFINED",bn:"আভিজাত্যের ড্রেস কালেকশন"},
+  shirt:{icon:"◇",en:"THE SHIRT EDIT",bn:"শার্টের বিশেষ কালেকশন"},
+  jacket:{icon:"✦",en:"LAYER IN STYLE",bn:"জ্যাকেট ও কোট কালেকশন"},
+  shoes:{icon:"⌁",en:"STEP INTO STYLE",bn:"স্টাইলিশ জুতার কালেকশন"},
+  accessories:{icon:"✧",en:"THE FINISHING TOUCH",bn:"আভিজাত্যপূর্ণ এক্সেসরিজ"},
+  other:{icon:"◈",en:"CURATED FOR YOU",bn:"আপনার জন্য বাছাইকৃত"}
+ };
  const ordered=[...categories].sort((a,b)=>rank[categoryType(a)]-rank[categoryType(b)]);
  grid.innerHTML=ordered.map((cat,i)=>{
   const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
-  const photo=categoryPhoto(cat,i),type=categoryType(cat),featured=["women","men","accessories"].includes(type);
-  return '<button type="button" class="category-card category-card-dynamic'+(featured?' category-card-featured':'')+(type==="men"?' category-card-men':'')+(type==="accessories"?' category-card-accessories':'')+'" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন"><span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-graphic" aria-hidden="true">N.</span><span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?"NOORAA কালেকশন":"THE NOORAA EDIT")+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"EXPLORE COLLECTION")+' <span class="category-arrow">↗</span></span></span></span></button>';
+  const photo=categoryPhoto(cat,i),type=categoryType(cat),featured=["women","men","accessories"].includes(type),m=meta[type]||meta.other;
+  return '<button type="button" class="category-card category-card-dynamic'+(featured?' category-card-featured':'')+(type==="men"?' category-card-men':'')+(type==="accessories"?' category-card-accessories':'')+'" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন"><span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-card-mark" aria-hidden="true">'+m.icon+'</span><span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?m.bn:m.en)+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"DISCOVER COLLECTION")+' <span class="category-arrow" aria-hidden="true">↗</span></span></span></span></button>';
  }).join("");
 }
 
