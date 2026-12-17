@@ -498,6 +498,16 @@ async function getProductVariants(env, productId) {
 
   return result.results || [];
 }
+async function ensureOrderReviewsTable(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS order_reviews (
+      id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL,
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      feedback TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+    )
+  `).run();
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -1487,6 +1497,7 @@ async function handle(request, env) {
         return json({ error: "Unauthorized" }, 401, origin);
       }
 
+      await ensureOrderReviewsTable(env);
       const result = await env.DB.prepare(`
         SELECT *
         FROM orders
@@ -1497,7 +1508,7 @@ async function handle(request, env) {
       const orders = [];
 
       for (const order of result.results || []) {
-        const [items, history, cancellations] = await Promise.all([
+        const [items, history, cancellations, review] = await Promise.all([
           env.DB.prepare(`
             SELECT oi.*,p.image_url
             FROM order_items oi
@@ -1517,18 +1528,67 @@ async function handle(request, env) {
             FROM cancellation_requests
             WHERE order_id=?
             ORDER BY created_at DESC
-          `).bind(order.id).all()
+          `).bind(order.id).all(),
+
+          env.DB.prepare(`
+            SELECT id,rating,feedback,created_at FROM order_reviews
+            WHERE order_id=? AND user_id=?
+          `).bind(order.id,user.id).first()
         ]);
 
         orders.push({
           ...order,
           items: items.results || [],
           history: history.results || [],
-          cancellation_requests: cancellations.results || []
+          cancellation_requests: cancellations.results || [],
+          review: review || null
         });
       }
 
       return json({ orders }, 200, origin);
+    }
+
+    // CUSTOMER ORDER RATING & FEEDBACK
+    const orderReviewMatch = path.match(/^\/api\/my-orders\/([^/]+)\/review$/);
+    if (orderReviewMatch && method === "POST") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      await ensureOrderReviewsTable(env);
+      const orderId = orderReviewMatch[1], data = await body(request);
+      const rating = Number(data.rating), feedback = String(data.feedback || "").trim();
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+        return json({ error: "Please select a rating from 1 to 5" }, 400, origin);
+      if (feedback.length > 2000)
+        return json({ error: "Feedback must be 2000 characters or less" }, 400, origin);
+      const order = await env.DB.prepare("SELECT id,status FROM orders WHERE id=? AND user_id=?").bind(orderId,user.id).first();
+      if (!order) return json({ error: "Order not found" }, 404, origin);
+      if (String(order.status).toLowerCase() !== "delivered")
+        return json({ error: "You can review an order only after it is delivered" }, 409, origin);
+      try {
+        const reviewId=randomId(), createdAt=now();
+        await env.DB.prepare(`INSERT INTO order_reviews (id,order_id,user_id,rating,feedback,created_at) VALUES(?,?,?,?,?,?)`).bind(reviewId,orderId,user.id,rating,feedback,createdAt).run();
+        try { await notifyAdmin(env,"order_review","New Order Feedback",`A customer rated order ${orderId}: ${rating}/5 stars.`,orderId); }
+        catch(e) { console.error("Review notification failed:",e); }
+        return json({ok:true,review:{id:reviewId,rating,feedback,created_at:createdAt}},201,origin);
+      } catch(error) {
+        if(String(error.message||"").toLowerCase().includes("unique"))
+          return json({error:"You have already reviewed this order"},409,origin);
+        throw error;
+      }
+    }
+
+    // ADMIN ORDER RATINGS & FEEDBACK
+    if (path === "/api/admin/order-reviews" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({error:"Admin access required"},403,origin);
+      await ensureOrderReviewsTable(env);
+      const result=await env.DB.prepare(`
+        SELECT r.id,r.order_id,r.user_id,r.rating,r.feedback,r.created_at,
+          o.order_code,o.total,o.status,u.name AS customer_name,u.email AS customer_email
+        FROM order_reviews r JOIN orders o ON o.id=r.order_id
+        LEFT JOIN users u ON u.id=r.user_id ORDER BY r.created_at DESC LIMIT 500
+      `).all();
+      return json({reviews:result.results||[]},200,origin);
     }
 
     // CUSTOMER CANCEL REQUEST
