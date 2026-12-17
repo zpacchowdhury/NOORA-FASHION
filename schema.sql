@@ -1,22 +1,11 @@
 
 PRAGMA foreign_keys = ON;
 
--- 1. REMOVE OLD TABLES
-DROP TABLE IF EXISTS admin_notifications;
-DROP TABLE IF EXISTS reviews;
-DROP TABLE IF EXISTS wishlist;
-DROP TABLE IF EXISTS customer_addresses;
-DROP TABLE IF EXISTS cancellation_requests;
-DROP TABLE IF EXISTS order_status_history;
-DROP TABLE IF EXISTS order_items;
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS coupons;
-DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS categories;
-DROP TABLE IF EXISTS users;
+-- 1. SAFE INITIALIZATION — never drop existing store data
+-- All tables and indexes use IF NOT EXISTS so this file can be rerun safely.
 
 -- 2. USERS
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -29,7 +18,7 @@ CREATE TABLE users (
 );
 
 -- 3. CATEGORIES
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id TEXT PRIMARY KEY,
   name_en TEXT NOT NULL,
   name_bn TEXT NOT NULL DEFAULT '',
@@ -40,7 +29,7 @@ CREATE TABLE categories (
 );
 
 -- 4. PRODUCTS
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
   category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
   name_en TEXT NOT NULL,
@@ -66,7 +55,7 @@ CREATE TABLE products (
 );
 
 -- 5. ORDERS
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
   order_code TEXT NOT NULL UNIQUE,
@@ -90,7 +79,7 @@ CREATE TABLE orders (
 );
 
 -- 6. ORDER ITEMS
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
   id TEXT PRIMARY KEY,
   order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   product_id TEXT REFERENCES products(id) ON DELETE SET NULL,
@@ -102,7 +91,7 @@ CREATE TABLE order_items (
 );
 
 -- 7. ORDER STATUS HISTORY
-CREATE TABLE order_status_history (
+CREATE TABLE IF NOT EXISTS order_status_history (
   id TEXT PRIMARY KEY,
   order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   old_status TEXT DEFAULT '',
@@ -114,7 +103,7 @@ CREATE TABLE order_status_history (
 );
 
 -- 8. CANCELLATION REQUESTS
-CREATE TABLE cancellation_requests (
+CREATE TABLE IF NOT EXISTS cancellation_requests (
   id TEXT PRIMARY KEY,
   order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES users(id),
@@ -128,7 +117,7 @@ CREATE TABLE cancellation_requests (
 );
 
 -- 9. CUSTOMER ADDRESSES
-CREATE TABLE customer_addresses (
+CREATE TABLE IF NOT EXISTS customer_addresses (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   label TEXT DEFAULT 'Home',
@@ -141,7 +130,7 @@ CREATE TABLE customer_addresses (
 );
 
 -- 10. WISHLIST
-CREATE TABLE wishlist (
+CREATE TABLE IF NOT EXISTS wishlist (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -149,7 +138,7 @@ CREATE TABLE wishlist (
 );
 
 -- 11. COUPONS
-CREATE TABLE coupons (
+CREATE TABLE IF NOT EXISTS coupons (
   id TEXT PRIMARY KEY,
   code TEXT NOT NULL UNIQUE COLLATE NOCASE,
   discount_percent INTEGER NOT NULL
@@ -160,7 +149,7 @@ CREATE TABLE coupons (
 );
 
 -- 12. PRODUCT REVIEWS
-CREATE TABLE reviews (
+CREATE TABLE IF NOT EXISTS reviews (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -172,7 +161,7 @@ CREATE TABLE reviews (
 );
 
 -- 13. ADMIN NOTIFICATIONS
-CREATE TABLE admin_notifications (
+CREATE TABLE IF NOT EXISTS admin_notifications (
   id TEXT PRIMARY KEY,
   type TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -183,7 +172,7 @@ CREATE TABLE admin_notifications (
 );
 
 -- 14. FASHION CATEGORIES
-INSERT INTO categories (id,name_en,name_bn,slug) VALUES
+INSERT OR IGNORE INTO categories (id,name_en,name_bn,slug) VALUES
 ('cat-men','Men','পুরুষ','men'),
 ('cat-women','Women','নারী','women'),
 ('cat-accessories','Accessories','অ্যাক্সেসরিজ','accessories'),
@@ -195,18 +184,18 @@ INSERT INTO categories (id,name_en,name_bn,slug) VALUES
 ('cat-tops','Tops','টপস','tops');
 
 -- 15. INDEXES
-CREATE INDEX idx_products_category ON products(category_id);
-CREATE INDEX idx_products_status ON products(status);
-CREATE INDEX idx_products_gender ON products(gender);
-CREATE INDEX idx_products_brand ON products(brand);
-CREATE INDEX idx_products_price ON products(price);
-CREATE INDEX idx_orders_user ON orders(user_id);
-CREATE INDEX idx_orders_status ON orders(status);
-CREATE INDEX idx_orders_created ON orders(created_at);
-CREATE INDEX idx_order_items_order ON order_items(order_id);
-CREATE INDEX idx_cancel_status ON cancellation_requests(status);
-CREATE INDEX idx_cancel_order ON cancellation_requests(order_id);
-CREATE INDEX idx_history_order ON order_status_history(order_id);
-CREATE INDEX idx_addresses_user ON customer_addresses(user_id);
-CREATE INDEX idx_reviews_product ON reviews(product_id);
-CREATE INDEX idx_notifications_read ON admin_notifications(is_read);
+CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_products_status ON products(status);
+CREATE INDEX IF NOT EXISTS idx_products_gender ON products(gender);
+CREATE INDEX IF NOT EXISTS idx_products_brand ON products(brand);
+CREATE INDEX IF NOT EXISTS idx_products_price ON products(price);
+CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_cancel_status ON cancellation_requests(status);
+CREATE INDEX IF NOT EXISTS idx_cancel_order ON cancellation_requests(order_id);
+CREATE INDEX IF NOT EXISTS idx_history_order ON order_status_history(order_id);
+CREATE INDEX IF NOT EXISTS idx_addresses_user ON customer_addresses(user_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_read ON admin_notifications(is_read);
