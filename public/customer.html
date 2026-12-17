@@ -531,6 +531,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .loyalty-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b89458,#f0d69f);border-radius:10px;transition:width .4s}
 .loyalty-dashboard-foot{font-size:9px;color:#d2c4ad;margin-top:12px}
 @media(max-width:600px){.loyalty-dashboard-card{padding:16px 13px;border-radius:14px}.loyalty-dashboard-top h2{font-size:19px}.loyalty-dashboard-stats{gap:6px;margin:14px 0}.loyalty-dashboard-stats>div{padding:9px 7px}.loyalty-dashboard-stats small{font-size:7px;letter-spacing:.4px}.loyalty-dashboard-stats strong{font-size:16px}.loyalty-progress-label{font-size:8px}}
+/* Loyalty Points History */
+.loyalty-history-card{margin:0 0 20px}
+.loyalty-history-list{display:grid;gap:8px;margin-top:12px}
+.loyalty-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #eee7db;border-radius:10px;background:#fff}
+.loyalty-history-main{min-width:0}
+.loyalty-history-main strong{display:block;color:#494033;font-size:11px}
+.loyalty-history-main small{display:block;color:#918779;font-size:9px;margin-top:4px}
+.loyalty-history-points{font-weight:700;font-size:12px;white-space:nowrap}
+.loyalty-history-points.earned{color:#287447}
+.loyalty-history-points.redeemed{color:#a66a36}
+.loyalty-history-empty{padding:17px;text-align:center;color:#8c8376;font-size:11px}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -603,8 +614,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="loyalty-progress-wrap"><div class="loyalty-progress-label"><span id="customerLoyaltyNext">Next: Silver</span><strong id="customerLoyaltyProgressText">৳0 / ৳5,000</strong></div><div class="loyalty-progress-track"><span id="customerLoyaltyProgress"></span></div></div>
  <div class="loyalty-dashboard-foot">Earn 1 point for every ৳100 in a delivered order. Points are added after delivery.</div>
 </section>
+<section class="loyalty-history-card card">
+ <div class="order-list-heading"><div><span class="address-kicker">YOUR REWARDS ACTIVITY</span><h2 class="section-title" style="margin:4px 0 0">Points History</h2></div><button type="button" id="refreshLoyaltyHistory" class="customer-notification-markall">↻ REFRESH</button></div>
+ <div id="customerLoyaltyHistory" class="loyalty-history-list"><div class="empty">Loading points history...</div></div>
+</section>
 <div class="card">
-<div class="order-list-heading"><h2 class="section-title" style="margin:0">Recent Orders</h2><small>LATEST FIRST</small></div><small>LATEST FIRST</small></div>
+<div class="order-list-heading"><h2 class="section-title" style="margin:0">Recent Orders</h2><small>LATEST FIRST</small></div>
 <div id="recentOrders" class="empty">Loading orders...</div>
 </div>
 </section>
@@ -1057,6 +1072,23 @@ function renderCustomerLoyalty(data){
  $("customerLoyaltyProgress").style.width=pct+"%";
 }
 
+async function loadLoyaltyHistory(){
+ const target=$("customerLoyaltyHistory");
+ if(!target)return;
+ target.innerHTML='<div class="loyalty-history-empty">Loading points history...</div>';
+ try{
+  const data=await api("/api/loyalty/history");
+  const rows=Array.isArray(data.transactions)?data.transactions:[];
+  if(!rows.length){target.innerHTML='<div class="loyalty-history-empty">No points activity yet. Points will appear after an order is delivered.</div>';return;}
+  target.innerHTML=rows.map(row=>{
+   const earned=row.type==="earned",title=earned?"Points earned":"Points redeemed";
+   const detail=earned?("Delivered order · "+(row.order_code||row.order_id||"Order")):("Checkout discount · "+(row.order_code||row.order_id||"Order")+" · ৳"+Number(row.discount_amount||0).toLocaleString());
+   return '<div class="loyalty-history-row"><div class="loyalty-history-main"><strong>'+escapeHTML(title)+'</strong><small>'+escapeHTML(detail)+' · '+escapeHTML(row.created_at||"")+'</small></div><span class="loyalty-history-points '+(earned?"earned":"redeemed")+'">'+(earned?"+":"")+Number(row.points||0).toLocaleString()+' pts</span></div>';
+  }).join("");
+ }catch(error){target.innerHTML='<div class="loyalty-history-empty">Could not load points history.</div>';}
+}
+$("refreshLoyaltyHistory")?.addEventListener("click",loadLoyaltyHistory);
+
 async function loadDashboard(){
  if(!token){
   await NooraaPopups.alert("Please login first.","Login Required");
@@ -1092,6 +1124,7 @@ async function loadDashboard(){
   try{
    const loyalty=await api("/api/loyalty/me");
    renderCustomerLoyalty(loyalty);
+   await loadLoyaltyHistory();
   }catch(loyaltyError){
    console.warn("Loyalty summary unavailable:",loyaltyError.message);
   }
