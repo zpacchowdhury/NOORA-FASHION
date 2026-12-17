@@ -848,7 +848,7 @@ $("customerNotificationList")?.addEventListener("click",async event=>{
  if(readButton){readButton.disabled=true;try{await api("/api/my-notifications/"+encodeURIComponent(readButton.dataset.readCustomerNotification)+"/read",{method:"PATCH"});await loadCustomerNotifications();}catch(error){readButton.disabled=false;await NooraaPopups.error(error.message||"Could not mark notification as read.");}}
  if(supportRead){supportRead.disabled=true;try{await api("/api/my-support-replies/"+encodeURIComponent(supportRead.dataset.readSupportReply)+"/read",{method:"PATCH"});await loadCustomerNotifications();await loadSupportRequests();}catch(error){supportRead.disabled=false;await NooraaPopups.error(error.message||"Could not mark reply as read.");}}
  if(orderButton){document.querySelector('[data-section="orders"]')?.click();const order=customerOrders.find(item=>String(item.id)===String(orderButton.dataset.viewCustomerOrder));if(order)openOrderDetails(order.id);}
- if(supportView){await api("/api/my-support-replies/"+encodeURIComponent(supportView.dataset.viewReply||"")+"/read",{method:"PATCH"}).catch(()=>{});document.querySelector('[data-section="support"]')?.click();await loadSupportRequests();}
+ if(supportView){await api("/api/my-support-replies/"+encodeURIComponent(supportView.dataset.viewSupportReply||"")+"/read",{method:"PATCH"}).catch(()=>{});document.querySelector('[data-section="support"]')?.click();await loadSupportRequests();await loadCustomerNotifications();}
  if(event.target.id==="retryCustomerNotifications")loadCustomerNotifications();
 });
 
