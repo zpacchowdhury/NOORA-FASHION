@@ -313,7 +313,7 @@ let selectedProductId = null;
 
 function optionButtons(id, label, values, kind) {
  if(!values.length)return "";
- const colorMap={black:"#222222",white:"#ffffff",red:"#d64045",blue:"#2864b4",pink:"#e98cae",green:"#43845b",brown:"#855b3c",beige:"#d8c3a5",grey:"#929292",gray:"#929292",yellow:"#e6c542",purple:"#8055a5",orange:"#e58a35",navy:"#263858"};
+ const colorMap={black:"#171717",charcoal:"#343434",white:"#ffffff",ivory:"#fff4d6",cream:"#f5e6c8",offwhite:"#f4f0e6",red:"#ef3038",maroon:"#800020",burgundy:"#7b1734",wine:"#722f37",blue:"#1677e8",navy:"#172f63",skyblue:"#38bdf8",teal:"#009e9a",turquoise:"#18b7b0",green:"#19a65a",olive:"#788b25",khaki:"#b6a16b",pink:"#f28db5",rose:"#e85d8f",brown:"#87502d",beige:"#d8b98c",grey:"#8b929a",gray:"#8b929a",silver:"#c0c6cc",gold:"#d5a62e",yellow:"#f5d21b",purple:"#9347c8",lavender:"#b69be8",orange:"#f07818"};
  return '<div class="choice-group '+(kind==="color"?"color-choice-group":"size-choice-group")+'"><div class="choice-buttons">'+values.map(v=>{
   const val=String(v),swatch=colorMap[val.toLowerCase()]||"#b9ad99";
   return '<button type="button" class="choice-chip '+(kind==="color"?"color-chip":"size-chip")+'" data-option-value="'+escapeHTML(val)+'" data-option-kind="'+kind+'" aria-pressed="false" title="'+escapeHTML(val)+'">'+(kind==="color"?'<span class="color-dot" style="--swatch:'+swatch+'" aria-label="'+escapeHTML(val)+'"></span>':'<span>'+escapeHTML(val)+'</span>')+'</button>';
