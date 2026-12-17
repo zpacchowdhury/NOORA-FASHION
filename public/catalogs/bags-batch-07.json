@@ -1,0 +1,259 @@
+{
+  "catalog_name": "NOORAA Bangladesh Bags — Batch 07",
+  "currency": "BDT",
+  "category_id": "cat-bags",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-BG-001",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Structured Everyday Tote",
+      "name_bn": "নূরাআ স্ট্রাকচার্ড এভরিডে টোট",
+      "description_en": "A structured everyday tote with an organized interior and clean minimal lines.",
+      "description_bn": "গোছানো ইন্টেরিয়র ও মিনিমাল ডিজাইনের স্ট্রাকচার্ড দৈনন্দিন টোট ব্যাগ।",
+      "price": 1890,
+      "compare_price": 2390,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Tan",
+        "Black"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-002",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Mini Crossbody Bag",
+      "name_bn": "নূরাআ মিনি ক্রসবডি ব্যাগ",
+      "description_en": "A compact crossbody bag with an adjustable strap for hands-free outings.",
+      "description_bn": "হাতে কিছু না রেখে চলাফেরার জন্য অ্যাডজাস্টেবল স্ট্র্যাপের ছোট ক্রসবডি ব্যাগ।",
+      "price": 1290,
+      "compare_price": 1590,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Cream",
+        "Black",
+        "Rose"
+      ],
+      "stock": 18,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-003",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Quilted Shoulder Bag",
+      "name_bn": "নূরাআ কুইল্টেড শোল্ডার ব্যাগ",
+      "description_en": "A softly quilted shoulder bag with a polished chain-inspired strap.",
+      "description_bn": "চেইন-অনুপ্রাণিত স্ট্র্যাপের নরম কুইল্টেড শোল্ডার ব্যাগ।",
+      "price": 1690,
+      "compare_price": 2090,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Ivory"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-004",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Classic Top Handle Bag",
+      "name_bn": "নূরাআ ক্লাসিক টপ হ্যান্ডেল ব্যাগ",
+      "description_en": "A timeless top-handle bag with a structured shape and neat closure.",
+      "description_bn": "স্ট্রাকচার্ড আকৃতি ও পরিপাটি ক্লোজারের ক্লাসিক টপ-হ্যান্ডেল ব্যাগ।",
+      "price": 1990,
+      "compare_price": 2490,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Cognac",
+        "Black"
+      ],
+      "stock": 8,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-005",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Daily Backpack",
+      "name_bn": "নূরাআ ডেইলি ব্যাকপ্যাক",
+      "description_en": "A practical lightweight backpack with organized compartments for daily essentials.",
+      "description_bn": "দৈনন্দিন প্রয়োজনীয় জিনিস রাখার আলাদা কম্পার্টমেন্টসহ ব্যবহারিক হালকা ব্যাকপ্যাক।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Olive"
+      ],
+      "stock": 16,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-006",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Weekend Duffle Bag",
+      "name_bn": "নূরাআ উইকএন্ড ডাফেল ব্যাগ",
+      "description_en": "A roomy weekend duffle with sturdy handles and a convenient zip opening.",
+      "description_bn": "মজবুত হ্যান্ডেল ও সুবিধাজনক জিপসহ প্রশস্ত উইকএন্ড ডাফেল ব্যাগ।",
+      "price": 2190,
+      "compare_price": 2690,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Charcoal",
+        "Navy"
+      ],
+      "stock": 8,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-007",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Minimal Bucket Bag",
+      "name_bn": "নূরাআ মিনিমাল বাকেট ব্যাগ",
+      "description_en": "A modern bucket bag with a drawstring closure and adjustable shoulder strap.",
+      "description_bn": "ড্র-স্ট্রিং ক্লোজার ও অ্যাডজাস্টেবল স্ট্র্যাপের আধুনিক বাকেট ব্যাগ।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Taupe",
+        "Black"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-008",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Woven Summer Bag",
+      "name_bn": "নূরাআ ওভেন সামার ব্যাগ",
+      "description_en": "A woven-look summer bag with a light feel for casual daytime styling.",
+      "description_bn": "দিনের ক্যাজুয়াল সাজের জন্য হালকা ওভেন-লুক সামার ব্যাগ।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Natural",
+        "Sand"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-009",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Laptop Work Tote",
+      "name_bn": "নূরাআ ল্যাপটপ ওয়ার্ক টোট",
+      "description_en": "A work tote with a padded laptop section and organized accessory pockets.",
+      "description_bn": "প্যাডেড ল্যাপটপ সেকশন ও অ্যাক্সেসরিজ রাখার পকেটসহ ওয়ার্ক টোট।",
+      "price": 2290,
+      "compare_price": 2790,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Mocha"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-BG-010",
+      "category_id": "cat-bags",
+      "name_en": "NOORAA Evening Clutch Bag",
+      "name_bn": "নূরাআ ইভনিং ক্লাচ ব্যাগ",
+      "description_en": "A refined compact clutch with a detachable chain for occasion styling.",
+      "description_bn": "বিশেষ অনুষ্ঠানের সাজের জন্য খুলে নেওয়া যায় এমন চেইনের কমপ্যাক্ট ক্লাচ।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Champagne",
+        "Black"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
