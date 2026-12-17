@@ -152,6 +152,19 @@ main{max-width:1180px}
 .nooraa-review-date{font-size:9px;letter-spacing:1.5px;font-weight:700;color:#a28348;border-top:1px solid #e8dfce;padding-top:13px}
 @media(max-width:520px){.nooraa-review-card{padding:21px 17px}.nooraa-review-card h3{font-size:22px}.nooraa-star{width:40px;height:40px}.nooraa-review-footer{align-items:flex-start;flex-direction:column}.nooraa-review-submit{width:100%}}
 
+
+/* NOORAA animated order completion banners */
+.nooraa-order-result{position:relative;display:flex;align-items:center;gap:15px;overflow:hidden;margin:17px 0 20px;padding:20px 19px;border-radius:15px;animation:nooraaResultIn .55s cubic-bezier(.2,.8,.2,1) both}
+.nooraa-order-result:after{content:"";position:absolute;width:150px;height:150px;border:1px solid currentColor;border-radius:50%;right:-48px;top:-75px;opacity:.09;box-shadow:0 0 0 17px currentColor,0 0 0 34px currentColor;pointer-events:none}
+.nooraa-result-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;font-size:25px;animation:nooraaIconPop .65s .15s both;box-shadow:0 5px 16px #00000012}
+.nooraa-result-copy{position:relative;z-index:1}.nooraa-result-copy strong{display:block;font:normal 20px Georgia,serif;letter-spacing:.1px}.nooraa-result-copy p{font-size:12px;line-height:1.65;margin:6px 0 0;opacity:.82}
+.nooraa-order-result.delivered{background:linear-gradient(120deg,#edf8f0,#f8fcf5);border:1px solid #c9e3cf;color:#285b3c}
+.nooraa-order-result.delivered .nooraa-result-icon{background:#d6edda;color:#28643d}
+.nooraa-order-result.cancelled{background:linear-gradient(120deg,#fff1ed,#fff9f5);border:1px solid #efcfc5;color:#8b3d30}
+.nooraa-order-result.cancelled .nooraa-result-icon{background:#f8ded7;color:#9a4436}
+@keyframes nooraaResultIn{from{opacity:0;transform:translateY(-13px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes nooraaIconPop{0%{transform:scale(.55) rotate(-18deg);opacity:0}70%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.nooraa-order-result,.nooraa-result-icon{animation:none}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -371,7 +384,7 @@ function openOrderDetails(id){
  const timeline=stages.map((stage,index)=>`<li class="${stageIndex>=index?"done":""}"><strong>${statusLabel(stage)}</strong>${stage===progressStatus&&status!=="cancelled"?' · Current status':""}</li>`).join("")+(status==="cancelled"?'<li class="done"><strong>Order Cancelled</strong> · Current status</li>':"");
  const itemHTML=items.map(item=>`<div class="detail-product">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="">`:'<div style="width:58px;height:65px;background:#f4f1eb;border-radius:7px"></div>'}<div style="flex:1"><strong style="font-size:13px">${escapeHTML(item.product_name||"Product")}</strong><div style="font-size:11px;color:#777;margin-top:4px">Qty: ${Number(item.quantity||1)} ${item.selected_size?" · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color?" · Color: "+escapeHTML(item.selected_color):""}</div></div><strong style="font-size:13px">৳${(Number(item.unit_price||0)*Number(item.quantity||1)).toLocaleString()}</strong></div>`).join("");
  const historyHTML=history.length?history.map(h=>{const hs=String(h.new_status||"").toLowerCase();const note=h.note||(hs==="new"?"Order placed":"Status updated");return `<li class="done"><strong>${escapeHTML(statusLabel(hs))}</strong><div>${escapeHTML(note)} · ${escapeHTML(h.created_at||"")}</div></li>`;}).join(""):'<li class="done"><strong>Order Placed</strong><div>Order placed · '+escapeHTML(order.created_at||"")+'</div></li>';
- const deliveredHelp=status==="delivered"?'<div style="margin:14px 0;padding:18px;border-radius:12px;background:linear-gradient(135deg,#edf8f0,#f8fbf5);border:1px solid #cfe5d4;color:#285b3c"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px"><span style="width:30px;height:30px;border-radius:50%;background:#d6edda;display:grid;place-items:center">✓</span>Order Delivered Successfully</div><p style="font-size:13px;line-height:1.6;margin:9px 0 0">Your NOORAA order has been delivered. Thank you for shopping with us.</p></div>':"";
+ const statusBanner=status==="delivered"?'<div class="nooraa-order-result delivered" role="status"><span class="nooraa-result-icon" aria-hidden="true">✓</span><div class="nooraa-result-copy"><strong>Order Delivered Successfully</strong><p>Your NOORAA order has been delivered. Thank you for shopping with us.</p></div></div>':status==="cancelled"?'<div class="nooraa-order-result cancelled" role="status"><span class="nooraa-result-icon" aria-hidden="true">✕</span><div class="nooraa-result-copy"><strong>Order Cancelled</strong><p>Your NOORAA order has been cancelled. Thank you for considering NOORAA.</p></div></div>':"";
  const review=order.review||null;
  const reviewHTML=status==="delivered"?(review?
   '<section class="nooraa-review-card nooraa-review-done"><div class="nooraa-review-kicker">NOORAA EXPERIENCE</div><h3>Thank you for your feedback</h3><div class="nooraa-review-stars">'+('★'.repeat(Number(review.rating))+'☆'.repeat(5-Number(review.rating)))+'</div><p class="nooraa-review-copy">'+escapeHTML(review.feedback||"You rated your order experience.")+'</p><div class="nooraa-review-date">YOUR RATING · '+Number(review.rating)+'/5</div></section>'
@@ -379,13 +392,14 @@ function openOrderDetails(id){
   '<section class="nooraa-review-card"><div class="nooraa-review-kicker">A MOMENT FOR US</div><h3>How was your experience?</h3><p class="nooraa-review-intro">Your feedback helps us make every NOORAA experience better.</p><form id="orderReviewForm" data-review-order="'+escapeHTML(order.id)+'"><input type="hidden" id="orderReviewRating" value=""><div class="nooraa-rating-label">TAP TO RATE YOUR ORDER</div><div class="nooraa-star-picker" role="group" aria-label="Choose a rating">'+[1,2,3,4,5].map(n=>'<button type="button" class="nooraa-star" data-star="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'">★</button>').join("")+'</div><div id="nooraaRatingHint" class="nooraa-rating-hint">Select a star rating</div><div id="nooraaFeedbackArea" class="nooraa-feedback-area"><label class="nooraa-feedback-label" for="orderReviewFeedback">SHARE A FEW WORDS <span>OPTIONAL</span></label><textarea id="orderReviewFeedback" maxlength="2000" rows="4" placeholder="Tell us what you loved about your order..."></textarea><div class="nooraa-review-footer"><span>Thank you for choosing NOORAA.</span><button type="submit" id="submitOrderReview" class="nooraa-review-submit">SUBMIT REVIEW <span>→</span></button></div></div></form></section>'
  ):"";
  $("orderDetailsContent").innerHTML=`
+ ${statusBanner}
  ${orderAccordion("Order Details","▣",'<div class="detail-line"><span>Order ID</span><strong>'+escapeHTML(order.order_code||order.id)+'</strong></div><div class="detail-line"><span>Current status</span><strong>'+escapeHTML(statusLabel(status))+'</strong></div><div class="detail-line"><span>Placed on</span><span>'+escapeHTML(order.created_at||"")+'</span></div>',true)}
  ${orderAccordion("Products","◇",itemHTML||"No product details found.")}
  ${orderAccordion("Order Tracking","⇢",'<ul class="track-list">'+timeline+'</ul>')}
  ${orderAccordion("Status History","◷",'<ul class="track-list">'+historyHTML+'</ul>')}
  ${orderAccordion("Delivery & Payment","⌖",'<div class="detail-line"><span>Name</span><strong>'+escapeHTML(order.customer_name||"")+'</strong></div><div class="detail-line"><span>Phone</span><strong>'+escapeHTML(order.phone||"")+'</strong></div><div class="detail-line"><span>Address</span><strong>'+escapeHTML([order.address,order.district].filter(Boolean).join(", "))+'</strong></div><div class="detail-line"><span>Payment</span><strong>'+escapeHTML(order.payment_method||"")+'</strong></div>')}
  ${orderAccordion("Payment Summary","＄",'<div class="detail-line"><span>Subtotal</span><strong>৳'+Number(order.subtotal||0).toLocaleString()+'</strong></div>'+(Number(order.discount_amount||0)>0?'<div class="detail-line"><span>Coupon '+escapeHTML(order.coupon_code||'')+' discount</span><strong>−৳'+Number(order.discount_amount).toLocaleString()+'</strong></div>':'')+'<div class="detail-line"><span>Delivery</span><strong>৳'+Number(order.delivery_fee||0).toLocaleString()+'</strong></div><div class="detail-line"><strong>Total</strong><strong>৳'+Number(order.total||0).toLocaleString()+'</strong></div>')}
- ${cancellationHTML}${deliveredHelp}${reviewHTML}
+ ${cancellationHTML}${reviewHTML}
  <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">↩ &nbsp; Request Cancellation</button>`:""}</div>`;
  $("orderDetailsModal").classList.add("show");
 }
