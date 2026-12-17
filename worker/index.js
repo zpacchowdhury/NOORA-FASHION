@@ -1821,6 +1821,8 @@ async function handle(request, env) {
         orders,
         revenue,
         newOrders,
+        deliveredOrders,
+        cancelledOrders,
         cancellations
       ] = await Promise.all([
         env.DB.prepare(`
@@ -1849,6 +1851,16 @@ async function handle(request, env) {
 
         env.DB.prepare(`
           SELECT COUNT(*) AS total
+          FROM orders WHERE LOWER(status)='delivered'
+        `).first(),
+
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM orders WHERE LOWER(status)='cancelled'
+        `).first(),
+
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
           FROM cancellation_requests
           WHERE status='pending'
         `).first()
@@ -1860,6 +1872,8 @@ async function handle(request, env) {
         orders: orders.total,
         revenue: revenue.total,
         new_orders: newOrders.total,
+        delivered_orders: deliveredOrders.total,
+        cancelled_orders: cancelledOrders.total,
         pending_cancellations: cancellations.total
       }, 200, origin);
     }
