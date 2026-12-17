@@ -2991,6 +2991,52 @@ async function handle(request, env) {
       },200,origin);
     }
 
+    // ADMIN LOYALTY POINT ADJUSTMENTS AND AUDIT HISTORY
+    const adminLoyaltyMatch=path.match(/^\/api\/admin\/customers\/([^/]+)\/loyalty(?:\/(history))?$/);
+    if(adminLoyaltyMatch){
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      await ensureLoyaltyTables(env);
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS loyalty_adjustments(
+          id TEXT PRIMARY KEY,user_id TEXT NOT NULL,points_delta INTEGER NOT NULL,
+          reason TEXT NOT NULL,admin_id TEXT NOT NULL,created_at TEXT NOT NULL
+        )
+      `).run();
+      const customerId=adminLoyaltyMatch[1];
+      const customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE id=? AND role='customer'").bind(customerId).first();
+      if(!customer)return json({error:"Customer not found"},404,origin);
+      if(adminLoyaltyMatch[2] && method==="GET"){
+        const history=await env.DB.prepare(`
+          SELECT id,'earned' AS type,points AS points_delta,'Delivered order rewards' AS reason,created_at,order_id FROM loyalty_transactions WHERE user_id=?
+          UNION ALL
+          SELECT id,'redeemed' AS type,-points AS points_delta,'Checkout points redemption' AS reason,created_at,order_id FROM loyalty_redemptions WHERE user_id=?
+          UNION ALL
+          SELECT id,'adjustment' AS type,points_delta,reason,created_at,NULL AS order_id FROM loyalty_adjustments WHERE user_id=?
+          ORDER BY created_at DESC LIMIT 100
+        `).bind(customerId,customerId,customerId).all();
+        return json({customer,history:history.results||[]},200,origin);
+      }
+      if(!adminLoyaltyMatch[2] && method==="POST"){
+        const data=await body(request);
+        const pointsDelta=Number(data.points_delta);
+        const reason=String(data.reason||"").trim();
+        if(!Number.isSafeInteger(pointsDelta)||pointsDelta===0||Math.abs(pointsDelta)>100000)
+          return json({error:"Points adjustment must be a whole number from -100000 to 100000, excluding zero"},400,origin);
+        if(!reason||reason.length>240)return json({error:"Please provide a reason (up to 240 characters)"},400,origin);
+        const earned=await env.DB.prepare("SELECT COALESCE(SUM(points),0) AS total FROM loyalty_transactions WHERE user_id=?").bind(customerId).first();
+        const redeemed=await env.DB.prepare("SELECT COALESCE(SUM(points),0) AS total FROM loyalty_redemptions WHERE user_id=?").bind(customerId).first();
+        const adjusted=await env.DB.prepare("SELECT COALESCE(SUM(points_delta),0) AS total FROM loyalty_adjustments WHERE user_id=?").bind(customerId).first();
+        const balance=Number(earned?.total||0)-Number(redeemed?.total||0)+Number(adjusted?.total||0);
+        if(balance+pointsDelta<0)return json({error:"This adjustment would make the customer's points balance negative"},400,origin);
+        const id=randomId();
+        await env.DB.prepare("INSERT INTO loyalty_adjustments(id,user_id,points_delta,reason,admin_id,created_at) VALUES(?,?,?,?,?,?)")
+          .bind(id,customerId,pointsDelta,reason,admin.id,now()).run();
+        return json({ok:true,adjustment:{id,points_delta:pointsDelta,reason},balance:balance+pointsDelta},201,origin);
+      }
+      return json({error:"Method not allowed"},405,origin);
+    }
+
     // ADMIN CUSTOMERS
     if (path === "/api/admin/customers" && method === "GET") {
       const admin = await requireAdmin(request, env);
@@ -3008,8 +3054,10 @@ async function handle(request, env) {
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_spent,
           COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS points_earned,
           COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS points_redeemed,
+          COALESCE((SELECT SUM(la.points_delta) FROM loyalty_adjustments la WHERE la.user_id=u.id),0) AS points_adjusted,
           COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0)
-          - COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS loyalty_points,
+          - COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0)
+          + COALESCE((SELECT SUM(la.points_delta) FROM loyalty_adjustments la WHERE la.user_id=u.id),0) AS loyalty_points,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
          FROM users u WHERE u.role='customer'
