@@ -399,22 +399,6 @@ tr:hover td{background:#fcfaf6}
  table{min-width:620px}
 }
 
-/* NOORAA Loyalty & Membership */
-.customer-loyalty-strip{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;padding:7px 9px;border:1px solid #eee5d5;border-radius:9px;background:#fbf8f1;color:#80643b;font-size:9px;font-weight:700}
-.loyalty-level{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:8px;letter-spacing:.5px;text-transform:uppercase}
-.loyalty-starter{background:#f0eee9;color:#777064}
-.loyalty-silver{background:#e9edf0;color:#5d6872}
-.loyalty-gold{background:#f5ead2;color:#98712f}
-.loyalty-platinum{background:#eee8f5;color:#70548c}
-.loyalty-detail-panel{margin:15px 0;padding:15px;border:1px solid #e8ddc9;border-radius:13px;background:linear-gradient(145deg,#fffdf8,#f7f0e3)}
-.loyalty-detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9b8055;font-size:9px;letter-spacing:1px}
-.loyalty-detail-head strong{font:normal 16px Georgia,serif;color:#66502f;letter-spacing:0}
-.loyalty-detail-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px}
-.loyalty-detail-stats>div{min-width:0;padding:9px 7px;background:#fff;border:1px solid #eee6d9;border-radius:9px}
-.loyalty-detail-stats small{display:block;font-size:8px;color:#918778}
-.loyalty-detail-stats strong{display:block;margin-top:5px;font-size:12px;color:#4c402e;overflow-wrap:anywhere}
-.loyalty-detail-panel p{font-size:9px;line-height:1.5;color:#918778;margin:11px 0 0}
-@media(max-width:420px){.loyalty-detail-stats{grid-template-columns:1fr}.loyalty-detail-stats>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.loyalty-detail-stats strong{margin:0}}
 /* Premium Customer Management — elegant customer gallery */
 .customer-results-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 20px;color:#817b70;font-size:11px;border-bottom:1px solid #eee9df}
 .customer-results-bar span:first-child{font-weight:700;color:#8a6b3e;letter-spacing:.3px}
@@ -495,60 +479,6 @@ tr:hover td{background:#fcfaf6}
 @media(max-width:390px){.customer-summary-stats{gap:5px}.customer-summary-stats .summary-card{display:block;padding:9px 7px}.summary-icon{margin-bottom:6px}.customer-summary-stats .summary-copy h2{font-size:15px}}
 
 
-/* Admin Loyalty Management Centre */
-.loyalty-admin-centre{margin:0 0 22px;padding:21px;border:1px solid #e7dcc8;border-radius:17px;background:linear-gradient(135deg,#302d26 0%,#484032 58%,#282720 100%);color:#fff;box-shadow:0 12px 30px #29272012}
-.loyalty-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.loyalty-admin-heading span:first-child{font-size:9px;letter-spacing:1.8px;color:#d8bd8c}
-.loyalty-admin-heading h2{font:normal 24px Georgia,serif;margin:7px 0;color:#fff8e9}
-.loyalty-admin-heading p{font-size:11px;line-height:1.5;color:#d3c9b7;margin:0}
-.loyalty-admin-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #c5a36b66;border-radius:50%;color:#e5c58e;font-size:22px;flex:none}
-.loyalty-admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
-.loyalty-admin-overview>div{padding:12px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff0b}
-.loyalty-admin-overview small{display:block;font-size:8px;letter-spacing:.6px;color:#cfc1a9}
-.loyalty-admin-overview strong{display:block;margin-top:7px;font:normal 22px Georgia,serif;color:#f3dfb9}
-.loyalty-tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.loyalty-tier-tile{padding:10px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff20}
-.loyalty-tier-tile span{display:block;font-size:8px;letter-spacing:.8px;color:#e6d6b9}
-.loyalty-tier-tile strong{display:block;margin:5px 0 2px;font:normal 20px Georgia,serif;color:#fff}
-.loyalty-tier-tile small{font-size:8px;color:#cfc5b5}
-.loyalty-tier-tile.silver{border-color:#aeb9c055}.loyalty-tier-tile.gold{border-color:#d7b66d77}.loyalty-tier-tile.platinum{border-color:#bca7d277}
-.loyalty-filter{width:auto;min-width:145px;background:#fff}
-.customer-card-rank{font-size:8px;color:#8a6b3e;background:#f6f0e5;border-radius:20px;padding:4px 7px;white-space:nowrap}
-.loyalty-detail-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-.loyalty-detail-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
-.loyalty-detail-extra>div{padding:9px 7px;border-radius:9px;background:#fff;border:1px solid #eee6d9}
-.loyalty-detail-extra small{display:block;font-size:8px;color:#918778}
-.loyalty-detail-extra strong{display:block;margin-top:5px;font-size:12px;color:#4c402e;overflow-wrap:anywhere}
-@media(max-width:700px){.loyalty-admin-centre{padding:15px;border-radius:13px}.loyalty-admin-heading h2{font-size:20px}.loyalty-admin-overview{gap:6px}.loyalty-admin-overview>div{padding:9px 7px}.loyalty-admin-overview small{font-size:7px}.loyalty-admin-overview strong{font-size:17px}.loyalty-tier-grid{gap:6px}.loyalty-tier-tile{padding:8px 6px}.loyalty-tier-tile span{font-size:7px}.loyalty-tier-tile strong{font-size:17px}.loyalty-filter{width:100%;min-width:0}.panel-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.panel-tools .search{width:100%;min-width:0}.panel-tools #search{grid-column:1/-1}}
-@media(max-width:420px){.loyalty-detail-extra{grid-template-columns:1fr}.loyalty-detail-extra>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.loyalty-detail-extra strong{margin:0}}
-
-
-/* Admin loyalty points controls */
-.loyalty-control-panel{margin:17px 0;padding:15px;border:1px solid #e7ddcc;border-radius:14px;background:linear-gradient(145deg,#fbf8f1,#fff)}
-.loyalty-control-head{display:flex;justify-content:space-between;align-items:center}
-.loyalty-control-head span:first-child{font-size:8px;letter-spacing:1.3px;color:#9a7846}
-.loyalty-control-head h3{font:normal 19px Georgia,serif;color:#393329;margin:5px 0}
-.loyalty-control-head>span:last-child{font-size:22px;color:#b69259}
-.loyalty-control-note{font-size:10px;line-height:1.5;color:#81786b;margin:5px 0 12px}
-#loyaltyAdjustForm{display:grid;gap:7px}
-#loyaltyAdjustForm label{font-size:10px;font-weight:700;color:#645b4d;margin-top:3px}
-#loyaltyAdjustForm input,#loyaltyAdjustForm select,#loyaltyAdjustForm textarea{width:100%;padding:10px 11px;border:1px solid #e6ddcf;border-radius:9px;background:#fff;color:#393329;font:inherit;font-size:12px;box-sizing:border-box}
-#loyaltyAdjustForm textarea{resize:vertical;min-height:58px}
-.loyalty-adjust-submit{border:0;border-radius:9px;background:#3a352c;color:#f8edda;padding:11px 14px;font-size:11px;font-weight:700;cursor:pointer;margin-top:4px}
-.loyalty-adjust-submit:disabled{opacity:.55;cursor:wait}
-.loyalty-history-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:17px;padding-top:12px;border-top:1px solid #ece4d8}
-.loyalty-history-heading strong{font:normal 15px Georgia,serif;color:#4a4032}
-.loyalty-history-heading button{border:1px solid #e3d7c4;background:#fff;border-radius:8px;padding:6px 9px;font-size:10px;color:#6b5738}
-.loyalty-history-list{display:grid;gap:7px;margin-top:9px}
-.loyalty-history-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;background:#fff;border:1px solid #eee7dd;border-radius:9px}
-.loyalty-history-item small{display:block;color:#8b8174;font-size:9px;margin-top:3px}
-.loyalty-history-item strong{font-size:12px;color:#514637}
-.loyalty-history-item .positive{color:#39805d}.loyalty-history-item .negative{color:#ad5a4b}
-.loyalty-history-empty{font-size:10px;color:#8a8175;padding:10px;background:#fff;border-radius:8px}
-#loyaltyAdjustMessage{font-size:10px;margin-top:7px;color:#8a6940}
-#loyaltyAdjustMessage.error{color:#b34e42}
-@media(max-width:500px){.loyalty-control-panel{padding:12px}.loyalty-history-item{align-items:flex-start}}
-
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -613,34 +543,10 @@ tr:hover td{background:#fcfaf6}
     </div>
   </section>
 
-  <section class="loyalty-admin-centre">
-    <div class="loyalty-admin-heading">
-      <div><span>NOORAA REWARDS CLUB</span><h2>Loyalty Management Centre</h2><p>Membership distribution, reward points and customer retention at a glance.</p></div>
-      <span class="loyalty-admin-mark">✦</span>
-    </div>
-    <div class="loyalty-admin-overview">
-      <div><small>REPEAT CUSTOMERS</small><strong id="loyaltyRepeatCustomers">—</strong></div>
-      <div><small>POINTS ISSUED</small><strong id="loyaltyPointsIssued">—</strong></div>
-      <div><small>POINTS REDEEMED</small><strong id="loyaltyPointsRedeemed">—</strong></div>
-    </div>
-    <div class="loyalty-tier-grid">
-      <div class="loyalty-tier-tile starter"><span>STARTER</span><strong id="loyaltyStarterCount">0</strong><small>Members</small></div>
-      <div class="loyalty-tier-tile silver"><span>SILVER</span><strong id="loyaltySilverCount">0</strong><small>Members</small></div>
-      <div class="loyalty-tier-tile gold"><span>GOLD</span><strong id="loyaltyGoldCount">0</strong><small>Members</small></div>
-      <div class="loyalty-tier-tile platinum"><span>PLATINUM</span><strong id="loyaltyPlatinumCount">0</strong><small>Members</small></div>
-    </div>
-  </section>
-
   <section class="panel">
       <h3>All Customers</h3>
       <div class="panel-tools">
         <input class="search" id="search" type="search" placeholder="Search name, email or phone...">
-        <select class="search loyalty-filter" id="loyaltyTierFilter" aria-label="Filter by membership">
-          <option value="">All Memberships</option><option>Starter</option><option>Silver</option><option>Gold</option><option>Platinum</option>
-        </select>
-        <select class="search loyalty-filter" id="loyaltyRepeatFilter" aria-label="Filter repeat customers">
-          <option value="">All Customers</option><option value="repeat">Repeat Customers</option><option value="new">Not Yet Repeat</option>
-        </select>
         <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
       </div>
     </div>
@@ -769,11 +675,6 @@ function renderCustomers(list) {
           <div class="customer-metric"><span class="metric-icon">▤</span><div><small>Orders</small><strong>${orderCount.toLocaleString()}</strong></div></div>
           <div class="customer-metric"><span class="metric-icon">◈</span><div><small>Total Spent</small><strong>${money(customer.total_spent)}</strong></div></div>
         </div>
-        <div class="customer-loyalty-strip">
-          <span class="loyalty-level loyalty-${escapeHTML(String(customer.membership_level||"Starter").toLowerCase())}">${escapeHTML(customer.membership_level||"Starter")}</span>
-          <span>✦ ${Number(customer.loyalty_points||0).toLocaleString()} pts</span>
-          <span class="customer-card-rank">#${Number(customer.customer_rank||0)}</span>
-        </div>
         <div class="customer-card-footer">
           <span class="customer-card-tag">${orderCount>0?"Returning customer":"Registered customer"}</span>
           <button class="view-btn" type="button" data-customer-id="${escapeHTML(customer.id)}">View Details ↗</button>
@@ -877,96 +778,13 @@ function showCustomer(id) {
     <div class="modal-row">
       <span>Total Spending (excluding cancelled)</span>
       <strong>${money(customer.total_spent)}</strong>
-    </div>
-    <div class="loyalty-detail-panel">
-      <div class="loyalty-detail-head"><span>NOORAA LOYALTY</span><strong>${escapeHTML(customer.membership_level||"Starter")} Member</strong></div>
-      <div class="loyalty-detail-stats">
-        <div><small>Available Points</small><strong>✦ ${Number(customer.loyalty_points||0).toLocaleString()}</strong></div>
-        <div><small>Customer Lifetime Value</small><strong>${money(customer.lifetime_value)}</strong></div>
-        <div><small>Delivered Orders</small><strong>${Number(customer.delivered_orders||0).toLocaleString()}</strong></div>
-      </div>
-      <div class="loyalty-detail-extra">
-        <div><small>Points Earned</small><strong>${Number(customer.points_earned||0).toLocaleString()}</strong></div>
-        <div><small>Points Redeemed</small><strong>${Number(customer.points_redeemed||0).toLocaleString()}</strong></div>
-        <div><small>Customer Ranking</small><strong>#${Number(customer.customer_rank||0)} of ${customers.length}</strong></div>
-      </div>
-      <p>${customer.repeat_customer?"✦ Repeat Customer · 2 or more delivered orders.":"Not yet a repeat customer · requires 2 delivered orders."} Membership is based on delivered-order lifetime value.</p>
-    </div>
-
-    <section class="loyalty-control-panel">
-      <div class="loyalty-control-head"><div><span>ADMIN REWARDS TOOLS</span><h3>Points Control</h3></div><span>✦</span></div>
-      <p class="loyalty-control-note">Give bonus points or correct a balance. Every change is recorded with your reason.</p>
-      <form id="loyaltyAdjustForm" data-customer-id="${escapeHTML(customer.id)}">
-        <label for="loyaltyAdjustType">Adjustment Type</label>
-        <select id="loyaltyAdjustType" required><option value="bonus">Add Bonus Points</option><option value="correction">Deduct / Correct Points</option></select>
-        <label for="loyaltyAdjustAmount">Points Amount</label>
-        <input id="loyaltyAdjustAmount" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="e.g. 500" required>
-        <label for="loyaltyAdjustReason">Reason (required)</label>
-        <textarea id="loyaltyAdjustReason" rows="2" maxlength="240" placeholder="Explain why this adjustment is needed..." required></textarea>
-        <button class="loyalty-adjust-submit" type="submit">Save Points Adjustment</button>
-      </form>
-      <div class="loyalty-history-heading"><strong>Points Activity History</strong><button type="button" id="refreshLoyaltyHistory">↻ Refresh</button></div>
-      <div id="loyaltyHistoryList" class="loyalty-history-list">Loading points history...</div>
-      <div id="loyaltyAdjustMessage" role="status"></div>
-    </section>
-
-    <h3 class="modal-section-title">Order History (${orders.length})</h3>
+    </div>    <h3 class="modal-section-title">Order History (${orders.length})</h3>
 
     ${renderOrderHistory(customer)}
   `;
 
   $("modalBg").classList.add("show");
-  loadCustomerLoyaltyHistory(customer.id);
 }
-
-async function loadCustomerLoyaltyHistory(customerId){
-  const box=$("loyaltyHistoryList");
-  if(!box)return;
-  box.textContent="Loading points history...";
-  try{
-    const data=await api("/api/admin/customers/"+encodeURIComponent(customerId)+"/loyalty/history");
-    const rows=Array.isArray(data.history)?data.history:[];
-    if(!rows.length){box.innerHTML='<div class="loyalty-history-empty">No points activity recorded yet.</div>';return;}
-    box.innerHTML=rows.map(item=>{
-      const delta=Number(item.points_delta||0);
-      const positive=delta>0;
-      const label=item.type==="earned"?"Delivered order reward":item.type==="redeemed"?"Checkout redemption":"Admin adjustment";
-      return '<div class="loyalty-history-item"><div><strong>'+escapeHTML(label)+'</strong><small>'+escapeHTML(item.reason||"")+' · '+escapeHTML(formatDate(item.created_at))+'</small></div><strong class="'+(positive?"positive":"negative")+'">'+(positive?"+":"")+delta.toLocaleString()+' pts</strong></div>';
-    }).join("");
-  }catch(error){box.innerHTML='<div class="loyalty-history-empty">Could not load points history: '+escapeHTML(error.message)+'</div>';}
-}
-
-async function saveLoyaltyAdjustment(event){
-  event.preventDefault();
-  const form=event.currentTarget;
-  const customerId=form.dataset.customerId;
-  const amount=Number($("loyaltyAdjustAmount").value);
-  const type=$("loyaltyAdjustType").value;
-  const reason=$("loyaltyAdjustReason").value.trim();
-  const message=$("loyaltyAdjustMessage");
-  if(!Number.isSafeInteger(amount)||amount<1||amount>100000||!reason){
-    message.className="error";message.textContent="Enter a whole point amount and a reason.";return;
-  }
-  const delta=type==="correction"?-amount:amount;
-  const customer=customers.find(c=>String(c.id)===String(customerId));
-  const action=delta>0?"add "+amount.toLocaleString()+" bonus points to":"deduct "+amount.toLocaleString()+" points from";
-  const approved=await NooraaPopups.confirm("Are you sure you want to "+action+" "+(customer?.name||"this customer")+"? This action will be saved in the points history.","Confirm Points Adjustment");
-  if(!approved)return;
-  const button=form.querySelector("button[type=submit]");
-  button.disabled=true;message.className="";message.textContent="Saving adjustment...";
-  try{
-    const result=await api("/api/admin/customers/"+encodeURIComponent(customerId)+"/loyalty",{
-      method:"POST",body:JSON.stringify({points_delta:delta,reason,customer_email:customer?.email||""})
-    });
-    message.textContent="Saved. New available balance: "+Number(result.balance||0).toLocaleString()+" points.";
-    $("loyaltyAdjustAmount").value="";$("loyaltyAdjustReason").value="";
-    await loadCustomerLoyaltyHistory(customerId);
-    await loadCustomers();
-    showCustomer(customerId);
-  }catch(error){message.className="error";message.textContent=error.message;}
-  finally{const current=$("loyaltyAdjustForm");const currentButton=current?.querySelector("button[type=submit]");if(currentButton)currentButton.disabled=false;}
-}
-
 function closeModal() {
   $("modalBg").classList.remove("show");
 }
@@ -983,14 +801,6 @@ $("customerRows").addEventListener("keydown", event => {
   if(card){event.preventDefault();showCustomer(card.dataset.customerCard);}
 });
 
-$("modalContent").addEventListener("submit",event=>{
-  if(event.target&&event.target.id==="loyaltyAdjustForm")saveLoyaltyAdjustment(event);
-});
-$("modalContent").addEventListener("click",event=>{
-  if(event.target&&event.target.id==="refreshLoyaltyHistory"){
-    const form=$("loyaltyAdjustForm");if(form)loadCustomerLoyaltyHistory(form.dataset.customerId);
-  }
-});
 $("closeModal").addEventListener("click", closeModal);
 $("closeModalFooter").addEventListener("click", closeModal);
 
@@ -1004,30 +814,10 @@ document.addEventListener("keydown", event => {
 
 function applyCustomerFilters(){
   const q=$("search").value.toLowerCase().trim();
-  const tier=$("loyaltyTierFilter").value;
-  const repeat=$("loyaltyRepeatFilter").value;
-  const filtered=customers.filter(c=>{
-    const matchesText=[c.name,c.email,c.phone].some(value=>String(value||"").toLowerCase().includes(q));
-    const matchesTier=!tier||String(c.membership_level||"Starter")===tier;
-    const matchesRepeat=!repeat||(repeat==="repeat"?!!c.repeat_customer:!c.repeat_customer);
-    return matchesText&&matchesTier&&matchesRepeat;
-  });
+  const filtered=customers.filter(c=>[c.name,c.email,c.phone].some(value=>String(value||"").toLowerCase().includes(q)));
   renderCustomers(filtered);
 }
 $("search").addEventListener("input",applyCustomerFilters);
-$("loyaltyTierFilter").addEventListener("change",applyCustomerFilters);
-$("loyaltyRepeatFilter").addEventListener("change",applyCustomerFilters);
-
-function renderLoyaltySummary(summary){
-  const tiers=summary.membership_summary||{};
-  $("loyaltyRepeatCustomers").textContent=Number(summary.repeat_customers||0).toLocaleString();
-  $("loyaltyPointsIssued").textContent=Number(summary.total_points_earned||0).toLocaleString();
-  $("loyaltyPointsRedeemed").textContent=Number(summary.total_points_redeemed||0).toLocaleString();
-  $("loyaltyStarterCount").textContent=Number(tiers.Starter||0).toLocaleString();
-  $("loyaltySilverCount").textContent=Number(tiers.Silver||0).toLocaleString();
-  $("loyaltyGoldCount").textContent=Number(tiers.Gold||0).toLocaleString();
-  $("loyaltyPlatinumCount").textContent=Number(tiers.Platinum||0).toLocaleString();
-}
 
 async function loadCustomers() {
   if (!token) {
@@ -1055,8 +845,6 @@ async function loadCustomers() {
     customers = Array.isArray(data.customers)
       ? data.customers
       : [];
-    renderLoyaltySummary(data.loyalty_summary||{});
-
     // Order history is loaded separately.
     // If this request fails, the customer list remains available.
     try {
