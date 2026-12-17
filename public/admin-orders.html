@@ -914,11 +914,11 @@ async function changeStatus(id) {
     let confirmed = false;
     if (window.NooraaPopups && typeof window.NooraaPopups.confirm === "function") {
       confirmed = await window.NooraaPopups.confirm(
-        "বর্তমান Status: " + current.toUpperCase() + "\\nপরবর্তী Status: " + next.toUpperCase() + "\\n\\nআপনি কি পরিবর্তন করতে চান?",
+        "বর্তমান Status: " + String(current || "").toUpperCase() + "\\nপরবর্তী Status: " + String(next || "").toUpperCase() + "\\n\\nআপনি কি পরিবর্তন করতে চান?",
         "Order Status পরিবর্তন"
       );
     } else {
-      confirmed = window.confirm("Order status " + next.toUpperCase() + " করবেন?");
+      confirmed = window.confirm("Order status " + String(next || "").toUpperCase() + " করবেন?");
     }
     if (!confirmed) return;
 
