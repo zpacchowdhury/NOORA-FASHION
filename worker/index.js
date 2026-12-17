@@ -867,19 +867,36 @@ async function handle(request, env) {
       await ensureLoyaltyTables(env);
       const summary = await env.DB.prepare(`
         SELECT
-          COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0)
-          - COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points
+          COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0) AS points_earned,
+          COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points_redeemed
       `).bind(user.id,user.id).first();
       const lifetime = await env.DB.prepare(`
         SELECT COALESCE(SUM(total),0) AS lifetime_value,COUNT(*) AS delivered_orders
         FROM orders WHERE user_id=? AND LOWER(status)='delivered'
       `).bind(user.id).first();
       const value=Number(lifetime?.lifetime_value||0);
+      const rank = await env.DB.prepare(`
+        SELECT
+          1 + COUNT(*) AS customer_rank,
+          (SELECT COUNT(*) FROM users WHERE role='customer') AS customer_count
+        FROM users u
+        WHERE u.role='customer' AND u.id!=?
+          AND COALESCE((SELECT SUM(o.total) FROM orders o
+            WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) > ?
+      `).bind(user.id,value).first();
+      const earned=Number(summary?.points_earned||0);
+      const redeemed=Number(summary?.points_redeemed||0);
       return json({
-        points:Number(summary?.points||0),
+        points:earned-redeemed,
+        points_earned:earned,
+        points_redeemed:redeemed,
         lifetime_value:value,
         delivered_orders:Number(lifetime?.delivered_orders||0),
+        repeat_customer:Number(lifetime?.delivered_orders||0)>=2,
+        customer_rank:Number(rank?.customer_rank||1),
+        customer_count:Number(rank?.customer_count||1),
         membership_level:loyaltyLevel(value),
+        ranking_basis:"Delivered-order lifetime spend",
         points_rule:"1 point for every ৳100 in a delivered order"
       },200,origin);
     }
