@@ -268,6 +268,27 @@ main{max-width:1180px}
 .nooraa-dashboard-avatar .avatar{position:relative;background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid #c7aa70;box-shadow:0 0 0 3px #f3ead8,0 5px 14px #211b1026}
 .nooraa-dashboard-avatar .avatar:has(img){background-color:#29251e}
 .nooraa-dashboard-avatar .avatar img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #f3dfb2}
+
+/* NOORAA Order History premium presentation */
+#recentOrders,#allOrders{display:grid;gap:14px}
+#recentOrders .nooraa-order-card,#allOrders .nooraa-order-card{border:1px solid #e5d8bc;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);box-shadow:0 8px 24px rgba(50,39,20,.05);padding:19px}
+#recentOrders .nooraa-order-card-head,#allOrders .nooraa-order-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nooraa-order-kicker{display:block;color:#a4864b;font-size:9px;font-weight:700;letter-spacing:2px;margin-bottom:5px}
+.nooraa-order-card-head strong{font:normal 17px Georgia,serif;color:#29261f}
+.nooraa-order-card-main{display:flex;align-items:center;gap:14px;margin:14px 0}
+.nooraa-order-thumbs{display:flex;align-items:center;flex:0 0 auto}
+.nooraa-order-thumbs img,.nooraa-order-thumbs .order-thumb-fallback{width:48px;height:54px;object-fit:cover;border:2px solid white;border-radius:8px;margin-left:-4px;background:#eee8dc;box-shadow:0 3px 9px #17171412}
+.order-thumb-fallback{display:grid;place-items:center;color:#ad9053;font:normal 20px Georgia,serif}
+.nooraa-order-summary{flex:1;min-width:0}
+.nooraa-order-total{font:normal 22px Georgia,serif;color:#322c20}
+.nooraa-order-progress{height:4px;border-radius:5px;background:#eee8dc;overflow:hidden}
+.nooraa-order-progress span{display:block;height:100%;background:linear-gradient(90deg,#a88b50,#dfc582);border-radius:5px}
+.nooraa-order-progress-labels{display:flex;justify-content:space-between;gap:3px;margin-top:7px;color:#a09787;font-size:8px}
+.nooraa-pending-note{font-size:11px;color:#8a692b;background:#fbf5e7;border-radius:7px;padding:9px 11px}
+.status-delivered{background:#eaf5ec;color:#34704a}.status-cancelled{background:#fff0ed;color:#a34b3e}
+.track-date{font-size:10px;color:#9b8e79;margin-top:4px}
+@media(max-width:520px){#recentOrders .nooraa-order-card,#allOrders .nooraa-order-card{padding:15px}.nooraa-order-thumbs img,.nooraa-order-thumbs .order-thumb-fallback{width:40px;height:47px}.nooraa-order-total{font-size:19px}.nooraa-order-progress-labels{font-size:7px}}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
