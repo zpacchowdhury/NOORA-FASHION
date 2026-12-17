@@ -1001,3 +1001,15 @@ button {
  .category-discover{font-size:7px!important;letter-spacing:1px!important}
  .category-arrow{width:17px!important;height:17px!important;font-size:10px!important}
 }
+
+/* Wide cinematic category cards — 2.39:1 */
+.category-photo-wrap{
+ aspect-ratio:2.39/1!important;
+}
+.category-photo-image{
+ object-fit:cover!important;
+ object-position:center!important;
+}
+@media(max-width:650px){
+ .category-photo-wrap{aspect-ratio:2.39/1!important}
+}
