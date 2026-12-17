@@ -357,9 +357,13 @@ function renderCategoryCards(){
  grid.innerHTML=categories.map((cat,i)=>{
   const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
   const photo=categoryPhoto(cat,i);
-  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'"><span class="category-art category-photo" style="background-image:url(&quot;'+escapeHTML(photo)+'&quot;)"><span class="category-photo-shade"></span></span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"পণ্য দেখুন":"DISCOVER")+'</span></button>';
+  const number=String(i+1).padStart(2,"0");
+  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন">'+
+   '<span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-number">'+number+'</span><span class="category-graphic" aria-hidden="true">N.</span>'+
+   '<span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?"NOORAA কালেকশন":"THE NOORAA EDIT")+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"EXPLORE COLLECTION")+' <span class="category-arrow">↗</span></span></span></span></button>';
  }).join("");
 }
+
 async function loadProducts() {
   const grid = $("productGrid");
 
@@ -901,7 +905,17 @@ function bindEvents() {
   $("categoryFilter")?.addEventListener("change", renderProducts);
   $("sortFilter")?.addEventListener("change", renderProducts);
 
-  $("categoryGrid")?.addEventListener("click",event=>{const card=event.target.closest("[data-category-id]");if(!card)return;if($("categoryFilter"))$("categoryFilter").value=card.dataset.categoryId;renderProducts();$("products")?.scrollIntoView({behavior:"smooth",block:"start"});});
+  $("categoryGrid")?.addEventListener("click",event=>{
+    const card=event.target.closest("button[data-category-id]");
+    if(!card||!$("categoryFilter"))return;
+    const categoryId=String(card.dataset.categoryId||"");
+    const match=categories.find(item=>String(item.id)===categoryId);
+    if(!match)return;
+    $("categoryFilter").value=categoryId;
+    renderProducts();
+    history.replaceState(null,"","#products");
+    $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
   // PRODUCT OPTIONS + CHECKOUT
   $("productOptionsForm")?.addEventListener("submit",event=>{
