@@ -1,65 +1,39 @@
-/* NOORAA Signature Luxury Popup System — shared visual language */
-:root{--nooraa-popup-ink:#28251f;--nooraa-popup-gold:#b99a6c;--nooraa-popup-line:#e9e1d4;--nooraa-popup-ivory:#f8f5ee;--nooraa-popup-muted:#777064}
-body.nooraa-popup-open{overflow:hidden}
-.nooraa-global-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(23,21,17,.68);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
-.nooraa-global-overlay.is-open{opacity:1;visibility:visible}
-.nooraa-global-dialog{position:relative;width:min(100%,460px);max-height:min(88dvh,780px);overflow:auto;background:radial-gradient(ellipse at 50% -15%,#fff 0%,transparent 55%),linear-gradient(145deg,#fff 0%,#faf8f2 58%,#f2ecdf 100%);border:1px solid #d8c49d;border-radius:27px;padding:0 29px 27px;box-shadow:0 32px 100px rgba(0,0,0,.34),inset 0 1px #fff;transform:translateY(28px) scale(.965);opacity:.7;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease;color:var(--nooraa-popup-ink)}
-.nooraa-global-overlay.is-open .nooraa-global-dialog{transform:translateY(0) scale(1);opacity:1}
-.nooraa-global-head{height:59px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--nooraa-popup-line)}
-.nooraa-dialog-brand{font:600 9px/1 Arial,sans-serif;letter-spacing:2.7px;color:#9a8056}
-.nooraa-global-close{width:35px;height:35px;flex:0 0 35px;border:1px solid #e8dfd0;border-radius:50%;background:rgba(255,255,255,.8);color:#4a4439;font-size:23px;line-height:1;cursor:pointer;transition:background .2s,transform .25s,border-color .2s}
-.nooraa-global-close:hover{background:#efe5d3;border-color:#c8ad7d;transform:rotate(90deg)}
-.nooraa-global-body{text-align:center;padding:22px 4px 0}
-.nooraa-dialog-ornament{display:flex;justify-content:center;align-items:center;gap:5px;height:10px;margin-bottom:12px}
-.nooraa-dialog-ornament span{display:block;width:4px;height:4px;border-radius:50%;background:#c6aa79}
-.nooraa-dialog-ornament span:nth-child(2){width:22px;height:1px;border-radius:0}
-.nooraa-dialog-icon{display:grid;place-items:center;width:57px;height:57px;margin:0 auto 15px;border:1px solid #d8c49d;border-radius:50%;background:linear-gradient(145deg,#fff,#eee5d5);box-shadow:0 8px 22px #9c80501c;color:#8d7043;font:normal 25px Georgia,serif}
-.nooraa-dialog-success .nooraa-dialog-icon{background:linear-gradient(145deg,#f7fbf5,#e4eee0);border-color:#c6d7be;color:#55734c}
-.nooraa-dialog-error .nooraa-dialog-icon{background:linear-gradient(145deg,#fff8f6,#f4e4df);border-color:#e5c5bd;color:#a44d40}
-.nooraa-dialog-warning .nooraa-dialog-icon{background:linear-gradient(145deg,#fffaf0,#f3e9d1);border-color:#e4d3a8;color:#98722e}
-.nooraa-dialog-title{margin:0 0 10px;font:500 clamp(22px,5vw,27px)/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.25px;color:#29261f}
-.nooraa-global-message{margin:0 auto;max-width:360px;color:#716b60;font:400 13px/1.8 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
-.nooraa-global-input{display:block;width:100%;margin-top:19px;padding:14px 15px;border:1px solid #d9cfbd;border-radius:12px;background:#fff;color:#292720;font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
-.nooraa-global-input:focus{border-color:#b99a6c;box-shadow:0 0 0 4px #b99a6c22}
-.nooraa-global-actions{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin-top:24px}
-.nooraa-global-actions button{min-width:125px;min-height:45px;border-radius:999px;padding:12px 20px;font:600 11px/1 Arial,sans-serif;letter-spacing:.6px;cursor:pointer;transition:transform .2s,filter .2s,box-shadow .2s}
-.nooraa-global-actions button:hover{filter:brightness(1.04);transform:translateY(-2px)}
-.nooraa-global-actions button:active{transform:scale(.98)}
-.nooraa-global-ok{border:1px solid #b99a6c;background:linear-gradient(115deg,#28251f,#4a4132);color:#f8edda;box-shadow:0 7px 18px #342b1d24}
-.nooraa-global-cancel{border:1px solid #e1d9cc;background:#f4f0e8;color:#4d473d}
-.nooraa-global-overlay button:focus-visible{outline:3px solid #c6a66b;outline-offset:3px}
-.nooraa-global-toast{position:fixed;z-index:2147483001;left:50%;top:20px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px);padding:12px 15px;background:linear-gradient(120deg,#fff,#faf7f0);border:1px solid #d9c69f;border-radius:15px;box-shadow:0 16px 45px #0003;color:#292720;opacity:0;transform:translate(-50%,-18px);transition:opacity .25s,transform .25s;font:500 12px/1.5 Arial,sans-serif}
-.nooraa-global-toast.is-visible{opacity:1;transform:translate(-50%,0)}
-.nooraa-global-toast-mark{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:#e8dcc4;color:#51432b;font-weight:800}
-.nooraa-global-toast.error .nooraa-global-toast-mark{background:#f7e4df;color:#a13d32}
-.nooraa-global-toast.warning .nooraa-global-toast-mark{background:#fbf0d7;color:#946d20}
-.nooraa-global-toast-text{line-height:1.5;overflow-wrap:anywhere}
-.nooraa-global-toast button{border:0;background:transparent;color:#756d60;font-size:21px;cursor:pointer}
-/* Shared skin for page-specific dialogs and modals */
-.overlay,.modal-bg,.modal-backdrop,.order-overlay,.order-detail-overlay,.cancel-overlay,.drawer-overlay{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.overlay,.modal-bg,.modal-backdrop,.order-overlay,.order-detail-overlay,.cancel-overlay{background:rgba(24,22,18,.62)!important}
-.overlay .modal,.modal-bg .modal,.modal-backdrop .modal,.modal .modal-content,.modal .modal-box,.order-overlay .order-popup,.order-detail-overlay .order-detail-box,.cancel-overlay>div{border:1px solid #d8c49d!important;border-radius:23px!important;box-shadow:0 28px 85px rgba(0,0,0,.28),inset 0 1px #fff!important}
-.overlay .modal,.modal-bg .modal,.modal-backdrop .modal-backdrop-inner,.modal-backdrop .modal{background:linear-gradient(145deg,#fff 0%,#faf8f2 65%,#f2ecdf 100%)!important}
-.modal .modal-content,.modal .modal-box,.order-overlay .order-popup,.order-detail-overlay .order-detail-box,.cancel-overlay>div{background:linear-gradient(145deg,#fff 0%,#faf8f2 65%,#f2ecdf 100%)!important}
-.overlay .modal-head,.modal-bg .modal-head,.modal-backdrop .modal-head{border-bottom:1px solid #e9e1d4!important}
-.overlay .modal h2,.overlay .modal h3,.modal-bg .modal h2,.modal-bg .modal h3,.modal-backdrop .modal h2,.modal-backdrop .modal h3,.modal .modal-head h2,.modal .modal-head h3{font-family:Georgia,'Times New Roman',serif!important;color:#29261f!important}
-.overlay .modal-buttons button,.modal-bg .modal button,.modal-backdrop .modal-actions button,.modal .modal-actions button,.modal .modal-buttons button,.order-overlay .popup-btn,.order-detail-overlay button,.cancel-overlay button{border-radius:999px!important;transition:transform .2s,filter .2s,box-shadow .2s}
-.overlay .modal-buttons button:hover,.modal-bg .modal button:hover,.modal-backdrop .modal-actions button:hover,.modal .modal-actions button:hover,.modal .modal-buttons button:hover,.order-overlay .popup-btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
-.modal .modal-close,.modal .close-x,.modal-bg .close,.overlay .close-x,.order-detail-overlay .order-detail-head button{border-radius:50%!important;transition:transform .2s,background .2s}
-.modal .modal-close:hover,.modal .close-x:hover,.modal-bg .close:hover,.overlay .close-x:hover{transform:rotate(90deg)}
+/* Mobile luxury dialogs: centered presentation, never a bottom sheet */
 @media(max-width:600px){
- .nooraa-global-overlay{align-items:flex-end;padding:10px}
- .nooraa-global-dialog{width:100%;max-height:min(86dvh,760px);padding:0 21px 22px;border-radius:25px 25px 18px 18px;transform:translateY(45px) scale(.985)}
- .nooraa-global-head{height:53px}
- .nooraa-global-body{padding-top:17px}
- .nooraa-dialog-icon{width:51px;height:51px;margin-bottom:12px}
- .nooraa-dialog-title{font-size:23px}
- .nooraa-global-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
- .nooraa-global-actions button{width:100%;min-width:0;min-height:44px;padding:12px 9px}
- .nooraa-global-actions .nooraa-single-action{grid-column:1/-1}
- .nooraa-global-toast{top:auto;bottom:16px;left:12px;right:12px;width:auto;max-width:none;transform:translateY(15px)}
- .nooraa-global-toast.is-visible{transform:translateY(0)}
+ .nooraa-global-overlay{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px!important;
+ }
+ .nooraa-global-dialog{
+  width:min(100%,460px)!important;
+  max-height:88dvh!important;
+  padding:0 24px 25px!important;
+  border-radius:25px!important;
+  transform:translateY(18px) scale(.97);
+ }
+ .nooraa-global-overlay.is-open .nooraa-global-dialog{
+  transform:translateY(0) scale(1);
+ }
+ .nooraa-global-head{height:56px}
+ .nooraa-global-body{padding-top:20px}
+ .nooraa-dialog-icon{width:55px;height:55px;margin-bottom:14px}
+ .nooraa-dialog-title{font-size:24px}
+ .nooraa-global-actions{
+  display:flex!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  margin-top:22px!important;
+ }
+ .nooraa-global-actions button{
+  width:auto!important;
+  min-width:120px!important;
+  min-height:46px!important;
+  padding:13px 18px!important;
+ }
+ .nooraa-global-actions .nooraa-single-action{
+  width:100%!important;
+  max-width:220px!important;
+ }
 }
-@media(prefers-reduced-motion:reduce){.nooraa-global-overlay,.nooraa-global-dialog,.nooraa-global-close,.nooraa-global-toast,.nooraa-global-actions button{transition:none!important;animation:none!important}}
-/* Keep older inline admin notices consistent with the new palette. */
-.toast{box-shadow:0 12px 35px #0002;backdrop-filter:blur(8px)}
