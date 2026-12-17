@@ -247,12 +247,35 @@ function renderOrders(orders){
  recent.innerHTML=html;all.innerHTML=html;
 }
 function statusLabel(status){return ({new:"Order Placed",accepted:"Order Accepted",processing:"Processing",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"})[status]||status;}
+function cancellationReasonLabel(reason,other){
+ const labels={"ভুল পণ্য অর্ডার করেছি":"I ordered the wrong product","ভুল ঠিকানা দিয়েছি":"I entered the wrong address","অন্য জায়গা থেকে কিনেছি":"I bought it elsewhere","অর্ডারটি আর প্রয়োজন নেই":"I no longer need this order","Other":"Other"};
+ const label=labels[String(reason||"")]||String(reason||"Cancellation request");
+ return label==="Other"&&other?label+": "+other:label;
+}
+function cancellationPanel(order,requests){
+ const latest=requests[0]||null;
+ const state=String(latest?.status||order.cancellation_request_status||"").toLowerCase();
+ if(!state)return "";
+ const config={
+  pending:{title:"Cancellation request pending",color:"#8a692b",bg:"#fbf5e7",icon:"◷",message:"Your request is waiting for NOORAA Admin review."},
+  approved:{title:"Cancellation request approved",color:"#28734c",bg:"#edf8f0",icon:"✓",message:"Your order cancellation has been approved."},
+  rejected:{title:"Cancellation request rejected",color:"#a34b3e",bg:"#fff1ee",icon:"!",message:"Your cancellation request was not approved."}
+ };
+ const view=config[state];if(!view)return "";
+ const reason=latest?cancellationReasonLabel(latest.reason,latest.other_reason):cancellationReasonLabel(order.cancellation_request_reason,order.cancellation_request_other);
+ const note=latest?.admin_note||"";
+ const requested=latest?.created_at||order.cancellation_requested_at||"";
+ const reviewed=latest?.reviewed_at||order.cancellation_reviewed_at||"";
+ return '<div class="cancel-status-panel" style="margin:14px 0;padding:15px;border-radius:10px;background:'+view.bg+';border:1px solid '+view.color+'33;color:#292720"><div style="display:flex;align-items:center;gap:9px;color:'+view.color+';font-weight:700"><span style="font-size:19px">'+view.icon+'</span>'+view.title+'</div><p style="font-size:13px;margin:8px 0">'+view.message+'</p><div style="font-size:12px;line-height:1.8;color:#5e584d"><div><strong>Reason:</strong> '+escapeHTML(reason)+'</div>'+(requested?'<div><strong>Requested:</strong> '+escapeHTML(requested)+'</div>':"")+(reviewed?'<div><strong>Reviewed:</strong> '+escapeHTML(reviewed)+'</div>':"")+(note?'<div style="margin-top:7px;padding-top:7px;border-top:1px solid #0002"><strong>Admin Note:</strong> '+escapeHTML(note)+'</div>':"")+'</div></div>';
+}
 function openOrderDetails(id){
  const order=customerOrders.find(o=>String(o.id)===String(id));if(!order)return;
  const status=String(order.status||"new").toLowerCase();
  const requests=Array.isArray(order.cancellation_requests)?order.cancellation_requests:[];
- const pending=requests.some(r=>String(r.status).toLowerCase()==="pending");
+ const latestRequest=requests[0]||null;
+ const pending=String(latestRequest?.status||order.cancellation_request_status||"").toLowerCase()==="pending";
  const canRequest=!["delivered","cancelled"].includes(status)&&!pending;
+ const cancellationHTML=cancellationPanel(order,requests);
  const history=Array.isArray(order.history)?order.history:[];
  const items=Array.isArray(order.items)?order.items:[];
  const stages=["new","accepted","processing","shipped","delivered"];
@@ -267,7 +290,7 @@ function openOrderDetails(id){
  <div class="detail-section"><h3>Order Tracking</h3><ul class="track-list">${timeline}</ul><h3 style="margin-top:12px">Status History</h3><ul class="track-list">${historyHTML}</ul></div>
  <div class="detail-section"><h3>Delivery & Payment</h3><div class="detail-line"><span>Name</span><strong>${escapeHTML(order.customer_name||"")}</strong></div><div class="detail-line"><span>Phone</span><strong>${escapeHTML(order.phone||"")}</strong></div><div class="detail-line"><span>Address</span><strong>${escapeHTML([order.address,order.district].filter(Boolean).join(", "))}</strong></div><div class="detail-line"><span>Payment</span><strong>${escapeHTML(order.payment_method||"")}</strong></div></div>
  <div class="detail-section"><h3>Payment Summary</h3><div class="detail-line"><span>Subtotal</span><strong>৳${Number(order.subtotal||0).toLocaleString()}</strong></div>${Number(order.discount_amount||0)>0?`<div class="detail-line"><span>Coupon ${escapeHTML(order.coupon_code||"")} discount</span><strong>−৳${Number(order.discount_amount).toLocaleString()}</strong></div>`:""}<div class="detail-line"><span>Delivery</span><strong>৳${Number(order.delivery_fee||0).toLocaleString()}</strong></div><div class="detail-line"><strong>Total</strong><strong>৳${Number(order.total||0).toLocaleString()}</strong></div></div>
- ${pending?'<p style="color:#98733d;font-size:13px">Your cancellation request is waiting for Admin review.</p>':""}${deliveredHelp}
+ ${cancellationHTML}${deliveredHelp}
  <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">Request Cancellation</button>`:""}</div>`;
  $("orderDetailsModal").classList.add("show");
  if(status==="delivered") setupOrderHelp(order);
