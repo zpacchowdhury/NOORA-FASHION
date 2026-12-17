@@ -1,27 +1,30 @@
-/* NOORAA shared admin popup system */
-:root{--nooraa-popup-ink:#292720;--nooraa-popup-gold:#b99a6c;--nooraa-popup-line:#e9e2d5}
+:root{--nooraa-popup-ink:#292720;--nooraa-popup-gold:#b99a6c;--nooraa-popup-line:#e9e2d5;--nooraa-popup-ivory:#f8f5ee}
 body.nooraa-popup-open{overflow:hidden}
-.nooraa-global-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,18,14,.58);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.nooraa-global-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,22,18,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
 .nooraa-global-overlay.is-open{opacity:1;visibility:visible}
-.nooraa-global-dialog{width:min(100%,430px);max-height:min(86vh,720px);overflow:auto;background:#fff;border:1px solid var(--nooraa-popup-line);border-radius:18px;padding:24px;box-shadow:0 24px 80px #0003;transform:translateY(18px) scale(.97);transition:transform .25s cubic-bezier(.2,.8,.2,1);color:var(--nooraa-popup-ink)}
+.nooraa-global-dialog{width:min(100%,450px);max-height:min(88dvh,760px);overflow:auto;background:linear-gradient(145deg,#fff 0%,var(--nooraa-popup-ivory) 100%);border:1px solid #d9c69f;border-radius:20px;padding:25px;box-shadow:0 28px 90px #0004;transform:translateY(22px) scale(.965);transition:transform .28s cubic-bezier(.2,.8,.2,1);color:var(--nooraa-popup-ink)}
 .nooraa-global-overlay.is-open .nooraa-global-dialog{transform:translateY(0) scale(1)}
-.nooraa-global-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.nooraa-global-head h3{margin:0;font:600 20px Georgia,serif}
-.nooraa-global-close{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:#f0ede7;color:#292720;font-size:24px;line-height:1;cursor:pointer}
-.nooraa-global-message{margin:0;color:#625e55;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
-.nooraa-global-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:22px}
-.nooraa-global-actions button{min-width:94px;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
-.nooraa-global-ok{background:#292720;color:#fff}.nooraa-global-cancel{background:#eeeae1;color:#292720}
-.nooraa-global-overlay button:focus-visible{outline:3px solid #c6a66b;outline-offset:2px}
-@media(max-width:520px){.nooraa-global-dialog{padding:20px;border-radius:16px}.nooraa-global-actions{display:grid;grid-template-columns:1fr 1fr}.nooraa-global-actions button{width:100%}}
-@media(prefers-reduced-motion:reduce){.nooraa-global-overlay,.nooraa-global-dialog{transition:none}}
-/* Normalize existing page-specific popups so they share the same motion language. */
-.order-overlay,.modal-bg,.modal-backdrop,.overlay{backdrop-filter:blur(3px)}
-.order-popup,.modal-box,.popup-box,.modal{box-shadow:0 20px 65px #0002}
-.order-overlay.show .order-popup,.modal-bg.show .modal,.modal-backdrop.show .modal,.overlay.show .modal,.modal.show .modal-box{animation:nooraaPopIn .26s cubic-bezier(.2,.8,.2,1) both}
-@keyframes nooraaPopIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.nooraa-global-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--nooraa-popup-line)}
+.nooraa-global-head h3{margin:0;font:600 22px Georgia,serif;letter-spacing:.1px}
+.nooraa-global-close{width:38px;height:38px;flex:0 0 38px;border:1px solid #e6ddcc;border-radius:50%;background:#f3efe6;color:#292720;font-size:25px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.nooraa-global-close:hover{background:#e8dcc4;transform:rotate(90deg)}
+.nooraa-global-message{margin:0;color:#625e55;font-size:14px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-wrap}
+.nooraa-global-input{display:block;width:100%;margin-top:17px;padding:13px 14px;border:1px solid #d9d0c1;border-radius:10px;background:#fff;color:#292720;font:inherit;outline:none}
+.nooraa-global-input:focus{border-color:#b99a6c;box-shadow:0 0 0 3px #b99a6c24}
+.nooraa-global-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:24px}
+.nooraa-global-actions button{min-width:105px;border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s}
+.nooraa-global-actions button:active{transform:scale(.98)}
+.nooraa-global-ok{background:linear-gradient(135deg,#292720,#494235);color:#f7e8c5;border:1px solid #b99a6c!important}
+.nooraa-global-cancel{background:#eeeae1;color:#292720}
+.nooraa-global-overlay button:focus-visible{outline:3px solid #c6a66b;outline-offset:3px}
+.nooraa-global-toast{position:fixed;z-index:2147483001;left:50%;top:22px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px);padding:13px 15px;background:#fff;border:1px solid #d9c69f;border-radius:13px;box-shadow:0 15px 45px #0002;color:#292720;opacity:0;transform:translate(-50%,-14px);transition:opacity .22s,transform .22s;font-size:13px}
+.nooraa-global-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.nooraa-global-toast-mark{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:50%;background:#e8dcc4;color:#51432b;font-weight:800}
+.nooraa-global-toast.error .nooraa-global-toast-mark{background:#f7e4df;color:#a13d32}
+.nooraa-global-toast.warning .nooraa-global-toast-mark{background:#fbf0d7;color:#946d20}
+.nooraa-global-toast-text{line-height:1.5;overflow-wrap:anywhere}
+.nooraa-global-toast button{border:0;background:transparent;color:#756d60;font-size:22px;cursor:pointer}
+@media(max-width:520px){.nooraa-global-overlay{padding:13px}.nooraa-global-dialog{padding:20px;border-radius:17px}.nooraa-global-head h3{font-size:20px}.nooraa-global-actions{display:grid;grid-template-columns:1fr 1fr}.nooraa-global-actions button{width:100%;min-width:0}.nooraa-global-toast{top:12px}}
+@media(prefers-reduced-motion:reduce){.nooraa-global-overlay,.nooraa-global-dialog,.nooraa-global-close,.nooraa-global-toast{transition:none}}
+/* Keep legacy admin toasts visually consistent while pages migrate to the shared API. */
 .toast{box-shadow:0 12px 35px #0002;backdrop-filter:blur(8px)}
-
-/* Convert existing toast notices into compact animated center popups across every page. */
-.toast{position:fixed!important;left:50%!important;top:50%!important;bottom:auto!important;z-index:100001!important;max-width:min(92vw,420px)!important;min-width:min(260px,88vw);padding:17px 22px!important;border-radius:14px!important;text-align:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-42%) scale(.96)!important;transition:opacity .22s ease,transform .22s ease,visibility .22s ease!important;box-shadow:0 20px 65px #0003!important}
-.toast.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1)!important}
