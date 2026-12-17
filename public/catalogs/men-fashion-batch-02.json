@@ -1,0 +1,438 @@
+{
+  "catalog_name": "NOORAA Bangladesh Men Fashion — Batch 02",
+  "currency": "BDT",
+  "category_id": "cat-men",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-M-001",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Essential Oxford Shirt",
+      "name_bn": "নূরাআ এসেনশিয়াল অক্সফোর্ড শার্ট",
+      "description_en": "A smart cotton-blend Oxford shirt with a crisp collar and versatile regular fit.",
+      "description_bn": "পরিপাটি কলার ও আরামদায়ক রেগুলার ফিটের কটন-ব্লেন্ড অক্সফোর্ড শার্ট।",
+      "price": 1390,
+      "compare_price": 1790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "White",
+        "Sky Blue"
+      ],
+      "stock": 20,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-002",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Premium Polo Shirt",
+      "name_bn": "নূরাআ প্রিমিয়াম পোলো শার্ট",
+      "description_en": "A breathable pique polo with a refined collar and clean everyday styling.",
+      "description_bn": "পরিপাটি কলার ও আরামদায়ক পিকে কাপড়ের পোলো শার্ট।",
+      "price": 890,
+      "compare_price": 1190,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Navy",
+        "Black",
+        "White"
+      ],
+      "stock": 30,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-003",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Classic Cotton Panjabi",
+      "name_bn": "নূরাআ ক্লাসিক কটন পাঞ্জাবি",
+      "description_en": "A timeless cotton panjabi with subtle front detailing for everyday and festive wear.",
+      "description_bn": "দৈনন্দিন ও উৎসবের জন্য সূক্ষ্ম সামনের ডিটেইলিংয়ের ক্লাসিক কটন পাঞ্জাবি।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "White",
+        "Black",
+        "Olive"
+      ],
+      "stock": 20,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-004",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Textured Casual Panjabi",
+      "name_bn": "নূরাআ টেক্সচার্ড ক্যাজুয়াল পাঞ্জাবি",
+      "description_en": "A relaxed textured panjabi with a minimal neckline and comfortable cut.",
+      "description_bn": "মিনিমাল নেকলাইন ও আরামদায়ক কাটিংয়ের টেক্সচার্ড ক্যাজুয়াল পাঞ্জাবি।",
+      "price": 1790,
+      "compare_price": 2190,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Sand",
+        "Charcoal"
+      ],
+      "stock": 15,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-005",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Slim Fit Chino",
+      "name_bn": "নূরাআ স্লিম ফিট চিনো",
+      "description_en": "Versatile slim-fit chinos with a comfortable stretch waistband for smart casual outfits.",
+      "description_bn": "স্মার্ট ক্যাজুয়াল পোশাকের জন্য আরামদায়ক স্ট্রেচ কোমরবন্ধের স্লিম-ফিট চিনো।",
+      "price": 1290,
+      "compare_price": 1590,
+      "sizes": [
+        "30",
+        "32",
+        "34",
+        "36",
+        "38"
+      ],
+      "colors": [
+        "Khaki",
+        "Black",
+        "Navy"
+      ],
+      "stock": 25,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-006",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Everyday Crew Tee",
+      "name_bn": "নূরাআ এভরিডে ক্রু টি-শার্ট",
+      "description_en": "A soft cotton crew-neck tee with a clean silhouette and easy everyday comfort.",
+      "description_bn": "নরম কটন কাপড়ের ক্রু-নেক টি-শার্ট, দৈনন্দিন ব্যবহারে আরামদায়ক।",
+      "price": 590,
+      "compare_price": 790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "White",
+        "Black",
+        "Grey"
+      ],
+      "stock": 40,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-007",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Minimal Graphic Tee",
+      "name_bn": "নূরাআ মিনিমাল গ্রাফিক টি-শার্ট",
+      "description_en": "A premium-feel cotton tee with a subtle modern graphic and relaxed fit.",
+      "description_bn": "আধুনিক মিনিমাল গ্রাফিক ও রিল্যাক্সড ফিটের প্রিমিয়াম-ফিল কটন টি-শার্ট।",
+      "price": 690,
+      "compare_price": 890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Off White",
+        "Olive",
+        "Black"
+      ],
+      "stock": 30,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-008",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Linen Blend Summer Shirt",
+      "name_bn": "নূরাআ লিনেন ব্লেন্ড সামার শার্ট",
+      "description_en": "A lightweight linen-blend shirt designed for breathable warm-weather styling.",
+      "description_bn": "গরম আবহাওয়ায় আরামদায়ক ব্যবহারের জন্য হালকা লিনেন-ব্লেন্ড শার্ট।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Beige",
+        "Sage",
+        "White"
+      ],
+      "stock": 18,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-009",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Urban Denim Shirt",
+      "name_bn": "নূরাআ আরবান ডেনিম শার্ট",
+      "description_en": "A versatile mid-weight denim shirt with button front and chest pocket.",
+      "description_bn": "বোতাম-ফ্রন্ট ও চেস্ট পকেটের বহুমুখী মিড-ওয়েট ডেনিম শার্ট।",
+      "price": 1690,
+      "compare_price": 2090,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Indigo",
+        "Light Blue"
+      ],
+      "stock": 14,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-010",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Relaxed Jogger",
+      "name_bn": "নূরাআ রিল্যাক্সড জগার",
+      "description_en": "Soft casual joggers with an adjustable drawstring waist and practical pockets.",
+      "description_bn": "অ্যাডজাস্টেবল ড্র-স্ট্রিং কোমরবন্ধ ও পকেটসহ নরম ক্যাজুয়াল জগার।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Charcoal"
+      ],
+      "stock": 25,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-011",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Everyday Straight Jeans",
+      "name_bn": "নূরাআ এভরিডে স্ট্রেইট জিন্স",
+      "description_en": "Classic straight-leg denim with a comfortable everyday fit.",
+      "description_bn": "আরামদায়ক দৈনন্দিন ফিটের ক্লাসিক স্ট্রেইট-লেগ ডেনিম।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "30",
+        "32",
+        "34",
+        "36",
+        "38"
+      ],
+      "colors": [
+        "Dark Blue",
+        "Black"
+      ],
+      "stock": 20,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-012",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Lightweight Bomber Jacket",
+      "name_bn": "নূরাআ লাইটওয়েট বোম্বার জ্যাকেট",
+      "description_en": "A lightweight bomber with a clean zip front and ribbed finishing.",
+      "description_bn": "পরিপাটি জিপ-ফ্রন্ট ও রিবড ফিনিশিংয়ের হালকা বোম্বার জ্যাকেট।",
+      "price": 2290,
+      "compare_price": 2790,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Olive"
+      ],
+      "stock": 10,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-013",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Smart Casual Blazer",
+      "name_bn": "নূরাআ স্মার্ট ক্যাজুয়াল ব্লেজার",
+      "description_en": "A modern lightweight blazer with a neat tailored shape for smart occasions.",
+      "description_bn": "স্মার্ট অনুষ্ঠান ও অফিসের জন্য আধুনিক হালকা টেইলরড ব্লেজার।",
+      "price": 3490,
+      "compare_price": 4290,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Navy",
+        "Charcoal"
+      ],
+      "stock": 8,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-014",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Classic Leather-Look Belt",
+      "name_bn": "নূরাআ ক্লাসিক লেদার-লুক বেল্ট",
+      "description_en": "A clean everyday belt with a refined buckle and durable leather-look finish.",
+      "description_bn": "পরিপাটি বাকল ও টেকসই লেদার-লুক ফিনিশিংয়ের দৈনন্দিন বেল্ট।",
+      "price": 590,
+      "compare_price": 790,
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black",
+        "Brown"
+      ],
+      "stock": 25,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-M-015",
+      "category_id": "cat-men",
+      "name_en": "NOORAA Minimal Wallet",
+      "name_bn": "নূরাআ মিনিমাল ওয়ালেট",
+      "description_en": "A compact wallet with organized card slots and a clean minimalist profile.",
+      "description_bn": "কার্ড রাখার আলাদা স্লট ও মিনিমাল ডিজাইনের কমপ্যাক্ট ওয়ালেট।",
+      "price": 790,
+      "compare_price": 990,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Brown"
+      ],
+      "stock": 20,
+      "gender": "Men",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
