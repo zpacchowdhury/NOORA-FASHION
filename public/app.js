@@ -383,33 +383,49 @@ function openCheckout() {
   $("checkoutModal").classList.add("show");
 }
 
-async function submitCheckout(event) {
-  event.preventDefault();
-  if (!cart.length) { showToast("Your cart is empty.", "warning"); return; }
-  const button = $("placeOrderBtn");
-  button.disabled = true; button.textContent = language === "bn" ? "অর্ডার পাঠানো হচ্ছে..." : "PLACING ORDER...";
-  try {
-    const result = await api("/api/orders", {
-      method: "POST",
-      body: JSON.stringify({
-        customer_name: $("checkoutName").value.trim(),
-        phone: $("checkoutPhone").value.trim(),
-        address: $("checkoutAddress").value.trim(),
-        district: $("checkoutDistrict").value.trim(),
-        payment_method: $("checkoutPayment").value,
-        items: cart.map(item => ({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
-      })
-    });
-    cart = [];
-    saveCart();
-    $("checkoutForm").reset();
-    $("checkoutModal").classList.remove("show");
-    showToast((language === "bn" ? "অর্ডার সফল হয়েছে। অর্ডার নম্বর: " : "Order placed successfully. Order number: ") + (result.order_code || result.order_id), "success", 6000);
-  } catch(error) {
-    showToast(error.message || "Order could not be placed.", "error", 6000);
-  } finally {
-    button.disabled = false; button.textContent = language === "bn" ? "অর্ডার নিশ্চিত করুন" : "PLACE ORDER";
-  }
+let checkoutStep=1;
+function showCheckoutStep(step){
+ checkoutStep=step;
+ document.querySelectorAll("[data-checkout-step]").forEach(el=>{el.hidden=Number(el.dataset.checkoutStep)!==step;});
+ const label=$("checkoutStepLabel"),bar=$("checkoutProgressBar");
+ if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৩":" OF 3");
+ if(bar)bar.style.width=(step/3*100)+"%";
+ if(step===3){
+  const review=$("checkoutReview");
+  if(review)review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("");
+ }
+}
+function validateCheckoutStep(step){
+ const section=document.querySelector('[data-checkout-step="'+step+'"]');
+ if(!section)return true;
+ const fields=[...section.querySelectorAll("input,textarea,select")];
+ for(const field of fields){if(!field.checkValidity()){field.reportValidity();return false;}}
+ return true;
+}
+function openCheckout() {
+ if(!cart.length){showToast(language==="bn"?"আপনার কার্ট খালি।":"Your shopping bag is empty.","warning");return;}
+ if(!token||!currentUser){closeCart();setAuthMode("login");openLogin();showToast(language==="bn"?"অর্ডার করতে প্রথমে লগইন করুন।":"Please log in before checkout.","warning");return;}
+ $("checkoutName").value=currentUser.name||currentUser.full_name||"";
+ $("checkoutPhone").value=currentUser.phone||"";
+ $("checkoutTotal").textContent=money(cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0));
+ closeCart();showCheckoutStep(1);$("checkoutModal").classList.add("show");
+}
+async function submitCheckout(event){
+ event.preventDefault();
+ if(!validateCheckoutStep(3))return;
+ if(!cart.length){showToast("Your cart is empty.","warning");return;}
+ const button=$("placeOrderBtn");button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
+ try{
+  const result=await api("/api/orders",{method:"POST",body:JSON.stringify({
+   customer_name:$("checkoutName").value.trim(),phone:$("checkoutPhone").value.trim(),
+   address:$("checkoutAddress").value.trim(),district:$("checkoutDistrict").value.trim(),
+   payment_method:$("checkoutPayment").value,
+   items:cart.map(item=>({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
+  })});
+  cart=[];saveCart();$("checkoutForm").reset();$("checkoutModal").classList.remove("show");
+  showToast((language==="bn"?"অর্ডার সফল হয়েছে। অর্ডার নম্বর: ":"Order placed successfully. Order number: ")+(result.order_code||result.order_id),"success",6000);
+ }catch(error){showToast(error.message||"Order could not be placed.","error",6000);}
+ finally{button.disabled=false;button.textContent=language==="bn"?"অর্ডার নিশ্চিত করুন":"PLACE ORDER";}
 }
 let editingCartIndex=-1;
 function openCartEditor(i){
@@ -431,15 +447,28 @@ function openProductDetails(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const body=$("productDetailBody");body.innerHTML="";
  const layout=document.createElement("div");layout.className="product-detail-layout";
- const photo=document.createElement("img");photo.className="product-detail-main-image";photo.src=p.image_url||"";photo.alt=productName(p);
+ const gallery=document.createElement("div");gallery.className="product-detail-gallery";
+ const main=document.createElement("img");main.className="product-detail-main-image";main.alt=productName(p);
+ const rawImages=Array.isArray(p.images)?p.images:(Array.isArray(p.gallery)?p.gallery:[]);
+ let images=[p.image_url,...rawImages].filter(Boolean).map(x=>typeof x==="string"?x:(x.url||x.image_url||"")).filter(Boolean);
+ images=[...new Set(images)];
+ if(!images.length)images=[""];
+ main.src=images[0];
+ gallery.append(main);
+ if(images.length>1){
+  const thumbs=document.createElement("div");thumbs.className="product-detail-thumbnails";
+  images.forEach((src,index)=>{const t=document.createElement("button");t.type="button";t.className="product-detail-thumb"+(index===0?" active":"");t.setAttribute("aria-label","View product image "+(index+1));const im=document.createElement("img");im.src=src;im.alt=productName(p)+" "+(index+1);t.append(im);t.addEventListener("click",()=>{main.src=src;thumbs.querySelectorAll("button").forEach(b=>b.classList.remove("active"));t.classList.add("active");});thumbs.append(t);});
+  gallery.append(thumbs);
+ }
  const info=document.createElement("div");info.className="product-detail-info";
  const title=document.createElement("h2");title.textContent=productName(p);
  const price=document.createElement("strong");price.className="detail-price";price.textContent=money(productPrice(p));
  const desc=document.createElement("p");desc.className="detail-description";desc.textContent=language==="bn"?(p.description_bn||p.description_en||""):(p.description_en||p.description_bn||"");
- const attrs=document.createElement("p");attrs.className="detail-meta";attrs.textContent="Sizes: "+(Array.isArray(p.sizes)?p.sizes.join(", "):"—")+" | Colors: "+(Array.isArray(p.colors)?p.colors.join(", "):"—");
- const stock=document.createElement("p");stock.className="detail-stock";stock.textContent=Number(p.stock)>0?"In stock":"Out of stock";
+ const attrs=document.createElement("p");attrs.className="detail-meta";attrs.textContent=(language==="bn"?"সাইজ: ":"Sizes: ")+(Array.isArray(p.sizes)?p.sizes.join(", "):"—")+" | "+(language==="bn"?"রং: ":"Colors: ")+(Array.isArray(p.colors)?p.colors.join(", "):"—");
+ const stock=document.createElement("p");stock.className="detail-stock";stock.textContent=Number(p.stock)>0?(language==="bn"?"স্টকে আছে":"In stock"):(language==="bn"?"স্টক শেষ":"Out of stock");
+ const count=document.createElement("p");count.className="detail-image-count";count.textContent=images.length+" "+(language==="bn"?"টি ছবি":"product images");
  const button=document.createElement("button");button.className="primary-btn full-btn";button.type="button";button.textContent=language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG";button.disabled=Number(p.stock)<=0;button.addEventListener("click",()=>{$("productDetailModal").classList.remove("show");addToCart(p.id);});
- info.append(title,price,desc,attrs,stock,button);layout.append(photo,info);body.append(layout);$("productDetailModal").classList.add("show");
+ info.append(title,price,desc,attrs,stock,count,button);layout.append(gallery,info);body.append(layout);$("productDetailModal").classList.add("show");
 }
 // ======================================
 // PRODUCTS
@@ -467,13 +496,24 @@ function renderProducts() {
  }).join("");
 }
 
+function categoryPhoto(cat,index){
+ const label=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase();
+ if(cat.image_url)return cat.image_url;
+ if(/men|male/.test(label))return "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop";
+ if(/women|female|dress/.test(label))return "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop";
+ if(/shoe|footwear/.test(label))return "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&auto=format&fit=crop";
+ if(/bag|accessor/.test(label))return "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900&auto=format&fit=crop";
+ if(/watch/.test(label))return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&auto=format&fit=crop";
+ if(/shirt|top/.test(label))return "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900&auto=format&fit=crop";
+ return ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900&auto=format&fit=crop"][index%3];
+}
 function renderCategoryCards(){
  const grid=$("categoryGrid");if(!grid)return;
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
  grid.innerHTML=categories.map((cat,i)=>{
   const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
-  const initial=String(label||"N").trim().charAt(0).toUpperCase();
-  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'"><span class="category-art category-art-'+(i%3)+'">'+escapeHTML(initial)+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"পণ্য দেখুন":"DISCOVER")+'</span></button>';
+  const photo=categoryPhoto(cat,i);
+  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'"><span class="category-art category-photo" style="background-image:url(&quot;'+escapeHTML(photo)+'&quot;)"><span class="category-photo-shade"></span></span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"পণ্য দেখুন":"DISCOVER")+'</span></button>';
  }).join("");
 }
 async function loadProducts() {
@@ -1017,6 +1057,8 @@ function bindEvents() {
   $("closeProductOptions")?.addEventListener("click",()=>{$("productOptionsModal").classList.remove("show");pendingProduct=null;});
   $("closeCheckout")?.addEventListener("click",()=>$("checkoutModal").classList.remove("show"));
   $("checkoutForm")?.addEventListener("submit",submitCheckout);
+  document.querySelectorAll("[data-next-step]").forEach(b=>b.addEventListener("click",()=>{if(validateCheckoutStep(checkoutStep))showCheckoutStep(Number(b.dataset.nextStep));}));
+  document.querySelectorAll("[data-prev-step]").forEach(b=>b.addEventListener("click",()=>showCheckoutStep(Number(b.dataset.prevStep))));
   $("checkoutBtn")?.addEventListener("click",openCheckout);
   $("closeProductDetail")?.addEventListener("click",()=>$("productDetailModal").classList.remove("show"));
   $("closeCartEdit")?.addEventListener("click",()=>$("cartEditModal").classList.remove("show"));
