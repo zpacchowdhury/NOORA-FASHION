@@ -814,7 +814,7 @@ $("customerSupportForm")?.addEventListener("submit",async event=>{event.preventD
 
 async function loadCustomerNotifications(){
  const list=$("customerNotificationList");if(!list)return;
- list.innerHTML='<div class="order-list-empty">Loading notifications...</div>';
+ if(!list.children.length)list.innerHTML='<div class="order-list-empty">Loading notifications...</div>';
  try{
   const data=await api("/api/my-notifications"),items=Array.isArray(data.notifications)?data.notifications:[],supportItems=Array.isArray(data.support_notifications)?data.support_notifications:[];
   const unread=Number(data.unread_count||0),badge=$("customerNotificationBadge");
@@ -841,6 +841,18 @@ async function loadCustomerNotifications(){
   list.innerHTML=supportHtml+orderHtml;
  }catch(error){list.innerHTML='<div class="order-list-empty">Could not load notifications. <button type="button" id="retryCustomerNotifications">Try again</button></div>';$("customerNotificationCount").textContent="NOTIFICATIONS UNAVAILABLE";$("customerNotificationBadge").hidden=true;}
 }
+// Keep notification badges and replies fresh while the customer dashboard is open.
+let customerNotificationPollBusy=false;
+async function refreshCustomerNotificationsQuietly(){
+ if(document.visibilityState!=="visible"||customerNotificationPollBusy)return;
+ customerNotificationPollBusy=true;
+ try{await loadCustomerNotifications();}
+ finally{customerNotificationPollBusy=false;}
+}
+setInterval(refreshCustomerNotificationsQuietly,30000);
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")refreshCustomerNotificationsQuietly();
+});
 $("refreshCustomerNotifications")?.addEventListener("click",loadCustomerNotifications);
 $("markAllCustomerNotifications")?.addEventListener("click",async()=>{const button=$("markAllCustomerNotifications");button.disabled=true;try{await api("/api/my-notifications/read-all",{method:"PATCH"});await loadCustomerNotifications();}catch(error){button.disabled=false;await NooraaPopups.error(error.message||"Could not update notifications.");}});
 $("customerNotificationList")?.addEventListener("click",async event=>{
