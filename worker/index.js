@@ -1630,7 +1630,9 @@ async function handle(request, env) {
         ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
       )`).run();
       const result=await env.DB.prepare(`
-        SELECT s.id,s.ticket_code,s.category,s.subject,s.status,s.created_at,o.order_code
+        SELECT s.id,s.ticket_code,s.category,s.subject,s.status,s.created_at,o.order_code,
+          (SELECT sr.message FROM support_replies sr WHERE sr.support_request_id=s.id ORDER BY sr.created_at DESC LIMIT 1) AS admin_reply,
+          (SELECT sr.created_at FROM support_replies sr WHERE sr.support_request_id=s.id ORDER BY sr.created_at DESC LIMIT 1) AS replied_at
         FROM support_requests s LEFT JOIN orders o ON o.id=s.order_id
         WHERE s.user_id=? ORDER BY s.created_at DESC LIMIT 100
       `).bind(user.id).all();
@@ -1663,9 +1665,48 @@ async function handle(request, env) {
         subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
         ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
       )`).run();
-      const result=await env.DB.prepare(`SELECT s.*,u.name AS customer_name,u.email AS customer_email,u.phone AS customer_phone,o.order_code FROM support_requests s JOIN users u ON u.id=s.user_id LEFT JOIN orders o ON o.id=s.order_id ORDER BY s.created_at DESC LIMIT 200`).all();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
+      const result=await env.DB.prepare(`SELECT s.*,u.name AS customer_name,u.email AS customer_email,u.phone AS customer_phone,o.order_code,
+        (SELECT sr.message FROM support_replies sr WHERE sr.support_request_id=s.id ORDER BY sr.created_at DESC LIMIT 1) AS admin_reply,
+        (SELECT sr.created_at FROM support_replies sr WHERE sr.support_request_id=s.id ORDER BY sr.created_at DESC LIMIT 1) AS replied_at
+        FROM support_requests s JOIN users u ON u.id=s.user_id LEFT JOIN orders o ON o.id=s.order_id ORDER BY s.created_at DESC LIMIT 200`).all();
       return json({requests:result.results||[]},200,origin);
     }
+    // ADMIN SUPPORT REPLIES
+    const supportReplyMatch=path.match(/^\/api\/admin\/support-requests\/([^/]+)\/replies$/);
+    if(supportReplyMatch&&method==="GET"){
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      const ticket=await env.DB.prepare("SELECT id FROM support_requests WHERE id=?").bind(supportReplyMatch[1]).first();
+      if(!ticket)return json({error:"Support request not found"},404,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
+      const result=await env.DB.prepare("SELECT id,message,created_at FROM support_replies WHERE support_request_id=? ORDER BY created_at").bind(ticket.id).all();
+      return json({replies:result.results||[]},200,origin);
+    }
+    if(supportReplyMatch&&method==="POST"){
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      const data=await body(request),message=String(data.message||"").trim();
+      if(!message)return json({error:"Please write a reply"},400,origin);
+      if(message.length>3000)return json({error:"Reply must be 3000 characters or fewer"},400,origin);
+      const ticket=await env.DB.prepare("SELECT id,ticket_code FROM support_requests WHERE id=?").bind(supportReplyMatch[1]).first();
+      if(!ticket)return json({error:"Support request not found"},404,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
+      const createdAt=now();
+      await env.DB.prepare("INSERT INTO support_replies(id,support_request_id,admin_id,message,created_at) VALUES(?,?,?,?,?)").bind(randomId(),ticket.id,admin.id,message,createdAt).run();
+      await env.DB.prepare("UPDATE support_requests SET updated_at=? WHERE id=?").bind(createdAt,ticket.id).run();
+      return json({ok:true,replied_at:createdAt},201,origin);
+    }
+
     const supportStatusMatch=path.match(new RegExp("^/api/admin/support-requests/([^/]+)$"));
     if(supportStatusMatch&&method==="PATCH"){
       const admin=await requireAdmin(request,env);
