@@ -1270,3 +1270,89 @@ button {
  .cart-drawer .cart-variant-chip{font-size:8px!important;padding:3px 6px!important}
  .cart-drawer .cart-edit-btn,.cart-drawer .cart-remove-btn{font-size:8px!important;padding:4px!important}
 }
+
+
+/* NOORAA compact editorial homepage: Hero + Journal */
+#home.hero{
+  min-height:clamp(340px,40vw,440px)!important;
+  padding:clamp(34px,5vw,52px) 8%!important;
+}
+#home .hero-content{max-width:540px!important}
+#home .eyebrow{
+  display:inline-block!important;font-size:9px!important;
+  line-height:1.25!important;letter-spacing:2.2px!important;
+}
+#home.hero h1{
+  max-width:500px!important;
+  font-size:clamp(34px,5.2vw,56px)!important;
+  line-height:1.04!important;letter-spacing:-.7px!important;
+  margin:12px 0 10px!important;
+}
+#home.hero p{
+  max-width:350px!important;font-size:13px!important;
+  line-height:1.55!important;margin:0 0 17px!important;
+}
+#home.hero .primary-btn,
+#about.newsletter .primary-btn{
+  min-height:37px!important;padding:9px 18px!important;
+  font-size:9px!important;letter-spacing:1.15px!important;
+  line-height:1.2!important;border-radius:2px!important;
+}
+#home .hero-decoration{
+  width:clamp(210px,26vw,290px)!important;
+  height:clamp(210px,26vw,290px)!important;
+}
+#home .hero-decoration span{font-size:27px!important;letter-spacing:5px!important}
+
+#about.newsletter{
+  padding:36px 18px 39px!important;
+}
+#about.newsletter .eyebrow{
+  display:inline-block!important;font-size:8px!important;
+  line-height:1.2!important;letter-spacing:2px!important;
+}
+#about.newsletter h2{
+  font-size:clamp(23px,3.2vw,32px)!important;
+  line-height:1.12!important;letter-spacing:-.25px!important;
+  margin:7px 0 6px!important;
+}
+#about.newsletter p{
+  max-width:420px!important;margin:0 auto 13px!important;
+  font-size:12px!important;line-height:1.5!important;
+}
+@media(max-width:650px){
+  #home.hero{
+    min-height:330px!important;
+    padding:32px 6%!important;
+  }
+  #home .hero-content{max-width:82%!important}
+  #home.hero h1{
+    font-size:clamp(31px,8.2vw,40px)!important;
+    line-height:1.06!important;margin:10px 0 9px!important;
+  }
+  #home.hero p{
+    max-width:290px!important;font-size:11px!important;
+    line-height:1.5!important;margin-bottom:14px!important;
+  }
+  #home.hero .primary-btn,
+  #about.newsletter .primary-btn{
+    min-height:34px!important;padding:8px 14px!important;
+    font-size:8px!important;letter-spacing:.9px!important;
+  }
+  #home .hero-decoration{
+    width:155px!important;height:155px!important;
+    right:-42px!important;opacity:.55!important;
+  }
+  #home .hero-decoration span{font-size:17px!important;letter-spacing:3px!important}
+  #home .hero-decoration::before{inset:12px!important}
+  #home .hero-decoration::after{inset:25px!important}
+  #about.newsletter{padding:27px 15px 29px!important}
+  #about.newsletter h2{
+    max-width:330px!important;margin:6px auto!important;
+    font-size:23px!important;line-height:1.12!important;
+  }
+  #about.newsletter p{
+    max-width:300px!important;font-size:10.5px!important;
+    line-height:1.45!important;margin:0 auto 11px!important;
+  }
+}
