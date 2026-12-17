@@ -90,6 +90,8 @@ main{max-width:1180px}
 #profileForm input:focus{outline:1px solid #b99a55;border-color:#b99a55}
 #saveProfileBtn{background:#1c1b17;color:#d4b56f;padding:13px 20px!important;letter-spacing:.5px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.profile{position:static}.heading h1{font-size:31px}.card{padding:19px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:25px}}
+
+.order{cursor:pointer}.order:focus{outline:2px solid #b99a55;outline-offset:2px}.order-open{border:1px solid #d8c69e;background:#fbf8f0;color:#725a2b;padding:8px 12px;border-radius:6px;font-size:12px;margin-top:10px}.order-detail-overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:14px;z-index:2147482000;backdrop-filter:blur(5px)}.order-detail-overlay.show{display:flex}.order-detail-box{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:#fff;border:1px solid #d9c69f;border-radius:15px;padding:22px;box-shadow:0 25px 80px #0004}.order-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.order-detail-head h2{font:normal 25px Georgia,serif;margin:0}.order-detail-close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:23px}.detail-section{border-top:1px solid #eee7da;margin-top:17px;padding-top:14px}.detail-section h3{font-size:14px;margin:0 0 10px}.detail-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px}.detail-product{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #f0ece4}.detail-product img{width:58px;height:65px;object-fit:cover;border-radius:7px;background:#f4f1eb}.track-list{list-style:none;margin:0;padding:0}.track-list li{position:relative;padding:0 0 15px 25px;font-size:13px;color:#777}.track-list li:before{content:"";position:absolute;left:5px;top:4px;width:9px;height:9px;border-radius:50%;background:#d0c6b3}.track-list li.done:before{background:#a88b50}.track-list li:after{content:"";position:absolute;left:9px;top:15px;bottom:0;width:1px;background:#e4dccd}.track-list li:last-child:after{display:none}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.help-order{background:#eee8dc;color:#302b20;border:0;padding:11px 14px;border-radius:7px;text-decoration:none;font-size:13px}.detail-cancel{background:#24221d;color:#d9bd7e;border:0;padding:11px 14px;border-radius:7px;font-size:13px}@media(max-width:520px){.order-detail-box{padding:17px}.order-detail-head h2{font-size:21px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -157,6 +159,9 @@ main{max-width:1180px}
 </div>
 </main>
 
+
+<div class="order-detail-overlay" id="orderDetailsModal" role="dialog" aria-modal="true" aria-labelledby="orderDetailsTitle"><div class="order-detail-box"><div class="order-detail-head"><h2 id="orderDetailsTitle">Order Details</h2><button type="button" class="order-detail-close" id="closeOrderDetails" aria-label="Close">×</button></div><div id="orderDetailsContent"></div></div></div>
+
 <!-- Order cancellation request popup -->
 <div class="cancel-overlay" id="customerCancelModal">
  <div class="cancel-box">
@@ -219,36 +224,68 @@ document.querySelectorAll("[data-section]").forEach(button=>{
 });
 
 let currentCancelOrderId=null;
+let customerOrders=[];
 
 function renderOrders(orders){
- const recent=$("recentOrders");
- const all=$("allOrders");
-
- if(!orders.length){
-  recent.innerHTML='<div class="empty">You have no orders yet.</div>';
-  all.innerHTML='<div class="empty">You have no orders yet. <br><br><a href="index.html">Start Shopping</a></div>';
-  return;
- }
-
+ const recent=$("recentOrders"),all=$("allOrders");
+ if(!orders.length){recent.innerHTML='<div class="empty">You have no orders yet.</div>';all.innerHTML='<div class="empty">You have no orders yet. <br><br><a href="index.html">Start Shopping</a></div>';return;}
  const html=orders.map(order=>{
   const status=String(order.status||"new").toLowerCase();
   const requests=Array.isArray(order.cancellation_requests)?order.cancellation_requests:[];
   const pendingRequest=requests.some(r=>String(r.status).toLowerCase()==="pending");
-  const canRequest=!["shipped","delivered","cancelled"].includes(status)&&!pendingRequest;
+  const canRequest=!["delivered","cancelled"].includes(status)&&!pendingRequest;
   const items=Array.isArray(order.items)?order.items:[];
-  return `
- <div class="order">
-  <div class="order-top"><strong>Order ${escapeHTML(order.order_code||order.id)}</strong><span class="status">${escapeHTML(status)}</span></div>
-  <p>Amount: ৳${Number(order.total||0).toLocaleString()}</p>
-  ${Number(order.discount_amount||0)>0?`<p style="color:#287447;font-size:12px">Coupon ${escapeHTML(order.coupon_code||"")}: −৳${Number(order.discount_amount).toLocaleString()}</p>`:""}
-  <small>${escapeHTML(order.created_at||"")}</small>
-  ${items.length?`<div style="margin-top:10px;font-size:13px">${items.map(item=>`<div>${escapeHTML(item.product_name||"Product")} × ${Number(item.quantity||1)} ${item.selected_size? " · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color? " · Color: "+escapeHTML(item.selected_color):""}</div>`).join("")}</div>`:""}
-  ${pendingRequest?`<p style="color:#98733d;font-size:12px">Cancellation request pending admin review.</p>`:""}
-  ${canRequest?`<button type="button" class="cancel-request-btn" data-cancel-order="${escapeHTML(order.id)}">Request Cancellation</button>`:""}
- </div>`;
+  return `<article class="order" tabindex="0" role="button" data-order-details="${escapeHTML(order.id)}" aria-label="View order ${escapeHTML(order.order_code||order.id)} details">
+   <div class="order-top"><strong>Order ${escapeHTML(order.order_code||order.id)}</strong><span class="status">${escapeHTML(status)}</span></div>
+   <p>Amount: ৳${Number(order.total||0).toLocaleString()}</p>
+   <small>${escapeHTML(order.created_at||"")}</small>
+   <div style="font-size:12px;color:#9a7d45;margin-top:10px">View details & track order →</div>
+   ${pendingRequest?'<p style="color:#98733d;font-size:12px">Cancellation request pending admin review.</p>':""}
+   ${canRequest?'<span style="font-size:11px;color:#777">Cancellation request available inside order details</span>':""}
+  </article>`;
  }).join("");
- recent.innerHTML=html;
- all.innerHTML=html;
+ recent.innerHTML=html;all.innerHTML=html;
+}
+function statusLabel(status){return ({new:"Order Placed",accepted:"Order Accepted",processing:"Processing",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"})[status]||status;}
+function openOrderDetails(id){
+ const order=customerOrders.find(o=>String(o.id)===String(id));if(!order)return;
+ const status=String(order.status||"new").toLowerCase();
+ const requests=Array.isArray(order.cancellation_requests)?order.cancellation_requests:[];
+ const pending=requests.some(r=>String(r.status).toLowerCase()==="pending");
+ const canRequest=!["delivered","cancelled"].includes(status)&&!pending;
+ const history=Array.isArray(order.history)?order.history:[];
+ const items=Array.isArray(order.items)?order.items:[];
+ const stages=["new","accepted","processing","shipped","delivered"];
+ const stageIndex=stages.indexOf(status);
+ const timeline=stages.map((stage,index)=>`<li class="${stageIndex>=index?"done":""}"><strong>${statusLabel(stage)}</strong>${stage===status?' · Current status':""}</li>`).join("");
+ const itemHTML=items.map(item=>`<div class="detail-product">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="">`:'<div style="width:58px;height:65px;background:#f4f1eb;border-radius:7px"></div>'}<div style="flex:1"><strong style="font-size:13px">${escapeHTML(item.product_name||"Product")}</strong><div style="font-size:11px;color:#777;margin-top:4px">Qty: ${Number(item.quantity||1)} ${item.selected_size?" · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color?" · Color: "+escapeHTML(item.selected_color):""}</div></div><strong style="font-size:13px">৳${(Number(item.unit_price||0)*Number(item.quantity||1)).toLocaleString()}</strong></div>`).join("");
+ const historyHTML=history.length?history.map(h=>`<li class="done"><strong>${escapeHTML(statusLabel(String(h.new_status||"").toLowerCase()))}</strong><div>${escapeHTML(h.note||"Status updated")} · ${escapeHTML(h.created_at||"")}</div></li>`).join(""):'<li class="done">Order created · Tracking history will update when Admin changes the status.</li>';
+ const deliveredHelp=status==="delivered"?'<p style="font-size:13px;color:#765d30">This order has been delivered. To report an issue or request help, contact our Help Center.</p>':"";
+ $("orderDetailsContent").innerHTML=`
+ <div class="detail-section"><div class="detail-line"><span>Order ID</span><strong>${escapeHTML(order.order_code||order.id)}</strong></div><div class="detail-line"><span>Current status</span><strong>${escapeHTML(statusLabel(status))}</strong></div><div class="detail-line"><span>Placed on</span><span>${escapeHTML(order.created_at||"")}</span></div></div>
+ <div class="detail-section"><h3>Products</h3>${itemHTML||"No product details found."}</div>
+ <div class="detail-section"><h3>Order Tracking</h3><ul class="track-list">${timeline}</ul><h3 style="margin-top:12px">Status History</h3><ul class="track-list">${historyHTML}</ul></div>
+ <div class="detail-section"><h3>Delivery & Payment</h3><div class="detail-line"><span>Name</span><strong>${escapeHTML(order.customer_name||"")}</strong></div><div class="detail-line"><span>Phone</span><strong>${escapeHTML(order.phone||"")}</strong></div><div class="detail-line"><span>Address</span><strong>${escapeHTML([order.address,order.district].filter(Boolean).join(", "))}</strong></div><div class="detail-line"><span>Payment</span><strong>${escapeHTML(order.payment_method||"")}</strong></div></div>
+ <div class="detail-section"><h3>Payment Summary</h3><div class="detail-line"><span>Subtotal</span><strong>৳${Number(order.subtotal||0).toLocaleString()}</strong></div>${Number(order.discount_amount||0)>0?`<div class="detail-line"><span>Coupon ${escapeHTML(order.coupon_code||"")} discount</span><strong>−৳${Number(order.discount_amount).toLocaleString()}</strong></div>`:""}<div class="detail-line"><span>Delivery</span><strong>৳${Number(order.delivery_fee||0).toLocaleString()}</strong></div><div class="detail-line"><strong>Total</strong><strong>৳${Number(order.total||0).toLocaleString()}</strong></div></div>
+ ${pending?'<p style="color:#98733d;font-size:13px">Your cancellation request is waiting for Admin review.</p>':""}${deliveredHelp}
+ <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">Request Cancellation</button>`:""}${status==="delivered"?'<a class="help-order" href="#" id="orderHelpLink">Contact Help Center</a>':""}</div>`;
+ $("orderDetailsModal").classList.add("show");
+ if(status==="delivered") setupOrderHelp(order);
+}
+async function setupOrderHelp(order){
+ const link=$("orderHelpLink");if(!link)return;
+ link.addEventListener("click",async event=>{
+  event.preventDefault();
+  try{
+   const result=await api("/api/store-settings");const settings=result.settings||{};
+   const phone=String(settings.contact_phone||"").replace(/[^0-9+]/g,"");
+   const email=String(settings.contact_email||"").trim();
+   const message=encodeURIComponent("Hello NOORAA Help Center, I need help with delivered order "+(order.order_code||order.id)+".");
+   if(phone)window.open("https://wa.me/"+phone.replace(/^\+/,"")+"?text="+message,"_blank","noopener");
+   else if(email)window.location.href="mailto:"+email+"?subject="+encodeURIComponent("Help with order "+(order.order_code||order.id))+"&body="+message;
+   else await NooraaPopups.alert("Help Center contact details are not configured yet. Please contact the store administrator.","Help Center");
+  }catch(error){await NooraaPopups.error(error.message||"Could not open Help Center.");}
+ });
 }
 
 async function loadDashboard(){
@@ -276,7 +313,7 @@ async function loadDashboard(){
   $("pendingCount").textContent=orders.filter(o=>["new","accepted","processing"].includes(String(o.status).toLowerCase())).length;
   $("completedCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="delivered").length;
 
-  renderOrders(orders);
+  customerOrders=orders;\n  renderOrders(orders);
 
  }catch(error){
   console.error(error);
@@ -289,12 +326,16 @@ function openCustomerCancel(id){currentCancelOrderId=id;$("customerCancelOther")
 function closeCustomerCancel(){ $("customerCancelModal").classList.remove("show");currentCancelOrderId=null;}
 $("closeCustomerCancel")?.addEventListener("click",closeCustomerCancel);
 $("closeCustomerCancelTop")?.addEventListener("click",closeCustomerCancel);
-function handleCancelButtonClick(event){
- const button=event.target.closest("[data-cancel-order]");
- if(button)openCustomerCancel(button.dataset.cancelOrder);
+function handleOrderListClick(event){
+ const cancel=event.target.closest("[data-cancel-order]");
+ if(cancel){event.stopPropagation();openCustomerCancel(cancel.dataset.cancelOrder);return;}
+ const card=event.target.closest("[data-order-details]");
+ if(card)openOrderDetails(card.dataset.orderDetails);
 }
-$("allOrders")?.addEventListener("click",handleCancelButtonClick);
-$("recentOrders")?.addEventListener("click",handleCancelButtonClick);
+["allOrders","recentOrders"].forEach(id=>{const el=$(id);el?.addEventListener("click",handleOrderListClick);el?.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-order-details]")){event.preventDefault();openOrderDetails(event.target.dataset.orderDetails);}});});
+$("closeOrderDetails")?.addEventListener("click",()=> $("orderDetailsModal").classList.remove("show"));
+$("orderDetailsModal")?.addEventListener("click",event=>{if(event.target.id==="orderDetailsModal")$("orderDetailsModal").classList.remove("show");});
+$("orderDetailsContent")?.addEventListener("click",event=>{const cancel=event.target.closest("[data-cancel-order]");if(cancel){$("orderDetailsModal").classList.remove("show");openCustomerCancel(cancel.dataset.cancelOrder);}});
 $("customerCancelReason")?.addEventListener("change",()=>{if($("customerCancelReason").value!=="Other")$("customerCancelOther").value="";});
 $("customerCancelForm")?.addEventListener("submit",async event=>{
  event.preventDefault();if(!currentCancelOrderId)return;
