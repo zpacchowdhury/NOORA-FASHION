@@ -405,6 +405,41 @@ tr:hover td{background:#fcfaf6}
  .panel,.card,.stat,.stat-card,.table-wrap,.table-container,.chart-card,.report-card{border-radius:12px!important}
  table{min-width:620px}
 }
+
+/* Customer-style product browsing experience */
+.product-results-bar{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:11px;margin:0 2px 12px}
+.product-grid-admin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;align-items:start}
+.admin-product-card{position:relative;min-width:0;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;box-shadow:0 5px 20px #29272008;transition:transform .22s,box-shadow .22s,border-color .22s}
+.admin-product-card:hover{transform:translateY(-4px);box-shadow:0 15px 30px #29272016;border-color:#c5a36b}
+.admin-product-media{position:relative;aspect-ratio:3/4;background:linear-gradient(145deg,#f7f3eb,#eee7da);overflow:hidden}
+.admin-product-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+.admin-product-card:hover .admin-product-media img{transform:scale(1.045)}
+.admin-product-placeholder{height:100%;display:grid;place-items:center;color:#b5a17f;font:38px Georgia,serif}
+.admin-product-status{position:absolute;left:9px;top:9px;padding:5px 8px;border-radius:999px;background:#ffffffed;color:#6b5839;font-size:9px;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 2px 8px #00000012}
+.admin-product-status.published{color:#276239}.admin-product-status.draft{color:#8b6322}.admin-product-status.archived{color:#666}.admin-product-status.out{color:#a33}
+.admin-product-body{padding:12px 12px 13px}
+.admin-product-category{font-size:9px;color:#a18556;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.admin-product-name{font:normal 15px/1.35 Georgia,serif;color:var(--dark);margin:0 0 4px;overflow-wrap:anywhere}
+.admin-product-bn{font-size:10px;color:var(--muted);min-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-product-meta{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid #f0ebe2}
+.admin-product-price{font-weight:700;font-size:12px;color:#4f4028}
+.admin-product-stock{font-size:9px;color:var(--muted)}
+.admin-product-actions{display:flex;gap:6px;padding:0 12px 12px}
+.admin-product-actions .action-btn{flex:1;min-width:0;padding:8px 5px;border-radius:999px;font-size:9px}
+.admin-product-actions .action-btn.gold{background:#292720;color:#f4e7cd}
+.product-detail-gallery{display:grid;grid-template-columns:1.15fr 1fr;gap:9px;margin:4px 0 18px}
+.product-detail-gallery img{width:100%;height:100%;min-height:150px;max-height:330px;object-fit:cover;border-radius:11px;background:#f4f0e8}
+.product-detail-gallery .detail-thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.product-detail-gallery .detail-thumbs img{min-height:0;height:100%;max-height:160px}
+.detail-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+.detail-info-item{background:#f8f6f1;border:1px solid #eee8dc;border-radius:10px;padding:10px}
+.detail-info-item small{display:block;color:#8b8375;font-size:9px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.detail-info-item strong{font-size:12px;overflow-wrap:anywhere}
+.detail-description{font-size:12px;line-height:1.7;color:#625c52;white-space:pre-wrap;margin:12px 0}
+@media(max-width:1100px){.product-grid-admin{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.product-grid-admin{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-product-body{padding:10px}.admin-product-name{font-size:13px}.admin-product-actions{padding:0 9px 10px}.admin-product-actions .action-btn{font-size:8px}.product-results-bar{font-size:9px}.product-detail-gallery{grid-template-columns:1fr}.product-detail-gallery>img{max-height:300px}.product-detail-gallery .detail-thumbs img{height:110px}}
+@media(max-width:360px){.admin-product-grid{gap:7px}.admin-product-body{padding:8px}.admin-product-name{font-size:12px}.admin-product-actions{gap:4px}.admin-product-actions .action-btn{padding:7px 3px}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -487,23 +522,9 @@ tr:hover td{background:#fcfaf6}
     </select>
   </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Image</th>
-          <th>Product</th>
-          <th>Category</th>
-          <th>Price</th>
-          <th>Stock</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="productRows">
-        <tr><td colspan="7" class="empty">Loading products...</td></tr>
-      </tbody>
-    </table>
+  <div class="product-results-bar"><span id="productResultCount">Loading products...</span><span>Tap a product to view full details</span></div>
+  <div class="product-grid-admin" id="productRows">
+    <div class="empty">Loading products...</div>
   </div>
 
 </section>
@@ -660,6 +681,7 @@ tr:hover td{background:#fcfaf6}
     <div id="previewContent"></div>
     <div class="modal-actions">
       <button class="btn" data-close="previewModal">Close</button>
+      <button class="btn primary" id="previewEditBtn" type="button">✎ Edit Product</button>
     </div>
   </div>
 </div>
@@ -844,8 +866,7 @@ async function loadCategories(){
 }
 
 async function loadProducts(){
-  $("productRows").innerHTML =
-    '<tr><td colspan="7" class="empty">Loading products...</td></tr>';
+  $("productRows").innerHTML = '<div class="empty">Loading products...</div>';
 
   try{
     const data = await api("/api/admin/products");
@@ -856,9 +877,7 @@ async function loadProducts(){
     updateStats();
     renderProducts();
   }catch(error){
-    $("productRows").innerHTML =
-      '<tr><td colspan="7" class="empty">Could not load products: '+
-      escapeHTML(error.message)+'</td></tr>';
+    $("productRows").innerHTML = '<div class="empty">Could not load products: '+escapeHTML(error.message)+'</div>';
   }
 }
 
@@ -875,19 +894,11 @@ function renderProducts(){
   const sort = $("sortFilter").value;
 
   let list = products.filter(p=>{
-    const text = [
-      p.name_en,
-      p.name_bn,
-      p.brand,
-      p.gender
-    ].join(" ").toLowerCase();
-
+    const text = [p.name_en,p.name_bn,p.brand,p.gender].join(" ").toLowerCase();
     if(!text.includes(search)) return false;
-
     if(status==="active" && p.status==="archived") return false;
     if(status==="out" && Number(p.stock)>0) return false;
     if(status && status!=="active" && status!=="out" && p.status!==status) return false;
-
     return true;
   });
 
@@ -896,68 +907,35 @@ function renderProducts(){
   if(sort==="name") list.sort((a,b)=>String(a.name_en||"").localeCompare(String(b.name_en||"")));
   if(sort==="latest") list.sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
 
+  $("productResultCount").textContent = list.length + (list.length===1 ? " product" : " products");
   if(!list.length){
-    $("productRows").innerHTML =
-      '<tr><td colspan="7" class="empty">No products found.</td></tr>';
+    $("productRows").innerHTML='<div class="empty">No products found. Try another search or filter.</div>';
     return;
   }
 
   $("productRows").innerHTML = list.map(p=>{
-    const images = getImages(p);
-    const image = images[0] || "";
-    const stock = Number(p.stock || 0);
-    const isArchived = p.status === "archived";
-    const isPublished = p.status === "published";
-
-    let statusLabel = p.status || "draft";
-    let statusClass = p.status || "draft";
-
-    if(stock<=0 && isPublished){
-      statusLabel = "Out of Stock";
-      statusClass = "out";
-    }
-
-    let actionButtons = `
-      <button class="action-btn" data-preview="${escapeHTML(p.id)}">Preview</button>
-      <button class="action-btn" data-edit="${escapeHTML(p.id)}">Edit</button>
-    `;
-
-    if(isArchived){
-      actionButtons += `
-        <button class="action-btn gold" data-restore="${escapeHTML(p.id)}">Restore</button>
-      `;
-    }else if(isPublished){
-      actionButtons += `
-        <button class="action-btn" data-stop="${escapeHTML(p.id)}">Stop</button>
-        <button class="action-btn danger" data-archive="${escapeHTML(p.id)}">Archive</button>
-      `;
-    }else{
-      actionButtons += `
-        <button class="action-btn gold" data-activate="${escapeHTML(p.id)}">Activate</button>
-        <button class="action-btn danger" data-archive="${escapeHTML(p.id)}">Archive</button>
-      `;
-    }
-
+    const images=getImages(p), image=images[0]||"", stock=Number(p.stock||0);
+    const archived=p.status==="archived", published=p.status==="published";
+    let label=p.status||"draft", cls=p.status||"draft";
+    if(stock<=0&&published){label="Out of Stock";cls="out";}
+    let actions='<button class="action-btn" data-edit="'+escapeHTML(p.id)+'" type="button">✎ Edit</button>';
+    if(archived) actions+='<button class="action-btn gold" data-restore="'+escapeHTML(p.id)+'" type="button">Restore</button>';
+    else if(published) actions+='<button class="action-btn danger" data-stop="'+escapeHTML(p.id)+'" type="button">Stop</button>';
+    else actions+='<button class="action-btn gold" data-activate="'+escapeHTML(p.id)+'" type="button">Activate</button>';
     return `
-      <tr>
-        <td>
-          ${image
-            ? `<img class="product-img" src="${escapeHTML(image)}" alt="Product" onerror="this.style.visibility='hidden'">`
-            : "—"}
-        </td>
-        <td>
-          <div class="product-name">${escapeHTML(p.name_en || "Unnamed Product")}</div>
-          <div class="product-meta">${escapeHTML(p.name_bn || "")}</div>
-          <div class="product-meta">${escapeHTML(p.brand || "NOORAA")} · ${escapeHTML(p.gender || "Unisex")}</div>
-          ${images.length>1 ? `<div class="product-meta">${images.length} images</div>` : ""}
-        </td>
-        <td>${escapeHTML(getCategoryName(p))}</td>
-        <td class="price">${money(p.sale_price || p.price)}</td>
-        <td>${stock}</td>
-        <td><span class="status ${statusClass}">${escapeHTML(statusLabel)}</span></td>
-        <td><div class="actions">${actionButtons}</div></td>
-      </tr>
-    `;
+      <article class="admin-product-card" data-product-card="${escapeHTML(p.id)}" tabindex="0" role="button" aria-label="View ${escapeHTML(p.name_en||"product")}">
+        <div class="admin-product-media">
+          ${image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(p.name_en||"Product")+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;admin-product-placeholder&quot;>N.</div>\'">':'<div class="admin-product-placeholder">N.</div>'}
+          <span class="admin-product-status ${cls}">${escapeHTML(label)}</span>
+        </div>
+        <div class="admin-product-body">
+          <div class="admin-product-category">${escapeHTML(getCategoryName(p))}</div>
+          <h3 class="admin-product-name">${escapeHTML(p.name_en||"Unnamed Product")}</h3>
+          <div class="admin-product-bn">${escapeHTML(p.name_bn||p.brand||"NOORAA")}</div>
+          <div class="admin-product-meta"><span class="admin-product-price">${money(p.sale_price||p.price)}</span><span class="admin-product-stock">Stock: ${stock}</span></div>
+        </div>
+        <div class="admin-product-actions">${actions}<button class="action-btn" data-preview="${escapeHTML(p.id)}" type="button">Details</button></div>
+      </article>`;
   }).join("");
 }
 
@@ -1004,39 +982,34 @@ function openEdit(id){
 }
 
 function openPreview(id){
-  const p = products.find(x=>String(x.id)===String(id));
-  if(!p) return;
-
-  const images = getImages(p);
-  const mainImage = images[0] || "";
-
-  $("previewContent").innerHTML = `
-    <div class="preview-grid">
-      <div>
-        ${mainImage
-          ? `<img src="${escapeHTML(mainImage)}" alt="Product image">`
-          : `<div class="product-img">No Image</div>`}
-      </div>
-      <div class="preview-details">
-        <h3>${escapeHTML(p.name_en || "")}</h3>
-        <p>${escapeHTML(p.name_bn || "")}</p>
-        <h3>${money(p.sale_price || p.price)}</h3>
-        <p>Brand: ${escapeHTML(p.brand || "NOORAA")}</p>
-        <p>Gender: ${escapeHTML(p.gender || "Unisex")}</p>
-        <p>Stock: ${Number(p.stock || 0)}</p>
-        <p>Category: ${escapeHTML(getCategoryName(p))}</p>
-        <p>Status: ${escapeHTML(p.status || "draft")}</p>
-        <p>Sizes: ${escapeHTML(parseArray(p.sizes).join(", ") || "Not specified")}</p>
-        <p>Colors: ${escapeHTML(parseArray(p.colors).join(", ") || "Not specified")}</p>
-        <p>${escapeHTML(p.description_en || "")}</p>
-        <p>${escapeHTML(p.description_bn || "")}</p>
-      </div>
+  const p=products.find(x=>String(x.id)===String(id));
+  if(!p)return;
+  const images=getImages(p),mainImage=images[0]||"";
+  const stock=Number(p.stock||0);
+  $("previewContent").innerHTML=`
+    <div class="product-detail-gallery">
+      ${mainImage?'<img src="'+escapeHTML(mainImage)+'" alt="Main product image">':'<div class="admin-product-placeholder">N.</div>'}
+      <div class="detail-thumbs">${images.slice(1,5).map(url=>'<img src="'+escapeHTML(url)+'" alt="Product gallery image">').join("")}</div>
     </div>
-    <div class="gallery-preview">
-      ${images.map(url=>`<img src="${escapeHTML(url)}" alt="Product image">`).join("")}
-    </div>
-  `;
-
+    <div class="preview-details">
+      <div class="admin-product-category">${escapeHTML(getCategoryName(p))} · ${escapeHTML(p.gender||"Unisex")}</div>
+      <h2 style="margin:4px 0 5px;font:normal 25px Georgia,serif">${escapeHTML(p.name_en||"Unnamed Product")}</h2>
+      <p style="margin:0;color:#817b70">${escapeHTML(p.name_bn||"")}</p>
+      <h2 style="color:#8a6b3e;margin:12px 0">${money(p.sale_price||p.price)}</h2>
+      <div class="detail-info-grid">
+        <div class="detail-info-item"><small>Brand</small><strong>${escapeHTML(p.brand||"NOORAA")}</strong></div>
+        <div class="detail-info-item"><small>Stock</small><strong>${stock} units</strong></div>
+        <div class="detail-info-item"><small>Status</small><strong>${escapeHTML(p.status||"draft")}</strong></div>
+        <div class="detail-info-item"><small>Compare Price</small><strong>${money(p.compare_price||0)}</strong></div>
+        <div class="detail-info-item"><small>Available Sizes</small><strong>${escapeHTML(parseArray(p.sizes).join(", ")||"Not specified")}</strong></div>
+        <div class="detail-info-item"><small>Available Colors</small><strong>${escapeHTML(parseArray(p.colors).join(", ")||"Not specified")}</strong></div>
+      </div>
+      <h3 style="font:normal 16px Georgia,serif;margin:15px 0 5px">Product Description</h3>
+      <p class="detail-description">${escapeHTML(p.description_en||"No English description added.")}</p>
+      <p class="detail-description">${escapeHTML(p.description_bn||"বাংলা বিবরণ যোগ করা হয়নি।")}</p>
+      <p class="hint">Product ID: ${escapeHTML(p.id)} · Images: ${images.length}</p>
+    </div>`;
+  $("previewEditBtn").dataset.editId=String(p.id);
   openModal("previewModal");
 }
 
@@ -1185,25 +1158,30 @@ async function saveProduct(event){
 }
 
 $("productRows").addEventListener("click",event=>{
-  const target = event.target.closest("button");
-  if(!target) return;
-
-  const id =
-    target.dataset.edit ||
-    target.dataset.preview ||
-    target.dataset.stop ||
-    target.dataset.activate ||
-    target.dataset.archive ||
-    target.dataset.restore;
-
-  if(!id) return;
-
-  if(target.dataset.edit) openEdit(id);
-  if(target.dataset.preview) openPreview(id);
-  if(target.dataset.stop) stopProduct(id);
-  if(target.dataset.activate) activateProduct(id);
-  if(target.dataset.archive) archiveProduct(id);
-  if(target.dataset.restore) restoreProduct(id);
+  const target=event.target.closest("button");
+  if(target){
+    event.stopPropagation();
+    const id=target.dataset.edit||target.dataset.preview||target.dataset.stop||target.dataset.activate||target.dataset.archive||target.dataset.restore;
+    if(target.dataset.edit)openEdit(id);
+    if(target.dataset.preview)openPreview(id);
+    if(target.dataset.stop)stopProduct(id);
+    if(target.dataset.activate)activateProduct(id);
+    if(target.dataset.archive)archiveProduct(id);
+    if(target.dataset.restore)restoreProduct(id);
+    return;
+  }
+  const card=event.target.closest("[data-product-card]");
+  if(card)openPreview(card.dataset.productCard);
+});
+$("productRows").addEventListener("keydown",event=>{
+  if(event.key!=="Enter"&&event.key!==" ")return;
+  const card=event.target.closest("[data-product-card]");
+  if(card){event.preventDefault();openPreview(card.dataset.productCard);}
+});
+$("previewEditBtn").addEventListener("click",()=>{
+  const id=$("previewEditBtn").dataset.editId;
+  closeModal("previewModal");
+  openEdit(id);
 });
 
 $("editForm").addEventListener("submit",saveProduct);
