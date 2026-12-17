@@ -1594,6 +1594,7 @@ async function handle(request, env) {
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
       await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      await env.DB.prepare("UPDATE store_settings SET contact_email=? WHERE id=1 AND (contact_email IS NULL OR contact_email='')").bind("zpacchowdhury@gmail.com").run();
       const settings = await env.DB.prepare("SELECT store_name,contact_email,contact_phone,currency FROM store_settings WHERE id=1").first();
       return json({ settings }, 200, origin);
     }
@@ -1610,6 +1611,7 @@ async function handle(request, env) {
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
       await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      await env.DB.prepare("UPDATE store_settings SET contact_email=? WHERE id=1 AND (contact_email IS NULL OR contact_email='')").bind("zpacchowdhury@gmail.com").run();
       const settings = await env.DB.prepare("SELECT store_name,contact_email,contact_phone,currency FROM store_settings WHERE id=1").first();
       return json({ settings }, 200, origin);
     }
@@ -1633,8 +1635,47 @@ async function handle(request, env) {
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
       await env.DB.prepare("INSERT OR IGNORE INTO store_settings (id,store_name) VALUES(1,'NOORAA')").run();
+      await env.DB.prepare("UPDATE store_settings SET contact_email=? WHERE id=1 AND (contact_email IS NULL OR contact_email='')").bind("zpacchowdhury@gmail.com").run();
       await env.DB.prepare("UPDATE store_settings SET store_name=?,contact_email=?,contact_phone=?,updated_at=? WHERE id=1").bind(storeName,contactEmail,contactPhone,now()).run();
       return json({ ok: true }, 200, origin);
+    }
+
+
+    // CUSTOMER HELP REPORTS
+    if (path === "/api/help-requests" && method === "POST") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      const data = await body(request);
+      const orderId = String(data.order_id || "").trim();
+      const subject = String(data.subject || "Order support").trim().slice(0,120);
+      const message = String(data.message || "").trim();
+      if (!orderId || !message) return json({ error: "Order and report details are required" }, 400, origin);
+      if (message.length > 3000) return json({ error: "Report is too long (maximum 3000 characters)" }, 400, origin);
+      const order = await env.DB.prepare("SELECT id,order_code,status FROM orders WHERE id=? AND user_id=?").bind(orderId,user.id).first();
+      if (!order) return json({ error: "Order not found" }, 404, origin);
+      if (String(order.status).toLowerCase() !== "delivered") return json({ error: "Help reports are available after delivery" }, 400, origin);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS help_requests (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, user_id TEXT NOT NULL, subject TEXT NOT NULL DEFAULT 'Order support', message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', admin_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+      const id = randomId(), timestamp = now();
+      await env.DB.prepare("INSERT INTO help_requests (id,order_id,user_id,subject,message,status,created_at,updated_at) VALUES(?,?,?,?,?,'open',?,?)").bind(id,order.id,user.id,subject,message,timestamp,timestamp).run();
+      try { await notifyAdmin(env,"help_report","New Customer Help Report","Help report for order " + (order.order_code || order.id),id); } catch(error) { console.error("Help report notification failed:",error); }
+      return json({ ok:true, id },201,origin);
+    }
+
+    // ADMIN HELP REPORT INBOX
+    if (path === "/api/admin/help-requests" && (method === "GET" || method === "PATCH")) {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS help_requests (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, user_id TEXT NOT NULL, subject TEXT NOT NULL DEFAULT 'Order support', message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', admin_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+      if (method === "GET") {
+        const rows = await env.DB.prepare("SELECT h.*,o.order_code,o.status AS order_status,o.customer_name,o.phone,u.email AS customer_email FROM help_requests h LEFT JOIN orders o ON o.id=h.order_id LEFT JOIN users u ON u.id=h.user_id ORDER BY h.created_at DESC LIMIT 300").all();
+        return json({ requests: rows.results || [] },200,origin);
+      }
+      const data = await body(request), id = String(data.id || "");
+      const status = String(data.status || ""), note = String(data.admin_note || "").trim().slice(0,1000);
+      if (!id || !["open","in_progress","resolved"].includes(status)) return json({ error:"Invalid report update" },400,origin);
+      const result = await env.DB.prepare("UPDATE help_requests SET status=?,admin_note=?,updated_at=? WHERE id=?").bind(status,note,now(),id).run();
+      if (!result.meta || !result.meta.changes) return json({ error:"Report not found" },404,origin);
+      return json({ ok:true },200,origin);
     }
 
     // ADMIN SUMMARY
