@@ -1077,3 +1077,14 @@ button {
  .category-card-name{font-size:clamp(13px,3.8vw,17px)!important;line-height:1.08!important;letter-spacing:0!important}
  .category-discover{font-size:5.8px!important;letter-spacing:.55px!important}
 }
+
+/* Category-specific fashion photography */
+.category-photo-image,.category-split-image{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.category-split-photos{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:3px;overflow:hidden}
+.category-split-image{min-width:0;object-position:center}
+.category-split-image:first-child{object-position:center 38%}
+.category-split-image:last-child{object-position:center 45%}
+.category-photo-overlay{z-index:1!important}
+.category-card-mark,.category-card-caption{z-index:2!important}
+.category-card-dynamic .category-photo-image,.category-card-dynamic .category-split-image{transition:transform .7s cubic-bezier(.2,.7,.2,1)!important}
+.category-card-dynamic:hover .category-photo-image,.category-card-dynamic:hover .category-split-image{transform:scale(1.045)}
