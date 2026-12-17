@@ -1642,6 +1642,12 @@ async function handle(request, env) {
         }, 400, origin);
       }
 
+      if (reason.toLowerCase() === "other" && !otherReason) {
+        return json({
+          error: "Please explain the cancellation reason when selecting Other."
+        }, 400, origin);
+      }
+
       const requestId = randomId();
       const createdAt = now();
 
