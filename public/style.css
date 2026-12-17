@@ -2358,3 +2358,10 @@ body{
   .product-card-options .option-kind-icon{flex-basis:16px!important;width:16px!important;height:16px!important}
   .product-card-options .option-kind-icon svg{width:15px!important;height:15px!important}
 }
+
+
+/* NOORAA — ONLY SIZE AND COLOR SELECTION CHOICES */
+.product-card-options .option-kind-icon{display:none!important}
+.product-card-options .size-choice-group:before,
+.product-card-options .color-choice-group:before{content:none!important;display:none!important}
+.product-card-options .choice-group{gap:0!important}
