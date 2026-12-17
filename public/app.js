@@ -134,7 +134,7 @@ function renderCart(){
     '</div></div></article>';
  }).join("");
 }
-function addToCart(id, size="", color="") {
+function addToCart(id, size="", color="", sourceCard=null) {
   const product = products.find(p => String(p.id) === String(id));
   if (!product) { showToast(language === "bn" ? "পণ্যটি পাওয়া যায়নি।" : "Product not found.", "error"); return; }
   if (Number(product.stock) <= 0) { showToast(language === "bn" ? "এই পণ্যটি স্টকে নেই।" : "This product is out of stock.", "warning"); return; }
@@ -142,10 +142,10 @@ function addToCart(id, size="", color="") {
   const colors = Array.isArray(product.colors) ? product.colors : [];
   if (sizes.length && !size) { showToast(language === "bn" ? "সাইজ নির্বাচন করুন।" : "Please choose a size.", "warning"); return; }
   if (colors.length && !color) { showToast(language === "bn" ? "রং নির্বাচন করুন।" : "Please choose a color.", "warning"); return; }
-  addProductToCart(product, size, color);
+  addProductToCart(product, size, color, sourceCard);
 }
 
-function addProductToCart(product, size, color) {
+function addProductToCart(product, size, color, sourceCard=null) {
   const totalForProduct = cart.filter(item => String(item.id) === String(product.id)).reduce((sum,item) => sum + Number(item.quantity || 0),0);
   if (totalForProduct >= Number(product.stock)) {
     showToast(language === "bn" ? "এই পণ্যের পর্যাপ্ত স্টক নেই।" : "Not enough stock for this product.", "warning");
@@ -157,7 +157,16 @@ function addProductToCart(product, size, color) {
   saveCart();
   $("productOptionsModal")?.classList.remove("show");
   pendingProduct = null;
-  showToast(language === "bn" ? "✓ পণ্যটি আপনার কার্টে যোগ হয়েছে। আরও পণ্য বেছে নিতে থাকুন।" : "✓ Added to your bag. Keep shopping to add more items.", "success", 3500);
+  if (sourceCard) {
+    sourceCard.querySelector(".product-added-popup")?.remove();
+    const popup=document.createElement("div");
+    popup.className="product-added-popup";
+    popup.innerHTML='<span class="product-added-check">✓</span><strong>'+(language==="bn"?"কার্টে যোগ হয়েছে":"Added to Bag")+'</strong><small>'+escapeHTML(productName(product))+'</small><button type="button" data-open-cart-popup>'+(language==="bn"?"কার্ট দেখুন":"VIEW BAG")+'</button>';
+    sourceCard.appendChild(popup);
+    setTimeout(()=>popup.remove(),3200);
+  } else {
+    showToast(language === "bn" ? "✓ পণ্যটি আপনার কার্টে যোগ হয়েছে।" : "✓ Added to your bag.", "success", 2500);
+  }
 }
 
 function openCheckout() {
@@ -904,7 +913,8 @@ function bindEvents() {
   // PRODUCT ADD TO CART
   $("productGrid")?.addEventListener("click",event=>{
     const add=event.target.closest("[data-add]");
-    if(add){const id=add.dataset.add,card=add.closest(".product-card");addToCart(id,selectedChoice(card,"size"),selectedChoice(card,"color"));return;}
+    if(add){const id=add.dataset.add,card=add.closest(".product-card");addToCart(id,selectedChoice(card,"size"),selectedChoice(card,"color"),card);return;}
+    if(event.target.closest("[data-open-cart-popup]")){openCart();return;}
     const choice=event.target.closest("[data-option-value]");
     if(choice){const group=choice.closest(".choice-group");group?.querySelectorAll("[data-option-value]").forEach(btn=>{const active=btn===choice;btn.classList.toggle("selected",active);btn.setAttribute("aria-pressed",active?"true":"false");});return;}
     if(event.target.closest("button,a,input,select,textarea"))return;
