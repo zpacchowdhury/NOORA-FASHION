@@ -46,6 +46,7 @@ main{max-width:1050px;margin:35px auto;padding:0 16px}
 header{padding:15px}
 main{margin:23px auto}
 }
+.address-list{display:grid;gap:12px;margin-top:16px}.address-card{border:1px solid #e8e1d2;border-radius:10px;padding:15px;background:#fff}.address-card.default{border-color:#b89a5c;background:#fcfaf5}.address-card-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.address-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.address-card-actions button{padding:8px 12px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer}.address-card-actions button.delete{color:#a34b3e;border-color:#e8c9c4}.address-default-tag{font-size:10px;color:#8a692b;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .cancel-request-btn{border:0;background:#292720;color:#fff;padding:9px 13px;border-radius:6px;font-size:12px;cursor:pointer;margin-top:10px}
 .cancel-overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:99}
 .cancel-overlay.show{display:flex}
@@ -119,6 +120,7 @@ main{max-width:1180px}
 <div class="menu">
 <button class="active" data-section="overview">Dashboard</button>
 <button data-section="profile">My Profile</button>
+<button data-section="addresses">My Addresses</button>
 <button data-section="orders">My Orders</button>
 </div>
 </div>
@@ -145,6 +147,26 @@ main{max-width:1180px}
 <label for="editEmail">Email Address</label><input id="editEmail" type="email" readonly style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px;background:#f7f5f0">
 <label for="editPhone">Phone Number</label><input id="editPhone" type="tel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
 <button type="submit" id="saveProfileBtn" class="cancel-primary" style="padding:11px 16px;border:0;border-radius:6px">Save Profile</button>
+</form>
+</div>
+</section>
+
+<section id="addresses" class="dashboard-section hidden">
+<div class="card">
+<h2 class="section-title">My Saved Addresses</h2>
+<p style="color:#777;font-size:13px;line-height:1.6">Save delivery addresses for quicker checkout. You can choose one as your default address.</p>
+<div id="addressList" class="address-list"><div class="empty">Loading addresses...</div></div>
+</div>
+<div class="card">
+<h2 class="section-title" id="addressFormTitle">Add a New Address</h2>
+<form id="addressForm">
+<label for="addressLabel">Address Label</label><select id="addressLabel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px"><option>Home</option><option>Work</option><option>Other</option></select>
+<label for="addressName">Recipient Name</label><input id="addressName" type="text" required maxlength="100" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
+<label for="addressPhone">Phone Number</label><input id="addressPhone" type="tel" required maxlength="40" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
+<label for="addressDistrict">City / Area</label><input id="addressDistrict" type="text" maxlength="100" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
+<label for="addressText">Full Address</label><textarea id="addressText" required maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px"></textarea>
+<label style="display:flex;align-items:center;gap:9px;margin:5px 0 16px"><input id="addressDefault" type="checkbox" style="width:auto"> Set as my default address</label>
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="submit" id="saveAddressBtn" class="cancel-primary" style="padding:11px 16px;border:0;border-radius:6px">Save Address</button><button type="button" id="cancelAddressEdit" class="secondary" style="display:none">Cancel Edit</button></div>
 </form>
 </div>
 </section>
@@ -220,6 +242,7 @@ document.querySelectorAll("[data-section]").forEach(button=>{
   document.querySelectorAll(".dashboard-section").forEach(s=>s.classList.add("hidden"));
   button.classList.add("active");
   $(button.dataset.section).classList.remove("hidden");
+  if(button.dataset.section==="addresses")loadAddresses();
  });
 });
 
@@ -356,6 +379,71 @@ $("customerCancelForm")?.addEventListener("submit",async event=>{
   await NooraaPopups.success("Cancellation request sent to NOORAA Admin.");
  }catch(error){await NooraaPopups.error(error.message||"Could not send cancellation request.");}
  finally{button.disabled=false;button.textContent="Send Request";}
+});
+let editingAddressId=null;
+function resetAddressForm(){
+ editingAddressId=null;$("addressForm")?.reset();
+ $("addressFormTitle").textContent="Add a New Address";
+ $("saveAddressBtn").textContent="Save Address";
+ $("cancelAddressEdit").style.display="none";
+}
+async function loadAddresses(){
+ try{
+  const data=await api("/api/addresses");
+  const addresses=Array.isArray(data.addresses)?data.addresses:[];
+  const list=$("addressList");
+  if(!addresses.length){list.innerHTML='<div class="empty">No saved addresses yet. Add your first address below.</div>';return;}
+  list.innerHTML=addresses.map(a=>`<article class="address-card ${Number(a.is_default)===1?"default":""}">
+   <div class="address-card-head"><strong>${escapeHTML(a.label||"Address")}</strong>${Number(a.is_default)===1?'<span class="address-default-tag">Default address</span>':""}</div>
+   <p style="margin:9px 0 4px;font-weight:600">${escapeHTML(a.customer_name||"")}</p>
+   <p style="margin:3px 0;color:#777;font-size:13px">${escapeHTML(a.phone||"")}</p>
+   <p style="margin:6px 0 0;color:#555;font-size:13px;line-height:1.6">${escapeHTML([a.address,a.district].filter(Boolean).join(", "))}</p>
+   <div class="address-card-actions"><button type="button" data-edit-address="${escapeHTML(a.id)}">Edit</button>
+   ${Number(a.is_default)!==1?'<button type="button" data-default-address="'+escapeHTML(a.id)+'">Set Default</button>':""}
+   <button type="button" class="delete" data-delete-address="${escapeHTML(a.id)}">Delete</button></div>
+  </article>`).join("");
+ }catch(error){$("addressList").innerHTML='<div class="empty">Could not load saved addresses. '+escapeHTML(error.message||"")+'</div>';}
+}
+$("addressList")?.addEventListener("click",async event=>{
+ const edit=event.target.closest("[data-edit-address]"),makeDefault=event.target.closest("[data-default-address]"),remove=event.target.closest("[data-delete-address]");
+ const id=edit?.dataset.editAddress||makeDefault?.dataset.defaultAddress||remove?.dataset.deleteAddress;
+ if(!id)return;
+ try{
+  const data=await api("/api/addresses");
+  const address=(data.addresses||[]).find(a=>String(a.id)===String(id));
+  if(!address){await NooraaPopups.error("Address not found.");return;}
+  if(edit){
+   editingAddressId=String(address.id);$("addressLabel").value=address.label||"Home";
+   $("addressName").value=address.customer_name||"";$("addressPhone").value=address.phone||"";
+   $("addressDistrict").value=address.district||"";$("addressText").value=address.address||"";
+   $("addressDefault").checked=Number(address.is_default)===1;
+   $("addressFormTitle").textContent="Edit Saved Address";$("saveAddressBtn").textContent="Update Address";
+   $("cancelAddressEdit").style.display="inline-block";$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
+  if(makeDefault){
+   await api("/api/addresses/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({label:address.label,customer_name:address.customer_name,phone:address.phone,district:address.district,address:address.address,is_default:true})});
+   await loadAddresses();await NooraaPopups.success("Default address updated.");return;
+  }
+  if(remove){
+   const yes=await NooraaPopups.confirm("Delete this saved address?","Delete Address");if(!yes)return;
+   await api("/api/addresses/"+encodeURIComponent(id),{method:"DELETE"});
+   await loadAddresses();await NooraaPopups.success("Address deleted.");
+  }
+ }catch(error){await NooraaPopups.error(error.message||"Address action failed.");}
+});
+$("cancelAddressEdit")?.addEventListener("click",resetAddressForm);
+$("addressForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const payload={label:$("addressLabel").value,customer_name:$("addressName").value.trim(),phone:$("addressPhone").value.trim(),district:$("addressDistrict").value.trim(),address:$("addressText").value.trim(),is_default:$("addressDefault").checked};
+ if(!payload.customer_name||!payload.phone||!payload.address){await NooraaPopups.alert("Please complete recipient name, phone and full address.");return;}
+ const button=$("saveAddressBtn");button.disabled=true;button.textContent="Saving...";
+ const editId=editingAddressId;
+ try{
+  if(editId)await api("/api/addresses/"+encodeURIComponent(editId),{method:"PATCH",body:JSON.stringify(payload)});
+  else await api("/api/addresses",{method:"POST",body:JSON.stringify(payload)});
+  resetAddressForm();await loadAddresses();await NooraaPopups.success("Address saved successfully.");
+ }catch(error){await NooraaPopups.error(error.message||"Could not save address.");}
+ finally{button.disabled=false;button.textContent=editingAddressId?"Update Address":"Save Address";}
 });
 $("profileForm")?.addEventListener("submit",async event=>{
  event.preventDefault();
