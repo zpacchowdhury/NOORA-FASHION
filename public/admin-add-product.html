@@ -496,10 +496,9 @@ async function api(path, options = {}){
 }
 
 function showPopup(title, message, success = true){
-  $("popupIcon").textContent = success ? "✓" : "!";
-  $("popupTitle").textContent = title;
-  $("popupMessage").textContent = message;
-  $("popup").classList.add("show");
+  return success
+    ? NooraaPopups.success(message,title)
+    : NooraaPopups.error(message,title);
 }
 
 function closePopup(){
@@ -508,8 +507,10 @@ function closePopup(){
 
 $("popupClose").addEventListener("click", closePopup);
 
-$("logoutBtn").addEventListener("click", (event) => {
+$("logoutBtn").addEventListener("click", async (event) => {
   event.preventDefault();
+  const ok=await NooraaPopups.confirm("আপনি কি Admin Account থেকে Logout করতে চান?","Confirm Logout");
+  if(!ok)return;
   localStorage.removeItem(TOKEN_KEY);
   location.href = "admin-login.html";
 });
