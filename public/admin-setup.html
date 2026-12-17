@@ -26,6 +26,8 @@ input,button{
 button{background:#25231f;color:white;border:0;font-weight:bold}
 #result{margin-top:18px;text-align:center;font-size:14px}
 </style>
+ <link rel="stylesheet" href="admin-popups.css">
+ <script src="admin-popups.js"></script>
 </head>
 <body>
 <div class="card">
@@ -82,13 +84,13 @@ document.getElementById("setupForm").addEventListener("submit",async function(e)
   const data=await response.json();
 
   if(response.ok){
-   result.textContent="Admin account created successfully! You can now login.";
+   result.textContent="";await NooraaPopups.success("Admin account created successfully! You can now login.","Setup Complete");
    form.reset();
   }else{
-   result.textContent="Error: "+(data.error||"Setup failed");
+   result.textContent="";await NooraaPopups.error(data.error||"Setup failed","Admin Setup Failed");
   }
  }catch(error){
-  result.textContent="Network error. Please try again.";
+  result.textContent="";await NooraaPopups.error("Network error. Please try again.","Connection Error");
  }
 
  btn.disabled=false;
