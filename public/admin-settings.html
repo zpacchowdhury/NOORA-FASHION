@@ -145,8 +145,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
     <h2>Password & Security</h2>
 
     <div class="info">
-      Password changing is not connected to the administrator backend yet.
-      This page does not collect or send your password.
+      Update your administrator password securely using the form below.
+      Your current password is required to authorize the change.
     </div>
 
     <p class="hint">
@@ -198,7 +198,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
     </button>
 
     <p class="hint">
-      Store information is saved securely in the NOORAA database and is available across devices.
+      Store information is saved to the NOORAA database and is available across devices.
     </p>
   </section>
 
@@ -230,7 +230,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <div class="modal">
     <div class="modal-icon">✓</div>
     <h2>Save Store Information?</h2>
-    <p>Your store information will be saved in this browser only.</p>
+    <p>Your store information will be saved to the NOORAA database.</p>
     <div class="modal-actions">
       <button class="secondary" onclick="closeModal('saveModal')">Cancel</button>
       <button onclick="saveStore()">Confirm Save</button>
@@ -358,7 +358,7 @@ async function loadStore(){
   }
 }
 
-function confirmSave(){
+async function confirmSave(){
   const settings = {
     name:$("storeName").value.trim(),
     email:$("storeEmail").value.trim(),
@@ -377,7 +377,8 @@ function confirmSave(){
     return;
   }
 
-  showModal("saveModal");
+  const confirmed=await NooraaPopups.confirm("Save these store details to your NOORAA database?","Confirm Store Settings");
+  if(confirmed)await saveStore();
 }
 
 async function saveStore(){
@@ -397,8 +398,9 @@ async function saveStore(){
   }
 }
 
-function openLogoutModal(){
-  showModal("logoutModal");
+async function openLogoutModal(){
+  const confirmed=await NooraaPopups.confirm("Are you sure you want to sign out of NOORAA Admin?","Confirm Logout");
+  if(confirmed)logout();
 }
 
 function logout(){
