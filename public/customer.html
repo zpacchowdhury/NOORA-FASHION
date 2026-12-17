@@ -99,6 +99,30 @@ main{max-width:1180px}
 .nooraa-feedback-area.show{display:block;animation:nooraaFeedbackReveal .38s ease forwards}
 @keyframes nooraaFeedbackReveal{to{opacity:1;transform:translateY(0)}}
 
+/* NOORAA luxury order detail accordions */
+.nooraa-accordion{margin:11px 0;border:1px solid #e9dfcc;border-radius:13px;background:linear-gradient(145deg,#fffefa,#faf7ef);overflow:hidden;box-shadow:0 5px 18px rgba(57,43,20,.045)}
+.nooraa-accordion summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 17px;cursor:pointer;user-select:none}
+.nooraa-accordion summary::-webkit-details-marker{display:none}
+.nooraa-acc-icon{width:39px;height:39px;flex:0 0 39px;border-radius:11px;background:#27251f;color:#d9b96f;display:grid;place-items:center;font-size:19px;box-shadow:0 4px 12px #17171418}
+.nooraa-acc-title{font:normal 17px Georgia,serif;color:#302b20;flex:1}
+.nooraa-acc-subtitle{display:block;font:10px Arial,sans-serif;color:#978c78;margin-top:4px;letter-spacing:.3px}
+.nooraa-acc-chevron{width:27px;height:27px;border:1px solid #e6dcc8;border-radius:50%;display:grid;place-items:center;color:#94783f;transition:transform .25s,background .25s}
+.nooraa-accordion[open] .nooraa-acc-chevron{transform:rotate(180deg);background:#f1eadb}
+.nooraa-acc-body{padding:3px 17px 17px;border-top:1px solid #eee7da;animation:nooraaAccIn .22s ease}
+@keyframes nooraaAccIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.nooraa-acc-body .detail-section{border:0;margin:0;padding:4px 0}
+.nooraa-acc-body .detail-section h3{display:none}
+.nooraa-acc-body .detail-product{padding:12px 0}
+.nooraa-acc-body .track-list{padding-top:10px}
+.nooraa-acc-body .track-list li{line-height:1.6}
+.nooraa-acc-body .detail-line{padding:10px 0;border-bottom:1px solid #f0ece3}
+.nooraa-acc-body .detail-line:last-child{border-bottom:0}
+.nooraa-dashboard-avatar{border:0;cursor:pointer;padding:0;background:transparent;border-radius:50%;display:block;margin:0 auto 15px}
+.nooraa-dashboard-avatar:focus-visible{outline:3px solid #c5a45b;outline-offset:4px}
+.menu button{display:flex;align-items:center;gap:11px}
+.menu .menu-icon{width:22px;text-align:center;font-size:17px;color:#ad9053}
+@media(max-width:520px){.nooraa-accordion summary{padding:14px 13px}.nooraa-acc-body{padding:3px 13px 14px}.nooraa-acc-title{font-size:16px}}
+
 /* NOORAA premium order review card */
 .nooraa-review-card{position:relative;overflow:hidden;margin:22px 0 8px;padding:25px 24px 22px;border:1px solid #e6d8b9;border-radius:15px;background:linear-gradient(145deg,#fffefa 0%,#f8f3e8 100%);box-shadow:0 12px 32px rgba(70,54,25,.07)}
 .nooraa-review-card:after{content:"N";position:absolute;right:8px;top:-34px;font:normal 190px Georgia,serif;color:rgba(181,148,83,.055);pointer-events:none}
@@ -149,14 +173,14 @@ main{max-width:1180px}
 <div class="grid">
 <aside>
 <div class="card profile">
-<div class="avatar">♙</div>
+<button type="button" class="nooraa-dashboard-avatar" id="customerDashboardHome" aria-label="Open Customer Dashboard" title="Customer Dashboard"><span class="avatar">♙</span></button>
 <h2 id="profileName">Loading...</h2>
 <p id="profileEmail">Please wait...</p>
 <div class="menu">
-<button class="active" data-section="overview">Dashboard</button>
-<button data-section="profile">My Profile</button>
-<button data-section="addresses">My Addresses</button>
-<button data-section="orders">My Orders</button>
+<button class="active" data-section="overview"><span class="menu-icon">⌂</span><span>Dashboard</span></button>
+<button data-section="profile"><span class="menu-icon">♙</span><span>My Profile</span></button>
+<button data-section="addresses"><span class="menu-icon">⌖</span><span>My Addresses</span></button>
+<button data-section="orders"><span class="menu-icon">▤</span><span>My Orders</span></button>
 </div>
 </div>
 </aside>
@@ -270,6 +294,7 @@ function logout(){
 }
 
 $("logoutBtn").addEventListener("click",logout);
+$("customerDashboardHome")?.addEventListener("click",()=>document.querySelector('[data-section="overview"]')?.click());
 
 document.querySelectorAll("[data-section]").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -326,6 +351,10 @@ function cancellationPanel(order,requests){
  const reviewed=latest?.reviewed_at||order.cancellation_reviewed_at||"";
  return '<div class="cancel-status-panel" style="margin:14px 0;padding:15px;border-radius:10px;background:'+view.bg+';border:1px solid '+view.color+'33;color:#292720"><div style="display:flex;align-items:center;gap:9px;color:'+view.color+';font-weight:700"><span style="font-size:19px">'+view.icon+'</span>'+view.title+'</div><p style="font-size:13px;margin:8px 0">'+view.message+'</p><div style="font-size:12px;line-height:1.8;color:#5e584d"><div><strong>Reason:</strong> '+escapeHTML(reason)+'</div>'+(requested?'<div><strong>Requested:</strong> '+escapeHTML(requested)+'</div>':"")+(reviewed?'<div><strong>Reviewed:</strong> '+escapeHTML(reviewed)+'</div>':"")+(note?'<div style="margin-top:7px;padding-top:7px;border-top:1px solid #0002"><strong>Admin Note:</strong> '+escapeHTML(note)+'</div>':"")+'</div></div>';
 }
+function orderAccordion(title,icon,content,open=false){
+ const safeTitle=escapeHTML(title);
+ return '<details class="nooraa-accordion"'+(open?' open':'')+'><summary><span class="nooraa-acc-icon" aria-hidden="true">'+icon+'</span><span class="nooraa-acc-title">'+safeTitle+'<span class="nooraa-acc-subtitle">Tap to view details</span></span><span class="nooraa-acc-chevron">⌄</span></summary><div class="nooraa-acc-body">'+content+'</div></details>';
+}
 function openOrderDetails(id){
  const order=customerOrders.find(o=>String(o.id)===String(id));if(!order)return;
  const status=String(order.status||"new").toLowerCase();
@@ -350,13 +379,14 @@ function openOrderDetails(id){
   '<section class="nooraa-review-card"><div class="nooraa-review-kicker">A MOMENT FOR US</div><h3>How was your experience?</h3><p class="nooraa-review-intro">Your feedback helps us make every NOORAA experience better.</p><form id="orderReviewForm" data-review-order="'+escapeHTML(order.id)+'"><input type="hidden" id="orderReviewRating" value=""><div class="nooraa-rating-label">TAP TO RATE YOUR ORDER</div><div class="nooraa-star-picker" role="group" aria-label="Choose a rating">'+[1,2,3,4,5].map(n=>'<button type="button" class="nooraa-star" data-star="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'">★</button>').join("")+'</div><div id="nooraaRatingHint" class="nooraa-rating-hint">Select a star rating</div><div id="nooraaFeedbackArea" class="nooraa-feedback-area"><label class="nooraa-feedback-label" for="orderReviewFeedback">SHARE A FEW WORDS <span>OPTIONAL</span></label><textarea id="orderReviewFeedback" maxlength="2000" rows="4" placeholder="Tell us what you loved about your order..."></textarea><div class="nooraa-review-footer"><span>Thank you for choosing NOORAA.</span><button type="submit" id="submitOrderReview" class="nooraa-review-submit">SUBMIT REVIEW <span>→</span></button></div></div></form></section>'
  ):"";
  $("orderDetailsContent").innerHTML=`
- <div class="detail-section"><div class="detail-line"><span>Order ID</span><strong>${escapeHTML(order.order_code||order.id)}</strong></div><div class="detail-line"><span>Current status</span><strong>${escapeHTML(statusLabel(status))}</strong></div><div class="detail-line"><span>Placed on</span><span>${escapeHTML(order.created_at||"")}</span></div></div>
- <div class="detail-section"><h3>Products</h3>${itemHTML||"No product details found."}</div>
- <div class="detail-section"><h3>Order Tracking</h3><ul class="track-list">${timeline}</ul><h3 style="margin-top:12px">Status History</h3><ul class="track-list">${historyHTML}</ul></div>
- <div class="detail-section"><h3>Delivery & Payment</h3><div class="detail-line"><span>Name</span><strong>${escapeHTML(order.customer_name||"")}</strong></div><div class="detail-line"><span>Phone</span><strong>${escapeHTML(order.phone||"")}</strong></div><div class="detail-line"><span>Address</span><strong>${escapeHTML([order.address,order.district].filter(Boolean).join(", "))}</strong></div><div class="detail-line"><span>Payment</span><strong>${escapeHTML(order.payment_method||"")}</strong></div></div>
- <div class="detail-section"><h3>Payment Summary</h3><div class="detail-line"><span>Subtotal</span><strong>৳${Number(order.subtotal||0).toLocaleString()}</strong></div>${Number(order.discount_amount||0)>0?`<div class="detail-line"><span>Coupon ${escapeHTML(order.coupon_code||"")} discount</span><strong>−৳${Number(order.discount_amount).toLocaleString()}</strong></div>`:""}<div class="detail-line"><span>Delivery</span><strong>৳${Number(order.delivery_fee||0).toLocaleString()}</strong></div><div class="detail-line"><strong>Total</strong><strong>৳${Number(order.total||0).toLocaleString()}</strong></div></div>
+ ${orderAccordion("Order Details","▣",'<div class="detail-line"><span>Order ID</span><strong>'+escapeHTML(order.order_code||order.id)+'</strong></div><div class="detail-line"><span>Current status</span><strong>'+escapeHTML(statusLabel(status))+'</strong></div><div class="detail-line"><span>Placed on</span><span>'+escapeHTML(order.created_at||"")+'</span></div>',true)}
+ ${orderAccordion("Products","◇",itemHTML||"No product details found.")}
+ ${orderAccordion("Order Tracking","⇢",'<ul class="track-list">'+timeline+'</ul>')}
+ ${orderAccordion("Status History","◷",'<ul class="track-list">'+historyHTML+'</ul>')}
+ ${orderAccordion("Delivery & Payment","⌖",'<div class="detail-line"><span>Name</span><strong>'+escapeHTML(order.customer_name||"")+'</strong></div><div class="detail-line"><span>Phone</span><strong>'+escapeHTML(order.phone||"")+'</strong></div><div class="detail-line"><span>Address</span><strong>'+escapeHTML([order.address,order.district].filter(Boolean).join(", "))+'</strong></div><div class="detail-line"><span>Payment</span><strong>'+escapeHTML(order.payment_method||"")+'</strong></div>')}
+ ${orderAccordion("Payment Summary","＄",'<div class="detail-line"><span>Subtotal</span><strong>৳'+Number(order.subtotal||0).toLocaleString()+'</strong></div>'+(Number(order.discount_amount||0)>0?'<div class="detail-line"><span>Coupon '+escapeHTML(order.coupon_code||'')+' discount</span><strong>−৳'+Number(order.discount_amount).toLocaleString()+'</strong></div>':'')+'<div class="detail-line"><span>Delivery</span><strong>৳'+Number(order.delivery_fee||0).toLocaleString()+'</strong></div><div class="detail-line"><strong>Total</strong><strong>৳'+Number(order.total||0).toLocaleString()+'</strong></div>')}
  ${cancellationHTML}${deliveredHelp}${reviewHTML}
- <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">Request Cancellation</button>`:""}</div>`;
+ <div class="detail-actions">${canRequest?`<button class="detail-cancel" type="button" data-cancel-order="${escapeHTML(order.id)}">↩ &nbsp; Request Cancellation</button>`:""}</div>`;
  $("orderDetailsModal").classList.add("show");
 }
 
