@@ -93,6 +93,36 @@ main{max-width:1180px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.profile{position:static}.heading h1{font-size:31px}.card{padding:19px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:25px}}
 
 .order{cursor:pointer}.order:focus{outline:2px solid #b99a55;outline-offset:2px}.order-open{border:1px solid #d8c69e;background:#fbf8f0;color:#725a2b;padding:8px 12px;border-radius:6px;font-size:12px;margin-top:10px}.order-detail-overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:14px;z-index:2147482000;backdrop-filter:blur(5px)}.order-detail-overlay.show{display:flex}.order-detail-box{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:#fff;border:1px solid #d9c69f;border-radius:15px;padding:22px;box-shadow:0 25px 80px #0004}.order-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.order-detail-head h2{font:normal 25px Georgia,serif;margin:0}.order-detail-close{border:0;background:#f2eee5;border-radius:50%;width:36px;height:36px;font-size:23px}.detail-section{border-top:1px solid #eee7da;margin-top:17px;padding-top:14px}.detail-section h3{font-size:14px;margin:0 0 10px}.detail-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px}.detail-product{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #f0ece4}.detail-product img{width:58px;height:65px;object-fit:cover;border-radius:7px;background:#f4f1eb}.track-list{list-style:none;margin:0;padding:0}.track-list li{position:relative;padding:0 0 15px 25px;font-size:13px;color:#777}.track-list li:before{content:"";position:absolute;left:5px;top:4px;width:9px;height:9px;border-radius:50%;background:#d0c6b3}.track-list li.done:before{background:#a88b50}.track-list li:after{content:"";position:absolute;left:9px;top:15px;bottom:0;width:1px;background:#e4dccd}.track-list li:last-child:after{display:none}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.help-order{background:#eee8dc;color:#302b20;border:0;padding:11px 14px;border-radius:7px;text-decoration:none;font-size:13px}.detail-cancel{background:#24221d;color:#d9bd7e;border:0;padding:11px 14px;border-radius:7px;font-size:13px}@media(max-width:520px){.order-detail-box{padding:17px}.order-detail-head h2{font-size:21px}}
+
+/* NOORAA premium order review card */
+.nooraa-review-card{position:relative;overflow:hidden;margin:22px 0 8px;padding:25px 24px 22px;border:1px solid #e6d8b9;border-radius:15px;background:linear-gradient(145deg,#fffefa 0%,#f8f3e8 100%);box-shadow:0 12px 32px rgba(70,54,25,.07)}
+.nooraa-review-card:after{content:"N";position:absolute;right:8px;top:-34px;font:normal 190px Georgia,serif;color:rgba(181,148,83,.055);pointer-events:none}
+.nooraa-review-card>*{position:relative;z-index:1}
+.nooraa-review-kicker{font-size:9px;font-weight:700;letter-spacing:2.7px;color:#a28348;margin-bottom:9px}
+.nooraa-review-card h3{font:normal 25px Georgia,serif;color:#29261f;margin:0 0 8px}
+.nooraa-review-intro{font-size:12px;line-height:1.7;color:#777166;margin:0 0 22px;max-width:390px}
+.nooraa-rating-label,.nooraa-feedback-label{display:block;font-size:9px;letter-spacing:1.7px;font-weight:700;color:#71664f;margin-bottom:9px}
+.nooraa-star-picker{display:flex;align-items:center;gap:7px;margin:0 0 5px}
+.nooraa-star{width:43px;height:43px;border:1px solid #e5dccb;border-radius:9px;background:#fff;color:#d5c9ae;font-size:27px;line-height:1;cursor:pointer;transition:all .18s}
+.nooraa-star:hover,.nooraa-star.active{background:#302b21;border-color:#302b21;color:#d8b66f;transform:translateY(-2px)}
+.nooraa-rating-hint{font-size:11px;color:#938a79;min-height:18px;margin:5px 0 17px}
+.nooraa-feedback-label{display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.nooraa-feedback-label span{font-size:8px;letter-spacing:1px;color:#aaa}
+.nooraa-review-card textarea{position:relative;z-index:1;width:100%;min-height:96px;padding:13px 14px;border:1px solid #e5ddce;border-radius:9px;background:rgba(255,255,255,.82);font:13px Arial,sans-serif;color:#302c24;resize:vertical;outline:none;box-sizing:border-box}
+.nooraa-review-card textarea:focus{border-color:#b99a5b;box-shadow:0 0 0 3px rgba(185,154,91,.12)}
+.nooraa-review-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.nooraa-review-footer>span{font-size:10px;color:#958c7b}
+.nooraa-review-submit{border:0;border-radius:7px;padding:13px 17px;background:#25231f;color:#e0c17f;font-size:9px;font-weight:700;letter-spacing:1.3px;cursor:pointer;transition:.2s}
+.nooraa-review-submit:hover{background:#51442d;transform:translateY(-1px)}
+.nooraa-review-submit span{font-size:15px;margin-left:8px}
+.nooraa-review-submit:disabled{opacity:.55;cursor:wait;transform:none}
+.nooraa-review-done{background:linear-gradient(145deg,#fbfaf5,#f3efe4)}
+.nooraa-review-done h3{font-size:23px}
+.nooraa-review-stars{font-size:27px;letter-spacing:4px;color:#b18d4d;margin:12px 0}
+.nooraa-review-copy{font-size:13px;line-height:1.8;color:#615b50;white-space:pre-wrap;margin:0 0 17px}
+.nooraa-review-date{font-size:9px;letter-spacing:1.5px;font-weight:700;color:#a28348;border-top:1px solid #e8dfce;padding-top:13px}
+@media(max-width:520px){.nooraa-review-card{padding:21px 17px}.nooraa-review-card h3{font-size:22px}.nooraa-star{width:40px;height:40px}.nooraa-review-footer{align-items:flex-start;flex-direction:column}.nooraa-review-submit{width:100%}}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -309,7 +339,11 @@ function openOrderDetails(id){
  const historyHTML=history.length?history.map(h=>`<li class="done"><strong>${escapeHTML(statusLabel(String(h.new_status||"").toLowerCase()))}</strong><div>${escapeHTML(h.note||"Status updated")} · ${escapeHTML(h.created_at||"")}</div></li>`).join(""):'<li class="done">Order created · Tracking history will update when Admin changes the status.</li>';
  const deliveredHelp=status==="delivered"?'<div style="margin:14px 0;padding:18px;border-radius:12px;background:linear-gradient(135deg,#edf8f0,#f8fbf5);border:1px solid #cfe5d4;color:#285b3c"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px"><span style="width:30px;height:30px;border-radius:50%;background:#d6edda;display:grid;place-items:center">✓</span>Order Delivered Successfully</div><p style="font-size:13px;line-height:1.6;margin:9px 0 0">Your NOORAA order has been delivered. Thank you for shopping with us.</p></div>':"";
  const review=order.review||null;
- const reviewHTML=status==="delivered"?(review?'<div class="detail-section" style="background:#faf8f3;border:1px solid #e9e2d5;border-radius:10px;padding:16px;margin-top:12px"><h3>Your Rating & Feedback</h3><div style="color:#b18a43;font-size:22px;letter-spacing:3px">'+('★'.repeat(Number(review.rating))+'☆'.repeat(5-Number(review.rating)))+'</div><p style="font-size:13px;color:#5d584e;margin:8px 0">'+escapeHTML(review.feedback||"No written feedback.")+'</p><small style="color:#888">Submitted: '+escapeHTML(review.created_at||"")+'</small></div>':'<div class="detail-section" style="border:1px solid #e9e2d5;border-radius:10px;padding:16px;margin-top:12px"><h3>Rate Your Order</h3><p style="font-size:13px;color:#777;margin:5px 0 12px">How was your NOORAA shopping experience?</p><form id="orderReviewForm" data-review-order="'+escapeHTML(order.id)+'"><label for="orderReviewRating" style="display:block;font-size:12px;margin-bottom:6px">Your Rating (1–5 stars)</label><select id="orderReviewRating" required style="width:100%;padding:11px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px"><option value="">Select stars</option><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very Good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select><label for="orderReviewFeedback" style="display:block;font-size:12px;margin-bottom:6px">Feedback (optional)</label><textarea id="orderReviewFeedback" maxlength="2000" rows="4" placeholder="Share your experience..." style="width:100%;padding:11px;border:1px solid #ddd;border-radius:6px;resize:vertical"></textarea><button type="submit" id="submitOrderReview" class="detail-cancel" style="margin-top:12px">Submit Rating & Feedback</button></form></div>'):"";
+ const reviewHTML=status==="delivered"?(review?
+  '<section class="nooraa-review-card nooraa-review-done"><div class="nooraa-review-kicker">NOORAA EXPERIENCE</div><h3>Thank you for your feedback</h3><div class="nooraa-review-stars">'+('★'.repeat(Number(review.rating))+'☆'.repeat(5-Number(review.rating)))+'</div><p class="nooraa-review-copy">'+escapeHTML(review.feedback||"You rated your order experience.")+'</p><div class="nooraa-review-date">YOUR RATING · '+Number(review.rating)+'/5</div></section>'
+  :
+  '<section class="nooraa-review-card"><div class="nooraa-review-kicker">A MOMENT FOR US</div><h3>How was your experience?</h3><p class="nooraa-review-intro">Your feedback helps us make every NOORAA experience better.</p><form id="orderReviewForm" data-review-order="'+escapeHTML(order.id)+'"><input type="hidden" id="orderReviewRating" value=""><div class="nooraa-rating-label">TAP TO RATE YOUR ORDER</div><div class="nooraa-star-picker" role="group" aria-label="Choose a rating">'+[1,2,3,4,5].map(n=>'<button type="button" class="nooraa-star" data-star="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'">★</button>').join("")+'</div><div id="nooraaRatingHint" class="nooraa-rating-hint">Select a star rating</div><label class="nooraa-feedback-label" for="orderReviewFeedback">SHARE A FEW WORDS <span>OPTIONAL</span></label><textarea id="orderReviewFeedback" maxlength="2000" rows="4" placeholder="Tell us what you loved about your order..."></textarea><div class="nooraa-review-footer"><span>Thank you for choosing NOORAA.</span><button type="submit" id="submitOrderReview" class="nooraa-review-submit">SUBMIT REVIEW <span>→</span></button></div></form></section>'
+ ):"";
  $("orderDetailsContent").innerHTML=`
  <div class="detail-section"><div class="detail-line"><span>Order ID</span><strong>${escapeHTML(order.order_code||order.id)}</strong></div><div class="detail-line"><span>Current status</span><strong>${escapeHTML(statusLabel(status))}</strong></div><div class="detail-line"><span>Placed on</span><span>${escapeHTML(order.created_at||"")}</span></div></div>
  <div class="detail-section"><h3>Products</h3>${itemHTML||"No product details found."}</div>
@@ -367,6 +401,16 @@ function handleOrderListClick(event){
  if(card)openOrderDetails(card.dataset.orderDetails);
 }
 ["allOrders","recentOrders"].forEach(id=>{const el=$(id);el?.addEventListener("click",handleOrderListClick);el?.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-order-details]")){event.preventDefault();openOrderDetails(event.target.dataset.orderDetails);}});});
+$("orderDetailsContent")?.addEventListener("click",event=>{
+ const star=event.target.closest("[data-star]");if(!star)return;
+ const rating=Number(star.dataset.star),input=$("orderReviewRating");
+ if(!input)return;input.value=String(rating);
+ $("orderDetailsContent").querySelectorAll(".nooraa-star").forEach(button=>{
+  const active=Number(button.dataset.star)<=rating;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(Number(button.dataset.star)===rating));
+ });
+ const hints={1:"We’re sorry your experience fell short.",2:"We’ll work hard to do better.",3:"Thank you. We appreciate your feedback.",4:"Wonderful! We’re glad you enjoyed it.",5:"Amazing! Thank you for the love."};
+ $("nooraaRatingHint").textContent=hints[rating];
+});
 $("orderDetailsContent")?.addEventListener("submit",async event=>{
  const form=event.target.closest("#orderReviewForm");if(!form)return;event.preventDefault();
  const orderId=form.dataset.reviewOrder,rating=Number($("orderReviewRating").value),feedback=$("orderReviewFeedback").value.trim(),button=$("submitOrderReview");
