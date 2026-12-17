@@ -226,6 +226,7 @@ tr:hover td{background:#fcfaf6}
         <option value="delivered">Delivered</option>
         <option value="cancelled">Cancelled</option>
       </select>
+      <button class="btn secondary" onclick="exportOrdersCSV()">↓ Export CSV</button>
       <button class="btn secondary" onclick="refreshAll()">↻ Refresh</button>
     </div>
   </section>
@@ -478,20 +479,26 @@ async function loadOrders(silent=false) {
   }
 }
 
-function renderOrders() {
+function getFilteredOrders() {
   const query = $("search").value.trim().toLowerCase();
   const status = $("statusFilter").value;
 
-  const filtered = orders.filter(o => {
-    const customer = String(o.customer_name || "").toLowerCase();
-    const email = String(o.customer_email || "").toLowerCase();
-    const code = String(o.order_code || o.id || "").toLowerCase();
-
-    return (customer.includes(query) || email.includes(query) || code.includes(query))
-      && (status === "all" || getStatus(o) === status);
+  return orders.filter(o => {
+    const fields = [
+      o.customer_name, o.customer_email, o.phone, o.customer_phone,
+      o.shipping_phone, o.order_code, o.id, o.shipping_address,
+      o.address
+    ];
+    const matchesQuery = !query || fields.some(value =>
+      String(value || "").toLowerCase().includes(query)
+    );
+    return matchesQuery && (status === "all" || getStatus(o) === status);
   });
+}
 
-  $("count").textContent = filtered.length + " orders";
+function renderOrders() {
+  const filtered = getFilteredOrders();
+  $("count").textContent = filtered.length + " of " + orders.length + " orders";
 
   if (!filtered.length) {
     $("orderRows").innerHTML = '<tr><td colspan="7" class="empty">No orders found.</td></tr>';
@@ -502,12 +509,14 @@ function renderOrders() {
     const id = orderId(o);
     const statusValue = getStatus(o);
     const code = o.order_code || ("#" + id);
+    const phone = o.phone || o.customer_phone || o.shipping_phone || "";
 
     return `
       <tr>
         <td><strong>${escapeHTML(code)}</strong></td>
         <td>${escapeHTML(o.customer_name || "Customer")}
           <div style="font-size:11px;color:#999;margin-top:4px">${escapeHTML(o.customer_email || "")}</div>
+          ${phone ? `<div style="font-size:11px;color:#88795f;margin-top:3px">${escapeHTML(phone)}</div>` : ""}
         </td>
         <td>${escapeHTML(formatDate(o.created_at))}</td>
         <td><strong>${money(o.total)}</strong></td>
@@ -528,6 +537,45 @@ function renderOrders() {
   }).join("");
 }
 
+function exportOrdersCSV() {
+  const rows = getFilteredOrders();
+  if (!rows.length) {
+    showMessage("Export করার মতো কোনো Order নেই।");
+    return;
+  }
+
+  const columns = [
+    ["Order ID", o => o.order_code || o.id],
+    ["Customer", o => o.customer_name],
+    ["Email", o => o.customer_email],
+    ["Phone", o => o.phone || o.customer_phone || o.shipping_phone],
+    ["Date", o => o.created_at],
+    ["Status", o => getStatus(o)],
+    ["Payment", o => o.payment_method],
+    ["Subtotal", o => o.subtotal],
+    ["Delivery Fee", o => o.delivery_fee],
+    ["Total", o => o.total]
+  ];
+  const safeCell = value => {
+    let text = String(value ?? "").replace(/\\r?\\n/g, " ");
+    if (/^[=+\\-@\\t]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const csv = [
+    columns.map(c => safeCell(c[0])).join(","),
+    ...rows.map(o => columns.map(c => safeCell(c[1](o))).join(","))
+  ].join("\\r\\n");
+  const blob = new Blob(["\\uFEFF", csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "nooraa-orders-" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showMessage(rows.length + "টি Order CSV ফাইলে Export হয়েছে।", "success");
+}
 /* NEW ORDER POPUP */
 function getNewOrders() {
   return orders.filter(o => getStatus(o) === "new");
