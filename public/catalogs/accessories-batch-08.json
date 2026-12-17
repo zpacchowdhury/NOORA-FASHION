@@ -1,0 +1,260 @@
+{
+  "catalog_name": "NOORAA Bangladesh Accessories — Batch 08",
+  "currency": "BDT",
+  "category_id": "cat-accessories",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-AC-001",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Minimal Pendant Necklace",
+      "name_bn": "নূরাআ মিনিমাল পেনড্যান্ট নেকলেস",
+      "description_en": "A delicate everyday pendant necklace with a clean understated design.",
+      "description_bn": "পরিমিত মিনিমাল ডিজাইনের সূক্ষ্ম দৈনন্দিন পেনড্যান্ট নেকলেস।",
+      "price": 590,
+      "compare_price": 790,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Gold Tone",
+        "Silver Tone"
+      ],
+      "stock": 20,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-002",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Classic Hoop Earrings",
+      "name_bn": "নূরাআ ক্লাসিক হুপ ইয়াররিং",
+      "description_en": "Lightweight classic hoops designed to complement everyday and occasion looks.",
+      "description_bn": "দৈনন্দিন ও বিশেষ সাজে মানানসই হালকা ক্লাসিক হুপ কানের দুল।",
+      "price": 390,
+      "compare_price": 590,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Gold Tone",
+        "Silver Tone"
+      ],
+      "stock": 25,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-003",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Soft Printed Scarf",
+      "name_bn": "নূরাআ সফট প্রিন্টেড স্কার্ফ",
+      "description_en": "A soft lightweight scarf with a refined print and versatile styling.",
+      "description_bn": "পরিমিত প্রিন্টের নরম হালকা স্কার্ফ, বিভিন্নভাবে স্টাইল করা যায়।",
+      "price": 490,
+      "compare_price": 690,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Sage Print",
+        "Rose Print"
+      ],
+      "stock": 25,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-004",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Everyday Analog Watch",
+      "name_bn": "নূরাআ এভরিডে অ্যানালগ ওয়াচ",
+      "description_en": "A minimalist analog-style fashion watch with a clean dial and adjustable strap.",
+      "description_bn": "পরিপাটি ডায়াল ও অ্যাডজাস্টেবল স্ট্র্যাপের মিনিমাল ফ্যাশন ওয়াচ।",
+      "price": 1290,
+      "compare_price": 1590,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Gold/White",
+        "Silver/Black"
+      ],
+      "stock": 10,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-005",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Classic Sunglasses",
+      "name_bn": "নূরাআ ক্লাসিক সানগ্লাস",
+      "description_en": "A timeless fashion sunglasses frame with a versatile everyday profile.",
+      "description_bn": "বহুমুখী দৈনন্দিন স্টাইলের ক্লাসিক ফ্যাশন সানগ্লাস ফ্রেম।",
+      "price": 790,
+      "compare_price": 990,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Tortoise"
+      ],
+      "stock": 15,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-006",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Slim Leather-Look Wallet",
+      "name_bn": "নূরাআ স্লিম লেদার-লুক ওয়ালেট",
+      "description_en": "A slim compact wallet with practical card slots and a neat finish.",
+      "description_bn": "কার্ড রাখার ব্যবহারিক স্লট ও পরিপাটি ফিনিশিংয়ের স্লিম কমপ্যাক্ট ওয়ালেট।",
+      "price": 690,
+      "compare_price": 890,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Tan"
+      ],
+      "stock": 20,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-007",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Everyday Hair Clip Set",
+      "name_bn": "নূরাআ এভরিডে হেয়ার ক্লিপ সেট",
+      "description_en": "A coordinated set of simple hair clips for easy everyday styling.",
+      "description_bn": "সহজ দৈনন্দিন হেয়ার স্টাইলের জন্য ম্যাচিং সাধারণ ক্লিপের সেট।",
+      "price": 290,
+      "compare_price": 390,
+      "sizes": [
+        "Set of 3"
+      ],
+      "colors": [
+        "Neutral Mix",
+        "Pastel Mix"
+      ],
+      "stock": 30,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-008",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Textured Leather-Look Belt",
+      "name_bn": "নূরাআ টেক্সচার্ড লেদার-লুক বেল্ট",
+      "description_en": "A versatile belt with a subtle texture and polished buckle.",
+      "description_bn": "সূক্ষ্ম টেক্সচার ও পালিশড বাকলের বহুমুখী বেল্ট।",
+      "price": 490,
+      "compare_price": 690,
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black",
+        "Brown"
+      ],
+      "stock": 18,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-009",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Premium Card Holder",
+      "name_bn": "নূরাআ প্রিমিয়াম কার্ড হোল্ডার",
+      "description_en": "A compact card holder with multiple slots and a slim pocket-friendly profile.",
+      "description_bn": "একাধিক স্লটসহ পকেটে রাখার উপযোগী স্লিম কার্ড হোল্ডার।",
+      "price": 390,
+      "compare_price": 590,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Navy"
+      ],
+      "stock": 22,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-AC-010",
+      "category_id": "cat-accessories",
+      "name_en": "NOORAA Gift Scarf & Accessory Set",
+      "name_bn": "নূরাআ গিফট স্কার্ফ ও অ্যাক্সেসরিজ সেট",
+      "description_en": "A thoughtfully coordinated scarf and accessory gift set in elegant packaging.",
+      "description_bn": "মার্জিত প্যাকেজিংয়ে সাজানো স্কার্ফ ও অ্যাক্সেসরিজের সমন্বিত উপহার সেট।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "Gift Set"
+      ],
+      "colors": [
+        "Neutral",
+        "Rose"
+      ],
+      "stock": 10,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
