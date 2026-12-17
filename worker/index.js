@@ -1878,6 +1878,35 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    // ADMIN MONTHLY REPORT (LAST 12 MONTHS)
+    if (path === "/api/admin/monthly-report" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
+
+      const result = await env.DB.prepare(`
+        WITH RECURSIVE months(month, n) AS (
+          SELECT strftime('%Y-%m', date('now','start of month','-11 months')), 0
+          UNION ALL
+          SELECT strftime('%Y-%m', date(month || '-01','+1 month')), n + 1
+          FROM months WHERE n < 11
+        )
+        SELECT
+          months.month AS month,
+          COUNT(orders.id) AS order_count,
+          COALESCE(SUM(CASE WHEN LOWER(orders.status)!='cancelled' THEN orders.total ELSE 0 END),0) AS revenue,
+          COALESCE(SUM(CASE WHEN LOWER(orders.status)='delivered' THEN 1 ELSE 0 END),0) AS delivered_count,
+          COALESCE(SUM(CASE WHEN LOWER(orders.status)='cancelled' THEN 1 ELSE 0 END),0) AS cancelled_count
+        FROM months
+        LEFT JOIN orders ON strftime('%Y-%m', orders.created_at)=months.month
+        GROUP BY months.month
+        ORDER BY months.month ASC
+      `).all();
+
+      return json({ monthly_reports: result.results || [] }, 200, origin);
+    }
+
     // ADMIN PRODUCTS LIST
     if (path === "/api/admin/products" && method === "GET") {
       const admin = await requireAdmin(request, env);
