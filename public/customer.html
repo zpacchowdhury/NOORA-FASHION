@@ -57,6 +57,34 @@ main{margin:23px auto}
 .cancel-actions button{padding:10px 14px;border:0;border-radius:7px;cursor:pointer}
 .cancel-secondary{background:#eee;color:#292720}.cancel-primary{background:#292720;color:#fff}
 @media(max-width:520px){.cancel-box{padding:18px}}
+
+/* NOORAA customer account refresh */
+body{background:radial-gradient(circle at 10% 0%,#fff 0,#f6f3ec 45%,#eee8dc 100%)}
+header{box-shadow:0 5px 24px #00000012;position:sticky;top:0;z-index:5}
+main{max-width:1180px}
+.heading{padding:10px 2px 18px}
+.heading small{font-size:10px;font-weight:700}
+.heading h1{font:normal 38px Georgia,serif;letter-spacing:.2px}
+.grid{grid-template-columns:275px minmax(0,1fr);gap:25px}
+.card{border:1px solid #e8e1d2;border-radius:13px;box-shadow:0 10px 30px #3027160a;padding:25px}
+.profile{position:sticky;top:105px}
+.avatar{width:86px;height:86px;border:3px solid #e7d9b8;box-shadow:0 5px 18px #00000012;font-family:Georgia,serif}
+.profile h2{font:normal 21px Georgia,serif}
+.menu button{padding:13px 14px;transition:.2s;font-size:13px}
+.menu button:hover{transform:translateX(3px);background:#eee7d8}
+.menu button.active{background:#1c1b17;color:#d4b56f;box-shadow:0 5px 15px #17171420}
+.stat{border-radius:11px;padding:20px;background:linear-gradient(145deg,#191916,#373126);box-shadow:0 8px 20px #17171418}
+.stat strong{font:normal 30px Georgia,serif;color:#d4b56f}
+.stat span{letter-spacing:.4px}
+.section-title{font:normal 24px Georgia,serif}
+.order{border:1px solid #eee8dc;border-radius:10px;padding:17px;transition:.2s}
+.order:hover{border-color:#d2bd91;box-shadow:0 6px 18px #00000008}
+.status{text-transform:capitalize}
+#profileForm label{font-size:12px;font-weight:700;color:#777064}
+#profileForm input{height:46px;font:inherit;background:#fff}
+#profileForm input:focus{outline:1px solid #b99a55;border-color:#b99a55}
+#saveProfileBtn{background:#1c1b17;color:#d4b56f;padding:13px 20px!important;letter-spacing:.5px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.profile{position:static}.heading h1{font-size:31px}.card{padding:19px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:25px}}
 </style>
 </head>
 <body>
@@ -259,16 +287,20 @@ $("customerCancelForm")?.addEventListener("submit",async event=>{
  const button=$("sendCustomerCancel");button.disabled=true;button.textContent="Sending...";
  try{
   await api("/api/my-orders/"+encodeURIComponent(currentCancelOrderId)+"/cancellation-request",{method:"POST",body:JSON.stringify({reason:$("customerCancelReason").value,other_reason:$("customerCancelOther").value.trim()})});
-  closeCustomerCancel();await $("profileForm")?.addEventListener("submit",async event=>{
- event.preventDefault();const button=$("saveProfileBtn");button.disabled=true;button.textContent="Saving...";
- try{await api("/api/profile",{method:"PATCH",body:JSON.stringify({name:$("editName").value.trim(),phone:$("editPhone").value.trim()})});await loadDashboard();alert("Profile updated successfully.");}
- catch(error){alert(error.message||"Could not update profile.");}
- finally{button.disabled=false;button.textContent="Save Profile";}
-});
-loadDashboard();
+  closeCustomerCancel();
+  await loadDashboard();
   alert("Cancellation request sent to NOORAA Admin.");
  }catch(error){alert(error.message||"Could not send cancellation request.");}
  finally{button.disabled=false;button.textContent="Send Request";}
+});
+$("profileForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("saveProfileBtn");button.disabled=true;button.textContent="Saving...";
+ try{
+  await api("/api/profile",{method:"PATCH",body:JSON.stringify({name:$("editName").value.trim(),phone:$("editPhone").value.trim()})});
+  await loadDashboard();alert("Profile updated successfully.");
+ }catch(error){alert(error.message||"Could not update profile.");}
+ finally{button.disabled=false;button.textContent="Save Profile";}
 });
 loadDashboard();
 </script>
