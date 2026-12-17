@@ -515,6 +515,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #passwordStrength[data-strength="2"]{color:#6f8051}
 #passwordStrength[data-strength="3"]{color:#39734d}
 
+/* NOORAA Rewards Club — Customer Dashboard */
+.loyalty-dashboard-card{margin:0 0 20px;padding:22px;background:linear-gradient(135deg,#29251f,#51432f);border:1px solid #b79a68;border-radius:18px;color:#fff;box-shadow:0 12px 28px #201a1018}
+.loyalty-dashboard-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.loyalty-dashboard-top .address-kicker{color:#d8bd8d}
+.loyalty-dashboard-top h2{font:normal 23px Georgia,serif;margin:7px 0;color:#fff}
+.loyalty-dashboard-top p{font-size:11px;line-height:1.5;color:#d4c9b7;margin:0;max-width:430px}
+.loyalty-crown{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:#ffffff16;border:1px solid #c8ae7b;color:#f1d7a4;font-size:21px}
+.loyalty-dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 15px}
+.loyalty-dashboard-stats>div{padding:12px;background:#ffffff0d;border:1px solid #ffffff20;border-radius:11px;min-width:0}
+.loyalty-dashboard-stats small{display:block;font-size:8px;letter-spacing:.8px;color:#d7c8ae}
+.loyalty-dashboard-stats strong{display:block;font:normal 20px Georgia,serif;color:#f4dfb8;margin-top:7px;overflow-wrap:anywhere}
+.loyalty-progress-label{display:flex;justify-content:space-between;gap:8px;color:#e9ddc9;font-size:9px;margin-bottom:7px}
+.loyalty-progress-track{height:7px;border-radius:10px;background:#ffffff25;overflow:hidden}
+.loyalty-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b89458,#f0d69f);border-radius:10px;transition:width .4s}
+.loyalty-dashboard-foot{font-size:9px;color:#d2c4ad;margin-top:12px}
+@media(max-width:600px){.loyalty-dashboard-card{padding:16px 13px;border-radius:14px}.loyalty-dashboard-top h2{font-size:19px}.loyalty-dashboard-stats{gap:6px;margin:14px 0}.loyalty-dashboard-stats>div{padding:9px 7px}.loyalty-dashboard-stats small{font-size:7px;letter-spacing:.4px}.loyalty-dashboard-stats strong{font-size:16px}.loyalty-progress-label{font-size:8px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -577,8 +593,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="stat" data-icon="◷"><strong id="pendingCount">0</strong><span>Pending Orders</span></div>
 <div class="stat" data-icon="✓"><strong id="completedCount">0</strong><span>Completed</span></div>
 </div>
+<section class="loyalty-dashboard-card" aria-labelledby="customerLoyaltyTitle">
+ <div class="loyalty-dashboard-top"><div><span class="address-kicker">NOORAA REWARDS CLUB</span><h2 id="customerLoyaltyTitle">Your Loyalty Membership</h2><p>Earn rewards as you shop and move up through membership levels.</p></div><span class="loyalty-crown">✦</span></div>
+ <div class="loyalty-dashboard-stats">
+  <div><small>MEMBERSHIP LEVEL</small><strong id="customerLoyaltyLevel">Starter</strong></div>
+  <div><small>LOYALTY POINTS</small><strong id="customerLoyaltyPoints">0</strong></div>
+  <div><small>LIFETIME VALUE</small><strong id="customerLifetimeValue">৳0</strong></div>
+ </div>
+ <div class="loyalty-progress-wrap"><div class="loyalty-progress-label"><span id="customerLoyaltyNext">Next: Silver</span><strong id="customerLoyaltyProgressText">৳0 / ৳5,000</strong></div><div class="loyalty-progress-track"><span id="customerLoyaltyProgress"></span></div></div>
+ <div class="loyalty-dashboard-foot">Earn 1 point for every ৳100 in a delivered order. Points are added after delivery.</div>
+</section>
 <div class="card">
-<div class="order-list-heading"><h2 class="section-title" style="margin:0">Recent Orders</h2><small>LATEST FIRST</small></div>
+<div class="order-list-heading"><h2 class="section-title" style="margin:0">Recent Orders</h2><small>LATEST FIRST</small></div><small>LATEST FIRST</small></div>
 <div id="recentOrders" class="empty">Loading orders...</div>
 </div>
 </section>
@@ -1013,6 +1039,24 @@ function openOrderDetails(id){
  }
 }
 
+function moneyLoyalty(value){
+ return "৳"+Number(value||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+}
+function renderCustomerLoyalty(data){
+ const level=data.membership_level||"Starter",value=Number(data.lifetime_value||0);
+ const thresholds={Starter:5000,Silver:25000,Gold:75000,Platinum:75000};
+ const next={Starter:"Silver",Silver:"Gold",Gold:"Platinum",Platinum:"Platinum"};
+ const previous=level==="Starter"?0:level==="Silver"?5000:level==="Gold"?25000:75000;
+ const target=thresholds[level]||5000;
+ const pct=level==="Platinum"?100:Math.max(0,Math.min(100,((value-previous)/(target-previous))*100));
+ $("customerLoyaltyLevel").textContent=level;
+ $("customerLoyaltyPoints").textContent=Number(data.points||0).toLocaleString();
+ $("customerLifetimeValue").textContent=moneyLoyalty(value);
+ $("customerLoyaltyNext").textContent=level==="Platinum"?"Top membership reached":"Next: "+next[level];
+ $("customerLoyaltyProgressText").textContent=level==="Platinum"?"Platinum Member":moneyLoyalty(value)+" / "+moneyLoyalty(target);
+ $("customerLoyaltyProgress").style.width=pct+"%";
+}
+
 async function loadDashboard(){
  if(!token){
   await NooraaPopups.alert("Please login first.","Login Required");
@@ -1044,6 +1088,13 @@ async function loadDashboard(){
   $("orderCount").textContent=orders.length;
   $("pendingCount").textContent=orders.filter(o=>["new","accepted","processing"].includes(String(o.status).toLowerCase())).length;
   $("completedCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="delivered").length;
+
+  try{
+   const loyalty=await api("/api/loyalty/me");
+   renderCustomerLoyalty(loyalty);
+  }catch(loyaltyError){
+   console.warn("Loyalty summary unavailable:",loyaltyError.message);
+  }
 
   customerOrders=orders;
   renderOrders(orders);
