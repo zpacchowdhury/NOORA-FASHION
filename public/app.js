@@ -115,7 +115,7 @@ function renderCart(){
  if($("cartCount"))$("cartCount").textContent=count;if($("cartTotal"))$("cartTotal").textContent=money(total);
  const box=$("cartItems");if(!box)return;
  if(!cart.length){box.innerHTML='<div class="empty-message">Your shopping bag is empty.</div>';return;}
- box.innerHTML=cart.map((item,i)=>'<div class="cart-item cart-item-premium"><button type="button" class="cart-item-image-button" data-view="'+escapeHTML(item.id)+'" aria-label="View '+escapeHTML(item.name)+'"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\'none\'"></button><div class="cart-item-info"><h4 class="cart-item-title" data-view="'+escapeHTML(item.id)+'">'+escapeHTML(item.name)+'</h4><p>'+money(item.price)+' × '+Number(item.quantity||1)+'</p><small>'+(item.size?"Size: "+escapeHTML(item.size):"")+(item.color?" · Color: "+escapeHTML(item.color):"")+'</small><div class="cart-item-actions"><div class="quantity-control"><button type="button" data-qty="'+i+'" data-step="-1">−</button><strong>'+Number(item.quantity||1)+'</strong><button type="button" data-qty="'+i+'" data-step="1">+</button></div><button type="button" data-edit-cart="'+i+'" class="cart-edit-btn">Edit</button><button type="button" data-remove="'+i+'" class="cart-remove-btn">Remove</button></div></div></div>').join("");
+ box.innerHTML=cart.map((item,i)=>'<div class="cart-item cart-item-premium"><div class="cart-item-image-button"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\'none\'"></div><div class="cart-item-info"><h4 class="cart-item-title">'+escapeHTML(item.name)+'</h4><p>'+money(item.price)+' × '+Number(item.quantity||1)+'</p><small>'+(item.size?"Size: "+escapeHTML(item.size):"")+(item.color?" · Color: "+escapeHTML(item.color):"")+'</small><div class="cart-item-actions"><div class="quantity-control"><button type="button" data-qty="'+i+'" data-step="-1">−</button><strong>'+Number(item.quantity||1)+'</strong><button type="button" data-qty="'+i+'" data-step="1">+</button></div><button type="button" data-edit-cart="'+i+'" class="cart-edit-btn">Edit</button><button type="button" data-remove="'+i+'" class="cart-remove-btn">Remove</button></div></div></div>').join("");
 }
 function addToCart(id) {
   const product = products.find(p => String(p.id) === String(id));
@@ -290,33 +290,6 @@ function saveCartEditor(){
  item.quantity=qty;item.size=$("editCartSize")?.value??item.size??"";item.color=$("editCartColor")?.value??item.color??"";
  saveCart();$("cartEditModal").classList.remove("show");editingCartIndex=-1;showToast("Cart updated successfully.","success");
 }
-function openProductDetails(id){
- const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- const body=$("productDetailBody");body.innerHTML="";
- const layout=document.createElement("div");layout.className="product-detail-layout";
- const gallery=document.createElement("div");gallery.className="product-detail-gallery";
- const main=document.createElement("img");main.className="product-detail-main-image";main.alt=productName(p);
- const rawImages=Array.isArray(p.images)?p.images:(Array.isArray(p.gallery)?p.gallery:[]);
- let images=[p.image_url,...rawImages].filter(Boolean).map(x=>typeof x==="string"?x:(x.url||x.image_url||"")).filter(Boolean);
- images=[...new Set(images)];
- if(!images.length)images=[""];
- main.src=images[0];
- gallery.append(main);
- if(images.length>1){
-  const thumbs=document.createElement("div");thumbs.className="product-detail-thumbnails";
-  images.forEach((src,index)=>{const t=document.createElement("button");t.type="button";t.className="product-detail-thumb"+(index===0?" active":"");t.setAttribute("aria-label","View product image "+(index+1));const im=document.createElement("img");im.src=src;im.alt=productName(p)+" "+(index+1);t.append(im);t.addEventListener("click",()=>{main.src=src;thumbs.querySelectorAll("button").forEach(b=>b.classList.remove("active"));t.classList.add("active");});thumbs.append(t);});
-  gallery.append(thumbs);
- }
- const info=document.createElement("div");info.className="product-detail-info";
- const title=document.createElement("h2");title.textContent=productName(p);
- const price=document.createElement("strong");price.className="detail-price";price.textContent=money(productPrice(p));
- const desc=document.createElement("p");desc.className="detail-description";desc.textContent=language==="bn"?(p.description_bn||p.description_en||""):(p.description_en||p.description_bn||"");
- const attrs=document.createElement("p");attrs.className="detail-meta";attrs.textContent=(language==="bn"?"সাইজ: ":"Sizes: ")+(Array.isArray(p.sizes)?p.sizes.join(", "):"—")+" | "+(language==="bn"?"রং: ":"Colors: ")+(Array.isArray(p.colors)?p.colors.join(", "):"—");
- const stock=document.createElement("p");stock.className="detail-stock";stock.textContent=Number(p.stock)>0?(language==="bn"?"স্টকে আছে":"In stock"):(language==="bn"?"স্টক শেষ":"Out of stock");
- const count=document.createElement("p");count.className="detail-image-count";count.textContent=images.length+" "+(language==="bn"?"টি ছবি":"product images");
- const button=document.createElement("button");button.className="primary-btn full-btn";button.type="button";button.textContent=language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG";button.disabled=Number(p.stock)<=0;button.addEventListener("click",()=>{$("productDetailModal").classList.remove("show");addToCart(p.id);});
- info.append(title,price,desc,attrs,stock,count,button);layout.append(gallery,info);body.append(layout);$("productDetailModal").classList.add("show");
-}
 // ======================================
 // PRODUCTS
 // ======================================
@@ -339,7 +312,7 @@ function renderProducts() {
  if(!filtered.length){grid.innerHTML='<div class="empty-message">'+(language==="bn"?"এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি।":"No products found in this category.")+'</div>';return;}
  grid.innerHTML=filtered.map(p=>{
   const name=productName(p),price=productPrice(p),old=Number(p.compare_price||0),img=p.image_url||"";
-  return '<article class="product-card"><button type="button" class="product-view-trigger" data-view="'+escapeHTML(p.id)+'"><img class="product-image" src="'+escapeHTML(img)+'" alt="'+escapeHTML(name)+'" loading="lazy"></button><div class="product-info"><button type="button" class="product-name-trigger" data-view="'+escapeHTML(p.id)+'"><h3>'+escapeHTML(name)+'</h3></button><div><span class="product-price">'+money(price)+'</span>'+(old>price?'<span class="product-old-price">'+money(old)+'</span>':'')+'</div><button class="primary-btn" type="button" data-add="'+escapeHTML(p.id)+'">'+(language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG")+'</button></div></article>';
+  return '<article class="product-card"><div class="product-view-trigger"><img class="product-image" src="'+escapeHTML(img)+'" alt="'+escapeHTML(name)+'" loading="lazy"></div><div class="product-info"><h3 class="product-name-trigger">'+escapeHTML(name)+'</h3><div><span class="product-price">'+money(price)+'</span>'+(old>price?'<span class="product-old-price">'+money(old)+'</span>':'')+'</div><button class="primary-btn" type="button" data-add="'+escapeHTML(p.id)+'">'+(language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG")+'</button></div></article>';
  }).join("");
 }
 
@@ -875,13 +848,13 @@ function bindEvents() {
   $("cartItems")?.addEventListener("click",event=>{
     const rm=event.target.closest("[data-remove]");if(rm){cart.splice(Number(rm.dataset.remove),1);saveCart();return;}
     const q=event.target.closest("[data-qty]");if(q){const i=Number(q.dataset.qty),item=cart[i],p=products.find(x=>String(x.id)===String(item?.id));if(!item)return;const n=Number(item.quantity||1)+Number(q.dataset.step);if(n<1)return;if(n>Number(p?.stock??99)){showToast("Not enough stock","warning");return;}item.quantity=n;saveCart();return;}
-    const edit=event.target.closest("[data-edit-cart]");if(edit){openCartEditor(Number(edit.dataset.editCart));return;}const view=event.target.closest("[data-view]");if(view)openProductDetails(view.dataset.view);
+    const edit=event.target.closest("[data-edit-cart]");if(edit){openCartEditor(Number(edit.dataset.editCart));return;}
   });
 
   // PRODUCT ADD TO CART
   $("productGrid")?.addEventListener("click",event=>{
     const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return;}
-    const view=event.target.closest("[data-view]");if(view)openProductDetails(view.dataset.view);
+    
   });
 
   // SEARCH / FILTER / SORT
@@ -906,7 +879,6 @@ function bindEvents() {
   document.querySelectorAll("[data-next-step]").forEach(b=>b.addEventListener("click",()=>{if(validateCheckoutStep(checkoutStep))showCheckoutStep(Number(b.dataset.nextStep));}));
   document.querySelectorAll("[data-prev-step]").forEach(b=>b.addEventListener("click",()=>showCheckoutStep(Number(b.dataset.prevStep))));
   $("checkoutBtn")?.addEventListener("click",openCheckout);
-  $("closeProductDetail")?.addEventListener("click",()=>$("productDetailModal").classList.remove("show"));
   $("closeCartEdit")?.addEventListener("click",()=>$("cartEditModal").classList.remove("show"));
   $("saveCartEdit")?.addEventListener("click",saveCartEditor);
 }
