@@ -1046,3 +1046,34 @@ button {
  .category-card-featured{grid-column:1/-1!important}
  .category-card-featured .category-photo-wrap{aspect-ratio:2.39/1!important}
 }
+
+/* NOORAA refined category iconography and editorial copy */
+.category-graphic{display:none!important}
+.category-card-mark{
+ position:absolute!important;top:13px!important;left:14px!important;z-index:3!important;
+ width:30px!important;height:30px!important;display:grid!important;place-items:center!important;
+ border:1px solid rgba(255,255,255,.72)!important;border-radius:50%!important;
+ color:#fff!important;background:rgba(30,28,24,.2)!important;
+ backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+ font:normal 17px/1 Georgia,serif!important;text-shadow:0 1px 5px rgba(0,0,0,.35)!important;
+}
+.category-card-kicker{
+ font-family:Arial,sans-serif!important;font-weight:600!important;
+ font-size:clamp(7px,.7vw,9px)!important;letter-spacing:2px!important;
+ line-height:1.35!important;text-transform:uppercase!important;
+}
+.category-card-name{
+ font-family:Georgia,serif!important;font-weight:400!important;
+ letter-spacing:.35px!important;line-height:1.12!important;
+}
+.category-discover{
+ font-family:Arial,sans-serif!important;font-weight:600!important;
+ letter-spacing:1.3px!important;text-transform:uppercase!important;
+}
+.category-arrow{font-family:Arial,sans-serif!important}
+@media(max-width:650px){
+ .category-card-mark{top:8px!important;left:9px!important;width:23px!important;height:23px!important;font-size:13px!important}
+ .category-card-kicker{font-size:6px!important;letter-spacing:.85px!important;line-height:1.25!important}
+ .category-card-name{font-size:clamp(13px,3.8vw,17px)!important;line-height:1.08!important;letter-spacing:0!important}
+ .category-discover{font-size:5.8px!important;letter-spacing:.55px!important}
+}
