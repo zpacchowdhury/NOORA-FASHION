@@ -956,7 +956,7 @@ async function saveLoyaltyAdjustment(event){
   button.disabled=true;message.className="";message.textContent="Saving adjustment...";
   try{
     const result=await api("/api/admin/customers/"+encodeURIComponent(customerId)+"/loyalty",{
-      method:"POST",body:JSON.stringify({points_delta:delta,reason})
+      method:"POST",body:JSON.stringify({points_delta:delta,reason,customer_email:customer?.email||""})
     });
     message.textContent="Saved. New available balance: "+Number(result.balance||0).toLocaleString()+" points.";
     $("loyaltyAdjustAmount").value="";$("loyaltyAdjustReason").value="";
