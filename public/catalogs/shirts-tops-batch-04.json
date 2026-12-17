@@ -1,0 +1,292 @@
+{
+  "catalog_name": "NOORAA Bangladesh Shirts & Tops — Batch 04",
+  "currency": "BDT",
+  "category_id": "cat-shirts",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-ST-001",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Everyday Poplin Shirt",
+      "name_bn": "নূরাআ এভরিডে পপলিন শার্ট",
+      "description_en": "A crisp lightweight poplin shirt with a relaxed fit and versatile styling.",
+      "description_bn": "হালকা পপলিন কাপড়ের পরিপাটি শার্ট, আরামদায়ক রিল্যাক্সড ফিট।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White",
+        "Sky Blue"
+      ],
+      "stock": 20,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-002",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Ribbed Knit Top",
+      "name_bn": "নূরাআ রিবড নিট টপ",
+      "description_en": "A soft ribbed knit top with a flattering shape for layering or standalone wear.",
+      "description_bn": "লেয়ারিং বা এককভাবে পরার উপযোগী নরম রিবড নিট টপ।",
+      "price": 790,
+      "compare_price": 990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black",
+        "Cream",
+        "Mocha"
+      ],
+      "stock": 22,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-003",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Square Neck Blouse",
+      "name_bn": "নূরাআ স্কয়ার নেক ব্লাউজ",
+      "description_en": "A refined square-neck blouse with subtle sleeve volume and a clean finish.",
+      "description_bn": "সুন্দর স্কয়ার নেক ও হালকা ভলিউম হাতার মার্জিত ব্লাউজ।",
+      "price": 1090,
+      "compare_price": 1390,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Ivory",
+        "Dusty Rose"
+      ],
+      "stock": 14,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-004",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Linen Button Shirt",
+      "name_bn": "নূরাআ লিনেন বাটন শার্ট",
+      "description_en": "A breathable linen-blend button shirt designed for warm and humid days.",
+      "description_bn": "গরম ও আর্দ্র আবহাওয়ার জন্য বাতাস চলাচল উপযোগী লিনেন-ব্লেন্ড শার্ট।",
+      "price": 1390,
+      "compare_price": 1690,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Sand",
+        "Sage"
+      ],
+      "stock": 16,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-005",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Puff Sleeve Top",
+      "name_bn": "নূরাআ পাফ স্লিভ টপ",
+      "description_en": "A feminine top with gentle puff sleeves and a comfortable everyday fit.",
+      "description_bn": "হালকা পাফ হাতা ও আরামদায়ক ফিটের ফেমিনিন টপ।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White",
+        "Lilac"
+      ],
+      "stock": 18,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-006",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Longline Office Shirt",
+      "name_bn": "নূরাআ লংলাইন অফিস শার্ট",
+      "description_en": "A polished longline shirt with a neat collar for office and smart casual looks.",
+      "description_bn": "অফিস ও স্মার্ট ক্যাজুয়াল লুকের জন্য পরিপাটি কলারের লংলাইন শার্ট।",
+      "price": 1290,
+      "compare_price": 1590,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "White",
+        "Blue Stripe"
+      ],
+      "stock": 15,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-007",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Printed Peplum Top",
+      "name_bn": "নূরাআ প্রিন্টেড পেপলম টপ",
+      "description_en": "A softly flared peplum top with an understated all-over print.",
+      "description_bn": "সারা গায়ে পরিমিত প্রিন্ট ও সুন্দর ফ্লেয়ারযুক্ত পেপলম টপ।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Blue Print",
+        "Coral Print"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-008",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Relaxed Oversized Tee",
+      "name_bn": "নূরাআ রিল্যাক্সড ওভারসাইজড টি",
+      "description_en": "A soft cotton oversized tee with dropped shoulders and an easy silhouette.",
+      "description_bn": "ড্রপড শোল্ডার ও আরামদায়ক কাটিংয়ের নরম কটন ওভারসাইজড টি-শার্ট।",
+      "price": 690,
+      "compare_price": 890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White",
+        "Charcoal",
+        "Olive"
+      ],
+      "stock": 28,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-009",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Satin Collar Shirt",
+      "name_bn": "নূরাআ সাটিন কলার শার্ট",
+      "description_en": "A smooth satin-finish shirt with a refined collar for elevated occasion styling.",
+      "description_bn": "বিশেষ সাজের জন্য মসৃণ সাটিন-ফিনিশ ও মার্জিত কলারের শার্ট।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Champagne",
+        "Black"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-ST-010",
+      "category_id": "cat-shirts",
+      "name_en": "NOORAA Classic Sleeveless Inner",
+      "name_bn": "নূরাআ ক্লাসিক স্লিভলেস ইনার",
+      "description_en": "A comfortable lightweight layering inner with a clean neckline.",
+      "description_bn": "পরিপাটি নেকলাইন ও আরামদায়ক হালকা কাপড়ের লেয়ারিং ইনার।",
+      "price": 490,
+      "compare_price": 690,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White",
+        "Black",
+        "Nude"
+      ],
+      "stock": 30,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
