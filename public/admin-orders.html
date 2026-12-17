@@ -699,6 +699,14 @@ function openReview(requestId) {
 async function submitReview(decision) {
   if (!selectedRequest) return;
 
+  const confirmed = await NooraaPopups.confirm(
+    decision === "approve"
+      ? "এই আবেদন অনুমোদন করলে অর্ডার Cancel হবে এবং পণ্যের Stock ফেরত যোগ হবে। এগোবেন?"
+      : "এই আবেদন Reject করলে অর্ডার আগের Status-এই থাকবে। নিশ্চিত?",
+    decision === "approve" ? "Cancellation Approve" : "Cancellation Reject"
+  );
+  if (!confirmed) return;
+
   const id = selectedRequest.request_id || selectedRequest.id;
   const note = $("adminNote").value.trim();
 
