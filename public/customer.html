@@ -612,19 +612,38 @@ async function logout(){
 }
 
 $("logoutBtn").addEventListener("click",logout);
-$("customerDashboardHome")?.addEventListener("click",()=>document.querySelector('[data-section="overview"]')?.click());
+function activateCustomerSection(section, pushHistory=false){
+ const target=$(section);
+ if(!target || !target.classList.contains("dashboard-section")) return;
+ document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===section));
+ document.querySelectorAll(".dashboard-section").forEach(panel=>panel.classList.toggle("hidden",panel.id!==section));
+ if(pushHistory){
+  history.pushState({nooraaCustomerSection:section},"",location.pathname+location.search+"#"+section);
+ }
+ if(section==="addresses")loadAddresses();
+ if(section==="wishlist")loadCustomerWishlist();
+ if(section==="notifications")loadCustomerNotifications();
+ if(section==="support"){loadSupportOrders();loadSupportRequests();}
+}
+
+const allowedSections=["overview","profile","addresses","orders","wishlist","notifications","support"];
+const initialSection=location.hash.slice(1);
+const startingSection=allowedSections.includes(initialSection)?initialSection:"overview";
+history.replaceState({nooraaCustomerSection:startingSection},"",location.pathname+location.search+"#"+startingSection);
+activateCustomerSection(startingSection,false);
+
+$("customerDashboardHome")?.addEventListener("click",()=>activateCustomerSection("overview",true));
 
 document.querySelectorAll("[data-section]").forEach(button=>{
  button.addEventListener("click",()=>{
-  document.querySelectorAll("[data-section]").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".dashboard-section").forEach(s=>s.classList.add("hidden"));
-  button.classList.add("active");
-  $(button.dataset.section).classList.remove("hidden");
-  if(button.dataset.section==="addresses")loadAddresses();
-  if(button.dataset.section==="wishlist")loadCustomerWishlist();
-  if(button.dataset.section==="notifications")loadCustomerNotifications();
-  if(button.dataset.section==="support"){loadSupportOrders();loadSupportRequests();}
+  activateCustomerSection(button.dataset.section,true);
  });
+});
+
+window.addEventListener("popstate",event=>{
+ const section=event.state?.nooraaCustomerSection;
+ if(allowedSections.includes(section)) activateCustomerSection(section,false);
+ else activateCustomerSection("overview",false);
 });
 
 async function loadSupportOrders(){const select=$("supportOrder");if(!select)return;try{const data=await api("/api/my-orders"),orders=Array.isArray(data.orders)?data.orders:[];select.innerHTML='<option value="">No specific order</option>'+orders.slice(0,50).map(o=>'<option value="'+escapeHTML(o.id)+'">'+escapeHTML(o.order_code||o.id)+' · '+escapeHTML(o.status||"")+'</option>').join("");}catch(error){select.innerHTML='<option value="">Order list unavailable</option>';}}
