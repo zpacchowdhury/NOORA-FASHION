@@ -39,7 +39,7 @@ button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:b
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .muted{color:#777;font-size:13px}
 @media(max-width:600px){header{padding:15px}header h2{font-size:16px}.panel{padding:13px}.top button{font-size:12px}}
- .filters select{border:1px solid #e5ddcf;background:#fff;color:#514936;border-radius:8px;padding:10px 12px;font-size:12px}.notification.unread{border-color:#d9c49b;box-shadow:inset 3px 0 #b18a4c}.notification .badge{background:#f2eee5;color:#78623e}.notification.unread .badge{background:#ead9b8;color:#674c23}@media(max-width:600px){.filters select{width:100%}}</style>
+ .pref-option{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #eee9df;border-radius:9px;background:#fcfbf8;font-size:13px;color:#514936}.pref-option input{accent-color:#a78345;width:17px;height:17px;flex-shrink:0}.filters select{border:1px solid #e5ddcf;background:#fff;color:#514936;border-radius:8px;padding:10px 12px;font-size:12px}.notification.unread{border-color:#d9c49b;box-shadow:inset 3px 0 #b18a4c}.notification .badge{background:#f2eee5;color:#78623e}.notification.unread .badge{background:#ead9b8;color:#674c23}@media(max-width:600px){.filters select{width:100%}}</style>
 
 <link rel="stylesheet" href="admin-popups.css">
 <script src="admin-popups.js"></script>
@@ -60,6 +60,28 @@ button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:b
 <button class="secondary" onclick="loadNotifications()">Refresh</button>
 <button class="primary" onclick="markAllRead()">Read All</button>
 </div>
+</div>
+
+
+<div class="panel" id="notificationSettings">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <div><h3 style="margin:0 0 5px">Notification Preferences</h3><p class="muted" style="margin:0">Choose which events appear here and whether new alerts play a sound. Settings are saved on this device.</p></div>
+  <button class="secondary" type="button" onclick="resetPreferences()">Reset preferences</button>
+ </div>
+ <div id="preferenceOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:16px">
+  <label class="pref-option"><input type="checkbox" data-pref="new_order" checked> New Orders</label>
+  <label class="pref-option"><input type="checkbox" data-pref="new_customer" checked> New Customers</label>
+  <label class="pref-option"><input type="checkbox" data-pref="support_request" checked> Support Requests</label>
+  <label class="pref-option"><input type="checkbox" data-pref="support_reply" checked> Customer Messages</label>
+  <label class="pref-option"><input type="checkbox" data-pref="cancellation" checked> Cancellations</label>
+  <label class="pref-option"><input type="checkbox" data-pref="order_review" checked> Ratings & Feedback</label>
+  <label class="pref-option"><input type="checkbox" data-pref="help_report" checked> Help Reports</label>
+ </div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #eee9df">
+  <label class="pref-option" style="font-weight:bold"><input id="soundPreference" type="checkbox" checked> Sound alert for new notifications</label>
+  <button class="secondary" type="button" onclick="testNotificationSound()">Test sound</button>
+ </div>
+ <p class="muted" id="preferenceStatus" style="margin:10px 0 0">Preferences saved automatically.</p>
 </div>
 
 <div class="panel">
@@ -95,6 +117,17 @@ const token=localStorage.getItem("nooraa-token");
 let notifications=[];
 let filter="all";
 let currentNotification=null;
+const PREF_KEY="nooraa-admin-notification-preferences-v1";
+const DEFAULT_PREFS={new_order:true,new_customer:true,support_request:true,support_reply:true,cancellation:true,order_review:true,help_report:true,sound:true};
+let preferences=loadPreferences();
+let knownUnreadIds=new Set();
+let firstNotificationLoad=true;
+function loadPreferences(){try{return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")};}catch{return {...DEFAULT_PREFS};}}
+function savePreferences(){localStorage.setItem(PREF_KEY,JSON.stringify(preferences));document.getElementById("preferenceStatus").textContent="Saved on this device.";render();}
+function initPreferenceControls(){document.querySelectorAll("[data-pref]").forEach(el=>{el.checked=preferences[el.dataset.pref]!==false;el.addEventListener("change",()=>{preferences[el.dataset.pref]=el.checked;savePreferences();});});const sound=document.getElementById("soundPreference");sound.checked=preferences.sound!==false;sound.addEventListener("change",()=>{preferences.sound=sound.checked;savePreferences();if(sound.checked)testNotificationSound();});}
+function resetPreferences(){preferences={...DEFAULT_PREFS};localStorage.setItem(PREF_KEY,JSON.stringify(preferences));initPreferenceControls();savePreferences();toast("Preferences reset");}
+function playNotificationSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[660,880].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=hz;osc.type="sine";gain.gain.setValueAtTime(.0001,ctx.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.16+.13);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+i*.16);osc.stop(ctx.currentTime+i*.16+.14);});setTimeout(()=>ctx.close(),700);}catch{}}
+function testNotificationSound(){playNotificationSound();toast("Sound test");}
 
 function headers(){
  return {Authorization:"Bearer "+token,"Content-Type":"application/json"};
@@ -134,6 +167,10 @@ async function loadNotifications(){
  try{
   const d=await api("/api/admin/notifications");
   notifications=Array.isArray(d)?d:(d.notifications||d.data||[]);
+  const unreadNow=notifications.filter(n=>!isRead(n)&&preferences[n.type]!==false);
+  const currentIds=new Set(unreadNow.map(n=>String(n.id)));
+  if(!firstNotificationLoad&&preferences.sound!==false&&unreadNow.some(n=>!knownUnreadIds.has(String(n.id))))playNotificationSound();
+  knownUnreadIds=currentIds;firstNotificationLoad=false;
   render();
  }catch(e){toast(e.message);}
 }
@@ -147,7 +184,7 @@ function render(){
  const unread=notifications.filter(n=>!isRead(n)).length;
  document.getElementById("summary").textContent=
  notifications.length+" store events · "+unread+" unread";
- let list=notifications;
+ let list=notifications.filter(n=>preferences[n.type]!==false);
  if(filter==="unread")list=list.filter(n=>!isRead(n));
  if(filter==="read")list=list.filter(n=>isRead(n));
  const type=document.getElementById("typeFilter")?.value||"all";
@@ -195,6 +232,7 @@ async function markAllRead(){
   render();toast("All notifications marked as read");
  }catch(e){toast(e.message);}
 }
+initPreferenceControls();
 init();
 setInterval(()=>{if(document.visibilityState==="visible")loadNotifications();},30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadNotifications();});
