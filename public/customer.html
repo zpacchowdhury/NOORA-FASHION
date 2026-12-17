@@ -260,7 +260,7 @@ function openOrderDetails(id){
  const timeline=stages.map((stage,index)=>`<li class="${stageIndex>=index?"done":""}"><strong>${statusLabel(stage)}</strong>${stage===status?' · Current status':""}</li>`).join("");
  const itemHTML=items.map(item=>`<div class="detail-product">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="">`:'<div style="width:58px;height:65px;background:#f4f1eb;border-radius:7px"></div>'}<div style="flex:1"><strong style="font-size:13px">${escapeHTML(item.product_name||"Product")}</strong><div style="font-size:11px;color:#777;margin-top:4px">Qty: ${Number(item.quantity||1)} ${item.selected_size?" · Size: "+escapeHTML(item.selected_size):""} ${item.selected_color?" · Color: "+escapeHTML(item.selected_color):""}</div></div><strong style="font-size:13px">৳${(Number(item.unit_price||0)*Number(item.quantity||1)).toLocaleString()}</strong></div>`).join("");
  const historyHTML=history.length?history.map(h=>`<li class="done"><strong>${escapeHTML(statusLabel(String(h.new_status||"").toLowerCase()))}</strong><div>${escapeHTML(h.note||"Status updated")} · ${escapeHTML(h.created_at||"")}</div></li>`).join(""):'<li class="done">Order created · Tracking history will update when Admin changes the status.</li>';
- const deliveredHelp=status==="delivered"?'<p style="font-size:13px;color:#765d30">This order has been delivered. To report an issue or request help, contact our Help Center.</p>':"";
+ const deliveredHelp=status==="delivered"?'<div style="font-size:13px;color:#765d30;margin:12px 0">This order has been delivered. Send your issue to the NOORAA Help Center below.</div><form id="orderHelpForm" style="display:grid;gap:9px"><input id="helpSubject" maxlength="120" placeholder="Report subject" required style="padding:11px;border:1px solid #ddd;border-radius:7px;font:inherit"><textarea id="helpMessage" rows="4" maxlength="3000" placeholder="Describe your issue..." required style="padding:11px;border:1px solid #ddd;border-radius:7px;font:inherit"></textarea><button type="submit" id="sendHelpReport" class="detail-cancel">Send Report to NOORAA</button><small style="color:#777">Contact email: zpacchowdhury@gmail.com</small></form>':"";
  $("orderDetailsContent").innerHTML=`
  <div class="detail-section"><div class="detail-line"><span>Order ID</span><strong>${escapeHTML(order.order_code||order.id)}</strong></div><div class="detail-line"><span>Current status</span><strong>${escapeHTML(statusLabel(status))}</strong></div><div class="detail-line"><span>Placed on</span><span>${escapeHTML(order.created_at||"")}</span></div></div>
  <div class="detail-section"><h3>Products</h3>${itemHTML||"No product details found."}</div>
@@ -273,18 +273,20 @@ function openOrderDetails(id){
  if(status==="delivered") setupOrderHelp(order);
 }
 async function setupOrderHelp(order){
- const link=$("orderHelpLink");if(!link)return;
- link.addEventListener("click",async event=>{
+ const form=$("orderHelpForm");if(!form)return;
+ form.addEventListener("submit",async event=>{
   event.preventDefault();
+  const button=$("sendHelpReport");
+  const subject=$("helpSubject").value.trim();
+  const message=$("helpMessage").value.trim();
+  if(!message)return;
+  button.disabled=true;button.textContent="Sending...";
   try{
-   const result=await api("/api/store-settings");const settings=result.settings||{};
-   const phone=String(settings.contact_phone||"").replace(/[^0-9+]/g,"");
-   const email=String(settings.contact_email||"").trim();
-   const message=encodeURIComponent("Hello NOORAA Help Center, I need help with delivered order "+(order.order_code||order.id)+".");
-   if(phone)window.open("https://wa.me/"+phone.replace(/^\+/,"")+"?text="+message,"_blank","noopener");
-   else if(email)window.location.href="mailto:"+email+"?subject="+encodeURIComponent("Help with order "+(order.order_code||order.id))+"&body="+message;
-   else await NooraaPopups.alert("Help Center contact details are not configured yet. Please contact the store administrator.","Help Center");
-  }catch(error){await NooraaPopups.error(error.message||"Could not open Help Center.");}
+   await api("/api/help-requests",{method:"POST",body:JSON.stringify({order_id:order.id,subject,message})});
+   await NooraaPopups.success("Your Help Center report has been submitted. NOORAA Admin will review it.","Report Submitted");
+   $("helpSubject").value="";$("helpMessage").value="";
+  }catch(error){await NooraaPopups.error(error.message||"Could not submit report.");}
+  finally{button.disabled=false;button.textContent="Send Report to NOORAA";}
  });
 }
 
