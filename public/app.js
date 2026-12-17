@@ -112,10 +112,27 @@ function saveCart() {
 
 function renderCart(){
  const count=cart.reduce((s,x)=>s+Number(x.quantity||1),0),total=cart.reduce((s,x)=>s+Number(x.price||0)*Number(x.quantity||1),0);
- if($("cartCount"))$("cartCount").textContent=count;if($("cartTotal"))$("cartTotal").textContent=money(total);
+ if($("cartCount"))$("cartCount").textContent=count;
+ if($("cartTotal"))$("cartTotal").textContent=money(total);
  const box=$("cartItems");if(!box)return;
- if(!cart.length){box.innerHTML='<div class="empty-message">Your shopping bag is empty.</div>';return;}
- box.innerHTML=cart.map((item,i)=>'<div class="cart-item cart-item-premium"><div class="cart-item-image-button"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\'none\'"></div><div class="cart-item-info"><h4 class="cart-item-title">'+escapeHTML(item.name)+'</h4><p>'+money(item.price)+' × '+Number(item.quantity||1)+'</p><small>'+(item.size?"Size: "+escapeHTML(item.size):"")+(item.color?" · Color: "+escapeHTML(item.color):"")+'</small><div class="cart-item-actions"><div class="quantity-control"><button type="button" data-qty="'+i+'" data-step="-1">−</button><strong>'+Number(item.quantity||1)+'</strong><button type="button" data-qty="'+i+'" data-step="1">+</button></div><button type="button" data-edit-cart="'+i+'" class="cart-edit-btn">Edit</button><button type="button" data-remove="'+i+'" class="cart-remove-btn">Remove</button></div></div></div>').join("");
+ if(!cart.length){box.innerHTML='<div class="empty-message"><span class="cart-empty-icon">♧</span><strong>Your bag is waiting</strong><small>Discover something beautiful.</small></div>';return;}
+ box.innerHTML=cart.map((item,i)=>{
+  const qty=Number(item.quantity||1);
+  return '<article class="cart-item cart-item-premium">'+
+   '<div class="cart-item-image-button"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\\'none\\'"></div>'+
+   '<div class="cart-item-info">'+
+    '<h4 class="cart-item-title">'+escapeHTML(item.name)+'</h4>'+
+    '<p class="cart-item-price"><strong>'+money(item.price)+'</strong><span>× '+qty+'</span></p>'+
+    '<div class="cart-variant-chips">'+
+     (item.size?'<span class="cart-variant-chip"><i>⌑</i>'+escapeHTML(item.size)+'</span>':'')+
+     (item.color?'<span class="cart-variant-chip"><i class="cart-color-dot">●</i>'+escapeHTML(item.color)+'</span>':'')+
+    '</div>'+
+    '<div class="cart-item-actions">'+
+     '<div class="quantity-control" aria-label="Quantity controls"><button type="button" data-qty="'+i+'" data-step="-1" aria-label="Decrease quantity">−</button><strong>'+qty+'</strong><button type="button" data-qty="'+i+'" data-step="1" aria-label="Increase quantity">+</button></div>'+
+     '<button type="button" data-edit-cart="'+i+'" class="cart-edit-btn"><span aria-hidden="true">✎</span> Edit</button>'+
+     '<button type="button" data-remove="'+i+'" class="cart-remove-btn"><span aria-hidden="true">⌫</span> Remove</button>'+
+    '</div></div></article>';
+ }).join("");
 }
 function addToCart(id, size="", color="") {
   const product = products.find(p => String(p.id) === String(id));
