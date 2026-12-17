@@ -303,7 +303,7 @@ main{max-width:1180px}
     <option value="Delivery address issue">Delivery address issue</option>
     <option value="Other">Other</option>
    </select>
-   <label for="customerCancelOther">Additional details (if needed)</label>
+   <label for="customerCancelOther">Additional details (required for Other)</label>
    <textarea id="customerCancelOther" rows="3" placeholder="Write details"></textarea>
    <div class="cancel-actions">
      
@@ -518,7 +518,7 @@ $("orderDetailsContent")?.addEventListener("submit",async event=>{
 $("closeOrderDetails")?.addEventListener("click",()=> $("orderDetailsModal").classList.remove("show"));
 $("orderDetailsModal")?.addEventListener("click",event=>{if(event.target.id==="orderDetailsModal")$("orderDetailsModal").classList.remove("show");});
 $("orderDetailsContent")?.addEventListener("click",event=>{const cancel=event.target.closest("[data-cancel-order]");if(cancel){$("orderDetailsModal").classList.remove("show");openCustomerCancel(cancel.dataset.cancelOrder);}});
-$("customerCancelReason")?.addEventListener("change",()=>{if($("customerCancelReason").value!=="Other")$("customerCancelOther").value="";});
+$("customerCancelReason")?.addEventListener("change",()=>{const isOther=$("customerCancelReason").value==="Other";$("customerCancelOther").required=isOther;if(!isOther)$("customerCancelOther").value="";$("customerCancelOther").placeholder=isOther?"Please explain why you need to cancel":"Write details (optional)";});
 $("customerCancelForm")?.addEventListener("submit",async event=>{
  event.preventDefault();if(!currentCancelOrderId)return;
  const reason=$("customerCancelReason").value;
