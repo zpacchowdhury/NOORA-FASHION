@@ -161,9 +161,9 @@ function addProductToCart(product, size, color, sourceCard=null) {
     sourceCard.querySelector(".product-added-popup")?.remove();
     const popup=document.createElement("div");
     popup.className="product-added-popup";
-    popup.innerHTML='<span class="product-added-check">✓</span><strong>'+(language==="bn"?"কার্টে যোগ হয়েছে":"Added to Bag")+'</strong><small>'+escapeHTML(productName(product))+'</small><button type="button" data-open-cart-popup>'+(language==="bn"?"কার্ট দেখুন":"VIEW BAG")+'</button>';
+    popup.innerHTML='<span class="product-added-check">✓</span><strong>'+(language==="bn"?"অ্যাড কার্ট":"ADD TO CART")+'</strong>';
     sourceCard.appendChild(popup);
-    setTimeout(()=>popup.remove(),3200);
+    setTimeout(()=>popup.remove(),850);
   } else {
     showToast(language === "bn" ? "✓ পণ্যটি আপনার কার্টে যোগ হয়েছে।" : "✓ Added to your bag.", "success", 2500);
   }
