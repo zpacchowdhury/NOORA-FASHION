@@ -909,7 +909,7 @@ async function archiveOrder(id) {
   if (!order || !["delivered","cancelled"].includes(getStatus(order))) return;
 
   const confirmed = await NooraaPopups.confirm(
-    "এই অর্ডারটি Admin ও Customer-এর সাধারণ Order History থেকে সরানো হবে। ডাটাবেজে রেকর্ড থাকবে এবং পরে Restore করা যাবে।",
+    "এই অর্ডারটি Admin ও Customer-এর সাধারণ Order History থেকে সরানো হবে। ডাটাবেজে মূল রেকর্ড অক্ষত থাকবে।",
     "অর্ডার হিস্টরি থেকে সরাবেন?"
   );
   if (!confirmed) return;
