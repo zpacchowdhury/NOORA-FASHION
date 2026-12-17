@@ -2383,16 +2383,16 @@ async function handle(request, env) {
         `).all(),
         env.DB.prepare(`
           SELECT
-            COUNT(DISTINCT CASE WHEN order_count>1 THEN user_id END) AS repeat_customers,
-            COUNT(DISTINCT user_id) AS purchasing_customers,
-            COALESCE(SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m','now') THEN 1 ELSE 0 END),0) AS new_customers_this_month
-          FROM (
-            SELECT o.user_id,COUNT(*) AS order_count,MIN(o.created_at) AS first_order_at,
-              MAX(o.created_at) AS created_at
-            FROM orders o
-            WHERE LOWER(o.status)!='cancelled'
-            GROUP BY o.user_id
-          )
+            (SELECT COUNT(*) FROM (
+              SELECT o.user_id FROM orders o
+              WHERE LOWER(o.status)!='cancelled'
+              GROUP BY o.user_id HAVING COUNT(*)>1
+            )) AS repeat_customers,
+            (SELECT COUNT(DISTINCT o.user_id) FROM orders o
+              WHERE LOWER(o.status)!='cancelled') AS purchasing_customers,
+            (SELECT COUNT(*) FROM users u
+              WHERE u.role='customer'
+              AND strftime('%Y-%m',u.created_at)=strftime('%Y-%m','now')) AS new_customers_this_month
         `).first(),
         env.DB.prepare(`
           SELECT o.user_id,MAX(o.customer_name) AS customer_name,
