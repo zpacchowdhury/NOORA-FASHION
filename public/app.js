@@ -119,7 +119,7 @@ function renderCart(){
  box.innerHTML=cart.map((item,i)=>{
   const qty=Number(item.quantity||1);
   return '<article class="cart-item cart-item-premium">'+
-   '<div class="cart-item-image-button"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\\'none\\'"></div>'+
+   '<div class="cart-item-image-button"><img src="'+escapeHTML(item.image_url||"")+'" alt="'+escapeHTML(item.name)+'" onerror="this.style.display=\'none\'"></div>'+
    '<div class="cart-item-info">'+
     '<h4 class="cart-item-title">'+escapeHTML(item.name)+'</h4>'+
     '<p class="cart-item-price"><strong>'+money(item.price)+'</strong><span>× '+qty+'</span></p>'+
