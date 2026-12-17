@@ -270,18 +270,32 @@ main{max-width:1180px}
 .nooraa-dashboard-avatar .avatar img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #f3dfb2}
 
 
-/* NOORAA Order History premium presentation */
+
+.customer-order-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.45fr) auto;gap:9px;margin:0 0 10px}
+.customer-order-tools input,.customer-order-tools select{width:100%;min-width:0;padding:12px 13px;border:1px solid #e5dccb;border-radius:9px;background:#fff;color:#302c24;font-size:12px}
+.customer-order-tools input:focus,.customer-order-tools select:focus{outline:0;border-color:#b99a5b;box-shadow:0 0 0 3px #b99a5b1c}
+.customer-order-tools button{border:1px solid #d9c69e;border-radius:9px;background:#f8f3e8;color:#806638;padding:0 13px;font-size:10px;font-weight:700;letter-spacing:1px}
+.order-filter-count{font-size:10px;color:#9a8d76;margin:0 0 12px}
 #recentOrders,#allOrders{display:grid;gap:14px}
 #recentOrders .order,#allOrders .order{border:1px solid #e5d8bc;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);box-shadow:0 8px 24px rgba(50,39,20,.05);padding:19px;margin:0}
 #recentOrders .order-top,#allOrders .order-top{align-items:center}
 #recentOrders .order-top>strong,#allOrders .order-top>strong{font:normal 17px Georgia,serif;color:#29261f}
 #recentOrders .order-meta,#allOrders .order-meta{margin:13px 0;gap:9px}
 #recentOrders .order-actions-row,#allOrders .order-actions-row{border-top:1px solid #eee7da;padding-top:13px}
-#recentOrders .order-status-chip,#allOrders .order-status-chip{font-weight:700;padding:7px 12px}
-#recentOrders .order-status-chip:before,#allOrders .order-status-chip:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
-#recentOrders .order-view,#allOrders .order-view{padding:11px 16px}
-.track-date{font-size:10px;color:#9b8e79;margin-top:4px}
-@media(max-width:520px){#recentOrders .order,#allOrders .order{padding:15px}#recentOrders .order-meta,#allOrders .order-meta{font-size:10px}}
+.nooraa-order-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nooraa-order-kicker{display:block;color:#a4864b;font-size:9px;font-weight:700;letter-spacing:2px;margin-bottom:5px}
+.nooraa-order-card-head strong{font:normal 17px Georgia,serif;color:#29261f}
+.nooraa-order-card-main{display:flex;align-items:center;gap:14px;margin:14px 0}
+.nooraa-order-thumbs{display:flex;align-items:center;flex:0 0 auto}
+.nooraa-order-thumbs img,.nooraa-order-thumbs .order-thumb-fallback{width:48px;height:54px;object-fit:cover;border:2px solid white;border-radius:8px;margin-left:-4px;background:#eee8dc;box-shadow:0 3px 9px #17171412}
+.order-thumb-fallback{display:grid;place-items:center;color:#ad9053;font:normal 20px Georgia,serif}
+.order-thumb-more{height:32px;min-width:32px;margin-left:5px;border-radius:18px;background:#28251e;color:#d8b66f;display:grid;place-items:center;font-size:11px}
+.nooraa-order-summary{flex:1;min-width:0}.nooraa-order-total{font:normal 22px Georgia,serif;color:#322c20}
+.nooraa-order-progress{height:4px;border-radius:5px;background:#eee8dc;overflow:hidden}.nooraa-order-progress span{display:block;height:100%;background:linear-gradient(90deg,#a88b50,#dfc582);border-radius:5px}
+.nooraa-order-progress-labels{display:flex;justify-content:space-between;gap:3px;margin-top:7px;color:#a09787;font-size:8px}
+.nooraa-pending-note{font-size:11px;color:#8a692b;background:#fbf5e7;border-radius:7px;padding:9px 11px}
+.status-delivered{background:#eaf5ec;color:#34704a}.status-cancelled{background:#fff0ed;color:#a34b3e}
+@media(max-width:560px){.customer-order-tools{grid-template-columns:1fr 1fr}.customer-order-tools input{grid-column:1/-1}.customer-order-tools button{min-height:40px}#recentOrders .order,#allOrders .order{padding:15px}.nooraa-order-thumbs img,.nooraa-order-thumbs .order-thumb-fallback{width:40px;height:47px}.nooraa-order-total{font-size:19px}.nooraa-order-progress-labels{font-size:7px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -369,6 +383,12 @@ main{max-width:1180px}
 <section id="orders" class="dashboard-section hidden">
 <div class="card">
 <div class="order-list-heading"><h2 class="section-title" style="margin:0">My Orders</h2><small>ALL ORDERS · LATEST FIRST</small></div>
+<div class="customer-order-tools">
+ <input id="orderSearch" type="search" placeholder="Search by order ID or product name" aria-label="Search orders">
+ <select id="orderStatusFilter" aria-label="Filter orders by status"><option value="all">All statuses</option><option value="new">Order placed</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+ <button type="button" id="clearOrderFilters">CLEAR</button>
+</div>
+<div id="orderFilterCount" class="order-filter-count" aria-live="polite"></div>
 <div id="allOrders" class="empty">Loading orders...</div>
 </div>
 </section>
@@ -445,34 +465,47 @@ document.querySelectorAll("[data-section]").forEach(button=>{
  });
 });
 
+$("orderSearch")?.addEventListener("input",()=>renderOrders(customerOrders));
+$("orderStatusFilter")?.addEventListener("change",()=>renderOrders(customerOrders));
+$("clearOrderFilters")?.addEventListener("click",()=>{$("orderSearch").value="";$("orderStatusFilter").value="all";renderOrders(customerOrders);});
 let currentCancelOrderId=null;
 let customerOrders=[];
 
-function renderOrders(orders){
- const recent=$("recentOrders"),all=$("allOrders");
- const sorted=[...orders].sort((a,b)=>{
-  const da=Date.parse(a.created_at||"")||0,db=Date.parse(b.created_at||"")||0;
-  return db-da;
- });
- if(!sorted.length){
-  const empty='<div class="order-list-empty">♧<br><br>You have no orders yet.<br><br><a href="index.html" style="color:#9a7d45">Start Shopping →</a></div>';
-  recent.innerHTML=empty;all.innerHTML=empty;return;
- }
- const html=sorted.map((order,index)=>{
+function renderOrderCards(orders){
+ if(!orders.length)return '<div class="order-list-empty">No matching orders found.</div>';
+ return orders.map((order,index)=>{
   const status=String(order.status||"new").toLowerCase();
   const requests=Array.isArray(order.cancellation_requests)?order.cancellation_requests:[];
   const pendingRequest=requests.some(r=>String(r.status).toLowerCase()==="pending");
   const items=Array.isArray(order.items)?order.items:[];
   const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||1),0);
   const date=order.created_at?escapeHTML(order.created_at):"Date unavailable";
-  return `<article class="order" data-order-card="${escapeHTML(order.id)}">
-   <div class="order-top"><strong>Order ${escapeHTML(order.order_code||order.id)}</strong><span class="order-status-chip">${escapeHTML(status)}</span></div>
-   <div class="order-meta"><span>▣ &nbsp;${date}</span><span>◇ &nbsp;${itemCount} item(s)</span><strong style="color:#3b3529">৳${Number(order.total||0).toLocaleString()}</strong></div>
-   ${pendingRequest?'<p style="color:#98733d;font-size:11px;margin:5px 0">Cancellation request pending admin review.</p>':""}
-   <div class="order-actions-row"><small style="color:#9a8d76">ORDER #${index+1}</small><button type="button" class="order-view" data-view-order="${escapeHTML(order.id)}">VIEW ORDER &nbsp; →</button></div>
-  </article>`;
+  const thumbs=items.slice(0,3).map(item=>item.image_url?'<img src="'+escapeHTML(item.image_url)+'" alt="" loading="lazy">':'<span class="order-thumb-fallback">N</span>').join("");
+  const extra=items.length>3?'<span class="order-thumb-more">+'+(items.length-3)+'</span>':"";
+  const stages=["new","accepted","processing","shipped","delivered"];
+  const progress=status==="cancelled"?0:Math.max(0,stages.indexOf(status));
+  const width=status==="cancelled"?0:(progress/4)*100;
+  return '<article class="order nooraa-order-card" data-order-card="'+escapeHTML(order.id)+'"><div class="nooraa-order-card-head"><div><span class="nooraa-order-kicker">NOORAA ORDER</span><strong>#'+escapeHTML(order.order_code||order.id)+'</strong></div><span class="order-status-chip status-'+escapeHTML(status)+'">'+escapeHTML(statusLabel(status))+'</span></div><div class="nooraa-order-card-main"><div class="nooraa-order-thumbs">'+(thumbs||'<span class="order-thumb-fallback">N</span>')+extra+'</div><div class="nooraa-order-summary"><div class="order-meta"><span>▣ &nbsp;'+date+'</span><span>◇ &nbsp;'+itemCount+' item(s)</span></div><strong class="nooraa-order-total">৳'+Number(order.total||0).toLocaleString()+'</strong></div></div><div class="nooraa-order-progress"><span style="width:'+width+'%"></span></div><div class="nooraa-order-progress-labels"><span>Placed</span><span>Accepted</span><span>Processing</span><span>Shipped</span><span>Delivered</span></div>'+(pendingRequest?'<p class="nooraa-pending-note">Cancellation request pending admin review.</p>':"")+'<div class="order-actions-row"><small>ORDER #'+(index+1)+'</small><button type="button" class="order-view" data-view-order="'+escapeHTML(order.id)+'">VIEW ORDER DETAILS &nbsp; →</button></div></article>';
  }).join("");
- recent.innerHTML=html;all.innerHTML=html;
+}
+function renderOrders(orders){
+ const recent=$("recentOrders"),all=$("allOrders");
+ const sorted=[...orders].sort((a,b)=>(Date.parse(b.created_at||"")||0)-(Date.parse(a.created_at||"")||0));
+ if(!sorted.length){
+  const empty='<div class="order-list-empty">♧<br><br>You have no orders yet.<br><br><a href="index.html" style="color:#9a7d45">Start Shopping →</a></div>';
+  recent.innerHTML=empty;all.innerHTML=empty;if($("orderFilterCount"))$("orderFilterCount").textContent="";return;
+ }
+ recent.innerHTML=renderOrderCards(sorted.slice(0,3));
+ const query=String($("orderSearch")?.value||"").trim().toLowerCase();
+ const statusFilter=String($("orderStatusFilter")?.value||"all").toLowerCase();
+ const filtered=sorted.filter(order=>{
+  const status=String(order.status||"new").toLowerCase();
+  const items=Array.isArray(order.items)?order.items:[];
+  const searchable=[order.order_code,order.id,...items.map(item=>item.product_name)].join(" ").toLowerCase();
+  return (!query||searchable.includes(query))&&(statusFilter==="all"||status===statusFilter);
+ });
+ all.innerHTML=renderOrderCards(filtered);
+ if($("orderFilterCount"))$("orderFilterCount").textContent="Showing "+filtered.length+" of "+sorted.length+" orders";
 }
 function statusLabel(status){return ({new:"Order Placed",accepted:"Order Accepted",processing:"Processing",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"})[status]||status;}
 function cancellationReasonLabel(reason,other){
