@@ -334,8 +334,11 @@ async function api(path,options={}){
  return data;
 }
 
-function logout(){
+async function logout(){
+ const approved = await NooraaPopups.confirm("আপনি কি নিশ্চিতভাবে লগআউট করতে চান?", "লগআউট নিশ্চিত করুন");
+ if (!approved) return;
  localStorage.removeItem("nooraa-token");
+ localStorage.removeItem("nooraa-user");
  window.location.href="index.html";
 }
 
