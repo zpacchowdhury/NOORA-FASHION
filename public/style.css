@@ -964,3 +964,40 @@ button {
  .newsletter h2{font-size:22px!important}
  .newsletter p{font-size:11px!important}
 }
+
+/* NOORAA category editorial graphic cards */
+.categories-section{padding-top:48px!important;padding-bottom:54px!important;background:linear-gradient(180deg,#fff 0%,#faf7f0 100%)!important}
+.categories-section .section-heading{margin-bottom:26px!important}
+.categories-section .section-heading h2{font-size:clamp(25px,3.5vw,36px)!important;line-height:1.15!important;margin:8px 0!important}
+.category-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+.category-card-dynamic{position:relative!important;display:block!important;width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:5px!important;overflow:hidden!important;text-align:left!important;background:#eee8dd!important;cursor:pointer!important;box-shadow:0 8px 24px rgba(45,37,25,.08)!important;transition:transform .25s ease,box-shadow .25s ease!important}
+.category-card-dynamic:hover{transform:translateY(-4px)!important;box-shadow:0 14px 30px rgba(45,37,25,.14)!important}
+.category-photo-wrap{position:relative!important;display:block!important;width:100%!important;aspect-ratio:4/5!important;overflow:hidden!important;background:#e8e1d5!important}
+.category-photo-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .6s cubic-bezier(.2,.7,.2,1)!important}
+.category-card-dynamic:hover .category-photo-image{transform:scale(1.045)!important}
+.category-photo-overlay{position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(22,20,17,.05) 15%,rgba(22,20,17,.08) 42%,rgba(22,20,17,.76) 100%)!important}
+.category-number{position:absolute!important;top:12px!important;left:12px!important;display:grid!important;place-items:center!important;width:31px!important;height:31px!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:50%!important;color:#fff!important;font:10px Georgia,serif!important;letter-spacing:1px!important;background:rgba(28,26,22,.18)!important;backdrop-filter:blur(5px)!important}
+.category-graphic{position:absolute!important;top:4px!important;right:10px!important;color:rgba(255,255,255,.58)!important;font:italic 30px Georgia,serif!important;letter-spacing:-3px!important}
+.category-card-caption{position:absolute!important;left:14px!important;right:12px!important;bottom:14px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;color:#fff!important}
+.category-card-kicker{font-size:8px!important;letter-spacing:2px!important;color:#ead8ac!important}
+.category-card-name{display:block!important;margin:0!important;color:#fff!important;font:normal clamp(17px,2vw,23px) Georgia,serif!important;line-height:1.15!important;overflow-wrap:anywhere!important}
+.category-discover{display:flex!important;align-items:center!important;gap:8px!important;margin-top:3px!important;color:#fff!important;font-size:8px!important;letter-spacing:1.7px!important}
+.category-arrow{display:inline-grid!important;place-items:center!important;width:20px!important;height:20px!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:50%!important;font-size:12px!important;transition:transform .2s ease!important}
+.category-card-dynamic:hover .category-arrow{transform:translate(2px,-2px)!important}
+.category-card-dynamic:focus-visible{outline:3px solid #b49a65!important;outline-offset:3px!important}
+@media(max-width:900px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}}
+@media(max-width:650px){
+ .categories-section{padding:34px 5% 40px!important}
+ .categories-section .section-heading{margin-bottom:19px!important}
+ .categories-section .section-heading .eyebrow{font-size:8px!important;letter-spacing:2px!important}
+ .categories-section .section-heading h2{font-size:25px!important}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .category-photo-wrap{aspect-ratio:3/4!important}
+ .category-number{top:8px!important;left:8px!important;width:25px!important;height:25px!important;font-size:8px!important}
+ .category-graphic{top:3px!important;right:8px!important;font-size:23px!important}
+ .category-card-caption{left:10px!important;right:8px!important;bottom:10px!important;gap:3px!important}
+ .category-card-kicker{font-size:6.5px!important;letter-spacing:1.3px!important}
+ .category-card-name{font-size:16px!important;line-height:1.15!important}
+ .category-discover{font-size:7px!important;letter-spacing:1px!important}
+ .category-arrow{width:17px!important;height:17px!important;font-size:10px!important}
+}
