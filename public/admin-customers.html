@@ -522,6 +522,33 @@ tr:hover td{background:#fcfaf6}
 @media(max-width:700px){.loyalty-admin-centre{padding:15px;border-radius:13px}.loyalty-admin-heading h2{font-size:20px}.loyalty-admin-overview{gap:6px}.loyalty-admin-overview>div{padding:9px 7px}.loyalty-admin-overview small{font-size:7px}.loyalty-admin-overview strong{font-size:17px}.loyalty-tier-grid{gap:6px}.loyalty-tier-tile{padding:8px 6px}.loyalty-tier-tile span{font-size:7px}.loyalty-tier-tile strong{font-size:17px}.loyalty-filter{width:100%;min-width:0}.panel-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.panel-tools .search{width:100%;min-width:0}.panel-tools #search{grid-column:1/-1}}
 @media(max-width:420px){.loyalty-detail-extra{grid-template-columns:1fr}.loyalty-detail-extra>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.loyalty-detail-extra strong{margin:0}}
 
+
+/* Admin loyalty points controls */
+.loyalty-control-panel{margin:17px 0;padding:15px;border:1px solid #e7ddcc;border-radius:14px;background:linear-gradient(145deg,#fbf8f1,#fff)}
+.loyalty-control-head{display:flex;justify-content:space-between;align-items:center}
+.loyalty-control-head span:first-child{font-size:8px;letter-spacing:1.3px;color:#9a7846}
+.loyalty-control-head h3{font:normal 19px Georgia,serif;color:#393329;margin:5px 0}
+.loyalty-control-head>span:last-child{font-size:22px;color:#b69259}
+.loyalty-control-note{font-size:10px;line-height:1.5;color:#81786b;margin:5px 0 12px}
+#loyaltyAdjustForm{display:grid;gap:7px}
+#loyaltyAdjustForm label{font-size:10px;font-weight:700;color:#645b4d;margin-top:3px}
+#loyaltyAdjustForm input,#loyaltyAdjustForm select,#loyaltyAdjustForm textarea{width:100%;padding:10px 11px;border:1px solid #e6ddcf;border-radius:9px;background:#fff;color:#393329;font:inherit;font-size:12px;box-sizing:border-box}
+#loyaltyAdjustForm textarea{resize:vertical;min-height:58px}
+.loyalty-adjust-submit{border:0;border-radius:9px;background:#3a352c;color:#f8edda;padding:11px 14px;font-size:11px;font-weight:700;cursor:pointer;margin-top:4px}
+.loyalty-adjust-submit:disabled{opacity:.55;cursor:wait}
+.loyalty-history-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:17px;padding-top:12px;border-top:1px solid #ece4d8}
+.loyalty-history-heading strong{font:normal 15px Georgia,serif;color:#4a4032}
+.loyalty-history-heading button{border:1px solid #e3d7c4;background:#fff;border-radius:8px;padding:6px 9px;font-size:10px;color:#6b5738}
+.loyalty-history-list{display:grid;gap:7px;margin-top:9px}
+.loyalty-history-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;background:#fff;border:1px solid #eee7dd;border-radius:9px}
+.loyalty-history-item small{display:block;color:#8b8174;font-size:9px;margin-top:3px}
+.loyalty-history-item strong{font-size:12px;color:#514637}
+.loyalty-history-item .positive{color:#39805d}.loyalty-history-item .negative{color:#ad5a4b}
+.loyalty-history-empty{font-size:10px;color:#8a8175;padding:10px;background:#fff;border-radius:8px}
+#loyaltyAdjustMessage{font-size:10px;margin-top:7px;color:#8a6940}
+#loyaltyAdjustMessage.error{color:#b34e42}
+@media(max-width:500px){.loyalty-control-panel{padding:12px}.loyalty-history-item{align-items:flex-start}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -678,10 +705,13 @@ function escapeHTML(value) {
   })[char]);
 }
 
-async function api(path) {
+async function api(path, options = {}) {
   const response = await fetch(API_BASE + path, {
+    ...options,
     headers: {
-      Authorization: "Bearer " + token
+      Authorization: "Bearer " + token,
+      ...(options.headers || {}),
+      ...(options.body ? {"Content-Type":"application/json"} : {})
     }
   });
 
@@ -863,12 +893,78 @@ function showCustomer(id) {
       <p>${customer.repeat_customer?"✦ Repeat Customer · 2 or more delivered orders.":"Not yet a repeat customer · requires 2 delivered orders."} Membership is based on delivered-order lifetime value.</p>
     </div>
 
+    <section class="loyalty-control-panel">
+      <div class="loyalty-control-head"><div><span>ADMIN REWARDS TOOLS</span><h3>Points Control</h3></div><span>✦</span></div>
+      <p class="loyalty-control-note">Give bonus points or correct a balance. Every change is recorded with your reason.</p>
+      <form id="loyaltyAdjustForm" data-customer-id="${escapeHTML(customer.id)}">
+        <label for="loyaltyAdjustType">Adjustment Type</label>
+        <select id="loyaltyAdjustType" required><option value="bonus">Add Bonus Points</option><option value="correction">Deduct / Correct Points</option></select>
+        <label for="loyaltyAdjustAmount">Points Amount</label>
+        <input id="loyaltyAdjustAmount" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="e.g. 500" required>
+        <label for="loyaltyAdjustReason">Reason (required)</label>
+        <textarea id="loyaltyAdjustReason" rows="2" maxlength="240" placeholder="Explain why this adjustment is needed..." required></textarea>
+        <button class="loyalty-adjust-submit" type="submit">Save Points Adjustment</button>
+      </form>
+      <div class="loyalty-history-heading"><strong>Points Activity History</strong><button type="button" id="refreshLoyaltyHistory">↻ Refresh</button></div>
+      <div id="loyaltyHistoryList" class="loyalty-history-list">Loading points history...</div>
+      <div id="loyaltyAdjustMessage" role="status"></div>
+    </section>
+
     <h3 class="modal-section-title">Order History (${orders.length})</h3>
 
     ${renderOrderHistory(customer)}
   `;
 
   $("modalBg").classList.add("show");
+  loadCustomerLoyaltyHistory(customer.id);
+}
+
+async function loadCustomerLoyaltyHistory(customerId){
+  const box=$("loyaltyHistoryList");
+  if(!box)return;
+  box.textContent="Loading points history...";
+  try{
+    const data=await api("/api/admin/customers/"+encodeURIComponent(customerId)+"/loyalty/history");
+    const rows=Array.isArray(data.history)?data.history:[];
+    if(!rows.length){box.innerHTML='<div class="loyalty-history-empty">No points activity recorded yet.</div>';return;}
+    box.innerHTML=rows.map(item=>{
+      const delta=Number(item.points_delta||0);
+      const positive=delta>0;
+      const label=item.type==="earned"?"Delivered order reward":item.type==="redeemed"?"Checkout redemption":"Admin adjustment";
+      return '<div class="loyalty-history-item"><div><strong>'+escapeHTML(label)+'</strong><small>'+escapeHTML(item.reason||"")+' · '+escapeHTML(formatDate(item.created_at))+'</small></div><strong class="'+(positive?"positive":"negative")+'">'+(positive?"+":"")+delta.toLocaleString()+' pts</strong></div>';
+    }).join("");
+  }catch(error){box.innerHTML='<div class="loyalty-history-empty">Could not load points history: '+escapeHTML(error.message)+'</div>';}
+}
+
+async function saveLoyaltyAdjustment(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const customerId=form.dataset.customerId;
+  const amount=Number($("loyaltyAdjustAmount").value);
+  const type=$("loyaltyAdjustType").value;
+  const reason=$("loyaltyAdjustReason").value.trim();
+  const message=$("loyaltyAdjustMessage");
+  if(!Number.isSafeInteger(amount)||amount<1||amount>100000||!reason){
+    message.className="error";message.textContent="Enter a whole point amount and a reason.";return;
+  }
+  const delta=type==="correction"?-amount:amount;
+  const customer=customers.find(c=>String(c.id)===String(customerId));
+  const action=delta>0?"add "+amount.toLocaleString()+" bonus points to":"deduct "+amount.toLocaleString()+" points from";
+  const approved=await NooraaPopups.confirm("Are you sure you want to "+action+" "+(customer?.name||"this customer")+"? This action will be saved in the points history.","Confirm Points Adjustment");
+  if(!approved)return;
+  const button=form.querySelector("button[type=submit]");
+  button.disabled=true;message.className="";message.textContent="Saving adjustment...";
+  try{
+    const result=await api("/api/admin/customers/"+encodeURIComponent(customerId)+"/loyalty",{
+      method:"POST",body:JSON.stringify({points_delta:delta,reason})
+    });
+    message.textContent="Saved. New available balance: "+Number(result.balance||0).toLocaleString()+" points.";
+    $("loyaltyAdjustAmount").value="";$("loyaltyAdjustReason").value="";
+    await loadCustomerLoyaltyHistory(customerId);
+    await loadCustomers();
+    showCustomer(customerId);
+  }catch(error){message.className="error";message.textContent=error.message;}
+  finally{const current=$("loyaltyAdjustForm");const currentButton=current?.querySelector("button[type=submit]");if(currentButton)currentButton.disabled=false;}
 }
 
 function closeModal() {
@@ -887,6 +983,14 @@ $("customerRows").addEventListener("keydown", event => {
   if(card){event.preventDefault();showCustomer(card.dataset.customerCard);}
 });
 
+$("modalContent").addEventListener("submit",event=>{
+  if(event.target&&event.target.id==="loyaltyAdjustForm")saveLoyaltyAdjustment(event);
+});
+$("modalContent").addEventListener("click",event=>{
+  if(event.target&&event.target.id==="refreshLoyaltyHistory"){
+    const form=$("loyaltyAdjustForm");if(form)loadCustomerLoyaltyHistory(form.dataset.customerId);
+  }
+});
 $("closeModal").addEventListener("click", closeModal);
 $("closeModalFooter").addEventListener("click", closeModal);
 
