@@ -749,6 +749,38 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    // CHANGE PASSWORD — verify the current password before updating credentials
+    if (path === "/api/change-password" && method === "POST") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      const data = await body(request);
+      const currentPassword = String(data.current_password || "");
+      const newPassword = String(data.new_password || "");
+      if (!currentPassword || !newPassword) {
+        return json({ error: "Current and new passwords are required" }, 400, origin);
+      }
+      if (newPassword.length < 8 || newPassword.length > 128) {
+        return json({ error: "New password must be 8 to 128 characters" }, 400, origin);
+      }
+      const credentials = await env.DB.prepare(
+        "SELECT password_hash,password_salt FROM users WHERE id=?"
+      ).bind(user.id).first();
+      if (!credentials) return json({ error: "Account not found" }, 404, origin);
+      const currentHash = await hashPassword(currentPassword, credentials.password_salt);
+      if (!safeEqual(currentHash, credentials.password_hash)) {
+        return json({ error: "Current password is incorrect" }, 400, origin);
+      }
+      if (safeEqual(await hashPassword(newPassword, credentials.password_salt), credentials.password_hash)) {
+        return json({ error: "Choose a password different from your current password" }, 400, origin);
+      }
+      const newSalt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      const newHash = await hashPassword(newPassword, newSalt);
+      await env.DB.prepare(
+        "UPDATE users SET password_hash=?,password_salt=? WHERE id=?"
+      ).bind(newHash, newSalt, user.id).run();
+      return json({ ok: true, message: "Password updated successfully" }, 200, origin);
+    }
+
     // CURRENT USER
     if (path === "/api/me" && method === "GET") {
       const user = await requireUser(request, env);
