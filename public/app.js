@@ -341,16 +341,23 @@ function renderProducts() {
 }
 
 function categoryPhoto(cat,index){
- const label=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase();
- if(cat.image_url)return cat.image_url;
- if(/men|male/.test(label))return "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop";
- if(/women|female|dress/.test(label))return "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop";
- if(/shoe|footwear/.test(label))return "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&auto=format&fit=crop";
- if(/bag|accessor/.test(label))return "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900&auto=format&fit=crop";
- if(/watch/.test(label))return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&auto=format&fit=crop";
- if(/shirt|top/.test(label))return "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900&auto=format&fit=crop";
- return ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900&auto=format&fit=crop"][index%3];
+ const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();
+ const type=/women|female|ladies|মহিলা|নারী/.test(n)?"women":/men|male|মেন|পুরুষ/.test(n)?"men":/dress|ড্রেস/.test(n)?"dress":/shirt|শার্ট/.test(n)?"shirt":/jacket|coat|জ্যাকেট|কোট/.test(n)?"jacket":/shoe|footwear|জুতা/.test(n)?"shoes":/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n)?"accessories":/bag/.test(n)?"bag":/watch/.test(n)?"watch":"other";
+ const images={
+  women:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop",
+  men:"https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1400&auto=format&fit=crop",
+  dress:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1400&auto=format&fit=crop",
+  shirt:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1400&auto=format&fit=crop",
+  jacket:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=1400&auto=format&fit=crop",
+  shoes:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop",
+  accessories:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1400&auto=format&fit=crop",
+  bag:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1400&auto=format&fit=crop",
+  watch:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1400&auto=format&fit=crop",
+  other:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop"
+ };
+ return images[type];
 }
+
 function renderCategoryCards(){
  const grid=$("categoryGrid");if(!grid)return;
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
@@ -370,7 +377,7 @@ function renderCategoryCards(){
  grid.innerHTML=ordered.map((cat,i)=>{
   const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
   const photo=categoryPhoto(cat,i),type=categoryType(cat),featured=["women","men","accessories"].includes(type),m=meta[type]||meta.other;
-  return '<button type="button" class="category-card category-card-dynamic'+(featured?' category-card-featured':'')+(type==="men"?' category-card-men':'')+(type==="accessories"?' category-card-accessories':'')+'" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন"><span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-card-mark" aria-hidden="true">'+m.icon+'</span><span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?m.bn:m.en)+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"DISCOVER COLLECTION")+' <span class="category-arrow" aria-hidden="true">↗</span></span></span></span></button>';
+  return '<button type="button" class="category-card category-card-dynamic'+(featured?' category-card-featured':'')+(type==="men"?' category-card-men':'')+(type==="accessories"?' category-card-accessories':'')+'" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন"><span class="category-photo-wrap">'+(type==="jacket"?'<span class="category-split-photos"><img class="category-split-image" src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=900&auto=format&fit=crop" alt="Jackets" loading="lazy"><img class="category-split-image" src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&auto=format&fit=crop" alt="Coats" loading="lazy"></span>':'<img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy">')+'<span class="category-photo-overlay"></span><span class="category-card-mark" aria-hidden="true">'+m.icon+'</span><span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?m.bn:m.en)+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"DISCOVER COLLECTION")+' <span class="category-arrow" aria-hidden="true">↗</span></span></span></span></button>';
  }).join("");
 }
 
