@@ -1,0 +1,305 @@
+{
+  "catalog_name": "NOORAA Bangladesh Shoes — Batch 06",
+  "currency": "BDT",
+  "category_id": "cat-shoes",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-SH-001",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Everyday Court Sneakers",
+      "name_bn": "নূরাআ এভরিডে কোর্ট স্নিকার্স",
+      "description_en": "Minimal low-top sneakers with a cushioned footbed for everyday wear.",
+      "description_bn": "দৈনন্দিন ব্যবহারের জন্য নরম কুশনযুক্ত মিনিমাল লো-টপ স্নিকার্স।",
+      "price": 1890,
+      "compare_price": 2390,
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ],
+      "colors": [
+        "White",
+        "Off White"
+      ],
+      "stock": 16,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-002",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Classic Loafers",
+      "name_bn": "নূরাআ ক্লাসিক লোফার",
+      "description_en": "Smart slip-on loafers with a clean upper and versatile styling.",
+      "description_bn": "পরিপাটি আপার ও বহুমুখী স্টাইলের স্মার্ট স্লিপ-অন লোফার।",
+      "price": 1690,
+      "compare_price": 2190,
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ],
+      "colors": [
+        "Black",
+        "Brown"
+      ],
+      "stock": 12,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-003",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Minimal Slide Sandals",
+      "name_bn": "নূরাআ মিনিমাল স্লাইড স্যান্ডেল",
+      "description_en": "Comfortable slides with a simple modern strap and cushioned sole.",
+      "description_bn": "আধুনিক সিম্পল স্ট্র্যাপ ও নরম সোলের আরামদায়ক স্লাইড স্যান্ডেল।",
+      "price": 690,
+      "compare_price": 890,
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ],
+      "colors": [
+        "Black",
+        "Tan"
+      ],
+      "stock": 25,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-004",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Women's Ballet Flats",
+      "name_bn": "নূরাআ উইমেন্স ব্যালে ফ্ল্যাটস",
+      "description_en": "Lightweight ballet flats with a soft lining and elegant rounded toe.",
+      "description_bn": "নরম লাইনিং ও সুন্দর গোলাকার টো-ডিজাইনের হালকা ব্যালে ফ্ল্যাটস।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40"
+      ],
+      "colors": [
+        "Nude",
+        "Black"
+      ],
+      "stock": 15,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-005",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Everyday Running Shoes",
+      "name_bn": "নূরাআ এভরিডে রানিং শু",
+      "description_en": "Lightweight everyday trainers with a breathable mesh upper and flexible sole.",
+      "description_bn": "বাতাস চলাচল উপযোগী মেশ আপার ও নমনীয় সোলের হালকা ট্রেইনার।",
+      "price": 2190,
+      "compare_price": 2690,
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ],
+      "colors": [
+        "Grey",
+        "Black"
+      ],
+      "stock": 14,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-006",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Block Heel Sandals",
+      "name_bn": "নূরাআ ব্লক হিল স্যান্ডেল",
+      "description_en": "Stable block-heel sandals with an adjustable ankle strap.",
+      "description_bn": "অ্যাডজাস্টেবল অ্যাঙ্কল স্ট্র্যাপসহ স্থিতিশীল ব্লক-হিল স্যান্ডেল।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40"
+      ],
+      "colors": [
+        "Tan",
+        "Black"
+      ],
+      "stock": 12,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-007",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Classic Men's Sandal",
+      "name_bn": "নূরাআ ক্লাসিক মেন্স স্যান্ডেল",
+      "description_en": "A durable everyday sandal with comfortable straps and a supportive sole.",
+      "description_bn": "আরামদায়ক স্ট্র্যাপ ও সাপোর্টিভ সোলের টেকসই দৈনন্দিন স্যান্ডেল।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ],
+      "colors": [
+        "Brown",
+        "Black"
+      ],
+      "stock": 20,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-008",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Canvas Slip-On",
+      "name_bn": "নূরাআ ক্যানভাস স্লিপ-অন",
+      "description_en": "Easy slip-on canvas shoes with a flexible sole for casual outfits.",
+      "description_bn": "ক্যাজুয়াল পোশাকের জন্য নমনীয় সোলের সহজ স্লিপ-অন ক্যানভাস জুতা।",
+      "price": 1090,
+      "compare_price": 1390,
+      "sizes": [
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43"
+      ],
+      "colors": [
+        "Black",
+        "Natural"
+      ],
+      "stock": 18,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-009",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Soft House Slippers",
+      "name_bn": "নূরাআ সফট হাউস স্লিপার",
+      "description_en": "Soft lightweight home slippers with a comfortable textured footbed.",
+      "description_bn": "আরামদায়ক টেক্সচার্ড ফুটবেডের নরম হালকা ঘরোয়া স্লিপার।",
+      "price": 390,
+      "compare_price": 590,
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ],
+      "colors": [
+        "Cream",
+        "Grey"
+      ],
+      "stock": 30,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-SH-010",
+      "category_id": "cat-shoes",
+      "name_en": "NOORAA Smart Derby Shoes",
+      "name_bn": "নূরাআ স্মার্ট ডার্বি শু",
+      "description_en": "Classic lace-up derby shoes with a polished finish for formal occasions.",
+      "description_bn": "ফরমাল অনুষ্ঠানের জন্য পালিশড ফিনিশের ক্লাসিক লেস-আপ ডার্বি জুতা।",
+      "price": 2490,
+      "compare_price": 2990,
+      "sizes": [
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
+      ],
+      "colors": [
+        "Black",
+        "Dark Brown"
+      ],
+      "stock": 8,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
