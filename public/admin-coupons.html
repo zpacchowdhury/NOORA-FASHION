@@ -62,7 +62,7 @@ th{background:#f7f5f0}.table-wrap{overflow-x:auto}
 const TOKEN_KEY="nooraa-token";let token=localStorage.getItem(TOKEN_KEY),coupons=[],editingId=null,pendingAction=null;
 function headers(){return {Authorization:"Bearer "+token,"Content-Type":"application/json"}}
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(r.status===401||r.status===403)throw Error(d.message||"Admin login required");if(!r.ok)throw Error(d.message||d.error||"Request failed");return d}
-function toast(msg){const e=document.getElementById("toast");e.textContent=msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2800)}
+function toast(msg,type="success"){return NooraaPopups.toast(msg,type,3200)}
 function listOf(d){return Array.isArray(d)?d:(d.coupons||d.data||[])}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function activeOf(c){return c.active===1||c.active===true}
@@ -74,10 +74,15 @@ function openAdd(){editingId=null;document.getElementById("formTitle").textConte
 function closeEditor(){document.getElementById("editor").classList.remove("show")}
 function editCoupon(id){const c=coupons.find(x=>String(x.id)===String(id));if(!c)return;editingId=id;document.getElementById("formTitle").textContent="Edit Coupon";document.getElementById("code").value=c.code||"";document.getElementById("discount").value=c.discount_percent??"";document.getElementById("expiry").value=c.expires_at?String(c.expires_at).slice(0,10):"";document.getElementById("active").value=activeOf(c)?"1":"0";document.getElementById("editor").classList.add("show")}
 document.getElementById("couponForm").addEventListener("submit",async e=>{e.preventDefault();const value=Number(document.getElementById("discount").value);if(!Number.isInteger(value)||value<1||value>100){toast("Discount must be between 1 and 100");return}const payload={code:document.getElementById("code").value.trim().toUpperCase(),discount_percent:value,expires_at:document.getElementById("expiry").value||null,active:Number(document.getElementById("active").value)};const b=document.getElementById("saveButton");b.disabled=true;b.textContent="Saving...";try{if(editingId){await api("/api/admin/coupons/"+encodeURIComponent(editingId),{method:"PATCH",body:JSON.stringify(payload)});toast("Coupon updated")}else{await api("/api/admin/coupons",{method:"POST",body:JSON.stringify(payload)});toast("Coupon created")}closeEditor();await load()}catch(err){toast(err.message)}finally{b.disabled=false;b.textContent="Save Coupon"}});
-function toggleCoupon(id,active){pendingAction=async()=>{await api("/api/admin/coupons/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({active:active?0:1})});await load();toast(active?"Coupon stopped":"Coupon activated")};document.getElementById("confirmMessage").textContent=active?"এই Coupon বন্ধ করতে চান?":"এই Coupon আবার চালু করতে চান?";document.getElementById("confirmBox").classList.add("show")}
+async function toggleCoupon(id,active){
+ const ok=await NooraaPopups.confirm(active?"এই Coupon বন্ধ করতে চান?":"এই Coupon আবার চালু করতে চান?",active?"Stop Coupon?":"Activate Coupon?");
+ if(!ok)return;
+ try{await api("/api/admin/coupons/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({active:active?0:1})});await load();toast(active?"Coupon stopped":"Coupon activated")}
+ catch(error){await NooraaPopups.error(error.message,"Coupon Update Failed")}
+}
 function closeConfirm(){document.getElementById("confirmBox").classList.remove("show");pendingAction=null}
 document.getElementById("confirmAction").addEventListener("click",async()=>{if(!pendingAction)return;const fn=pendingAction;closeConfirm();try{await fn()}catch(e){toast(e.message)}})
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeEditor();closeConfirm()}})
+// Popup and editor dialogs are closed only by their visible close controls.
 init();
 </script>
 </body></html>
