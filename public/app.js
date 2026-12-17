@@ -354,13 +354,12 @@ function categoryPhoto(cat,index){
 function renderCategoryCards(){
  const grid=$("categoryGrid");if(!grid)return;
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
- grid.innerHTML=categories.map((cat,i)=>{
+ const rank=cat=>{const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase();if(/women|female|ladies/.test(n))return 0;if(/dress/.test(n))return 1;if(/shirt/.test(n))return 2;if(/jacket|coat/.test(n))return 3;if(/shoe|footwear/.test(n))return 4;return 5;};
+ const ordered=[...categories].sort((a,b)=>rank(a)-rank(b));
+ grid.innerHTML=ordered.map((cat,i)=>{
   const label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
-  const photo=categoryPhoto(cat,i);
-  const number=String(i+1).padStart(2,"0");
-  return '<button type="button" class="category-card category-card-dynamic" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন">'+
-   '<span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-number">'+number+'</span><span class="category-graphic" aria-hidden="true">N.</span>'+
-   '<span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?"NOORAA কালেকশন":"THE NOORAA EDIT")+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"EXPLORE COLLECTION")+' <span class="category-arrow">↗</span></span></span></span></button>';
+  const photo=categoryPhoto(cat,i),featured=rank(cat)===0;
+  return '<button type="button" class="category-card category-card-dynamic'+(featured?' category-card-featured':'')+'" data-category-id="'+escapeHTML(cat.id)+'" aria-label="'+escapeHTML(label)+' পণ্য দেখুন"><span class="category-photo-wrap"><img class="category-photo-image" src="'+escapeHTML(photo)+'" alt="'+escapeHTML(label)+'" loading="lazy"><span class="category-photo-overlay"></span><span class="category-graphic" aria-hidden="true">N.</span><span class="category-card-caption"><span class="category-card-kicker">'+(language==="bn"?"NOORAA কালেকশন":"THE NOORAA EDIT")+'</span><span class="category-card-name">'+escapeHTML(label)+'</span><span class="category-discover">'+(language==="bn"?"কালেকশন দেখুন":"EXPLORE COLLECTION")+' <span class="category-arrow">↗</span></span></span></span></button>';
  }).join("");
 }
 
