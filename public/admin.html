@@ -93,6 +93,33 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 .activity-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#9a9285;font-size:9px}
 @media(max-width:600px){.activity-panel{padding:15px 13px}.activity-head{align-items:flex-start}.activity-head h2{font-size:19px}.activity-head p{font-size:10px}.activity-head>a{font-size:9px}.activity-item{grid-template-columns:29px minmax(0,1fr) auto;gap:8px;padding:11px 1px}.activity-symbol{width:27px;height:27px;font-size:12px}.activity-copy strong{font-size:11px}.activity-copy p{font-size:10px}.activity-state{font-size:8px;padding:4px 6px}.activity-foot{font-size:8px}}
 
+/* Premium Quick Action Panel */
+.quick-section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:32px 0 15px}
+.quick-section-heading .admin-section-title{margin:5px 0 4px;font-size:25px}
+.quick-section-heading p{margin:0;color:#827d72;font-size:11px}
+.quick-section-count{font-size:9px;letter-spacing:1px;color:#8a6b3e;border:1px solid #e8dfd0;background:#fbf8f1;border-radius:999px;padding:7px 10px;white-space:nowrap}
+.quick-grid{gap:12px}
+.quick-card{min-height:84px;padding:15px 16px 13px 58px;border:1px solid #e8dfd0;background:linear-gradient(145deg,#fff 0%,#fcfaf6 100%);box-shadow:0 4px 13px #30291b08;display:flex;flex-direction:column;justify-content:center;text-decoration:none}
+.quick-card .quick-icon{width:32px;height:32px;left:13px;background:linear-gradient(145deg,#fbf7ef,#eee2cc);color:#806238;box-shadow:0 2px 7px #9a78401a}
+.quick-card strong{font-size:15px;line-height:1.25;margin:0 0 5px}
+.quick-card span{font-size:10px;line-height:1.4;display:block}
+.quick-card small{display:inline-block;margin-top:5px;font-size:8px;letter-spacing:1px;color:#9a7848}
+.quick-card-featured{border-color:#d8c49f;background:linear-gradient(145deg,#fff 0%,#f8f1e5 100%)}
+.quick-card-featured .quick-icon{background:#292720;color:#f2dfbd}
+.quick-card:focus-visible{outline:3px solid #c5a36b;outline-offset:3px}
+@media(max-width:600px){
+ .quick-section-heading{align-items:flex-start;margin:25px 0 12px}
+ .quick-section-heading .admin-section-title{font-size:21px}
+ .quick-section-heading p{font-size:10px}
+ .quick-section-count{font-size:8px;padding:6px 7px}
+ .quick-grid{gap:8px}
+ .quick-card{min-height:73px;padding:11px 9px 10px 46px}
+ .quick-card .quick-icon{left:9px;width:28px;height:28px}
+ .quick-card strong{font-size:12px}
+ .quick-card span{font-size:9px}
+}
+@media(max-width:360px){.quick-section-count{display:none}}
+
 /* Compact icon dashboard cards */
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat-card{min-height:94px;padding:13px 14px 12px 58px;border-radius:13px}
@@ -252,7 +279,10 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     <div class="stat-card"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
   </div>
 
-  <h2 class="admin-section-title">Quick Management</h2>
+  <div class="quick-section-heading">
+    <div><span class="notification-kicker">SHORTCUTS & TOOLS</span><h2 class="admin-section-title">Quick Action Panel</h2><p>Reach your most-used store tools in one tap.</p></div>
+    <span class="quick-section-count">12 MANAGEMENT TOOLS</span>
+  </div>
 
   <div class="quick-grid">
     <a href="admin-products.html" class="quick-card">
@@ -281,6 +311,15 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     </a>
     <a href="admin-settings.html" class="quick-card">
       <div class="quick-icon">⚙</div><strong>Store Settings</strong><span>View store configuration</span>
+    </a>
+    <a href="admin-support.html" class="quick-card quick-card-featured">
+      <div class="quick-icon">✉</div><strong>Support Inbox</strong><span>Read and reply to customer messages</span><small>COMMUNICATION</small>
+    </a>
+    <a href="admin-reviews.html" class="quick-card">
+      <div class="quick-icon">★</div><strong>Reviews & Ratings</strong><span>Manage customer feedback</span>
+    </a>
+    <a href="admin-profile.html" class="quick-card">
+      <div class="quick-icon">♙</div><strong>Admin Profile</strong><span>View your administrator profile</span>
     </a>
   </div>
 
