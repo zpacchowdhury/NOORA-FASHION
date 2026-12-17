@@ -752,55 +752,19 @@ function getCategoryName(product){
 }
 
 function showMessage(message){
-  $("message").textContent = message;
-  $("message").classList.add("show");
-
-  window.setTimeout(() => {
-    $("message").classList.remove("show");
-  }, 4500);
+  return NooraaPopups.toast(message,"success",3800);
 }
 
 function showPopup(title,message,options={}){
-  const confirmMode = Boolean(options.confirm);
-  $("popupIcon").textContent = options.error ? "!" : (confirmMode ? "?" : "✓");
-  $("popupTitle").textContent = title;
-  $("popupMessage").textContent = message;
-
-  const actions = $("popupActions");
-  actions.innerHTML = "";
-
-  if(confirmMode){
-    const cancel = document.createElement("button");
-    cancel.className = "btn";
-    cancel.textContent = "Cancel";
-    cancel.onclick = closePopup;
-    actions.appendChild(cancel);
-
-    const yes = document.createElement("button");
-    yes.className = "btn primary";
-    yes.textContent = options.confirmText || "Confirm";
-    yes.onclick = async () => {
-      const callback = popupCallback;
-      closePopup();
-      if(callback) await callback();
-    };
-    actions.appendChild(yes);
-  }else{
-    const ok = document.createElement("button");
-    ok.className = "btn primary";
-    ok.textContent = "Continue";
-    ok.onclick = closePopup;
-    actions.appendChild(ok);
+  if(options.confirm){
+    return NooraaPopups.confirm(message,title).then(async approved=>{
+      if(approved&&typeof options.onConfirm==="function")await options.onConfirm();
+      return approved;
+    });
   }
-
-  popupCallback = options.onConfirm || null;
-  $("popup").classList.add("show");
+  return options.error?NooraaPopups.error(message,title):NooraaPopups.alert(message,title);
 }
-
-function closePopup(){
-  $("popup").classList.remove("show");
-  popupCallback = null;
-}
+function closePopup(){ /* Shared popup closes through its own × control. */ }
 
 function openModal(id){
   $(id).classList.add("show");
