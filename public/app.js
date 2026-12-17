@@ -789,12 +789,6 @@ function bindEvents() {
 
   $("closeLogin")?.addEventListener("click", closeLogin);
 
-  $("loginModal")?.addEventListener("click", event => {
-    if (event.target.id === "loginModal") {
-      closeLogin();
-    }
-  });
-
   $("switchAuth")?.addEventListener("click", () => {
     setAuthMode(authMode === "login" ? "register" : "login");
   });
@@ -846,8 +840,6 @@ function bindEvents() {
   $("closeProductDetail")?.addEventListener("click",()=>$("productDetailModal").classList.remove("show"));
   $("closeCartEdit")?.addEventListener("click",()=>$("cartEditModal").classList.remove("show"));
   $("saveCartEdit")?.addEventListener("click",saveCartEditor);
-  $("cartEditModal")?.addEventListener("click",e=>{if(e.target.id==="cartEditModal")e.target.classList.remove("show");});
-  $("productDetailModal")?.addEventListener("click",e=>{if(e.target.id==="productDetailModal")e.target.classList.remove("show");});
 }
 
 async function loadStoreSettings(){
