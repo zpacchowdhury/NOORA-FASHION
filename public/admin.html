@@ -73,6 +73,26 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 .notification-summary-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#9a9285;font-size:9px}
 @media(max-width:700px){.notification-summary{padding:15px 13px}.notification-summary-head{align-items:flex-start}.notification-summary-head h2{font-size:19px}.notification-summary-head p{font-size:10px}.notification-summary-head>a{font-size:9px}.notification-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.notification-mini{padding:10px;gap:8px}.notification-mini-icon{width:28px;height:28px;flex-basis:28px;font-size:13px}.notification-mini strong{font-size:20px}.notification-summary-foot{font-size:8px}}
 
+/* Live Activity Timeline */
+.activity-panel{margin:0 0 28px;padding:20px;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);border:1px solid #e8dfd0;border-radius:16px;box-shadow:0 7px 22px #30291b08}
+.activity-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.activity-head h2{font:normal 22px Georgia,serif;margin:5px 0;color:#302d26}
+.activity-head p{font-size:11px;color:#827d72;margin:0}
+.activity-head>a,.activity-foot a{font-size:10px;color:#85663a;white-space:nowrap}
+.activity-timeline{display:flex;flex-direction:column}
+.activity-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:start;padding:13px 4px;border-bottom:1px solid #eee7db}
+.activity-item:last-child{border-bottom:0}
+.activity-symbol{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f3ecdf;color:#806238;font-size:14px}
+.activity-copy{min-width:0}
+.activity-copy strong{display:block;font-size:12px;color:#302d26;line-height:1.4}
+.activity-copy p{font-size:11px;color:#777;margin:4px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.activity-copy time{display:block;font-size:9px;color:#9a9285;margin-top:5px}
+.activity-state{font-size:9px;padding:5px 8px;border-radius:20px;background:#f0eee8;color:#827d72;white-space:nowrap}
+.activity-state.unread{background:#ead9b8;color:#674c23}
+.activity-empty{text-align:center;padding:24px 10px;color:#8a8377;font-size:12px}
+.activity-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#9a9285;font-size:9px}
+@media(max-width:600px){.activity-panel{padding:15px 13px}.activity-head{align-items:flex-start}.activity-head h2{font-size:19px}.activity-head p{font-size:10px}.activity-head>a{font-size:9px}.activity-item{grid-template-columns:29px minmax(0,1fr) auto;gap:8px;padding:11px 1px}.activity-symbol{width:27px;height:27px;font-size:12px}.activity-copy strong{font-size:11px}.activity-copy p{font-size:10px}.activity-state{font-size:8px;padding:4px 6px}.activity-foot{font-size:8px}}
+
 /* Compact icon dashboard cards */
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat-card{min-height:94px;padding:13px 14px 12px 58px;border-radius:13px}
@@ -206,6 +226,15 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     </div>
     <div class="notification-summary-foot"><span id="notificationSummaryStatus">Updating automatically</span><a href="admin-notifications.html">Open Notification Centre →</a></div>
   </div>
+
+  <section class="activity-panel" aria-live="polite">
+    <div class="activity-head">
+      <div><span class="notification-kicker">RECENT STORE EVENTS</span><h2>Live Activity Timeline</h2><p>Recent activity across your NOORAA store.</p></div>
+      <a href="admin-notifications.html">View all activity ↗</a>
+    </div>
+    <div id="activityTimeline" class="activity-timeline"><div class="activity-empty">Loading recent activity...</div></div>
+    <div class="activity-foot"><span id="activityTimelineStatus">Updates every 30 seconds</span><a href="admin-notifications.html">Open Notification Centre →</a></div>
+  </section>
 
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
     <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
@@ -404,11 +433,40 @@ async function loadNotificationSummary(){
     $("noticeNewCustomers").textContent=countType("new_customer").toLocaleString();
     $("noticeUnreadMessages").textContent=countType("support_reply").toLocaleString();
     $("noticeTotalUnread").textContent=unread.length.toLocaleString();
+    renderActivityTimeline(items,prefs);
     if(status)status.textContent="Last updated "+new Date().toLocaleTimeString();
   }catch(error){
     if(status)status.textContent="Could not refresh notification summary";
     console.warn("Notification summary:",error.message);
   }
+}
+
+function escapeActivityText(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function activityType(type){
+  const map={
+    new_order:["▤","New Order"],new_customer:["♙","New Customer"],
+    support_request:["✧","Support Request"],support_reply:["✉","Customer Message"],
+    cancellation:["×","Cancellation Request"],order_review:["★","Rating & Feedback"],
+    help_report:["?","Help Report"]
+  };
+  return map[type]||["•","Store Activity"];
+}
+function renderActivityTimeline(items,prefs){
+  const box=$("activityTimeline");
+  if(!box)return;
+  const visible=items.filter(n=>prefs[n.type]!==false).slice(0,8);
+  if(!visible.length){box.innerHTML='<div class="activity-empty">No recent activity yet.</div>';return;}
+  box.innerHTML=visible.map(n=>{
+    const [symbol,label]=activityType(n.type);
+    const read=n.is_read===1||n.is_read===true;
+    const date=n.created_at?new Date(n.created_at):null;
+    const when=date&&!Number.isNaN(date.getTime())?date.toLocaleString():"";
+    return '<div class="activity-item"><span class="activity-symbol">'+symbol+'</span><div class="activity-copy"><strong>'+escapeActivityText(n.title||label)+'</strong><p>'+escapeActivityText(n.message||"")+'</p><time>'+escapeActivityText(when)+' · '+label+'</time></div><span class="activity-state '+(read?"":"unread")+'">'+(read?"Read":"Unread")+'</span></div>';
+  }).join("");
+  const stamp=$("activityTimelineStatus");
+  if(stamp)stamp.textContent="Showing latest "+visible.length+" event"+(visible.length===1?"":"s")+" · refreshed "+new Date().toLocaleTimeString();
 }
 
 /* NEW ORDER SYSTEM */
