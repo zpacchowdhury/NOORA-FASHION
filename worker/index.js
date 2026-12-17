@@ -1629,6 +1629,10 @@ async function handle(request, env) {
         subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
         ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
       )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
       const result=await env.DB.prepare(`
         SELECT s.id,s.ticket_code,s.category,s.subject,s.status,s.created_at,o.order_code,
           (SELECT sr.message FROM support_replies sr WHERE sr.support_request_id=s.id ORDER BY sr.created_at DESC LIMIT 1) AS admin_reply,
