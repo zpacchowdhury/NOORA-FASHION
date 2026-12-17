@@ -56,6 +56,23 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{padding:15px;min-height:105px;border-radius:12px}.stat-card strong{font-size:23px;margin-top:11px}.quick-grid{grid-template-columns:1fr 1fr;gap:10px}.quick-card{padding:16px 14px 15px 17px;min-height:100px}.quick-card strong{font-size:15px}.quick-card span{font-size:10px}.admin-section-title{font-size:22px;margin:27px 0 14px}.order-popup{padding:21px 17px;border-radius:19px}.order-popup h2{font-size:24px}}
 @media(max-width:360px){.quick-grid{grid-template-columns:1fr}.popup-actions{grid-template-columns:1fr}}
 
+/* Dashboard Notification Centre Summary */
+.notification-summary{margin:18px 0 27px;padding:19px 20px 15px;background:linear-gradient(135deg,#fff 0%,#fbf8f1 100%);border:1px solid #e8dfd0;border-radius:16px;box-shadow:0 7px 22px #30291b08}
+.notification-summary-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:15px}
+.notification-kicker{font-size:9px;letter-spacing:1.8px;color:#9b7b4b;font-weight:700}
+.notification-summary-head h2{font:normal 22px Georgia,serif;margin:5px 0;color:#302d26}
+.notification-summary-head p{font-size:11px;color:#827d72;margin:0}
+.notification-summary-head>a,.notification-summary-foot a{font-size:10px;color:#85663a;white-space:nowrap}
+.notification-summary-head>a span{font-size:13px;margin-left:4px}
+.notification-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.notification-mini{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #eee7db;border-radius:12px;background:#fff}
+.notification-mini-icon{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;background:#f5efe3;color:#806238;font-size:15px}
+.notification-mini small{display:block;font-size:8px;letter-spacing:.7px;color:#827d72;line-height:1.4}
+.notification-mini strong{display:block;font:normal 22px Georgia,serif;color:#302d26;margin-top:3px}
+.notification-mini-total{background:#f8f1e5;border-color:#e7d6b8}
+.notification-summary-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#9a9285;font-size:9px}
+@media(max-width:700px){.notification-summary{padding:15px 13px}.notification-summary-head{align-items:flex-start}.notification-summary-head h2{font-size:19px}.notification-summary-head p{font-size:10px}.notification-summary-head>a{font-size:9px}.notification-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.notification-mini{padding:10px;gap:8px}.notification-mini-icon{width:28px;height:28px;flex-basis:28px;font-size:13px}.notification-mini strong{font-size:20px}.notification-summary-foot{font-size:8px}}
+
 /* Compact icon dashboard cards */
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat-card{min-height:94px;padding:13px 14px 12px 58px;border-radius:13px}
@@ -175,6 +192,20 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   </div>
 
   <div id="adminMessage" class="admin-message"></div>
+
+  <div id="notificationSummary" class="notification-summary" aria-live="polite">
+    <div class="notification-summary-head">
+      <div><span class="notification-kicker">LIVE STORE ACTIVITY</span><h2>Notification Centre</h2><p>Important updates from your store, all in one place.</p></div>
+      <a href="admin-notifications.html">View all notifications <span>↗</span></a>
+    </div>
+    <div class="notification-summary-grid">
+      <div class="notification-mini"><span class="notification-mini-icon">▤</span><div><small>NEW ORDERS</small><strong id="noticeNewOrders">—</strong></div></div>
+      <div class="notification-mini"><span class="notification-mini-icon">♙</span><div><small>NEW CUSTOMERS</small><strong id="noticeNewCustomers">—</strong></div></div>
+      <div class="notification-mini"><span class="notification-mini-icon">✉</span><div><small>UNREAD MESSAGES</small><strong id="noticeUnreadMessages">—</strong></div></div>
+      <div class="notification-mini notification-mini-total"><span class="notification-mini-icon">♢</span><div><small>TOTAL UNREAD</small><strong id="noticeTotalUnread">—</strong></div></div>
+    </div>
+    <div class="notification-summary-foot"><span id="notificationSummaryStatus">Updating automatically</span><a href="admin-notifications.html">Open Notification Centre →</a></div>
+  </div>
 
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
     <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
@@ -356,6 +387,27 @@ async function loadSummary() {
     showMessage("Dashboard data could not load: " + error.message);
   } finally {
     $("refreshBtn").disabled = false;
+  }
+}
+
+/* DASHBOARD NOTIFICATION SUMMARY */
+async function loadNotificationSummary(){
+  const status=$("notificationSummaryStatus");
+  try{
+    const data=await api("/api/admin/notifications");
+    const items=Array.isArray(data)?data:(data.notifications||data.data||[]);
+    let prefs={};
+    try{prefs=JSON.parse(localStorage.getItem("nooraa-admin-notification-preferences-v1")||"{}")||{};}catch{}
+    const unread=items.filter(n=>!(n.is_read===1||n.is_read===true)&&prefs[n.type]!==false);
+    const countType=type=>unread.filter(n=>n.type===type).length;
+    $("noticeNewOrders").textContent=countType("new_order").toLocaleString();
+    $("noticeNewCustomers").textContent=countType("new_customer").toLocaleString();
+    $("noticeUnreadMessages").textContent=countType("support_reply").toLocaleString();
+    $("noticeTotalUnread").textContent=unread.length.toLocaleString();
+    if(status)status.textContent="Last updated "+new Date().toLocaleTimeString();
+  }catch(error){
+    if(status)status.textContent="Could not refresh notification summary";
+    console.warn("Notification summary:",error.message);
   }
 }
 
@@ -634,12 +686,15 @@ async function checkAdmin() {
 
     await loadSummary();
     await loadNewOrders();
+    await loadNotificationSummary();
 
     // New order check every 10 seconds.
     setInterval(loadNewOrders, 10000);
 
     // Dashboard summary refresh every 30 seconds.
     setInterval(loadSummary, 30000);
+    setInterval(()=>{if(document.visibilityState==="visible")loadNotificationSummary();},30000);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadNotificationSummary();});
 
   } catch (error) {
     if (error.status === 401) {
@@ -668,6 +723,7 @@ async function logout() {
 $("refreshBtn").addEventListener("click", async () => {
   await loadSummary();
   await loadNewOrders();
+  await loadNotificationSummary();
 });
 
 $("logoutBtn").addEventListener("click", event => {
