@@ -2416,6 +2416,84 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    // ADMIN BULK PRODUCT IMPORT (draft-only, max 25 per request)
+    if (path === "/api/admin/products/bulk-import" && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+
+      const data = await body(request);
+      const incoming = Array.isArray(data.products) ? data.products : [];
+      if (!incoming.length || incoming.length > 25) {
+        return json({ error: "Send between 1 and 25 products per batch" }, 400, origin);
+      }
+
+      const statements = [];
+      let skipped = 0;
+      const errors = [];
+
+      for (let index = 0; index < incoming.length; index++) {
+        const item = incoming[index] || {};
+        const name = String(item.name_en || "").trim();
+        const categoryId = String(item.category_id || "").trim();
+        const price = Number(item.price);
+        const stock = Number(item.stock ?? 0);
+
+        if (!name || !Number.isFinite(price) || price < 0 ||
+            !Number.isFinite(stock) || stock < 0 || !Number.isInteger(stock)) {
+          errors.push({ index, name: name || "Unnamed", error: "Invalid name, price or stock" });
+          continue;
+        }
+
+        const category = await env.DB.prepare(
+          "SELECT id FROM categories WHERE id=?"
+        ).bind(categoryId).first();
+        if (!category) {
+          errors.push({ index, name, error: "Category not found: " + categoryId });
+          continue;
+        }
+
+        const duplicate = await env.DB.prepare(
+          "SELECT id FROM products WHERE LOWER(name_en)=LOWER(?) AND category_id=? LIMIT 1"
+        ).bind(name, categoryId).first();
+        if (duplicate) {
+          skipped++;
+          continue;
+        }
+
+        const rawImages = Array.isArray(item.images) ? item.images : [];
+        const images = rawImages.map(value => String(value || "").trim())
+          .filter(value => /^https?:\\/\\//i.test(value)).slice(0, 8);
+        const imageUrl = String(item.image_url || images[0] || "").trim();
+        const safeImage = /^https?:\\/\\//i.test(imageUrl) ? imageUrl : "";
+        const sizes = Array.isArray(item.sizes) ? item.sizes.map(String).slice(0, 30) : [];
+        const colors = Array.isArray(item.colors) ? item.colors.map(String).slice(0, 30) : [];
+
+        statements.push(env.DB.prepare(`
+          INSERT INTO products
+          (id,category_id,name_en,name_bn,description_en,description_bn,
+           price,compare_price,image_url,images_json,sizes_json,colors_json,
+           brand,gender,stock,active,status,is_featured,created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'draft',?,?)
+        `).bind(
+          randomId(), categoryId, name,
+          String(item.name_bn || ""), String(item.description_en || ""),
+          String(item.description_bn || ""), price,
+          Math.max(0, Number(item.compare_price || 0)), safeImage,
+          JSON.stringify(images), JSON.stringify(sizes), JSON.stringify(colors),
+          String(item.brand || "NOORAA"), String(item.gender || "Unisex"),
+          Math.floor(stock), item.is_featured ? 1 : 0, now()
+        ));
+      }
+
+      if (statements.length) await env.DB.batch(statements);
+      return json({
+        ok: true,
+        imported: statements.length,
+        skipped,
+        errors
+      }, 200, origin);
+    }
+
     // ADMIN PRODUCTS LIST
     if (path === "/api/admin/products" && method === "GET") {
       const admin = await requireAdmin(request, env);
