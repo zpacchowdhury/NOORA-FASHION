@@ -105,3 +105,116 @@ body.nooraa-popup-open{overflow:hidden}
   max-height:88dvh!important;margin:auto!important;border-radius:23px!important;
  }
 }
+
+
+/* NOORAA Global Premium Modal Standard — storefront + every admin page */
+:root{
+  --nooraa-modal-bg:linear-gradient(145deg,#fff 0%,#faf8f2 62%,#f1eadc 100%);
+  --nooraa-modal-ink:#29261f;
+  --nooraa-modal-gold:#b99a6c;
+  --nooraa-modal-line:#e8dfd0;
+}
+.modal.show,.modal-bg.show,.modal-backdrop.show,.overlay.show,
+.order-overlay.show,.order-detail-overlay.show,.cancel-overlay.show,
+#popup.show{
+  z-index:2147482000!important;
+  background:rgba(22,20,16,.68)!important;
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
+.modal .modal-content:not(.editor-shell),
+.modal .modal-box:not(.editor-shell),
+.modal-bg .modal:not(.editor-shell),
+.modal-backdrop .modal:not(.editor-shell),
+.order-overlay .order-popup,
+.order-detail-overlay .order-detail-box,
+.cancel-overlay .cancel-box,
+.cancel-overlay>div,
+#popup .popup-box{
+  color:var(--nooraa-modal-ink)!important;
+  border:1px solid #d8c49d!important;
+  border-radius:24px!important;
+  background:var(--nooraa-modal-bg)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.32),inset 0 1px #fff!important;
+}
+.modal .modal-content:not(.editor-shell) h1,
+.modal .modal-content:not(.editor-shell) h2,
+.modal .modal-content:not(.editor-shell) h3,
+.modal .modal-box:not(.editor-shell) h1,
+.modal .modal-box:not(.editor-shell) h2,
+.modal .modal-box:not(.editor-shell) h3,
+.modal-bg .modal h1,.modal-bg .modal h2,.modal-bg .modal h3,
+.modal-backdrop .modal h1,.modal-backdrop .modal h2,.modal-backdrop .modal h3,
+.order-popup h1,.order-popup h2,.order-popup h3,
+.order-detail-box h1,.order-detail-box h2,.order-detail-box h3,
+.cancel-box h1,.cancel-box h2,.cancel-box h3,#popup .popup-box h3{
+  color:var(--nooraa-modal-ink)!important;
+  font-family:Georgia,'Times New Roman',serif!important;
+  font-weight:500!important;
+}
+.modal .modal-head,.modal-bg .modal-head,.modal-backdrop .modal-head,
+.order-detail-head,.cancel-box-head{
+  border-bottom:1px solid var(--nooraa-modal-line)!important;
+  padding-bottom:13px!important;
+}
+.modal .modal-close,.modal .close-x,.modal-bg .close,
+.modal-backdrop .close,.order-popup .popup-close,
+.order-detail-box .close,.cancel-box .cancel-close{
+  width:36px;height:36px;
+  border:1px solid #e5dac7!important;
+  border-radius:50%!important;
+  background:#f5f0e6!important;
+  color:#514838!important;
+  transition:transform .22s,background .22s!important;
+}
+.modal .modal-close:hover,.modal .close-x:hover,.modal-bg .close:hover,
+.modal-backdrop .close:hover,.order-popup .popup-close:hover,
+.order-detail-box .close:hover,.cancel-box .cancel-close:hover{
+  transform:rotate(90deg)!important;background:#eee3d0!important;
+}
+.modal .modal-content input,.modal .modal-content select,.modal .modal-content textarea,
+.modal .modal-box input,.modal .modal-box select,.modal .modal-box textarea,
+.modal-bg .modal input,.modal-bg .modal select,.modal-bg .modal textarea,
+.modal-backdrop .modal input,.modal-backdrop .modal select,.modal-backdrop .modal textarea,
+.cancel-box input,.cancel-box select,.cancel-box textarea{
+  border:1px solid #dcd2c1!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  color:#29261f!important;
+}
+.modal .modal-content input:focus,.modal .modal-content select:focus,.modal .modal-content textarea:focus,
+.modal .modal-box input:focus,.modal .modal-box select:focus,.modal .modal-box textarea:focus,
+.modal-bg .modal input:focus,.modal-bg .modal select:focus,.modal-bg .modal textarea:focus{
+  outline:none!important;border-color:#b99a6c!important;
+  box-shadow:0 0 0 3px rgba(185,154,108,.16)!important;
+}
+.modal .modal-actions button,.modal-bg .modal button,
+.modal-backdrop .modal button,.order-popup .popup-btn,
+.order-detail-box button,.cancel-box .cancel-actions button,
+#popup .popup-actions button{
+  border-radius:999px!important;
+  transition:transform .2s,filter .2s,box-shadow .2s!important;
+}
+.modal .modal-actions button:hover,.modal-bg .modal button:hover,
+.modal-backdrop .modal button:hover,.order-popup .popup-btn:hover,
+.order-detail-box button:hover,.cancel-box .cancel-actions button:hover,
+#popup .popup-actions button:hover{
+  transform:translateY(-1px);filter:brightness(1.04);
+}
+@media(max-width:600px){
+ .modal.show,.modal-bg.show,.modal-backdrop.show,.overlay.show,
+ .order-overlay.show,.order-detail-overlay.show,.cancel-overlay.show,#popup.show{
+  padding:13px!important;align-items:center!important;justify-content:center!important;
+ }
+ .modal .modal-content:not(.editor-shell),.modal .modal-box:not(.editor-shell),
+ .modal-bg .modal:not(.editor-shell),.modal-backdrop .modal:not(.editor-shell),
+ .order-overlay .order-popup,.order-detail-overlay .order-detail-box,
+ .cancel-overlay .cancel-box,.cancel-overlay>div,#popup .popup-box{
+  width:min(100%,460px)!important;max-width:460px!important;
+  max-height:88dvh!important;border-radius:22px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .modal .modal-close,.modal .close-x,.modal-bg .close,
+ .modal-backdrop .close,.order-popup .popup-close{transition:none!important}
+}
