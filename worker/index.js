@@ -1448,7 +1448,10 @@ async function handle(request, env) {
       for (const order of result.results || []) {
         const [items, history, cancellations] = await Promise.all([
           env.DB.prepare(`
-            SELECT * FROM order_items WHERE order_id=?
+            SELECT oi.*,p.image_url
+            FROM order_items oi
+            LEFT JOIN products p ON p.id=oi.product_id
+            WHERE oi.order_id=?
           `).bind(order.id).all(),
 
           env.DB.prepare(`
@@ -1501,11 +1504,9 @@ async function handle(request, env) {
         return json({ error: "Order not found" }, 404, origin);
       }
 
-      if (
-        ["shipped", "delivered", "cancelled"].includes(order.status)
-      ) {
+      if (["delivered", "cancelled"].includes(String(order.status).toLowerCase())) {
         return json({
-          error: "This order cannot be cancelled now"
+          error: "Delivered or cancelled orders cannot receive cancellation requests. Please contact the Help Center for delivered orders."
         }, 400, origin);
       }
 
