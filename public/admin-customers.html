@@ -464,6 +464,20 @@ tr:hover td{background:#fcfaf6}
 }
 @media(max-width:360px){.customer-grid{grid-template-columns:1fr}}
 
+
+/* Compact premium customer summary boxes */
+.customer-summary-stats{gap:11px;margin:0 0 18px}
+.customer-summary-stats .summary-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:13px 15px;border-radius:13px;border:1px solid #e9e2d6;background:linear-gradient(135deg,#fff 0%,#fbf8f2 100%);box-shadow:0 4px 15px #29272008;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.customer-summary-stats .summary-card:hover{transform:translateY(-2px);border-color:#c5a36b;box-shadow:0 9px 20px #29272010}
+.customer-summary-stats .summary-card:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:linear-gradient(#c5a36b,#eadfc9)}
+.summary-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#f5eddf,#e9dcc5);border:1px solid #e8dcc8;color:#8a6b3e;font-size:19px;box-shadow:inset 0 1px #ffffff}
+.summary-copy{min-width:0}
+.customer-summary-stats .summary-copy small{display:block;color:#817969;font-size:10px;letter-spacing:.35px;font-weight:700}
+.customer-summary-stats .summary-copy h2{font:600 21px Georgia,serif;color:#302b24;margin:5px 0 2px;line-height:1.1;overflow-wrap:anywhere}
+.customer-summary-stats .summary-copy p{font-size:9px;color:#938b7e;margin:0}
+@media(max-width:700px){.customer-summary-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.customer-summary-stats .summary-card{gap:7px;padding:10px 8px;border-radius:10px}.summary-icon{width:29px;height:29px;border-radius:9px;font-size:14px}.customer-summary-stats .summary-copy small{font-size:8px;line-height:1.25}.customer-summary-stats .summary-copy h2{font-size:16px;margin:4px 0 2px}.customer-summary-stats .summary-copy p{font-size:7px}}
+@media(max-width:390px){.customer-summary-stats{gap:5px}.customer-summary-stats .summary-card{display:block;padding:9px 7px}.summary-icon{margin-bottom:6px}.customer-summary-stats .summary-copy h2{font-size:15px}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -512,23 +526,18 @@ tr:hover td{background:#fcfaf6}
     </div>
   </div>
 
-  <section class="stats">
-    <div class="card">
-      <small>Total Customers</small>
-      <h2 id="totalCustomers">—</h2>
-      <p>Registered customer accounts</p>
+  <section class="stats customer-summary-stats">
+    <div class="card summary-card">
+      <div class="summary-icon">♙</div>
+      <div class="summary-copy"><small>Total Customers</small><h2 id="totalCustomers">—</h2><p>Registered accounts</p></div>
     </div>
-
-    <div class="card">
-      <small>Customers With Orders</small>
-      <h2 id="activeCustomers">—</h2>
-      <p>Customers who placed orders</p>
+    <div class="card summary-card">
+      <div class="summary-icon">▤</div>
+      <div class="summary-copy"><small>Customers With Orders</small><h2 id="activeCustomers">—</h2><p>Customers who placed orders</p></div>
     </div>
-
-    <div class="card">
-      <small>Total Customer Spending</small>
-      <h2 id="totalSpent">—</h2>
-      <p>Excluding cancelled orders</p>
+    <div class="card summary-card">
+      <div class="summary-icon">◈</div>
+      <div class="summary-copy"><small>Total Customer Spending</small><h2 id="totalSpent">—</h2><p>Excluding cancelled orders</p></div>
     </div>
   </section>
 
