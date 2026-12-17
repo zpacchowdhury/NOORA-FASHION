@@ -2212,3 +2212,63 @@ body{
   margin:0!important;
   z-index:12!important;
 }
+
+
+/* NOORAA — BRIGHTER COLOR SWATCHES WITH SELECTION ANIMATION */
+.product-card .color-choice-group .color-chip{
+  width:25px!important;
+  min-width:25px!important;
+  height:25px!important;
+  min-height:25px!important;
+  padding:2px!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  border:1px solid #c9c1b4!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(30,25,18,.14)!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.product-card .color-dot{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  border-radius:50%!important;
+  background:var(--swatch,#b9ad99)!important;
+  border:1px solid rgba(0,0,0,.18)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important;
+  transition:transform .2s ease,filter .2s ease!important;
+}
+.product-card .color-chip[title="White"] .color-dot,
+.product-card .color-chip[title="white"] .color-dot,
+.product-card .color-chip[title="Ivory"] .color-dot,
+.product-card .color-chip[title="Cream"] .color-dot{
+  border:1px solid #aaa18f!important;
+  box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #d8d0c2!important;
+}
+.product-card .color-chip:active{transform:scale(.9)!important}
+.product-card .color-chip.selected{
+  border:2px solid #c49b52!important;
+  box-shadow:0 0 0 2px rgba(196,155,82,.24),0 3px 9px rgba(0,0,0,.18)!important;
+  transform:scale(1.12)!important;
+  animation:colorSwatchSelect .32s ease-out!important;
+}
+.product-card .color-chip.selected .color-dot{
+  transform:scale(1.08)!important;
+  filter:saturate(1.2) brightness(1.06)!important;
+}
+@keyframes colorSwatchSelect{
+  0%{transform:scale(.88)}
+  65%{transform:scale(1.18)}
+  100%{transform:scale(1.12)}
+}
+@media(max-width:650px){
+  .product-card .color-choice-group .color-chip{
+    width:23px!important;min-width:23px!important;height:23px!important;min-height:23px!important;
+  }
+  .product-card .color-dot{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-card .color-chip,.product-card .color-dot{transition:none!important;animation:none!important}
+}
