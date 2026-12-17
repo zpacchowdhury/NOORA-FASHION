@@ -2365,3 +2365,20 @@ body{
 .product-card-options .size-choice-group:before,
 .product-card-options .color-choice-group:before{content:none!important;display:none!important}
 .product-card-options .choice-group{gap:0!important}
+
+/* NOORAA storefront — compact, balanced section spacing */
+.section{padding-top:43px!important;padding-bottom:43px!important}
+.section-heading{margin-bottom:23px!important}
+.shop-toolbar{margin-bottom:19px!important}
+.product-grid{gap:18px 14px!important}
+.newsletter{padding-top:38px!important;padding-bottom:38px!important}
+.newsletter p{margin:9px 0 17px!important}
+.site-footer{padding-top:35px!important;padding-bottom:30px!important}
+@media(max-width:650px){
+  .section{padding:34px 4%!important}
+  .section-heading{margin-bottom:18px!important}
+  .shop-toolbar{margin-bottom:14px!important;gap:8px!important}
+  .product-grid{gap:14px 10px!important}
+  .newsletter{padding:30px 13px!important}
+  .site-footer{padding:28px 15px 22px!important}
+}
