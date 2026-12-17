@@ -3017,9 +3017,11 @@ async function handle(request, env) {
           reason TEXT NOT NULL,admin_id TEXT NOT NULL,created_at TEXT NOT NULL
         )
       `).run();
-      const customerId=adminLoyaltyMatch[1];
-      const customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE id=? AND role='customer'").bind(customerId).first();
+      const requestedCustomerId=decodeURIComponent(adminLoyaltyMatch[1]).trim();
+      const customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE LOWER(TRIM(id))=LOWER(?) AND LOWER(TRIM(role))='customer'").bind(requestedCustomerId).first();
       if(!customer)return json({error:"Customer not found"},404,origin);
+      // Always use the canonical ID returned by D1 for all loyalty queries/writes.
+      const customerId=customer.id;
       if(adminLoyaltyMatch[2] && method==="GET"){
         const history=await env.DB.prepare(`
           SELECT id,'earned' AS type,points AS points_delta,'Delivered order rewards' AS reason,created_at,order_id FROM loyalty_transactions WHERE user_id=?
