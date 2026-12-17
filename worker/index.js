@@ -1620,6 +1620,63 @@ async function handle(request, env) {
       return json({ok:true},200,origin);
     }
 
+    // CUSTOMER SUPPORT REQUESTS
+    if (path === "/api/support-requests" && method === "GET") {
+      const user=await requireUser(request,env);
+      if(!user)return json({error:"Unauthorized"},401,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,user_id TEXT NOT NULL,order_id TEXT,category TEXT NOT NULL,
+        subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+        ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
+      const result=await env.DB.prepare(`
+        SELECT s.id,s.ticket_code,s.category,s.subject,s.status,s.created_at,o.order_code
+        FROM support_requests s LEFT JOIN orders o ON o.id=s.order_id
+        WHERE s.user_id=? ORDER BY s.created_at DESC LIMIT 100
+      `).bind(user.id).all();
+      return json({requests:result.results||[]},200,origin);
+    }
+    if (path === "/api/support-requests" && method === "POST") {
+      const user=await requireUser(request,env);
+      if(!user)return json({error:"Unauthorized"},401,origin);
+      const data=await body(request),category=String(data.category||"").trim(),subject=String(data.subject||"").trim(),message=String(data.message||"").trim();
+      const allowed=["Order status","Delivery","Payment","Return or exchange","Product information","Account or login","Other"];
+      if(!allowed.includes(category)||!subject||!message)return json({error:"Please provide a valid topic, subject and message"},400,origin);
+      if(subject.length>120||message.length>3000)return json({error:"Subject or message is too long"},400,origin);
+      let orderId=data.order_id?String(data.order_id):null,orderCode="";
+      if(orderId){const order=await env.DB.prepare("SELECT id,order_code FROM orders WHERE id=? AND user_id=?").bind(orderId,user.id).first();if(!order)return json({error:"Selected order was not found"},404,origin);orderId=order.id;orderCode=order.order_code||"";}
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,user_id TEXT NOT NULL,order_id TEXT,category TEXT NOT NULL,
+        subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+        ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
+      const id=randomId(),ticketCode="NRH-"+Date.now().toString().slice(-8),createdAt=now();
+      await env.DB.prepare(`INSERT INTO support_requests(id,user_id,order_id,category,subject,message,status,ticket_code,created_at,updated_at) VALUES(?,?,?,?,?,?,'open',?,?,?)`).bind(id,user.id,orderId,category,subject,message,ticketCode,createdAt,createdAt).run();
+      try{await notifyAdmin(env,"support_request","New Customer Support Request",ticketCode+" · "+category+" · "+subject+" · "+user.name+" ("+user.email+")"+(orderCode?" · Order "+orderCode:""),id);}catch(error){console.error("Support notification failed:",error);}
+      return json({ok:true,ticket_code:ticketCode,message:"Support request submitted"},201,origin);
+    }
+    if (path === "/api/admin/support-requests" && method === "GET") {
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,user_id TEXT NOT NULL,order_id TEXT,category TEXT NOT NULL,
+        subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+        ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
+      const result=await env.DB.prepare(`SELECT s.*,u.name AS customer_name,u.email AS customer_email,u.phone AS customer_phone,o.order_code FROM support_requests s JOIN users u ON u.id=s.user_id LEFT JOIN orders o ON o.id=s.order_id ORDER BY s.created_at DESC LIMIT 200`).all();
+      return json({requests:result.results||[]},200,origin);
+    }
+    const supportStatusMatch=path.match(new RegExp("^/api/admin/support-requests/([^/]+)$"));
+    if(supportStatusMatch&&method==="PATCH"){
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      const data=await body(request),status=String(data.status||"");
+      if(!["open","in_review","resolved"].includes(status))return json({error:"Invalid support status"},400,origin);
+      const result=await env.DB.prepare("UPDATE support_requests SET status=?,updated_at=? WHERE id=?").bind(status,now(),supportStatusMatch[1]).run();
+      if(!result.meta.changes)return json({error:"Support request not found"},404,origin);
+      return json({ok:true},200,origin);
+    }
+
     // CUSTOMER ORDER HISTORY
     if (path === "/api/my-orders" && method === "GET") {
       const user = await requireUser(request, env);
