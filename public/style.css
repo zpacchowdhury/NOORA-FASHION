@@ -2272,3 +2272,46 @@ body{
 @media(prefers-reduced-motion:reduce){
   .product-card .color-chip,.product-card .color-dot{transition:none!important;animation:none!important}
 }
+
+
+/* NOORAA — HIGH-CONTRAST ADD-TO-CART FEEDBACK, NO POPUP BOX */
+.product-card .product-added-popup{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  gap:6px!important;
+  padding:5px 7px!important;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.85))!important;
+  animation:cartFeedbackPop .85s cubic-bezier(.2,.8,.25,1) both!important;
+}
+.product-card .product-added-check{
+  width:19px!important;
+  height:19px!important;
+  min-width:19px!important;
+  display:grid!important;
+  place-items:center!important;
+  color:#191713!important;
+  background:#ffd36a!important;
+  border:2px solid #fff2c9!important;
+  border-radius:50%!important;
+  font-size:11px!important;
+  line-height:1!important;
+  box-shadow:0 0 0 3px rgba(255,211,106,.28),0 0 14px rgba(255,193,70,.95)!important;
+  text-shadow:none!important;
+}
+.product-card .product-added-popup strong{
+  color:#fff8e8!important;
+  font:700 9px/1.2 Arial,sans-serif!important;
+  letter-spacing:.8px!important;
+  text-shadow:0 1px 2px #000,0 0 5px #000,0 0 12px rgba(0,0,0,.95)!important;
+}
+@keyframes cartFeedbackPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  42%{opacity:1;transform:translate(-50%,-50%) scale(.98)}
+  62%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-card .product-added-popup{animation:none!important}
+}
