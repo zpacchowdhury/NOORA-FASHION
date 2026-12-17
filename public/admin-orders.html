@@ -108,6 +108,26 @@ th{color:#9a896e;font-size:11px;letter-spacing:1px}
  .modal-actions .btn{flex:1}
  .new-order-banner{align-items:flex-start;flex-direction:column}
 }
+
+/* NOORAA Premium Admin Suite — shared luxury finish */
+:root{--nooraa-ink:#292720;--nooraa-gold:#c5a36b;--nooraa-muted:#817b70;--nooraa-line:#e9e2d6;--nooraa-paper:#f6f4ef}
+body{background:var(--nooraa-paper)!important;color:var(--nooraa-ink)!important;font-family:Inter,Arial,sans-serif!important}
+h1,h2,h3,.page-title,.heading h1{font-family:Georgia,'Times New Roman',serif!important;font-weight:normal!important;letter-spacing:.1px}
+.panel,.card,.stat,.stat-card,.table-wrap,.table-container,.chart-card,.report-card,.customer-card,.product-card,.section-card{border:1px solid var(--nooraa-line)!important;border-radius:15px!important;box-shadow:0 7px 24px #29272008!important;background:#fff!important}
+button,.btn,.logout,.refresh-btn{border-radius:999px!important;transition:transform .2s,box-shadow .2s,filter .2s!important}
+button:hover,.btn:hover,.logout:hover,.refresh-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+input,select,textarea{border:1px solid #e3dccf!important;border-radius:10px!important;outline:none!important}
+input:focus,select:focus,textarea:focus{border-color:var(--nooraa-gold)!important;box-shadow:0 0 0 3px #c5a36b20!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#f7f3eb!important;color:#716044!important;font-size:11px!important;letter-spacing:.4px}
+td,th{border-bottom:1px solid #eee9df!important}
+tr:hover td{background:#fcfaf6}
+.eyebrow,.nav-title,.sidebar-label{color:#a88a59!important}
+.nav a.active,.nav a:hover,.side-link.active,.side-link:hover{background:#c5a36b20!important;color:#8a6b3e!important}
+@media(max-width:700px){
+ .panel,.card,.stat,.stat-card,.table-wrap,.table-container,.chart-card,.report-card{border-radius:12px!important}
+ table{min-width:620px}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
