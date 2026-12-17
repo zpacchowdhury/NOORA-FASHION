@@ -520,6 +520,20 @@ async function ensureLoyaltyTables(env) {
     )
   `).run();
   await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS loyalty_redemptions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      order_id TEXT NOT NULL UNIQUE,
+      points INTEGER NOT NULL,
+      discount_amount REAL NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `).run();
+  // Additive columns keep older orders compatible.
+  await env.DB.prepare("ALTER TABLE orders ADD COLUMN loyalty_points_used INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  await env.DB.prepare("ALTER TABLE orders ADD COLUMN loyalty_discount REAL NOT NULL DEFAULT 0").run().catch(()=>{});
+  // Backfill existing delivered orders once.
+  await env.DB.prepare(`
     INSERT OR IGNORE INTO loyalty_transactions
       (id,user_id,order_id,points,order_total,created_at)
     SELECT lower(hex(randomblob(16))),o.user_id,o.id,
@@ -823,15 +837,39 @@ async function handle(request, env) {
       return json({ ok: true, message: "Password updated successfully" }, 200, origin);
     }
 
+    // CUSTOMER LOYALTY TRANSACTION HISTORY
+    if (path === "/api/loyalty/history" && method === "GET") {
+      const user=await requireUser(request,env);
+      if(!user)return json({error:"Unauthorized"},401,origin);
+      await ensureLoyaltyTables(env);
+      const rows=await env.DB.prepare(`
+        SELECT * FROM (
+          SELECT 'earned' AS type,lt.points,0 AS discount_amount,lt.order_total,
+            lt.order_id,o.order_code,lt.created_at
+          FROM loyalty_transactions lt
+          LEFT JOIN orders o ON o.id=lt.order_id
+          WHERE lt.user_id=?
+          UNION ALL
+          SELECT 'redeemed' AS type,-lr.points AS points,lr.discount_amount,0 AS order_total,
+            lr.order_id,o.order_code,lr.created_at
+          FROM loyalty_redemptions lr
+          LEFT JOIN orders o ON o.id=lr.order_id
+          WHERE lr.user_id=?
+        ) history ORDER BY created_at DESC LIMIT 50
+      `).bind(user.id,user.id).all();
+      return json({transactions:rows.results||[]},200,origin);
+    }
+
     // CUSTOMER LOYALTY WALLET
     if (path === "/api/loyalty/me" && method === "GET") {
       const user = await requireUser(request, env);
       if (!user) return json({ error: "Unauthorized" }, 401, origin);
       await ensureLoyaltyTables(env);
       const summary = await env.DB.prepare(`
-        SELECT COALESCE(SUM(lt.points),0) AS points
-        FROM loyalty_transactions lt WHERE lt.user_id=?
-      `).bind(user.id).first();
+        SELECT
+          COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0)
+          - COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points
+      `).bind(user.id,user.id).first();
       const lifetime = await env.DB.prepare(`
         SELECT COALESCE(SUM(total),0) AS lifetime_value,COUNT(*) AS delivered_orders
         FROM orders WHERE user_id=? AND LOWER(status)='delivered'
@@ -1471,6 +1509,24 @@ async function handle(request, env) {
         }
       }
 
+      // Loyalty redemption is verified against the customer's server-side balance.
+      const loyaltyPointsRequested=Number(data.loyalty_points||0);
+      let loyaltyDiscount=0;
+      if(loyaltyPointsRequested!==0){
+        if(!Number.isSafeInteger(loyaltyPointsRequested)||loyaltyPointsRequested<500||loyaltyPointsRequested%100!==0){
+          return json({error:"Use at least 500 points in steps of 100"},400,origin);
+        }
+        await ensureLoyaltyTables(env);
+        const balance=await env.DB.prepare(`
+          SELECT COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0)
+            - COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points
+        `).bind(user.id,user.id).first();
+        if(loyaltyPointsRequested>Number(balance?.points||0)){
+          return json({error:"Not enough loyalty points"},400,origin);
+        }
+        loyaltyDiscount=loyaltyPointsRequested/10;
+      }
+
       // Validate and calculate any coupon on the server; never trust browser totals.
       const couponCode = String(data.coupon_code || "").trim().toUpperCase();
       let discountAmount = 0;
@@ -1484,10 +1540,17 @@ async function handle(request, env) {
         discountAmount = Math.round(subtotal * Number(coupon.discount_percent) / 100 * 100) / 100;
       }
       const deliveryFee = 0;
-      const total = Math.max(0, subtotal - discountAmount) + deliveryFee;
+      if(loyaltyDiscount>Math.max(0,subtotal-discountAmount)){
+        return json({error:"Loyalty discount cannot exceed the remaining order amount"},400,origin);
+      }
+      const total = Math.max(0, subtotal - discountAmount - loyaltyDiscount) + deliveryFee;
       const orderColumnsResult = await env.DB.prepare("PRAGMA table_info(orders)").all();
       const orderColumnNames = new Set((orderColumnsResult.results || []).map(column => column.name));
       const supportsCouponFields = orderColumnNames.has("coupon_code") && orderColumnNames.has("discount_amount");
+      const supportsLoyaltyFields = orderColumnNames.has("loyalty_points_used") && orderColumnNames.has("loyalty_discount");
+      if (loyaltyPointsRequested && !supportsLoyaltyFields) {
+        return json({error:"Loyalty checkout setup is not ready. Please retry shortly."},503,origin);
+      }
       if (couponCode && !supportsCouponFields) {
         return json({ error: "Coupon checkout needs a one-time database update. Please contact the store administrator." }, 503, origin);
       }
@@ -1510,18 +1573,21 @@ async function handle(request, env) {
         statements.push(env.DB.prepare(`
           INSERT INTO orders
           (id,user_id,order_code,customer_name,phone,address,district,
-           payment_method,subtotal,discount_amount,coupon_code,delivery_fee,total,status,created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           payment_method,subtotal,discount_amount,coupon_code,delivery_fee,total,status,created_at,
+           loyalty_points_used,loyalty_discount)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         `).bind(orderId,user.id,orderCode,customerName,phone,address,district,
-          payment,subtotal,discountAmount,couponCode||null,deliveryFee,total,"new",now()));
+          payment,subtotal,discountAmount,couponCode||null,deliveryFee,total,"new",now(),
+          loyaltyPointsRequested,loyaltyDiscount));
       } else {
         statements.push(env.DB.prepare(`
           INSERT INTO orders
           (id,user_id,order_code,customer_name,phone,address,district,
-           payment_method,subtotal,delivery_fee,total,status,created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+           payment_method,subtotal,delivery_fee,total,status,created_at,
+           loyalty_points_used,loyalty_discount)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         `).bind(orderId,user.id,orderCode,customerName,phone,address,district,
-          payment,subtotal,deliveryFee,total,"new",now()));
+          payment,subtotal,deliveryFee,total,"new",now(),loyaltyPointsRequested,loyaltyDiscount));
       }
 
       for (const item of cleanItems) {
@@ -1544,6 +1610,13 @@ async function handle(request, env) {
             item.product.sku || null
           )
         );
+      }
+
+      if(loyaltyPointsRequested>0){
+        statements.push(env.DB.prepare(`
+          INSERT INTO loyalty_redemptions(id,user_id,order_id,points,discount_amount,created_at)
+          VALUES(?,?,?,?,?,?)
+        `).bind(randomId(),user.id,orderId,loyaltyPointsRequested,loyaltyDiscount,now()));
       }
 
       const batchResults = await env.DB.batch(statements);
@@ -2881,7 +2954,8 @@ async function handle(request, env) {
       await ensureLoyaltyTables(env);
       const result=await env.DB.prepare(`
         SELECT u.id,u.name,u.email,
-          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS loyalty_points,
+          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0)
+          - COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS loyalty_points,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
         FROM users u WHERE u.role='customer'
@@ -2914,7 +2988,8 @@ async function handle(request, env) {
         SELECT u.id,u.name,u.email,u.phone,u.created_at,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_orders,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_spent,
-          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS loyalty_points,
+          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0)
+          - COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS loyalty_points,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
         FROM users u WHERE u.role='customer'
