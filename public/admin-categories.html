@@ -135,12 +135,7 @@ async function api(path,options={}){
  return data;
 }
 
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),2800);
-}
+function toast(message){return NooraaPopups.toast(message,"success",3200);}
 
 function getList(data){
  if(Array.isArray(data)) return data;
@@ -245,44 +240,20 @@ document.getElementById("categoryForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;button.textContent="Save Category";}
 });
 
-function askDelete(id){
- pendingAction=async()=>{
-  await api("/api/admin/categories/"+encodeURIComponent(id),{method:"DELETE"});
-  await loadCategories();
-  toast("Category deleted");
- };
- document.getElementById("confirmTitle").textContent="Delete Category?";
- document.getElementById("confirmMessage").textContent="আপনি কি নিশ্চিতভাবে এই Category মুছে ফেলতে চান? এই কাজটি ফিরিয়ে আনা নাও যেতে পারে।";
- document.getElementById("confirmBox").classList.add("show");
+async function askDelete(id){
+ const ok=await NooraaPopups.confirm("আপনি কি নিশ্চিতভাবে এই Category মুছে ফেলতে চান? এই কাজটি ফিরিয়ে আনা নাও যেতে পারে।","Delete Category?");
+ if(!ok)return;
+ try{await api("/api/admin/categories/"+encodeURIComponent(id),{method:"DELETE"});await loadCategories();toast("Category deleted");}
+ catch(error){await NooraaPopups.error(error.message,"Delete Failed");}
 }
-
 async function toggleCategory(id,currentlyActive){
- pendingAction=async()=>{
-  const c=categories.find(x=>String(x.id)===String(id));
-  await api("/api/admin/categories/"+encodeURIComponent(id),{
-   method:"PATCH",
-   body:JSON.stringify({active:currentlyActive?0:1})
-  });
-  await loadCategories();
-  toast(currentlyActive?"Category stopped":"Category activated");
- };
- document.getElementById("confirmTitle").textContent=currentlyActive?"Stop Category?":"Activate Category?";
- document.getElementById("confirmMessage").textContent=currentlyActive?"এই Category বন্ধ করতে চান?":"এই Category আবার চালু করতে চান?";
- document.getElementById("confirmBox").classList.add("show");
+ const ok=await NooraaPopups.confirm(currentlyActive?"এই Category বন্ধ করতে চান?":"এই Category আবার চালু করতে চান?",currentlyActive?"Stop Category?":"Activate Category?");
+ if(!ok)return;
+ try{
+  await api("/api/admin/categories/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({active:currentlyActive?0:1})});
+  await loadCategories();toast(currentlyActive?"Category stopped":"Category activated");
+ }catch(error){await NooraaPopups.error(error.message,"Category Update Failed");}
 }
-
-function closeConfirm(){
- document.getElementById("confirmBox").classList.remove("show");
- pendingAction=null;
-}
-
-document.getElementById("confirmAction").addEventListener("click",async()=>{
- if(!pendingAction)return;
- const action=pendingAction;
- closeConfirm();
- try{await action();}
- catch(error){toast(error.message);}
-});
 
 init();
 </script>
