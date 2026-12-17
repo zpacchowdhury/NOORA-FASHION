@@ -266,11 +266,7 @@ function formatDateTime(value){
 }
 
 function showToast(message){
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(()=>toast.classList.remove("show"),3000);
+  return NooraaPopups.toast(message,"success",3200);
 }
 
 function showChart(orders){
