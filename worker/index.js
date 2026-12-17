@@ -3018,9 +3018,12 @@ async function handle(request, env) {
         )
       `).run();
       const requestedCustomerId=decodeURIComponent(adminLoyaltyMatch[1]).trim();
-      const customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE LOWER(TRIM(id))=LOWER(?) AND LOWER(TRIM(role))='customer'").bind(requestedCustomerId).first();
-      if(!customer)return json({error:"Customer not found"},404,origin);
-      // Always use the canonical ID returned by D1 for all loyalty queries/writes.
+      const requestData=method==="POST" ? await body(request) : {};
+      let customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE LOWER(TRIM(id))=LOWER(?) AND LOWER(TRIM(role))='customer'").bind(requestedCustomerId).first();
+      if(!customer && method==="POST" && requestData.customer_email){
+        customer=await env.DB.prepare("SELECT id,name,email FROM users WHERE LOWER(TRIM(email))=LOWER(TRIM(?)) AND LOWER(TRIM(role))='customer'").bind(String(requestData.customer_email)).first();
+      }
+      if(!customer)return json({error:"Customer not found for the supplied customer ID/email"},404,origin);
       const customerId=customer.id;
       if(adminLoyaltyMatch[2] && method==="GET"){
         const history=await env.DB.prepare(`
@@ -3034,7 +3037,7 @@ async function handle(request, env) {
         return json({customer,history:history.results||[]},200,origin);
       }
       if(!adminLoyaltyMatch[2] && method==="POST"){
-        const data=await body(request);
+        const data=requestData;
         const pointsDelta=Number(data.points_delta);
         const reason=String(data.reason||"").trim();
         if(!Number.isSafeInteger(pointsDelta)||pointsDelta===0||Math.abs(pointsDelta)>100000)
