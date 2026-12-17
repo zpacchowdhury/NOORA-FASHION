@@ -1584,6 +1584,11 @@ async function handle(request, env) {
         WHERE o.user_id=? ORDER BY h.created_at DESC LIMIT 100
       `).bind(user.id,user.id).all();
       const notifications=result.results||[];
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,user_id TEXT NOT NULL,order_id TEXT,category TEXT NOT NULL,
+        subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+        ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
         id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
         message TEXT NOT NULL,created_at TEXT NOT NULL
