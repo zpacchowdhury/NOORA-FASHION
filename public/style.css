@@ -828,3 +828,25 @@ button {
 @media(max-width:900px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 10px!important}.product-card .product-info{padding:9px!important}.product-card .product-info h3{font-size:12px!important}.choice-chip{min-width:27px!important;height:25px!important;min-height:25px!important;padding:3px 6px!important;font-size:9px!important}.color-chip{width:23px!important;min-width:23px!important;height:23px!important;min-height:23px!important}.color-dot{width:13px!important;height:13px!important}}
 @media(max-width:360px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}}
+
+/* Compact mobile product cards: tighter spacing, smaller controls and typography */
+@media(max-width:650px){
+ .product-grid{column-gap:9px!important;row-gap:12px!important}
+ .product-card .product-image{aspect-ratio:4/5!important;object-fit:cover!important}
+ .product-card .product-info{padding:7px!important;gap:4px!important}
+ .product-card .product-info h3{font-size:10.5px!important;line-height:1.25!important;min-height:0!important;margin:0 0 3px!important;font-weight:500!important}
+ .product-card .product-price{font-size:13px!important;line-height:1.2!important}
+ .product-card .product-old-price{font-size:10px!important}
+ .product-card-options{gap:5px!important;margin:5px 0!important}
+ .choice-buttons{gap:4px!important}
+ .choice-chip{min-width:23px!important;height:22px!important;min-height:22px!important;padding:2px 5px!important;border-radius:5px!important;font-size:8px!important}
+ .color-chip{width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;padding:2px!important}
+ .color-dot{width:12px!important;height:12px!important}
+ .product-card .primary-btn{min-height:34px!important;height:34px!important;padding:7px 8px!important;margin-top:4px!important;font-size:8px!important;letter-spacing:1px!important}
+ .product-detail-inline{margin-bottom:16px!important;padding:12px!important}
+}
+@media(max-width:380px){
+ .product-card .product-info{padding:6px!important}
+ .product-card .product-info h3{font-size:10px!important}
+ .product-card .primary-btn{font-size:7.5px!important}
+}
