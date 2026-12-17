@@ -1,0 +1,434 @@
+{
+  "catalog_name": "NOORAA Bangladesh Dresses & Abayas — Batch 03",
+  "currency": "BDT",
+  "category_id": "cat-dresses",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-D-001",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Elegant A-Line Dress",
+      "name_bn": "নূরাআ এলিগ্যান্ট এ-লাইন ড্রেস",
+      "description_en": "A graceful A-line dress with a softly structured waist and modest flowing silhouette.",
+      "description_bn": "সুন্দর কোমর-গঠন ও মার্জিত ফ্লোয়িং কাটিংয়ের এ-লাইন ড্রেস।",
+      "price": 2190,
+      "compare_price": 2690,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Navy",
+        "Mauve"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-002",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Soft Chiffon Maxi",
+      "name_bn": "নূরাআ সফট শিফন ম্যাক্সি",
+      "description_en": "A lightweight layered chiffon maxi with an elegant drape for special occasions.",
+      "description_bn": "বিশেষ দিনের জন্য হালকা লেয়ার্ড শিফন ও সুন্দর ড্রেপের ম্যাক্সি।",
+      "price": 2890,
+      "compare_price": 3490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Dusty Rose",
+        "Emerald"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-003",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Minimal Abaya",
+      "name_bn": "নূরাআ মিনিমাল আবায়া",
+      "description_en": "A clean modest abaya with a relaxed silhouette and understated finishing.",
+      "description_bn": "ঢিলেঢালা কাটিং ও পরিমিত ফিনিশিংয়ের মিনিমাল মডেস্ট আবায়া।",
+      "price": 2490,
+      "compare_price": 2990,
+      "sizes": [
+        "52",
+        "54",
+        "56",
+        "58",
+        "60"
+      ],
+      "colors": [
+        "Black",
+        "Mocha"
+      ],
+      "stock": 18,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-004",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Open Front Abaya",
+      "name_bn": "নূরাআ ওপেন ফ্রন্ট আবায়া",
+      "description_en": "An open-front abaya with a matching inner tie and graceful flowing panels.",
+      "description_bn": "ম্যাচিং ইনার টাই ও সুন্দর ফ্লোয়িং প্যানেলের ওপেন-ফ্রন্ট আবায়া।",
+      "price": 2790,
+      "compare_price": 3390,
+      "sizes": [
+        "52",
+        "54",
+        "56",
+        "58",
+        "60"
+      ],
+      "colors": [
+        "Black",
+        "Stone"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-005",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Embroidered Occasion Abaya",
+      "name_bn": "নূরাআ এমব্রয়ডার্ড অকেশন আবায়া",
+      "description_en": "An occasion abaya with tasteful sleeve embroidery and a refined front detail.",
+      "description_bn": "হাতায় পরিমিত এমব্রয়ডারি ও সামনের মার্জিত ডিটেইলিংয়ের অকেশন আবায়া।",
+      "price": 3290,
+      "compare_price": 3990,
+      "sizes": [
+        "52",
+        "54",
+        "56",
+        "58"
+      ],
+      "colors": [
+        "Black",
+        "Deep Olive"
+      ],
+      "stock": 8,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-006",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Floral Printed Midi",
+      "name_bn": "নূরাআ ফ্লোরাল প্রিন্টেড মিডি",
+      "description_en": "A modest midi dress with a delicate floral print and comfortable waist shaping.",
+      "description_bn": "সূক্ষ্ম ফুলের প্রিন্ট ও আরামদায়ক কোমর-গঠনের মডেস্ট মিডি ড্রেস।",
+      "price": 1890,
+      "compare_price": 2290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Cream Floral",
+        "Blue Floral"
+      ],
+      "stock": 14,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-007",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Pleated Occasion Dress",
+      "name_bn": "নূরাআ প্লিটেড অকেশন ড্রেস",
+      "description_en": "A refined occasion dress with elegant pleats and a softly flowing skirt.",
+      "description_bn": "মার্জিত প্লিট ও ফ্লোয়িং স্কার্টের বিশেষ অনুষ্ঠানের ড্রেস।",
+      "price": 2590,
+      "compare_price": 3190,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Wine",
+        "Navy"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-008",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Belted Modest Dress",
+      "name_bn": "নূরাআ বেল্টেড মডেস্ট ড্রেস",
+      "description_en": "A modest long dress with a removable belt and clean tailored lines.",
+      "description_bn": "খোলা যায় এমন বেল্ট ও পরিপাটি টেইলরড কাটিংয়ের লং মডেস্ট ড্রেস।",
+      "price": 2290,
+      "compare_price": 2790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Taupe",
+        "Black"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-009",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Cotton Day Dress",
+      "name_bn": "নূরাআ কটন ডে ড্রেস",
+      "description_en": "A breathable cotton day dress with a relaxed fit for warm-weather comfort.",
+      "description_bn": "গরম আবহাওয়ায় আরামের জন্য বাতাস চলাচল উপযোগী কটন ডে ড্রেস।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Sage",
+        "Terracotta"
+      ],
+      "stock": 20,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-010",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Satin Wrap Dress",
+      "name_bn": "নূরাআ সাটিন র‍্যাপ ড্রেস",
+      "description_en": "A softly lustrous wrap dress with an adjustable waist tie for evening styling.",
+      "description_bn": "সন্ধ্যার সাজের জন্য হালকা উজ্জ্বল সাটিন র‍্যাপ ড্রেস ও অ্যাডজাস্টেবল কোমরবন্ধ।",
+      "price": 2390,
+      "compare_price": 2890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Champagne",
+        "Burgundy"
+      ],
+      "stock": 8,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-011",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Two-Piece Modest Set",
+      "name_bn": "নূরাআ টু-পিস মডেস্ট সেট",
+      "description_en": "A coordinated long tunic and straight trouser set with subtle matching details.",
+      "description_bn": "সূক্ষ্ম ম্যাচিং ডিটেইলিংয়ের লং টিউনিক ও স্ট্রেইট ট্রাউজারের টু-পিস সেট।",
+      "price": 2690,
+      "compare_price": 3290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Mocha",
+        "Dusty Blue"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-012",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Premium Kaftan Dress",
+      "name_bn": "নূরাআ প্রিমিয়াম কাফতান ড্রেস",
+      "description_en": "A relaxed kaftan silhouette with refined trim and an elegant drape.",
+      "description_bn": "পরিমিত ট্রিম ও মার্জিত ড্রেপের আরামদায়ক কাফতান ড্রেস।",
+      "price": 2190,
+      "compare_price": 2690,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Black",
+        "Olive",
+        "Plum"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-013",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Embroidered Kurti Dress",
+      "name_bn": "নূরাআ এমব্রয়ডার্ড কুর্তি ড্রেস",
+      "description_en": "A long kurti-style dress with delicate embroidery and a comfortable everyday fit.",
+      "description_bn": "সূক্ষ্ম এমব্রয়ডারি ও আরামদায়ক ফিটের লং কুর্তি-স্টাইল ড্রেস।",
+      "price": 1790,
+      "compare_price": 2190,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Ivory",
+        "Maroon"
+      ],
+      "stock": 15,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-014",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Layered Chiffon Abaya",
+      "name_bn": "নূরাআ লেয়ার্ড শিফন আবায়া",
+      "description_en": "A flowing layered abaya with lightweight chiffon panels and a modest profile.",
+      "description_bn": "হালকা শিফন প্যানেল ও মডেস্ট কাটিংয়ের লেয়ার্ড ফ্লোয়িং আবায়া।",
+      "price": 2990,
+      "compare_price": 3590,
+      "sizes": [
+        "52",
+        "54",
+        "56",
+        "58",
+        "60"
+      ],
+      "colors": [
+        "Black",
+        "Mushroom"
+      ],
+      "stock": 8,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-D-015",
+      "category_id": "cat-dresses",
+      "name_en": "NOORAA Occasion Gown",
+      "name_bn": "নূরাআ অকেশন গাউন",
+      "description_en": "A floor-length occasion gown with subtle texture and a graceful silhouette.",
+      "description_bn": "সূক্ষ্ম টেক্সচার ও মার্জিত কাটিংয়ের ফ্লোর-লেংথ অকেশন গাউন।",
+      "price": 3690,
+      "compare_price": 4490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Midnight Blue",
+        "Rose Gold"
+      ],
+      "stock": 6,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
