@@ -2200,3 +2200,15 @@ body{
   text-transform:uppercase!important;
   white-space:nowrap!important;
 }
+
+
+/* NOORAA — CENTER ADD TO CART FEEDBACK INSIDE PRODUCT CARD */
+.product-card .product-added-popup{
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;
+  z-index:12!important;
+}
