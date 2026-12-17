@@ -479,7 +479,7 @@ function renderOrders() {
             ${statusValue === "new"
               ? `<button class="btn primary" onclick="openNewOrder('${escapeHTML(id)}')">Review</button>`
               : ["cancelled","delivered"].includes(statusValue)
-                ? `<span style="font-size:11px;color:#999">Locked</span>`
+                ? `<button class="btn secondary" onclick="archiveOrder('${escapeHTML(id)}')">Remove History</button>`
                 : `<button class="btn primary" onclick="changeStatus('${escapeHTML(id)}')">Status</button>`}
           </div>
         </td>
@@ -903,6 +903,28 @@ async function updateOrderStatus(id, status) {
   }
 }
 
+/* ARCHIVE COMPLETED ORDER FROM HISTORY */
+async function archiveOrder(id) {
+  const order = orders.find(o => orderId(o) === String(id));
+  if (!order || !["delivered","cancelled"].includes(getStatus(order))) return;
+
+  const confirmed = await NooraaPopups.confirm(
+    "এই অর্ডারটি Admin ও Customer-এর সাধারণ Order History থেকে সরানো হবে। ডাটাবেজে রেকর্ড থাকবে এবং পরে Restore করা যাবে।",
+    "অর্ডার হিস্টরি থেকে সরাবেন?"
+  );
+  if (!confirmed) return;
+
+  try {
+    await api("/api/admin/orders/" + encodeURIComponent(id) + "/archive", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+    showMessage("অর্ডারটি History থেকে সরানো হয়েছে।", "success");
+    await refreshAll();
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
 /* REFRESH AND LIVE POLLING */
 async function refreshAll() {
   await Promise.all([
