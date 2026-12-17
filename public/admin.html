@@ -55,6 +55,26 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 .admin-topbar{padding:13px 15px;min-height:60px}.admin-topbar h2{font-size:19px}.admin-user{display:none}.admin-content{padding:15px}.welcome-box{padding:24px 19px;border-radius:15px;margin-bottom:20px}.welcome-box h1{font-size:26px}
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{padding:15px;min-height:105px;border-radius:12px}.stat-card strong{font-size:23px;margin-top:11px}.quick-grid{grid-template-columns:1fr 1fr;gap:10px}.quick-card{padding:16px 14px 15px 17px;min-height:100px}.quick-card strong{font-size:15px}.quick-card span{font-size:10px}.admin-section-title{font-size:22px;margin:27px 0 14px}.order-popup{padding:21px 17px;border-radius:19px}.order-popup h2{font-size:24px}}
 @media(max-width:360px){.quick-grid{grid-template-columns:1fr}.popup-actions{grid-template-columns:1fr}}
+
+/* Compact icon dashboard cards */
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-card{min-height:94px;padding:13px 14px 12px 58px;border-radius:13px}
+.stat-card .stat-icon{position:absolute;left:13px;top:15px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#f5efe3;color:#8a6b3e;font-size:17px;box-shadow:inset 0 0 0 1px #e9dcc4}
+.stat-card span{font-size:10px;line-height:1.35;min-height:26px}
+.stat-card strong{font-size:25px;margin-top:5px}
+.stat-card:after{width:58px;height:58px;right:-17px;bottom:-22px;background:#c5a36b12}
+.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.quick-card{min-height:82px;padding:13px 14px 12px 54px;border-radius:12px}
+.quick-card .quick-icon{position:absolute;left:13px;top:15px;width:29px;height:29px;border-radius:9px;background:#f5efe3;display:grid;place-items:center;color:#8a6b3e;font-size:15px}
+.quick-card:before{top:13px;bottom:13px}
+.quick-card:after{right:12px;top:10px;font-size:12px}
+.quick-card strong{font-size:15px;margin-bottom:5px}
+.quick-card span{font-size:10px}
+@media(max-width:1150px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{min-height:83px;padding:11px 9px 10px 48px;border-radius:11px}.stat-card .stat-icon{left:9px;top:13px;width:30px;height:30px;font-size:15px;border-radius:9px}.stat-card span{font-size:9px;min-height:23px}.stat-card strong{font-size:21px;margin-top:4px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quick-card{min-height:75px;padding:12px 10px 10px 44px}.quick-card .quick-icon{left:9px;top:13px;width:27px;height:27px;font-size:14px}.quick-card strong{font-size:13px}.quick-card span{font-size:9px}}
+@media(max-width:360px){.quick-grid{grid-template-columns:1fr}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -125,45 +145,45 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   </div>
 
   <div class="stats-grid">
-    <div class="stat-card gold"><span>Total Products</span><strong id="totalProducts">—</strong></div>
-    <div class="stat-card"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
-    <div class="stat-card"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
-    <div class="stat-card gold"><span>Delivered Orders</span><strong id="deliveredOrders">—</strong></div>
-    <div class="stat-card"><span>Cancelled Orders</span><strong id="cancelledOrders">—</strong></div>
-    <div class="stat-card gold"><span>Total Revenue</span><strong id="totalRevenue">—</strong></div>
-    <div class="stat-card"><span>New Orders</span><strong id="newOrders">—</strong></div>
-    <div class="stat-card"><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
+    <div class="stat-card gold"><div class="stat-icon">♧</div><span>Total Products</span><strong id="totalProducts">—</strong></div>
+    <div class="stat-card"><div class="stat-icon">♙</div><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
+    <div class="stat-card"><div class="stat-icon">▤</div><span>Total Orders</span><strong id="totalOrders">—</strong></div>
+    <div class="stat-card gold"><div class="stat-icon">✓</div><span>Delivered Orders</span><strong id="deliveredOrders">—</strong></div>
+    <div class="stat-card"><div class="stat-icon">×</div><span>Cancelled Orders</span><strong id="cancelledOrders">—</strong></div>
+    <div class="stat-card gold"><div class="stat-icon">৳</div><span>Total Revenue</span><strong id="totalRevenue">—</strong></div>
+    <div class="stat-card"><div class="stat-icon">✦</div><span>New Orders</span><strong id="newOrders">—</strong></div>
+    <div class="stat-card"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
   </div>
 
   <h2 class="admin-section-title">Quick Management</h2>
 
   <div class="quick-grid">
     <a href="admin-products.html" class="quick-card">
-      <strong>All Products</strong><span>View and manage your products</span>
+      <div class="quick-icon">▧</div><strong>All Products</strong><span>View and manage your products</span>
     </a>
     <a href="admin-add-product.html" class="quick-card">
-      <strong>Add New Product</strong><span>Add products to your store</span>
+      <div class="quick-icon">＋</div><strong>Add New Product</strong><span>Add products to your store</span>
     </a>
     <a href="admin-orders.html" class="quick-card">
-      <strong>Order Management</strong><span>Review and update customer orders</span>
+      <div class="quick-icon">▤</div><strong>Order Management</strong><span>Review and update customer orders</span>
     </a>
     <a href="admin-customers.html" class="quick-card">
-      <strong>Customers</strong><span>View registered customers</span>
+      <div class="quick-icon">♙</div><strong>Customers</strong><span>View registered customers</span>
     </a>
     <a href="admin-categories.html" class="quick-card">
-      <strong>Categories</strong><span>Manage product categories</span>
+      <div class="quick-icon">◇</div><strong>Categories</strong><span>Manage product categories</span>
     </a>
     <a href="admin-coupons.html" class="quick-card">
-      <strong>Coupons</strong><span>Manage discount coupons</span>
+      <div class="quick-icon">％</div><strong>Coupons</strong><span>Manage discount coupons</span>
     </a>
     <a href="admin-notifications.html" class="quick-card">
-      <strong>Notifications</strong><span>View store notifications</span>
+      <div class="quick-icon">♢</div><strong>Notifications</strong><span>View store notifications</span>
     </a>
     <a href="admin-reports.html" class="quick-card">
-      <strong>Reports</strong><span>View store performance</span>
+      <div class="quick-icon">▥</div><strong>Reports</strong><span>View store performance</span>
     </a>
     <a href="admin-settings.html" class="quick-card">
-      <strong>Store Settings</strong><span>View store configuration</span>
+      <div class="quick-icon">⚙</div><strong>Store Settings</strong><span>View store configuration</span>
     </a>
   </div>
 
