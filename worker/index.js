@@ -529,6 +529,12 @@ async function ensureLoyaltyTables(env) {
       created_at TEXT NOT NULL
     )
   `).run();
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS loyalty_adjustments (
+      id TEXT PRIMARY KEY,user_id TEXT NOT NULL,points_delta INTEGER NOT NULL,
+      reason TEXT NOT NULL,admin_id TEXT NOT NULL,created_at TEXT NOT NULL
+    )
+  `).run();
   // Additive columns keep older orders compatible.
   await env.DB.prepare("ALTER TABLE orders ADD COLUMN loyalty_points_used INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
   await env.DB.prepare("ALTER TABLE orders ADD COLUMN loyalty_discount REAL NOT NULL DEFAULT 0").run().catch(()=>{});
@@ -855,8 +861,12 @@ async function handle(request, env) {
           FROM loyalty_redemptions lr
           LEFT JOIN orders o ON o.id=lr.order_id
           WHERE lr.user_id=?
+          UNION ALL
+          SELECT 'adjustment' AS type,la.points_delta AS points,0 AS discount_amount,0 AS order_total,
+            NULL AS order_id,'Admin adjustment' AS order_code,la.created_at
+          FROM loyalty_adjustments la WHERE la.user_id=?
         ) history ORDER BY created_at DESC LIMIT 50
-      `).bind(user.id,user.id).all();
+      `).bind(user.id,user.id,user.id).all();
       return json({transactions:rows.results||[]},200,origin);
     }
 
@@ -868,8 +878,9 @@ async function handle(request, env) {
       const summary = await env.DB.prepare(`
         SELECT
           COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0) AS points_earned,
-          COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points_redeemed
-      `).bind(user.id,user.id).first();
+          COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points_redeemed,
+          COALESCE((SELECT SUM(points_delta) FROM loyalty_adjustments WHERE user_id=?),0) AS points_adjusted
+      `).bind(user.id,user.id,user.id).first();
       const lifetime = await env.DB.prepare(`
         SELECT COALESCE(SUM(total),0) AS lifetime_value,COUNT(*) AS delivered_orders
         FROM orders WHERE user_id=? AND LOWER(status)='delivered'
@@ -886,10 +897,12 @@ async function handle(request, env) {
       `).bind(user.id,value).first();
       const earned=Number(summary?.points_earned||0);
       const redeemed=Number(summary?.points_redeemed||0);
+      const adjusted=Number(summary?.points_adjusted||0);
       return json({
-        points:earned-redeemed,
+        points:earned-redeemed+adjusted,
         points_earned:earned,
         points_redeemed:redeemed,
+        points_adjusted:adjusted,
         lifetime_value:value,
         delivered_orders:Number(lifetime?.delivered_orders||0),
         repeat_customer:Number(lifetime?.delivered_orders||0)>=2,
@@ -1537,8 +1550,9 @@ async function handle(request, env) {
         await ensureLoyaltyTables(env);
         const balance=await env.DB.prepare(`
           SELECT COALESCE((SELECT SUM(points) FROM loyalty_transactions WHERE user_id=?),0)
-            - COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0) AS points
-        `).bind(user.id,user.id).first();
+            - COALESCE((SELECT SUM(points) FROM loyalty_redemptions WHERE user_id=?),0)
+            + COALESCE((SELECT SUM(points_delta) FROM loyalty_adjustments WHERE user_id=?),0) AS points
+        `).bind(user.id,user.id,user.id).first();
         if(loyaltyPointsRequested>Number(balance?.points||0)){
           return json({error:"Not enough loyalty points"},400,origin);
         }
