@@ -898,18 +898,35 @@ async function nextOrderStatus(current) {
 
 async function changeStatus(id) {
   const order = orders.find(o => orderId(o) === String(id));
-  if (!order) return;
+  if (!order) {
+    showMessage("অর্ডারটি তালিকায় পাওয়া যায়নি। Refresh করে আবার চেষ্টা করুন।");
+    return;
+  }
 
-  const next = nextOrderStatus(getStatus(order));
-  if (!next) return;
+  const current = getStatus(order);
+  const next = nextOrderStatus(current);
+  if (!next) {
+    showMessage("এই অর্ডারের Status আর পরিবর্তন করা যাবে না।");
+    return;
+  }
 
-  const confirmed = await NooraaPopups.confirm(
-    "Order status কি " + next.toUpperCase() + " করতে চান?",
-    "পরবর্তী ধাপ নিশ্চিত করুন"
-  );
-  if (!confirmed) return;
+  try {
+    let confirmed = false;
+    if (window.NooraaPopups && typeof window.NooraaPopups.confirm === "function") {
+      confirmed = await window.NooraaPopups.confirm(
+        "বর্তমান Status: " + current.toUpperCase() + "\\nপরবর্তী Status: " + next.toUpperCase() + "\\n\\nআপনি কি পরিবর্তন করতে চান?",
+        "Order Status পরিবর্তন"
+      );
+    } else {
+      confirmed = window.confirm("Order status " + next.toUpperCase() + " করবেন?");
+    }
+    if (!confirmed) return;
 
-  await updateOrderStatus(id, next);
+    await updateOrderStatus(id, next);
+  } catch (error) {
+    console.error("Order status change failed:", error);
+    showMessage(error.message || "Status পরিবর্তন করা যায়নি। Refresh করে আবার চেষ্টা করুন।");
+  }
 }
 
 async function saveStatus(id) {
