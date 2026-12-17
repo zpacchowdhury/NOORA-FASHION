@@ -1621,6 +1621,15 @@ async function handle(request, env) {
         INSERT OR IGNORE INTO customer_notification_reads(user_id,history_id,read_at)
         SELECT ?,h.id,? FROM order_status_history h JOIN orders o ON o.id=h.order_id WHERE o.user_id=?
       `).bind(user.id,now(),user.id).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,user_id TEXT NOT NULL,order_id TEXT,category TEXT NOT NULL,
+        subject TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+        ticket_code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS support_replies (
+        id TEXT PRIMARY KEY,support_request_id TEXT NOT NULL,admin_id TEXT NOT NULL,
+        message TEXT NOT NULL,created_at TEXT NOT NULL
+      )`).run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_support_reply_reads (
         user_id TEXT NOT NULL,reply_id TEXT NOT NULL,read_at TEXT NOT NULL,
         PRIMARY KEY(user_id,reply_id)
