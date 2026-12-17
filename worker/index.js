@@ -2529,6 +2529,7 @@ async function handle(request, env) {
       }
 
       const nextStatus = ({
+        new: "accepted",
         accepted: "processing",
         processing: "shipped",
         shipped: "delivered"
