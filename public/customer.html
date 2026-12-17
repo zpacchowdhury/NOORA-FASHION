@@ -386,6 +386,36 @@ main{max-width:1180px}
 .support-form-card,.support-history-card{border:1px solid #e8dfd0;margin-bottom:15px}.customer-support-form{display:grid;gap:8px;max-width:680px}.customer-support-form label{font-size:9px;letter-spacing:1px;font-weight:700;color:#796d59;margin-top:8px}.customer-support-form input,.customer-support-form select,.customer-support-form textarea{width:100%;padding:12px 13px;border:1px solid #e3dac9;border-radius:8px;background:#fffdf9;color:#302b22;font:13px Arial,sans-serif}.customer-support-form textarea{resize:vertical;min-height:110px;line-height:1.6}.customer-support-form input:focus,.customer-support-form select:focus,.customer-support-form textarea:focus{outline:0;border-color:#b99a5b;box-shadow:0 0 0 3px #b99a5b1c}.support-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.support-form-footer small{font-size:10px;color:#978b77;line-height:1.5}.support-form-footer button{border:1px solid #29261f;border-radius:8px;background:#29261f;color:#e6cb8d;padding:12px 17px;font-size:9px;font-weight:700;letter-spacing:.8px;cursor:pointer}.support-form-footer button:disabled{opacity:.5}
 .support-request-item{padding:15px 4px;border-bottom:1px solid #eee8de}.support-request-item:last-child{border-bottom:0}.support-request-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.support-request-top>strong{font-size:10px;letter-spacing:.6px;color:#8c754a}.support-request-item h3{font:normal 16px Georgia,serif;color:#393329;margin:8px 0 4px}.support-request-item p{font-size:11px;color:#807767;margin:0 0 5px}.support-request-item small{font-size:9px;color:#a09582}.support-status{border-radius:20px;padding:5px 9px;font-size:9px;font-weight:700;background:#f2eadb;color:#886d3e}.support-status.in_review{background:#edf0f4;color:#65748a}.support-status.resolved{background:#e9f1e8;color:#587457}
 .support-faq{padding:19px;border:1px solid #e8dfd0;border-radius:12px;background:#fffefa}.support-faq h3{font:normal 19px Georgia,serif;color:#393329;margin:6px 0 12px}.support-faq details{padding:12px 0;border-top:1px solid #eee8de}.support-faq summary{font-size:12px;color:#5c5140;cursor:pointer;font-weight:600}.support-faq details p{font-size:11px;line-height:1.6;color:#827968;margin:9px 0 0}@media(max-width:600px){.support-hero{padding:21px 18px}.support-hero h2{font-size:25px}.support-form-footer{align-items:flex-start;flex-direction:column}.support-form-footer button{width:100%}}
+
+/* NOORAA compact account navigation tiles */
+.sidebar-email-hidden{display:none!important}
+.profile{padding:18px 14px!important}
+.nooraa-dashboard-avatar{margin-bottom:9px!important}
+.nooraa-dashboard-avatar .avatar{width:62px!important;height:62px!important;font-size:25px!important;margin:0 auto!important;border:3px solid #d7bd7d;box-shadow:0 5px 16px #17171418}
+.profile h2{font-size:18px!important;margin:8px 0 13px!important}
+.menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-top:15px!important}
+.menu button{position:relative;min-width:0;min-height:78px!important;padding:10px 7px!important;border:1px solid #eee6d7!important;border-radius:11px!important;background:linear-gradient(145deg,#fffefa,#f5f0e6)!important;color:#39352d!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:6px!important;text-align:center!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important;box-shadow:0 3px 10px #30271608!important}
+.menu button .menu-icon{width:auto!important;font-size:18px!important;line-height:1!important;color:#a88b4e!important}
+.menu button.active{background:linear-gradient(145deg,#25231e,#171714)!important;color:#e0c27e!important;border-color:#b99a5b!important;box-shadow:0 6px 15px #17171420!important}
+.menu button.active .menu-icon{color:#e0c27e!important}
+.menu button.active:after{left:8px!important;right:8px!important;top:auto!important;bottom:0!important;width:auto!important;height:2px!important;border-radius:5px!important}
+.menu button:hover{transform:translateY(-2px)!important}
+.menu button:focus-visible{outline:2px solid #b99a5b!important;outline-offset:2px!important}
+.menu button #customerNotificationBadge{position:absolute;right:6px;top:6px;min-width:17px;padding:3px 5px!important;font-size:9px!important}
+@media(max-width:650px){
+.grid{gap:13px!important}
+.profile{padding:14px 12px!important;margin-bottom:14px!important}
+.nooraa-dashboard-avatar .avatar{width:54px!important;height:54px!important;font-size:22px!important}
+.profile h2{font-size:17px!important;margin:7px 0 11px!important}
+.menu{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:12px!important}
+.menu button{min-height:70px!important;padding:8px 5px!important;font-size:10.5px!important;border-radius:10px!important}
+.menu button .menu-icon{font-size:17px!important}
+}
+@media(max-width:360px){
+.menu{gap:6px!important}
+.menu button{min-height:66px!important;font-size:10px!important}
+}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -409,7 +439,7 @@ main{max-width:1180px}
 <div class="card profile">
 <button type="button" class="nooraa-dashboard-avatar" id="customerDashboardHome" aria-label="Open Customer Dashboard" title="Customer Dashboard"><span class="avatar">♙</span></button>
 <h2 id="profileName">Loading...</h2>
-<p id="profileEmail">Please wait...</p>
+<p id="profileEmail" class="sidebar-email-hidden" aria-hidden="true">Please wait...</p>
 <div class="menu">
 <button class="active" data-section="overview"><span class="menu-icon">⌂</span><span>Dashboard</span></button>
 <button data-section="profile"><span class="menu-icon">♙</span><span>My Profile</span></button>
