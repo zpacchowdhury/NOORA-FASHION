@@ -330,10 +330,7 @@ function getStatus(order) {
 }
 
 function showMessage(text, type="error") {
-  const el = $("message");
-  el.className = "message " + type;
-  el.textContent = text;
-  el.style.display = "block";
+  return NooraaPopups.toast(text,type==="success"?"success":"error",3800);
 }
 
 function showInlineMessage(id, text, type="error") {
