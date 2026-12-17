@@ -148,6 +148,27 @@ tr:hover td{background:#fcfaf6}
  .order-summary-copy em{font-size:7px}
 }
 
+
+/* NOORAA Order Tracking Timeline */
+.admin-order-tracking{margin:22px 0;padding:19px 18px;border:1px solid #e9e2d6;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbf8f2 100%);box-shadow:0 7px 22px #29272008}
+.tracking-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.tracking-heading span:first-child{font-size:9px;letter-spacing:2px;color:#a88a59;font-weight:700}
+.tracking-heading h3{font:normal 21px Georgia,serif;margin:5px 0 0;color:#302b24}
+.tracking-current{font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:7px 10px;border-radius:99px;background:#eee8dc;color:#80663d;font-weight:700}
+.admin-tracking-list{list-style:none;padding:0;margin:0;position:relative}
+.admin-tracking-step{position:relative;display:flex;gap:12px;min-height:62px;padding-bottom:15px}
+.admin-tracking-step:not(:last-child):before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#e8e1d5}
+.admin-tracking-dot{z-index:1;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:#eee9df;color:#9b8b70;font-size:14px;font-weight:700;border:1px solid #e5dccd}
+.admin-tracking-step.done .admin-tracking-dot,.admin-tracking-step.current .admin-tracking-dot{background:#c5a36b;color:white;border-color:#c5a36b}
+.admin-tracking-step.current .admin-tracking-dot{box-shadow:0 0 0 4px #c5a36b24}
+.admin-tracking-step.upcoming .admin-tracking-dot{background:#fff;color:#b9ad9a}
+.admin-tracking-content{padding-top:2px;min-width:0}
+.admin-tracking-content strong{display:block;font-size:13px;color:#383229}
+.admin-tracking-content time{display:block;font-size:10px;color:#958b7d;margin-top:4px}
+.admin-tracking-content p{font-size:11px;color:#82796d;margin:5px 0 0;overflow-wrap:anywhere}
+.admin-tracking-step.upcoming .admin-tracking-content strong{color:#958b7d;font-weight:500}
+@media(max-width:600px){.admin-order-tracking{padding:15px 13px;margin:17px 0}.tracking-heading h3{font-size:18px}.tracking-current{font-size:9px;padding:6px 8px}}
+
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -860,6 +881,62 @@ function viewOrder(id) {
   }).join("") : '<tr><td colspan="6">No item details available.</td></tr>';
 
   const history = Array.isArray(o.history) ? o.history : [];
+  const trackingStages = ["new","accepted","processing","shipped","delivered"];
+  const trackingLabels = {
+    new:"Order Placed",
+    accepted:"Order Accepted",
+    processing:"Processing",
+    shipped:"Shipped",
+    delivered:"Delivered",
+    cancelled:"Cancelled"
+  };
+  const historyByStatus = new Map();
+  history.forEach(entry => {
+    const key = String(entry.new_status || "").toLowerCase();
+    if (key) historyByStatus.set(key, entry);
+  });
+  const currentStage = status === "cancelled"
+    ? trackingStages.indexOf([...history].reverse().map(h => String(h.new_status || "").toLowerCase()).find(v => trackingStages.includes(v)) || "new")
+    : trackingStages.indexOf(status);
+  const timelineEvents = trackingStages.map((stage,index) => {
+    const event = historyByStatus.get(stage);
+    const reached = currentStage >= index;
+    const stamp = event?.created_at || (stage === "new" ? o.created_at : "");
+    return {stage,label:trackingLabels[stage],reached,stamp,note:event?.note || (stage === "new" ? "Order received by NOORAA" : "")};
+  }).filter(event => event.reached);
+  if (status === "cancelled") {
+    const cancelledEvent = historyByStatus.get("cancelled");
+    timelineEvents.push({
+      stage:"cancelled",label:trackingLabels.cancelled,reached:true,
+      stamp:cancelledEvent?.created_at || o.updated_at || "",
+      note:cancelledEvent?.note || o.cancellation_reason || "Order cancelled"
+    });
+  }
+  const trackingHTML = `
+    <section class="admin-order-tracking">
+      <div class="tracking-heading">
+        <div><span>NOORAA ORDER JOURNEY</span><h3>Order Tracking Timeline</h3></div>
+        <span class="tracking-current">${escapeHTML(trackingLabels[status] || status)}</span>
+      </div>
+      <ol class="admin-tracking-list">
+        ${timelineEvents.map((event,index) => `
+          <li class="admin-tracking-step ${index === timelineEvents.length-1 ? "current" : "done"}">
+            <span class="admin-tracking-dot">${event.stage === "cancelled" ? "×" : "✓"}</span>
+            <div class="admin-tracking-content">
+              <strong>${escapeHTML(event.label)}</strong>
+              ${event.stamp ? `<time>${escapeHTML(formatDate(event.stamp,true))}</time>` : '<time>Time not recorded</time>'}
+              ${event.note ? `<p>${escapeHTML(event.note)}</p>` : ""}
+            </div>
+          </li>
+        `).join("")}
+        ${status !== "cancelled" && currentStage < trackingStages.length-1 ? `
+          <li class="admin-tracking-step upcoming">
+            <span class="admin-tracking-dot">·</span>
+            <div class="admin-tracking-content"><strong>Next: ${escapeHTML(trackingLabels[trackingStages[Math.max(0,currentStage+1)]] || "Next step")}</strong><time>Waiting for status update</time></div>
+          </li>` : ""}
+      </ol>
+    </section>
+  `;
   const historyHTML = history.length ? `
     <h3 style="margin:22px 0 10px">Order Status History</h3>
     ${history.map(h => `
@@ -930,6 +1007,7 @@ function viewOrder(id) {
       <strong style="font-size:19px">Grand Total: ${money(o.total)}</strong>
     </div>
 
+    ${trackingHTML}
     ${historyHTML}
     <div class="detail-grid" style="margin-top:18px">${statusControl}</div>
   `;
