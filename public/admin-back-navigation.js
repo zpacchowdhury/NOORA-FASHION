@@ -29,6 +29,7 @@
   ].join(",");
   let activeModal = null;
   let handlingPop = false;
+  let closingModalHistory = false;
 
   function visibleModal(){
     const nodes = Array.from(document.querySelectorAll(modalSelector));
@@ -47,7 +48,7 @@
       }
     } else if (!found && activeModal) {
       activeModal = null;
-      if (!handlingPop && history.state?.nooraaAdminModal) history.back();
+      if (!handlingPop && history.state?.nooraaAdminModal) { closingModalHistory = true; history.back(); }
     }
   }
 
@@ -61,6 +62,7 @@
   else observe();
 
   window.addEventListener("popstate", function(){
+    if (closingModalHistory) { closingModalHistory = false; return; }
     const open = visibleModal();
     if (open) {
       handlingPop = true;
