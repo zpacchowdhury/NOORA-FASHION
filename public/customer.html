@@ -542,6 +542,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .loyalty-history-points.earned{color:#287447}
 .loyalty-history-points.redeemed{color:#a66a36}
 .loyalty-history-empty{padding:17px;text-align:center;color:#8c8376;font-size:11px}
+
+/* Rewards & Membership Centre — expanded customer insights */
+.loyalty-insights-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 13px}
+.loyalty-insights-grid>div{min-width:0;padding:11px 10px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff0b}
+.loyalty-insights-grid small{display:block;color:#d6c8b0;font-size:8px;letter-spacing:.55px;line-height:1.4}
+.loyalty-insights-grid strong{display:block;margin-top:7px;color:#f2dfbb;font:normal 18px Georgia,serif;overflow-wrap:anywhere}
+.loyalty-repeat-status{margin:0 0 13px;padding:10px 12px;border:1px solid #c5a66b55;border-radius:9px;background:#ffffff0c;color:#ead9b9;font-size:10px;line-height:1.5}
+@media(max-width:600px){.loyalty-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.loyalty-insights-grid>div{padding:9px}.loyalty-insights-grid small{font-size:7px}.loyalty-insights-grid strong{font-size:16px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -608,9 +616,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="loyalty-dashboard-top"><div><span class="address-kicker">NOORAA REWARDS CLUB</span><h2 id="customerLoyaltyTitle">Your Loyalty Membership</h2><p>Earn rewards as you shop and move up through membership levels.</p></div><span class="loyalty-crown">✦</span></div>
  <div class="loyalty-dashboard-stats">
   <div><small>MEMBERSHIP LEVEL</small><strong id="customerLoyaltyLevel">Starter</strong></div>
-  <div><small>LOYALTY POINTS</small><strong id="customerLoyaltyPoints">0</strong></div>
+  <div><small>AVAILABLE POINTS</small><strong id="customerLoyaltyPoints">0</strong></div>
   <div><small>LIFETIME VALUE</small><strong id="customerLifetimeValue">৳0</strong></div>
  </div>
+ <div class="loyalty-insights-grid">
+  <div><small>POINTS EARNED</small><strong id="customerPointsEarned">0</strong></div>
+  <div><small>POINTS REDEEMED</small><strong id="customerPointsRedeemed">0</strong></div>
+  <div><small>DELIVERED PURCHASES</small><strong id="customerDeliveredOrders">0</strong></div>
+  <div><small>YOUR CUSTOMER RANK</small><strong id="customerLoyaltyRank">#1</strong></div>
+ </div>
+ <div class="loyalty-repeat-status" id="customerRepeatStatus">Your repeat-purchase status will appear here.</div>
  <div class="loyalty-progress-wrap"><div class="loyalty-progress-label"><span id="customerLoyaltyNext">Next: Silver</span><strong id="customerLoyaltyProgressText">৳0 / ৳5,000</strong></div><div class="loyalty-progress-track"><span id="customerLoyaltyProgress"></span></div></div>
  <div class="loyalty-dashboard-foot">Earn 1 point for every ৳100 in a delivered order. Points are added after delivery.</div>
 </section>
@@ -1067,6 +1082,13 @@ function renderCustomerLoyalty(data){
  $("customerLoyaltyLevel").textContent=level;
  $("customerLoyaltyPoints").textContent=Number(data.points||0).toLocaleString();
  $("customerLifetimeValue").textContent=moneyLoyalty(value);
+ $("customerPointsEarned").textContent=Number(data.points_earned||0).toLocaleString();
+ $("customerPointsRedeemed").textContent=Number(data.points_redeemed||0).toLocaleString();
+ $("customerDeliveredOrders").textContent=Number(data.delivered_orders||0).toLocaleString();
+ $("customerLoyaltyRank").textContent="#"+Number(data.customer_rank||1)+" / "+Number(data.customer_count||1);
+ $("customerRepeatStatus").textContent=data.repeat_customer
+   ?"✦ Repeat Customer · Thank you for shopping with NOORAA again."
+   :"Your repeat-customer status begins after 2 delivered orders.";
  $("customerLoyaltyNext").textContent=level==="Platinum"?"Top membership reached":"Next: "+next[level];
  $("customerLoyaltyProgressText").textContent=level==="Platinum"?"Platinum Member":moneyLoyalty(value)+" / "+moneyLoyalty(target);
  $("customerLoyaltyProgress").style.width=pct+"%";
