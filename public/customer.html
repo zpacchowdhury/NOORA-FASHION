@@ -280,7 +280,12 @@ async function loadDashboard(){
 function openCustomerCancel(id){currentCancelOrderId=id;$("customerCancelOther").value="";$("customerCancelReason").value="";$("customerCancelModal").classList.add("show");}
 function closeCustomerCancel(){ $("customerCancelModal").classList.remove("show");currentCancelOrderId=null;}
 $("closeCustomerCancel")?.addEventListener("click",closeCustomerCancel);
-$("allOrders")?.addEventListener("click",event=>{const button=event.target.closest("[data-cancel-order]");if(button)openCustomerCancel(button.dataset.cancelOrder);});
+function handleCancelButtonClick(event){
+ const button=event.target.closest("[data-cancel-order]");
+ if(button)openCustomerCancel(button.dataset.cancelOrder);
+}
+$("allOrders")?.addEventListener("click",handleCancelButtonClick);
+$("recentOrders")?.addEventListener("click",handleCancelButtonClick);
 $("customerCancelReason")?.addEventListener("change",()=>{if($("customerCancelReason").value!=="Other")$("customerCancelOther").value="";});
 $("customerCancelForm")?.addEventListener("submit",async event=>{
  event.preventDefault();if(!currentCancelOrderId)return;
