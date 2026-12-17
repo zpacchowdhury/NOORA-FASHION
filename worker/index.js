@@ -699,6 +699,18 @@ async function handle(request, env) {
         role: "customer"
       };
 
+      try {
+        await notifyAdmin(
+          env,
+          "new_customer",
+          "New Customer Registered",
+          name + " (" + email + ") created a NOORAA account.",
+          id
+        );
+      } catch (notificationError) {
+        console.error("Customer registration notification failed:", notificationError);
+      }
+
       return json({
         ok: true,
         token: await createToken(user, env.JWT_SECRET),
@@ -1778,6 +1790,17 @@ async function handle(request, env) {
       const createdAt=now();
       await env.DB.prepare("INSERT INTO support_customer_replies(id,support_request_id,user_id,message,created_at) VALUES(?,?,?,?,?)").bind(randomId(),ticket.id,user.id,message,createdAt).run();
       await env.DB.prepare("UPDATE support_requests SET updated_at=? WHERE id=?").bind(createdAt,ticket.id).run();
+      try {
+        await notifyAdmin(
+          env,
+          "support_reply",
+          "New Customer Support Message",
+          ticket.ticket_code + " · " + user.name + " (" + user.email + "): " + message.slice(0, 220),
+          ticket.id
+        );
+      } catch (notificationError) {
+        console.error("Customer support reply notification failed:", notificationError);
+      }
       return json({ok:true,ticket_code:ticket.ticket_code,created_at:createdAt},201,origin);
     }
 
