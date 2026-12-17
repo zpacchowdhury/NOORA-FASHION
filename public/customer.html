@@ -431,6 +431,80 @@ main{margin-top:12px!important;padding-left:14px!important;padding-right:14px!im
 .heading .back{font-size:13px!important}
 }
 
+
+/* NOORAA SIGNATURE CUSTOMER SUITE — STOREFRONT DESIGN ALIGNMENT */
+:root{--nr-ink:#24221d;--nr-gold:#b99a5b;--nr-gold-light:#e7d7b4;--nr-paper:#fbfaf6;--nr-line:#e9e1d2;--nr-muted:#887f70}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:linear-gradient(180deg,#f8f6f0 0%,#f1ede4 100%);color:var(--nr-ink)}
+header{min-height:66px;padding:12px max(18px,calc((100% - 1280px)/2));background:rgba(29,28,24,.97);border-bottom:1px solid #b99a5b66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font:600 22px Georgia,serif;letter-spacing:4px}
+.logout{border-radius:30px;padding:9px 17px;font-size:9px;font-weight:700;letter-spacing:1.2px;transition:background .2s,color .2s,transform .2s}
+.logout:hover{background:#d4b56f;color:#211f1a;transform:translateY(-1px)}
+main{max-width:1280px;padding:0 22px;margin:22px auto 48px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 2px 15px;border-bottom:1px solid #ded5c3}
+.heading small{font-size:9px;letter-spacing:2.6px;color:#9a7b42}
+.heading h1{font:normal 29px Georgia,serif;letter-spacing:.1px;color:#28251f}
+.heading .back{font-size:10px;letter-spacing:.7px;font-weight:700;color:#8b7040;border:1px solid #e0d2b5;background:#fffdf8;padding:9px 13px;border-radius:30px;text-decoration:none;transition:.2s}
+.heading .back:hover{background:#29261f;color:#e3c781;border-color:#29261f}
+.grid{grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
+.profile.card{top:84px;padding:17px 13px!important;border:1px solid #e5dccb;border-radius:16px;background:rgba(255,254,250,.94);box-shadow:0 12px 32px #3027160c}
+.profile h2{font:normal 18px Georgia,serif;color:#302b22}
+.avatar{background:linear-gradient(145deg,#25231e,#57482c)}
+.dashboard-section>.card,.dashboard-section>.profile-studio,.dashboard-section>.support-hero,.dashboard-section>.support-faq{border-radius:15px}
+.dashboard-section>.card{border-color:var(--nr-line);background:rgba(255,254,251,.96);box-shadow:0 9px 28px rgba(48,39,22,.045)}
+.section-title{font:normal 22px Georgia,serif;color:#302b22}
+.order-list-heading{padding-bottom:11px;border-bottom:1px solid #eee8dc}
+.order-list-heading small{font-size:8px;letter-spacing:1.3px}
+.customer-welcome{min-height:158px;padding:25px 27px;background:linear-gradient(112deg,#211f1a 0%,#393124 72%,#51432b 100%);border-color:#b99a5b88}
+.customer-welcome h2{font-size:26px;letter-spacing:.1px}
+.customer-welcome p{font-size:11px;max-width:420px}
+.customer-welcome-actions button{border-radius:30px;padding:10px 15px;font-size:9px}
+.stats .stat{border-radius:13px;border-color:#655439}
+.order-list-heading .section-title{font-size:22px}
+.customer-order-tools input,.customer-order-tools select,.customer-support-form input,.customer-support-form select,.customer-support-form textarea,.security-password-form input{border-radius:9px;background:#fffefa;border-color:#e4dccd}
+button:not(.menu button){-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #b99a5b;outline-offset:2px}
+.address-card,.customer-wishlist-card,.customer-notification-item,.support-request-item{transition:border-color .2s,box-shadow .2s,transform .2s}
+.address-card:hover{border-color:#cbb27e;box-shadow:0 9px 22px #3027160c}
+.customer-wishlist-card{border-radius:14px}
+.customer-wishlist-image img{transition:transform .45s ease}
+.customer-wishlist-card:hover .customer-wishlist-image img{transform:scale(1.035)}
+.order-view,.order-open,.detail-cancel,.profile-edit-btn{border-radius:30px}
+#addressForm>input,#addressForm>select,#addressForm>textarea{border-radius:9px!important}
+.customer-support-form button,.security-password-form button{border-radius:30px}
+@media(max-width:850px){
+ main{padding:0 16px}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .profile.card{position:relative;top:auto}
+ .menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .menu button{min-height:66px!important}
+}
+@media(max-width:650px){
+ header{min-height:58px;padding:10px 15px}
+ .logo{font-size:20px;letter-spacing:3px}
+ .logout{padding:8px 13px;font-size:8px}
+ main{margin:13px auto 30px;padding:0 13px}
+ .heading{padding-bottom:12px;align-items:flex-end}
+ .heading h1{font-size:25px!important}
+ .grid{margin-top:12px}
+ .profile.card{padding:13px 11px!important}
+ .menu{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .menu button{min-height:61px!important;padding:7px 3px!important;font-size:9px!important;gap:4px!important}
+ .menu button .menu-icon{font-size:16px!important}
+ .customer-welcome{min-height:0;padding:19px 17px}
+ .customer-welcome h2{font-size:21px}
+ .customer-welcome p{font-size:10px}
+ .dashboard-section>.card{padding:16px}
+ .section-title{font-size:20px}
+ .order-list-heading{align-items:flex-start}
+}
+@media(max-width:390px){
+ .menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .heading h1{font-size:23px!important}
+ .customer-welcome-actions{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.customer-wishlist-image img{transition:none}}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
