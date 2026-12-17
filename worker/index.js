@@ -535,6 +535,15 @@ async function handle(request, env) {
   }
 
   try {
+    // ORDER HISTORY ARCHIVE TABLE
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS order_archives (
+        order_id TEXT PRIMARY KEY,
+        archived_at TEXT NOT NULL,
+        archived_by TEXT NOT NULL
+      )
+    `).run();
+
     // HEALTH
     if (path === "/api/health" && method === "GET") {
       return json({ ok: true, service: "NOORAA API" }, 200, origin);
@@ -1499,10 +1508,11 @@ async function handle(request, env) {
 
       await ensureOrderReviewsTable(env);
       const result = await env.DB.prepare(`
-        SELECT *
-        FROM orders
-        WHERE user_id=?
-        ORDER BY created_at DESC
+        SELECT o.*
+        FROM orders o
+        LEFT JOIN order_archives oa ON oa.order_id=o.id
+        WHERE o.user_id=? AND oa.order_id IS NULL
+        ORDER BY o.created_at DESC
       `).bind(user.id).all();
 
       const orders = [];
@@ -2280,6 +2290,8 @@ async function handle(request, env) {
         SELECT o.*,u.email AS customer_email
         FROM orders o
         LEFT JOIN users u ON u.id=o.user_id
+        LEFT JOIN order_archives oa ON oa.order_id=o.id
+        WHERE oa.order_id IS NULL
         ORDER BY o.created_at DESC
         LIMIT 500
       `).all();
@@ -2311,6 +2323,55 @@ async function handle(request, env) {
     }
 
     
+    // ADMIN ARCHIVE COMPLETED ORDER HISTORY
+    const archiveOrderMatch =
+      path.match(/^\/api\/admin\/orders\/([^/]+)\/archive$/);
+
+    if (archiveOrderMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
+
+      const order = await env.DB.prepare(`
+        SELECT id,status FROM orders WHERE id=?
+      `).bind(archiveOrderMatch[1]).first();
+
+      if (!order) {
+        return json({ error: "Order not found" }, 404, origin);
+      }
+
+      if (!["delivered","cancelled"].includes(String(order.status || "").toLowerCase())) {
+        return json({
+          error: "Only delivered or cancelled orders can be removed from history."
+        }, 409, origin);
+      }
+
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO order_archives (order_id,archived_at,archived_by)
+        VALUES (?,?,?)
+      `).bind(order.id, now(), admin.id).run();
+
+      return json({ ok: true, archived: true }, 200, origin);
+    }
+
+    // ADMIN RESTORE ARCHIVED ORDER HISTORY
+    const restoreOrderMatch =
+      path.match(/^\/api\/admin\/orders\/([^/]+)\/restore$/);
+
+    if (restoreOrderMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) {
+        return json({ error: "Admin access required" }, 403, origin);
+      }
+
+      await env.DB.prepare(`
+        DELETE FROM order_archives WHERE order_id=?
+      `).bind(restoreOrderMatch[1]).run();
+
+      return json({ ok: true, restored: true }, 200, origin);
+    }
+
     // ADMIN DIRECT CANCEL NEW ORDER
     const adminOrderCancelMatch =
       path.match(/^\/api\/admin\/orders\/([^/]+)\/cancel$/);
