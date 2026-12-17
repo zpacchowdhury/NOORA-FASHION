@@ -2354,6 +2354,83 @@ async function handle(request, env) {
       }, 200, origin);
     }
 
+    // ADMIN DASHBOARD ADVANCED SALES ANALYTICS
+    if (path === "/api/admin/advanced-analytics" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+
+      const [monthComparison, categorySales, customerSummary, topCustomers] = await Promise.all([
+        env.DB.prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m','now') AND LOWER(status)!='cancelled' THEN total ELSE 0 END),0) AS current_revenue,
+            COALESCE(SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m',date('now','start of month','-1 month')) AND LOWER(status)!='cancelled' THEN total ELSE 0 END),0) AS previous_revenue,
+            SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m','now') AND LOWER(status)!='cancelled' THEN 1 ELSE 0 END) AS current_orders,
+            SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m',date('now','start of month','-1 month')) AND LOWER(status)!='cancelled' THEN 1 ELSE 0 END) AS previous_orders
+          FROM orders
+        `).first(),
+        env.DB.prepare(`
+          SELECT COALESCE(c.name_en,'Uncategorized') AS category_name,
+            COALESCE(SUM(oi.quantity),0) AS units_sold,
+            COALESCE(SUM(oi.unit_price*oi.quantity),0) AS sales
+          FROM order_items oi
+          INNER JOIN orders o ON o.id=oi.order_id
+          LEFT JOIN products p ON p.id=oi.product_id
+          LEFT JOIN categories c ON c.id=p.category_id
+          WHERE LOWER(o.status)!='cancelled'
+          GROUP BY COALESCE(c.name_en,'Uncategorized')
+          ORDER BY sales DESC,units_sold DESC
+          LIMIT 5
+        `).all(),
+        env.DB.prepare(`
+          SELECT
+            COUNT(DISTINCT CASE WHEN order_count>1 THEN user_id END) AS repeat_customers,
+            COUNT(DISTINCT user_id) AS purchasing_customers,
+            COALESCE(SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m','now') THEN 1 ELSE 0 END),0) AS new_customers_this_month
+          FROM (
+            SELECT o.user_id,COUNT(*) AS order_count,MIN(o.created_at) AS first_order_at,
+              MAX(o.created_at) AS created_at
+            FROM orders o
+            WHERE LOWER(o.status)!='cancelled'
+            GROUP BY o.user_id
+          )
+        `).first(),
+        env.DB.prepare(`
+          SELECT o.user_id,MAX(o.customer_name) AS customer_name,
+            COUNT(o.id) AS order_count,COALESCE(SUM(o.total),0) AS total_spent
+          FROM orders o
+          WHERE LOWER(o.status)!='cancelled'
+          GROUP BY o.user_id
+          ORDER BY total_spent DESC
+          LIMIT 5
+        `).all()
+      ]);
+
+      const currentRevenue = Number(monthComparison?.current_revenue || 0);
+      const previousRevenue = Number(monthComparison?.previous_revenue || 0);
+      const growth = previousRevenue > 0
+        ? ((currentRevenue - previousRevenue) / previousRevenue) * 100
+        : null;
+      const currentOrders = Number(monthComparison?.current_orders || 0);
+
+      return json({
+        month_comparison: {
+          current_revenue: currentRevenue,
+          previous_revenue: previousRevenue,
+          current_orders: currentOrders,
+          previous_orders: Number(monthComparison?.previous_orders || 0),
+          growth_percent: growth,
+          average_order_value: currentOrders ? currentRevenue / currentOrders : 0
+        },
+        top_categories: categorySales.results || [],
+        customer_insights: customerSummary || {
+          repeat_customers: 0,
+          purchasing_customers: 0,
+          new_customers_this_month: 0
+        },
+        top_customers: topCustomers.results || []
+      }, 200, origin);
+    }
+
     // ADMIN PRODUCTS LIST
     if (path === "/api/admin/products" && method === "GET") {
       const admin = await requireAdmin(request, env);
