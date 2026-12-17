@@ -1386,6 +1386,7 @@ async function handle(request, env) {
         return json({ error: "Unauthorized" }, 401, origin);
       }
 
+      await ensureLoyaltyTables(env);
       const data = await body(request);
       const items = Array.isArray(data.items) ? data.items : [];
 
