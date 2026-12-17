@@ -1,0 +1,580 @@
+{
+  "catalog_name": "NOORAA Bangladesh Women Fashion — Batch 01",
+  "currency": "BDT",
+  "category_id": "cat-women",
+  "note": "Draft catalog only. Image URLs are intentionally blank until the AI images are uploaded to a public image host. Review prices, fabric and stock before publishing.",
+  "products": [
+    {
+      "sku": "N-W-001",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Signature Embroidered Kurti",
+      "name_bn": "নূরাআ সিগনেচার এমব্রয়ডারি কুর্তি",
+      "description_en": "Cotton-blend A-line kurti with delicate floral embroidery, a refined neckline and an elegant printed hem. Comfortable for everyday wear and small occasions.",
+      "description_bn": "সূক্ষ্ম ফুলের এমব্রয়ডারি, পরিপাটি নেকলাইন ও আকর্ষণীয় হেম ডিজাইনের আরামদায়ক কটন-ব্লেন্ড কুর্তি। দৈনন্দিন ব্যবহার ও ছোট অনুষ্ঠানের জন্য উপযোগী।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Ivory",
+        "Rust"
+      ],
+      "stock": 20,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": true
+    },
+    {
+      "sku": "N-W-002",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Everyday Cotton Kurti",
+      "name_bn": "নূরাআ এভরিডে কটন কুর্তি",
+      "description_en": "Breathable cotton kurti with a clean silhouette and subtle detailing for relaxed daily styling.",
+      "description_bn": "হালকা ও আরামদায়ক কটন কুর্তি। সাধারণ কাটিং ও সূক্ষ্ম ডিটেইলিং দৈনন্দিন ব্যবহারে মানানসই।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Sage",
+        "Dusty Pink"
+      ],
+      "stock": 25,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-003",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Pearl Neck Tunic",
+      "name_bn": "নূরাআ পার্ল নেক টিউনিক",
+      "description_en": "A graceful tunic with pearl-inspired neckline accents and a softly flowing fit.",
+      "description_bn": "পার্ল-অনুপ্রাণিত নেকলাইন ও ঢিলেঢালা সুন্দর ফিটের মার্জিত টিউনিক।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Cream",
+        "Navy"
+      ],
+      "stock": 15,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-004",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Linen Blend Co-ord Set",
+      "name_bn": "নূরাআ লিনেন ব্লেন্ড কো-অর্ড সেট",
+      "description_en": "A coordinated relaxed-fit top and trouser set in a breathable linen blend.",
+      "description_bn": "আরামদায়ক লিনেন-ব্লেন্ড কাপড়ের ম্যাচিং টপ ও ট্রাউজার সেট।",
+      "price": 2290,
+      "compare_price": 2790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Beige",
+        "Olive"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-005",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Classic Straight Pant",
+      "name_bn": "নূরাআ ক্লাসিক স্ট্রেইট প্যান্ট",
+      "description_en": "Versatile straight-leg trousers with a comfortable waistband for work and casual outfits.",
+      "description_bn": "কাজ ও ক্যাজুয়াল পোশাকের সঙ্গে মানানসই আরামদায়ক কোমরবন্ধের স্ট্রেইট প্যান্ট।",
+      "price": 890,
+      "compare_price": 1190,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Navy",
+        "Taupe"
+      ],
+      "stock": 30,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-006",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Printed Everyday Scarf",
+      "name_bn": "নূরাআ প্রিন্টেড এভরিডে স্কার্ফ",
+      "description_en": "A lightweight printed scarf with a soft drape and easy-to-style finish.",
+      "description_bn": "হালকা কাপড়ের সুন্দর প্রিন্টের স্কার্ফ, সহজে বিভিন্নভাবে স্টাইল করা যায়।",
+      "price": 490,
+      "compare_price": 690,
+      "sizes": [
+        "Free Size"
+      ],
+      "colors": [
+        "Rose",
+        "Blue",
+        "Olive"
+      ],
+      "stock": 35,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-007",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Modest Layering Tunic",
+      "name_bn": "নূরাআ মডেস্ট লেয়ারিং টিউনিক",
+      "description_en": "A longline modest tunic with a minimal design and comfortable roomy fit.",
+      "description_bn": "মিনিমাল ডিজাইনের লংলাইন মডেস্ট টিউনিক, আরামদায়ক ঢিলেঢালা ফিট।",
+      "price": 1390,
+      "compare_price": 1790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Mocha",
+        "Black"
+      ],
+      "stock": 18,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-008",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Soft Pleated Blouse",
+      "name_bn": "নূরাআ সফট প্লিটেড ব্লাউজ",
+      "description_en": "A feminine blouse with soft front pleats and a smooth lightweight finish.",
+      "description_bn": "সামনে সূক্ষ্ম প্লিট ও হালকা মসৃণ কাপড়ের ফেমিনিন ব্লাউজ।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Ivory",
+        "Blush",
+        "Black"
+      ],
+      "stock": 16,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-009",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Weekend Denim Jacket",
+      "name_bn": "নূরাআ উইকএন্ড ডেনিম জ্যাকেট",
+      "description_en": "A timeless light-wash denim jacket with practical pockets and an easy regular fit.",
+      "description_bn": "প্র্যাকটিক্যাল পকেট ও আরামদায়ক রেগুলার ফিটের ক্লাসিক লাইট-ওয়াশ ডেনিম জ্যাকেট।",
+      "price": 1990,
+      "compare_price": 2490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Light Blue"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-010",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Textured Knit Cardigan",
+      "name_bn": "নূরাআ টেক্সচার্ড নিট কার্ডিগান",
+      "description_en": "A soft textured cardigan designed for comfortable layering in cooler weather.",
+      "description_bn": "শীতল আবহাওয়ায় লেয়ারিংয়ের জন্য নরম টেক্সচার্ড নিট কার্ডিগান।",
+      "price": 1890,
+      "compare_price": 2390,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Oatmeal",
+        "Charcoal"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-011",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Minimal Everyday Top",
+      "name_bn": "নূরাআ মিনিমাল এভরিডে টপ",
+      "description_en": "A clean everyday top with a flattering shape and versatile styling options.",
+      "description_bn": "সুন্দর ফিট ও সহজে স্টাইল করা যায় এমন মিনিমাল দৈনন্দিন টপ।",
+      "price": 790,
+      "compare_price": 990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "White",
+        "Black",
+        "Lilac"
+      ],
+      "stock": 30,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-012",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Floral Wrap Blouse",
+      "name_bn": "নূরাআ ফ্লোরাল র‍্যাপ ব্লাউজ",
+      "description_en": "A wrap-style blouse with a delicate floral print and adjustable waist tie.",
+      "description_bn": "সূক্ষ্ম ফুলের প্রিন্ট ও অ্যাডজাস্টেবল কোমরবন্ধের র‍্যাপ-স্টাইল ব্লাউজ।",
+      "price": 1290,
+      "compare_price": 1590,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Ivory Floral",
+        "Blue Floral"
+      ],
+      "stock": 14,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-013",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Satin Evening Blouse",
+      "name_bn": "নূরাআ সাটিন ইভনিং ব্লাউজ",
+      "description_en": "An elegant satin-finish blouse with a subtle sheen for dinner and occasion looks.",
+      "description_bn": "ডিনার ও বিশেষ অনুষ্ঠানের জন্য হালকা উজ্জ্বল সাটিন-ফিনিশের মার্জিত ব্লাউজ।",
+      "price": 1690,
+      "compare_price": 2090,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Champagne",
+        "Emerald"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-014",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Relaxed Wide-Leg Trouser",
+      "name_bn": "নূরাআ রিল্যাক্সড ওয়াইড-লেগ ট্রাউজার",
+      "description_en": "Flowing wide-leg trousers with a relaxed fit and versatile neutral styling.",
+      "description_bn": "ঢিলেঢালা ফিট ও নিউট্রাল স্টাইলের ফ্লোয়িং ওয়াইড-লেগ ট্রাউজার।",
+      "price": 1090,
+      "compare_price": 1390,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Sand",
+        "Olive"
+      ],
+      "stock": 22,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-015",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Embroidered Long Shirt",
+      "name_bn": "নূরাআ এমব্রয়ডার্ড লং শার্ট",
+      "description_en": "A long shirt with refined embroidery accents, a button front and a versatile silhouette.",
+      "description_bn": "পরিমিত এমব্রয়ডারি, বোতাম-ফ্রন্ট ও বহুমুখী কাটিংয়ের লং শার্ট।",
+      "price": 1490,
+      "compare_price": 1890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "White",
+        "Powder Blue"
+      ],
+      "stock": 15,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-016",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Everyday Maxi Dress",
+      "name_bn": "নূরাআ এভরিডে ম্যাক্সি ড্রেস",
+      "description_en": "A modest maxi dress with a soft drape and comfortable everyday silhouette.",
+      "description_bn": "নরম ড্রেপ ও আরামদায়ক কাটিংয়ের মডেস্ট ম্যাক্সি ড্রেস।",
+      "price": 1790,
+      "compare_price": 2290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Navy",
+        "Mauve"
+      ],
+      "stock": 14,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-017",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Belted Shirt Dress",
+      "name_bn": "নূরাআ বেল্টেড শার্ট ড্রেস",
+      "description_en": "A smart shirt dress with a matching waist belt and clean tailored details.",
+      "description_bn": "ম্যাচিং কোমর-বেল্ট ও পরিপাটি টেইলরড ডিটেইলিংয়ের স্মার্ট শার্ট ড্রেস।",
+      "price": 1990,
+      "compare_price": 2490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Stone",
+        "Black"
+      ],
+      "stock": 12,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-018",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Pleated Midi Skirt",
+      "name_bn": "নূরাআ প্লিটেড মিডি স্কার্ট",
+      "description_en": "A flowing midi skirt with crisp pleats and an easy elasticated waist.",
+      "description_bn": "সুন্দর প্লিট ও আরামদায়ক ইলাস্টিক কোমরবন্ধের ফ্লোয়িং মিডি স্কার্ট।",
+      "price": 1190,
+      "compare_price": 1490,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black",
+        "Taupe",
+        "Dusty Rose"
+      ],
+      "stock": 16,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-019",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Premium Cotton Palazzo",
+      "name_bn": "নূরাআ প্রিমিয়াম কটন পালাজ্জো",
+      "description_en": "Soft breathable cotton palazzo trousers with a graceful wide-leg profile.",
+      "description_bn": "নরম ও বাতাস চলাচল উপযোগী কটনের সুন্দর ওয়াইড-লেগ পালাজ্জো।",
+      "price": 990,
+      "compare_price": 1290,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Cream",
+        "Maroon"
+      ],
+      "stock": 25,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-W-020",
+      "category_id": "cat-women",
+      "name_en": "NOORAA Classic Longline Vest",
+      "name_bn": "নূরাআ ক্লাসিক লংলাইন ভেস্ট",
+      "description_en": "A versatile longline layering vest with clean edges and a polished minimal look.",
+      "description_bn": "পরিপাটি মিনিমাল লুকের বহুমুখী লংলাইন লেয়ারিং ভেস্ট।",
+      "price": 1390,
+      "compare_price": 1690,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Camel",
+        "Black"
+      ],
+      "stock": 10,
+      "gender": "Women",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
