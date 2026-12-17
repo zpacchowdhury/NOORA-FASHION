@@ -342,27 +342,16 @@ function renderProducts() {
 
 function categoryPhoto(cat,index){
  const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();
- const type=/women|female|ladies|মহিলা|নারী/.test(n)?"women":/men|male|মেন|পুরুষ/.test(n)?"men":/dress|ড্রেস/.test(n)?"dress":/shirt|শার্ট/.test(n)?"shirt":/jacket|coat|জ্যাকেট|কোট/.test(n)?"jacket":/shoe|footwear|জুতা/.test(n)?"shoes":/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n)?"accessories":/bag/.test(n)?"bag":/watch/.test(n)?"watch":"other";
- const images={
-  women:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop",
-  men:"https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1400&auto=format&fit=crop",
-  dress:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1400&auto=format&fit=crop",
-  shirt:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1400&auto=format&fit=crop",
-  jacket:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=1400&auto=format&fit=crop",
-  shoes:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop",
-  accessories:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1400&auto=format&fit=crop",
-  bag:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1400&auto=format&fit=crop",
-  watch:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1400&auto=format&fit=crop",
-  other:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop"
- };
+ const type=/women|female|ladies|মহিলা|নারী/.test(n)?"women":/men|male|মেন|পুরুষ/.test(n)?"men":/dress|ড্রেস/.test(n)?"dress":/shirt|শার্ট/.test(n)?"shirt":/jacket|coat|জ্যাকেট|কোট/.test(n)?"jacket":/shoe|footwear|জুতা/.test(n)?"shoes":/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n)?"accessories":/bag|ব্যাগ/.test(n)?"bag":/watch|ঘড়ি/.test(n)?"watch":/top|টপস/.test(n)?"tops":"other";
+ const images={women:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop",men:"https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1400&auto=format&fit=crop",dress:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1400&auto=format&fit=crop",shirt:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1400&auto=format&fit=crop",tops:"https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=1400&auto=format&fit=crop",jacket:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=1400&auto=format&fit=crop",shoes:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop",accessories:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1400&auto=format&fit=crop",bag:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1400&auto=format&fit=crop",watch:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1400&auto=format&fit=crop",other:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop"};
  return images[type];
 }
 
 function renderCategoryCards(){
  const grid=$("categoryGrid");if(!grid)return;
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
- const categoryType=cat=>{const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();if(/women|female|ladies|মহিলা|নারী/.test(n))return "women";if(/men|male|মেন|পুরুষ/.test(n))return "men";if(/dress|ড্রেস/.test(n))return "dress";if(/shirt|শার্ট/.test(n))return "shirt";if(/jacket|coat|জ্যাকেট|কোট/.test(n))return "jacket";if(/shoe|footwear|জুতা/.test(n))return "shoes";if(/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n))return "accessories";return "other";};
- const rank={women:0,men:1,dress:2,shirt:3,jacket:4,shoes:5,other:6,accessories:7};
+ const categoryType=cat=>{const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();if(/women|female|ladies|মহিলা|নারী/.test(n))return "women";if(/men|male|মেন|পুরুষ/.test(n))return "men";if(/dress|ড্রেস/.test(n))return "dress";if(/shirt|শার্ট/.test(n))return "shirt";if(/jacket|coat|জ্যাকেট|কোট/.test(n))return "jacket";if(/shoe|footwear|জুতা/.test(n))return "shoes";if(/top|টপস/.test(n))return "tops";if(/bag|ব্যাগ/.test(n))return "bag";if(/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n))return "accessories";return "other";};
+ const rank={women:0,men:1,dress:2,shirt:3,jacket:4,shoes:5,tops:6,bag:7,other:8,accessories:9};
  const meta={
   women:{icon:"♀",en:"THE WOMENSWEAR EDIT",bn:"নারীদের বিশেষ কালেকশন"},
   men:{icon:"♂",en:"THE MENSWEAR EDIT",bn:"পুরুষদের বিশেষ কালেকশন"},
@@ -370,6 +359,8 @@ function renderCategoryCards(){
   shirt:{icon:"◇",en:"THE SHIRT EDIT",bn:"শার্টের বিশেষ কালেকশন"},
   jacket:{icon:"✦",en:"LAYER IN STYLE",bn:"জ্যাকেট ও কোট কালেকশন"},
   shoes:{icon:"⌁",en:"STEP INTO STYLE",bn:"স্টাইলিশ জুতার কালেকশন"},
+  tops:{icon:"◇",en:"THE TOPS EDIT",bn:"স্টাইলিশ টপস কালেকশন"},
+  bag:{icon:"◈",en:"BAGS, BEAUTIFULLY",bn:"আভিজাত্যপূর্ণ ব্যাগ কালেকশন"},
   accessories:{icon:"✧",en:"THE FINISHING TOUCH",bn:"আভিজাত্যপূর্ণ এক্সেসরিজ"},
   other:{icon:"◈",en:"CURATED FOR YOU",bn:"আপনার জন্য বাছাইকৃত"}
  };
