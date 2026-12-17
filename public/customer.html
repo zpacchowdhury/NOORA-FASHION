@@ -356,6 +356,23 @@ main{max-width:1180px}
 @media(max-width:700px){.address-list{grid-template-columns:1fr}.address-book-heading .section-title,.address-editor-heading .section-title{font-size:22px}.address-card{padding:14px}}
 @media(max-width:430px){#addressForm{grid-template-columns:1fr}#addressForm>label[for="addressText"],#addressForm>textarea,#addressForm>label[style*="display:flex"],#addressForm>div:last-child{grid-column:1}}
 
+
+/* NOORAA account security panel */
+.security-card{margin-top:16px;border-color:#e6ddcb}
+.security-card-heading h2{font:normal 24px Georgia,serif;color:#302b22;margin:0 0 7px}
+.security-card-heading p{font-size:12px;line-height:1.6;color:#898170;margin:0}
+.security-feature{display:flex;align-items:center;gap:12px;margin:18px 0 14px;padding:13px;border:1px solid #ece4d5;border-radius:10px;background:#fcfaf6}
+.security-feature-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#eee6d5;color:#967a43;font-size:21px}
+.security-feature strong,.security-feature small{display:block}.security-feature strong{font:normal 15px Georgia,serif;color:#373126}.security-feature small{font-size:11px;color:#918775;margin-top:4px;line-height:1.5}
+.security-password-form{display:grid;grid-template-columns:1fr;gap:7px;max-width:520px}
+.security-password-form label{font-size:9px;font-weight:700;letter-spacing:1.1px;color:#796d59;margin-top:7px}
+.security-password-form input{width:100%;padding:12px 13px;border:1px solid #e3dac9;border-radius:8px;background:#fffdf9;color:#302b22;font:13px Arial,sans-serif}
+.security-password-form input:focus{outline:0;border-color:#b99a5b;box-shadow:0 0 0 3px #b99a5b1c}
+.password-strength{font-size:10px;color:#9a8d76;margin:0 0 3px}
+.security-password-form button{justify-self:start;margin-top:9px;border:1px solid #29261f;border-radius:8px;background:#29261f;color:#e6cb8d;padding:12px 18px;font-size:10px;font-weight:700;letter-spacing:.8px;cursor:pointer}
+.security-password-form button:disabled{opacity:.55;cursor:wait}
+.security-footnote{font-size:10px;color:#9a8d76;margin:14px 0 0}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -410,6 +427,18 @@ main{max-width:1180px}
 <div class="profile-studio-head"><div class="profile-studio-avatar" id="profileAvatar">N</div><div><h2 class="profile-studio-name" id="profileCardName">Customer</h2><div class="profile-studio-email" id="profileCardEmail"></div><span class="profile-studio-tag">NOORAA MEMBER</span><div class="profile-photo-tools"><button type="button" id="uploadProfilePhoto">＋ CHANGE PHOTO</button><button type="button" class="remove" id="removeProfilePhoto">REMOVE PHOTO</button></div><input type="file" id="profilePhotoInput" accept="image/*" hidden><p class="profile-photo-hint">Choose a photo from your phone. It will be resized before saving.</p></div></div>
 <div class="profile-info-grid"><div class="profile-info-tile"><span>FULL NAME</span><strong id="profileCardNameInfo">—</strong></div><div class="profile-info-tile"><span>EMAIL ADDRESS</span><strong id="profileCardEmailInfo">—</strong></div><div class="profile-info-tile" style="grid-column:1/-1"><span>PHONE NUMBER</span><strong id="profileCardPhone">Not added yet</strong></div></div>
 <button type="button" class="profile-edit-btn" id="openProfileEditor">✦ &nbsp; EDIT MY PROFILE</button>
+</div>
+<div class="card security-card">
+ <div class="security-card-heading"><span class="address-kicker">ACCOUNT PROTECTION</span><h2>Security & Password</h2><p>Change your password regularly to help keep your NOORAA account safe.</p></div>
+ <div class="security-feature"><span class="security-feature-icon">⌑</span><div><strong>Change account password</strong><small>Confirm your current password before choosing a new one.</small></div></div>
+ <form id="changePasswordForm" class="security-password-form">
+  <label for="currentPassword">CURRENT PASSWORD</label><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="Enter current password">
+  <label for="newPassword">NEW PASSWORD</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
+  <div class="password-strength" id="passwordStrength">Use 8 or more characters.</div>
+  <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label><input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Enter new password again">
+  <button type="submit" id="changePasswordBtn">UPDATE PASSWORD</button>
+ </form>
+ <p class="security-footnote">Never share your password or verification details with anyone.</p>
 </div>
 </section>
 <div class="profile-modal" id="profileEditModal" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
