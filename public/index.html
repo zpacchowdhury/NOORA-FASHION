@@ -30,30 +30,21 @@
 @media(max-width:420px){.checkout-coupon-controls{flex-wrap:wrap}.checkout-coupon-controls input{flex-basis:100%}.checkout-coupon-controls button{min-height:40px;flex:1}}
 @media(max-width:520px){.checkout-content{padding:22px 18px!important}.checkout-content h2{font-size:22px!important}}
 
-/* Inline product detail + card-level variant selectors */
-.product-card-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.product-option-label{display:block;font-size:11px;font-weight:700;color:#746b5d;margin:0 0 5px}
-.product-inline-select{width:100%;min-width:0;padding:10px 9px;border:1px solid #ded7ca;border-radius:8px;background:#fff;color:#302d27;font:inherit;font-size:13px}
-.product-name-trigger{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit}
-.product-name-trigger h3{margin:0}
-.product-view-trigger{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
-.product-detail-inline{margin:0 0 26px;padding:20px;background:#fffdf8;border:1px solid #e5dccb;border-radius:18px;box-shadow:0 12px 32px rgba(45,37,23,.08);scroll-margin-top:90px}
-.inline-detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.inline-detail-close{width:36px;height:36px;border-radius:50%;border:1px solid #e3dacb;background:#f5f0e6;font-size:23px;cursor:pointer}
-.inline-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.inline-detail-main-image{width:100%;max-height:520px;object-fit:contain;background:#f5f2eb;border-radius:12px}
-.inline-detail-thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
-.inline-detail-thumbs button{width:64px;height:72px;padding:3px;border:1px solid #e1d8c8;border-radius:8px;background:#fff;flex:0 0 auto}
-.inline-detail-thumbs button.active{border:2px solid #b59a61}
-.inline-detail-thumbs img{width:100%;height:100%;object-fit:cover}
-.inline-detail-info h2{font-family:Georgia,serif;font-size:clamp(23px,4vw,34px);margin:0 0 12px}
-.inline-detail-price{display:block;color:#a58a52;font-size:25px;margin-bottom:14px}
-.inline-detail-description{color:#706b61;line-height:1.7;white-space:pre-wrap}
-.inline-detail-stock{font-size:13px;color:#63805f}
-.inline-detail-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-.inline-detail-options .product-inline-select{margin-top:6px}
-@media(max-width:640px){.product-detail-inline{padding:14px}.inline-detail-layout{grid-template-columns:1fr;gap:16px}.inline-detail-main-image{max-height:390px}.inline-detail-info h2{font-size:25px}.product-card-options{grid-template-columns:1fr 1fr;gap:6px}.product-inline-select{font-size:12px;padding:9px 6px}}
 
+/* Tap-to-select size and colour chips */
+.product-card-options{display:flex;flex-direction:column;gap:10px;margin:13px 0}
+.choice-group{min-width:0}
+.choice-label{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#746b5d}
+.choice-heading-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#eee8dc;color:#9d8149;font-size:13px}
+.choice-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.choice-chip{min-width:38px;min-height:36px;padding:6px 10px;border:1px solid #ded7ca;border-radius:8px;background:#fff;color:#39352e;font:inherit;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s}
+.choice-chip.selected{border:2px solid #a88a4e;background:#f5f0e5;box-shadow:0 0 0 2px rgba(168,138,78,.12);font-weight:700}
+.color-chip{min-width:44px}
+.color-dot{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--swatch);border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.color-chip.selected .color-dot{outline:2px solid #a88a4e;outline-offset:2px}
+.inline-detail-options{display:flex;flex-direction:column;gap:16px;margin:18px 0}
+.inline-detail-options .choice-chip{min-width:44px;min-height:40px;font-size:13px}
+@media(max-width:640px){.product-card-options{gap:8px}.choice-chip{min-width:34px;min-height:34px;padding:5px 8px;font-size:11px}.color-chip{min-width:40px}}
 </style>
   <link rel="stylesheet" href="admin-popups.css">
   <script src="admin-popups.js"></script>
