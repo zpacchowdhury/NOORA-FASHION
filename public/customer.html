@@ -315,6 +315,47 @@ main{max-width:1180px}
 @media(max-width:760px){.customer-wishlist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-wishlist-image{height:175px}}
 @media(max-width:380px){.customer-wishlist-grid{grid-template-columns:1fr}.customer-wishlist-image{height:230px}}
 
+
+/* NOORAA premium saved address book */
+.address-book-card,.address-editor-card{position:relative;overflow:hidden}
+.address-book-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:3px 0 15px}
+.address-kicker{display:block;color:#a88b51;font-size:9px;font-weight:700;letter-spacing:2px;margin-bottom:7px}
+.address-book-heading .section-title,.address-editor-heading .section-title{font:normal 25px Georgia,serif;color:#302b22;margin:0 0 7px}
+.address-book-heading p,.address-editor-heading p{font-size:12px;line-height:1.6;color:#898170;margin:0}
+.address-book-icon{flex:0 0 54px;width:54px;height:54px;border:1px solid #dfcfaa;border-radius:16px;background:linear-gradient(145deg,#fbf8f0,#eee5d3);color:#9c8047;display:grid;place-items:center;font-size:28px}
+.address-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eee7da;padding-top:13px;margin-top:7px;color:#9a8d76;font-size:9px;letter-spacing:1.5px}
+.address-list-toolbar button{border:1px solid #dfd1b5;background:#faf7f0;color:#856b3c;border-radius:7px;padding:8px 11px;font-size:9px;cursor:pointer}
+.address-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}
+.address-card{position:relative;border:1px solid #e8e0d1;border-radius:13px;padding:16px;background:linear-gradient(145deg,#fff,#fcfaf6);box-shadow:0 7px 20px #30281909}
+.address-card.default{border-color:#b99a5b;background:linear-gradient(145deg,#fffdf8,#f8f2e6);box-shadow:0 8px 22px #b99a5b18}
+.address-card-head{justify-content:flex-start;align-items:center;min-height:42px}
+.address-card-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f2ecdf;color:#987b43;font-size:20px}
+.address-card-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.address-card-title strong{font:normal 17px Georgia,serif;color:#342f25}
+.address-card-title small{font-size:8px;letter-spacing:1.2px;color:#a09278}
+.address-default-tag{margin-left:auto;white-space:nowrap;border:1px solid #ddc99f;background:#f5ecd9;color:#896d36;border-radius:20px;padding:5px 8px;font-size:8px;letter-spacing:.7px}
+.address-card p{overflow-wrap:anywhere}
+.address-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #eee8dc}
+.address-card-actions button{flex:1;padding:9px 10px;border:1px solid #e3d8c3;border-radius:7px;background:#fff;color:#78633e;font-size:10px;font-weight:700;cursor:pointer}
+.address-card-actions button:first-child{background:#29261f;color:#e6cb8d;border-color:#29261f}
+.address-card-actions button.delete{flex:0 0 auto;color:#a34b3e;border-color:#e8c9c4;background:#fff}
+.address-empty{grid-column:1/-1;background:#fcfaf6;border:1px dashed #dfd2ba;border-radius:12px;padding:30px 15px}
+.address-empty>span{display:block;color:#ad9157;font-size:32px;margin-bottom:8px}
+.address-empty strong{display:block;font:normal 19px Georgia,serif;color:#3b3428}
+.address-empty p{font-size:12px;color:#948a78;margin:7px 0 0}
+.address-editor-heading{padding-bottom:14px;border-bottom:1px solid #eee7da;margin-bottom:16px}
+#addressForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#addressForm>label{display:block;color:#756a58;font-size:10px;font-weight:700;letter-spacing:.6px;margin:10px 0 5px}
+#addressForm>input,#addressForm>select,#addressForm>textarea{width:100%;min-width:0;padding:12px 13px!important;border:1px solid #e4dccd!important;border-radius:8px!important;background:#fffdf9!important;color:#302b22;font:13px Arial,sans-serif;margin:0 0 8px!important}
+#addressForm>textarea{grid-column:1/-1;resize:vertical;min-height:86px}
+#addressForm>label[for="addressText"]{grid-column:1/-1}
+#addressForm>label[style*="display:flex"]{grid-column:1/-1;align-items:center!important;font-size:11px!important;letter-spacing:0!important}
+#addressForm>div:last-child{grid-column:1/-1;padding-top:5px}
+#addressForm button{border-radius:8px!important;padding:11px 17px!important;font-size:10px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+#addressForm button:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.address-list{grid-template-columns:1fr}.address-book-heading .section-title,.address-editor-heading .section-title{font-size:22px}.address-card{padding:14px}}
+@media(max-width:430px){#addressForm{grid-template-columns:1fr}#addressForm>label[for="addressText"],#addressForm>textarea,#addressForm>label[style*="display:flex"],#addressForm>div:last-child{grid-column:1}}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -381,13 +422,13 @@ main{max-width:1180px}
 </form></div></div></div>
 
 <section id="addresses" class="dashboard-section hidden">
-<div class="card">
-<h2 class="section-title">My Saved Addresses</h2>
-<p style="color:#777;font-size:13px;line-height:1.6">Save delivery addresses for quicker checkout. You can choose one as your default address.</p>
+<div class="card address-book-card">
+<div class="address-book-heading"><div><span class="address-kicker">YOUR DELIVERY DETAILS</span><h2 class="section-title">My Saved Addresses</h2><p>Keep your favourite delivery locations ready for a faster, smoother checkout.</p></div><div class="address-book-icon">⌖</div></div>
+<div class="address-list-toolbar"><span id="addressCount">SAVED LOCATIONS</span><button type="button" id="refreshAddresses">↻ REFRESH</button></div>
 <div id="addressList" class="address-list"><div class="empty">Loading addresses...</div></div>
 </div>
-<div class="card">
-<h2 class="section-title" id="addressFormTitle">Add a New Address</h2>
+<div class="card address-editor-card">
+<div class="address-editor-heading"><span class="address-kicker">ADDRESS BOOK</span><h2 class="section-title" id="addressFormTitle">Add a New Address</h2><p>Add a home, work or another delivery destination.</p></div>
 <form id="addressForm">
 <label for="addressLabel">Address Label</label><select id="addressLabel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px"><option>Home</option><option>Work</option><option>Other</option></select>
 <label for="addressName">Recipient Name</label><input id="addressName" type="text" required maxlength="100" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin:7px 0 14px">
@@ -722,9 +763,10 @@ async function loadAddresses(){
   const data=await api("/api/addresses");
   const addresses=Array.isArray(data.addresses)?data.addresses:[];
   const list=$("addressList");
-  if(!addresses.length){list.innerHTML='<div class="empty">No saved addresses yet. Add your first address below.</div>';return;}
+  $("addressCount").textContent="0 SAVED LOCATIONS";if(!addresses.length){list.innerHTML='<div class="empty address-empty"><span>⌖</span><strong>Your address book is empty</strong><p>Add your first delivery address below to make checkout easier.</p></div>';return;}
+  $("addressCount").textContent=addresses.length+" SAVED LOCATION"+(addresses.length===1?"":"S");
   list.innerHTML=addresses.map(a=>`<article class="address-card ${Number(a.is_default)===1?"default":""}">
-   <div class="address-card-head"><strong>${escapeHTML(a.label||"Address")}</strong>${Number(a.is_default)===1?'<span class="address-default-tag">Default address</span>':""}</div>
+   <div class="address-card-head"><span class="address-card-icon">${a.label==="Work"?"▤":a.label==="Other"?"⌖":"⌂"}</span><div class="address-card-title"><strong>${escapeHTML(a.label||"Address")}</strong><small>DELIVERY LOCATION</small></div>${Number(a.is_default)===1?'<span class="address-default-tag">Default address</span>':""}</div>
    <p style="margin:9px 0 4px;font-weight:600">${escapeHTML(a.customer_name||"")}</p>
    <p style="margin:3px 0;color:#777;font-size:13px">${escapeHTML(a.phone||"")}</p>
    <p style="margin:6px 0 0;color:#555;font-size:13px;line-height:1.6">${escapeHTML([a.address,a.district].filter(Boolean).join(", "))}</p>
@@ -734,6 +776,7 @@ async function loadAddresses(){
   </article>`).join("");
  }catch(error){$("addressList").innerHTML='<div class="empty">Could not load saved addresses. '+escapeHTML(error.message||"")+'</div>';}
 }
+$("refreshAddresses")?.addEventListener("click",loadAddresses);
 $("addressList")?.addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-address]"),makeDefault=event.target.closest("[data-default-address]"),remove=event.target.closest("[data-delete-address]");
  const id=edit?.dataset.editAddress||makeDefault?.dataset.defaultAddress||remove?.dataset.deleteAddress;
