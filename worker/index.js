@@ -1060,7 +1060,11 @@ async function handle(request, env) {
             UPDATE customer_addresses
             SET is_default=0
             WHERE user_id=?
-          `).bind(user.id)
+              AND EXISTS (
+                SELECT 1 FROM customer_addresses
+                WHERE id=? AND user_id=?
+              )
+          `).bind(user.id, id, user.id)
         );
       }
 
