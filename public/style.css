@@ -1893,3 +1893,96 @@ body{
 @media(prefers-reduced-motion:reduce){
   .category-card-dynamic,.category-photo-image,.product-card,.product-image{transition:none!important}
 }
+
+
+/* NOORAA — RESTORE PREVIOUS PRODUCT CARD LOOK (KEEP NEW CATEGORY + BACKGROUNDS) */
+.product-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:24px 18px!important;
+}
+.product-card{
+  border:1px solid #ded8cc!important;
+  border-radius:0!important;
+  background:#fbfaf7!important;
+  box-shadow:0 6px 20px rgba(25,24,22,.055)!important;
+  transform:none;
+}
+.product-card:hover{
+  border-color:#c5aa7a!important;
+  box-shadow:0 14px 30px rgba(25,24,22,.12)!important;
+  transform:translateY(-4px)!important;
+}
+.product-card .product-image{
+  aspect-ratio:3/4!important;
+  background:#f0ece4!important;
+  transition:none!important;
+}
+.product-card .product-info{
+  padding:13px!important;
+  background:#fbfaf7!important;
+}
+.product-card .product-info h3{
+  min-height:2.5em!important;
+  color:#292929!important;
+  font:500 14px/1.4 Arial,Helvetica,sans-serif!important;
+  margin-bottom:6px!important;
+}
+.product-card .product-price{
+  color:#8c7047!important;
+  font-size:14px!important;
+  letter-spacing:0!important;
+}
+.product-card .product-old-price{
+  color:#999!important;
+  font-size:12px!important;
+}
+.product-card-options{
+  padding-top:0!important;
+  border-top:0!important;
+  gap:7px!important;
+  margin:10px 0!important;
+}
+.product-card .choice-label{color:#746b5d!important}
+.product-card .choice-chip{
+  border-radius:8px!important;
+  background:#fff!important;
+}
+.product-card .choice-chip.selected{
+  border-color:#a98b59!important;
+  background:#f3ead9!important;
+}
+.product-card .primary-btn{
+  min-height:40px!important;
+  margin-top:12px!important;
+  border-radius:3px!important;
+  letter-spacing:0!important;
+  font-size:10px!important;
+  padding:9px!important;
+  background:#252525!important;
+  border-color:#c5aa7a!important;
+  color:#f6f3ed!important;
+}
+.product-card .primary-btn:hover{
+  background:#c5aa7a!important;
+  color:#222!important;
+}
+@media(max-width:900px){
+  .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 13px!important}
+}
+@media(max-width:650px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 9px!important}
+  .product-card .product-image{aspect-ratio:4/5!important}
+  .product-card .product-info{padding:9px!important}
+  .product-card .product-info h3{font-size:12px!important;min-height:2.5em!important}
+  .product-card .product-price{font-size:13px!important}
+  .product-card-options{gap:5px!important;margin:5px 0!important}
+  .product-card .choice-chip{min-width:27px!important;height:25px!important;min-height:25px!important;padding:3px 6px!important;font-size:9px!important}
+  .product-card .primary-btn{min-height:36px!important;font-size:9px!important;margin-top:9px!important}
+}
+@media(max-width:360px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .product-card .product-info{padding:8px!important}
+  .product-card .product-info h3{font-size:11px!important}
+  .product-card .product-price{font-size:12px!important}
+  .product-card .primary-btn{min-height:32px!important;font-size:8px!important;padding:7px 5px!important}
+}
