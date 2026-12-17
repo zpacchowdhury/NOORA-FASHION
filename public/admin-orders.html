@@ -888,7 +888,7 @@ function viewOrder(id) {
   $("detailsModal").classList.add("show");
 }
 
-async function nextOrderStatus(current) {
+function nextOrderStatus(current) {
   return ({
     accepted: "processing",
     processing: "shipped",
