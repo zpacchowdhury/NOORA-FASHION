@@ -557,7 +557,7 @@ function exportOrdersCSV() {
     ["Total", o => o.total]
   ];
   const safeCell = value => {
-    let text = String(value ?? "").replace(/\\r?\\n/g, " ");
+    let text = String(value ?? "").replace(/[\\r\\n]/g, " ");
     if (/^[=+\\-@\\t]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   };
