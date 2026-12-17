@@ -1,0 +1,287 @@
+{
+  "catalog_name": "NOORAA Bangladesh Jackets & Coats — Batch 05",
+  "currency": "BDT",
+  "category_id": "cat-jackets",
+  "note": "Draft catalog only. Add public AI image URLs and review before publishing.",
+  "products": [
+    {
+      "sku": "N-JK-001",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Classic Denim Jacket",
+      "name_bn": "নূরাআ ক্লাসিক ডেনিম জ্যাকেট",
+      "description_en": "A timeless denim jacket with practical pockets and a versatile regular fit.",
+      "description_bn": "ব্যবহারিক পকেট ও বহুমুখী রেগুলার ফিটের ক্লাসিক ডেনিম জ্যাকেট।",
+      "price": 2190,
+      "compare_price": 2690,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Indigo",
+        "Light Blue"
+      ],
+      "stock": 12,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-002",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Lightweight Windbreaker",
+      "name_bn": "নূরাআ লাইটওয়েট উইন্ডব্রেকার",
+      "description_en": "A lightweight zip-front windbreaker with a clean sporty silhouette.",
+      "description_bn": "পরিপাটি স্পোর্টি কাটিংয়ের হালকা জিপ-ফ্রন্ট উইন্ডব্রেকার।",
+      "price": 1890,
+      "compare_price": 2390,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Black",
+        "Olive"
+      ],
+      "stock": 14,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-003",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Quilted Vest",
+      "name_bn": "নূরাআ কুইল্টেড ভেস্ট",
+      "description_en": "A light quilted vest for easy layering with a practical zip closure.",
+      "description_bn": "সহজে লেয়ারিংয়ের জন্য ব্যবহারিক জিপসহ হালকা কুইল্টেড ভেস্ট।",
+      "price": 1690,
+      "compare_price": 2090,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Beige",
+        "Black"
+      ],
+      "stock": 10,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-004",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Minimal Trench Coat",
+      "name_bn": "নূরাআ মিনিমাল ট্রেঞ্চ কোট",
+      "description_en": "A refined lightweight trench with a waist belt and clean lapel detailing.",
+      "description_bn": "কোমর-বেল্ট ও পরিপাটি ল্যাপেল ডিটেইলিংয়ের মার্জিত হালকা ট্রেঞ্চ কোট।",
+      "price": 3290,
+      "compare_price": 3990,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Stone",
+        "Camel"
+      ],
+      "stock": 6,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-005",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Soft Knit Cardigan",
+      "name_bn": "নূরাআ সফট নিট কার্ডিগান",
+      "description_en": "A soft button-front cardigan for comfortable cool-weather layering.",
+      "description_bn": "শীতল আবহাওয়ায় আরামদায়ক লেয়ারিংয়ের নরম বোতাম-ফ্রন্ট কার্ডিগান।",
+      "price": 1790,
+      "compare_price": 2190,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Oatmeal",
+        "Mauve"
+      ],
+      "stock": 15,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-006",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Zip-Up Hoodie",
+      "name_bn": "নূরাআ জিপ-আপ হুডি",
+      "description_en": "A comfortable fleece-touch hoodie with a full zip and front pockets.",
+      "description_bn": "ফুল-জিপ ও সামনের পকেটসহ আরামদায়ক ফ্লিস-টাচ হুডি।",
+      "price": 1590,
+      "compare_price": 1990,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Charcoal",
+        "Navy"
+      ],
+      "stock": 18,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-007",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Everyday Sweatshirt",
+      "name_bn": "নূরাআ এভরিডে সোয়েটশার্ট",
+      "description_en": "A clean crew-neck sweatshirt with a soft brushed interior.",
+      "description_bn": "নরম ব্রাশড ইন্টেরিয়র ও পরিপাটি ক্রু-নেকের সোয়েটশার্ট।",
+      "price": 1390,
+      "compare_price": 1790,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Cream",
+        "Grey"
+      ],
+      "stock": 20,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-008",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Cropped Utility Jacket",
+      "name_bn": "নূরাআ ক্রপড ইউটিলিটি জ্যাকেট",
+      "description_en": "A cropped utility jacket with functional pockets and structured details.",
+      "description_bn": "কার্যকরী পকেট ও স্ট্রাকচার্ড ডিটেইলিংয়ের ক্রপড ইউটিলিটি জ্যাকেট।",
+      "price": 2390,
+      "compare_price": 2890,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Olive",
+        "Sand"
+      ],
+      "stock": 8,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-009",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Reversible Puffer Vest",
+      "name_bn": "নূরাআ রিভার্সিবল পাফার ভেস্ট",
+      "description_en": "A reversible padded vest offering two easy styling options.",
+      "description_bn": "দুইভাবে পরার সুবিধাসহ রিভার্সিবল প্যাডেড ভেস্ট।",
+      "price": 1990,
+      "compare_price": 2490,
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Black/Beige",
+        "Navy/Grey"
+      ],
+      "stock": 8,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    },
+    {
+      "sku": "N-JK-010",
+      "category_id": "cat-jackets",
+      "name_en": "NOORAA Tailored Long Coat",
+      "name_bn": "নূরাআ টেইলরড লং কোট",
+      "description_en": "A long tailored coat with a minimal silhouette for polished layering.",
+      "description_bn": "পরিপাটি লেয়ারিংয়ের জন্য মিনিমাল কাটিংয়ের লং টেইলরড কোট।",
+      "price": 3890,
+      "compare_price": 4690,
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Camel",
+        "Charcoal"
+      ],
+      "stock": 5,
+      "gender": "Unisex",
+      "brand": "NOORAA",
+      "image_url": "",
+      "images": [],
+      "status": "draft",
+      "active": false,
+      "is_featured": false
+    }
+  ]
+}
