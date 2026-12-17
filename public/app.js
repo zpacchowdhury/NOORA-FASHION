@@ -9,6 +9,8 @@ let currentUser = null;
 let language = localStorage.getItem("nooraa-language") || "en";
 let authMode = "login";
 let pendingProduct = null;
+let appliedCoupon = null;
+let couponBusy = false;
 
 const $ = id => document.getElementById(id);
 
@@ -167,16 +169,46 @@ function openCheckout() {
 }
 
 let checkoutStep=1;
+function checkoutSubtotal(){return cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0);}
+function checkoutDiscount(){return appliedCoupon?Math.round(checkoutSubtotal()*Number(appliedCoupon.discount_percent||0))/100:0;}
+function renderCheckoutTotals(){
+ const subtotal=checkoutSubtotal(),discount=checkoutDiscount(),total=Math.max(0,subtotal-discount),review=$("checkoutReview");
+ if(review){
+  review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("")
+   +'<div class="checkout-review-row"><span>'+(language==="bn"?"সাবটোটাল":"Subtotal")+'</span><strong>'+money(subtotal)+'</strong></div>'
+   +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')
+   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
+ }
+ if($("checkoutTotal"))$("checkoutTotal").textContent=money(total);
+}
 function showCheckoutStep(step){
  checkoutStep=step;
  document.querySelectorAll("[data-checkout-step]").forEach(el=>{el.hidden=Number(el.dataset.checkoutStep)!==step;});
  const label=$("checkoutStepLabel"),bar=$("checkoutProgressBar");
  if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৩":" OF 3");
  if(bar)bar.style.width=(step/3*100)+"%";
- if(step===3){
-  const review=$("checkoutReview");
-  if(review)review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("");
- }
+ if(step===3)renderCheckoutTotals();
+}
+async function applyCheckoutCoupon(){
+ const input=$("checkoutCouponCode"),button=$("applyCheckoutCoupon"),status=$("checkoutCouponStatus"),code=String(input?.value||"").trim().toUpperCase();
+ if(!code){showToast(language==="bn"?"কুপন কোড লিখুন।":"Enter a coupon code.","warning");input?.focus();return;}
+ if(couponBusy)return;
+ couponBusy=true;if(button){button.disabled=true;button.textContent=language==="bn"?"যাচাই হচ্ছে...":"Checking...";}
+ try{
+  const result=await api("/api/coupons/check",{method:"POST",body:JSON.stringify({code})});
+  if(!result.valid)throw new Error(result.error||"Coupon is not valid.");
+  appliedCoupon={code:result.code||code,discount_percent:Number(result.discount_percent)};
+  if(status){status.textContent=language==="bn"?"কুপন সফলভাবে প্রয়োগ হয়েছে।":"Coupon applied successfully.";status.dataset.state="success";}
+  renderCheckoutTotals();showToast(language==="bn"?"কুপন প্রয়োগ হয়েছে।":"Coupon applied.","success");
+ }catch(error){
+  appliedCoupon=null;if(status){status.textContent=error.message||"Invalid coupon.";status.dataset.state="error";}
+  renderCheckoutTotals();showToast(error.message||"Invalid coupon.","error");
+ }finally{couponBusy=false;if(button){button.disabled=false;button.textContent=language==="bn"?"প্রয়োগ করুন":"Apply";}}
+}
+function removeCheckoutCoupon(){
+ appliedCoupon=null;if($("checkoutCouponCode"))$("checkoutCouponCode").value="";
+ if($("checkoutCouponStatus")){$("checkoutCouponStatus").textContent=language==="bn"?"কুপন সরানো হয়েছে।":"Coupon removed.";$("checkoutCouponStatus").dataset.state="";}
+ renderCheckoutTotals();
 }
 function validateCheckoutStep(step){
  const section=document.querySelector('[data-checkout-step="'+step+'"]');
@@ -203,9 +235,10 @@ async function submitCheckout(event){
    customer_name:$("checkoutName").value.trim(),phone:$("checkoutPhone").value.trim(),
    address:$("checkoutAddress").value.trim(),district:$("checkoutDistrict").value.trim(),
    payment_method:$("checkoutPayment").value,
+   coupon_code:appliedCoupon?.code||"",
    items:cart.map(item=>({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
   })});
-  cart=[];saveCart();$("checkoutForm").reset();$("checkoutModal").classList.remove("show");
+  cart=[];appliedCoupon=null;saveCart();$("checkoutForm").reset();$("checkoutCouponStatus").textContent="";$("checkoutModal").classList.remove("show");
   showToast((language==="bn"?"অর্ডার সফল হয়েছে। অর্ডার নম্বর: ":"Order placed successfully. Order number: ")+(result.order_code||result.order_id),"success",6000);
  }catch(error){showToast(error.message||"Order could not be placed.","error",6000);}
  finally{button.disabled=false;button.textContent=language==="bn"?"অর্ডার নিশ্চিত করুন":"PLACE ORDER";}
@@ -834,6 +867,9 @@ function bindEvents() {
   $("closeProductOptions")?.addEventListener("click",()=>{$("productOptionsModal").classList.remove("show");pendingProduct=null;});
   $("closeCheckout")?.addEventListener("click",()=>$("checkoutModal").classList.remove("show"));
   $("checkoutForm")?.addEventListener("submit",submitCheckout);
+  $("applyCheckoutCoupon")?.addEventListener("click",applyCheckoutCoupon);
+  $("removeCheckoutCoupon")?.addEventListener("click",removeCheckoutCoupon);
+  $("checkoutCouponCode")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyCheckoutCoupon();}});
   document.querySelectorAll("[data-next-step]").forEach(b=>b.addEventListener("click",()=>{if(validateCheckoutStep(checkoutStep))showCheckoutStep(Number(b.dataset.nextStep));}));
   document.querySelectorAll("[data-prev-step]").forEach(b=>b.addEventListener("click",()=>showCheckoutStep(Number(b.dataset.prevStep))));
   $("checkoutBtn")?.addEventListener("click",openCheckout);
