@@ -3006,21 +3006,37 @@ async function handle(request, env) {
         SELECT u.id,u.name,u.email,u.phone,u.created_at,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_orders,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_spent,
+          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS points_earned,
+          COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS points_redeemed,
           COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0)
           - COALESCE((SELECT SUM(lr.points) FROM loyalty_redemptions lr WHERE lr.user_id=u.id),0) AS loyalty_points,
           COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
           COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
-        FROM users u WHERE u.role='customer'
-        ORDER BY u.created_at DESC
-      `).all();
-      const customers=(result.results||[]).map(customer=>({
-        ...customer,
-        membership_level:loyaltyLevel(customer.lifetime_value)
-      }));
-
-      return json({
-        customers
-      }, 200, origin);
+         FROM users u WHERE u.role='customer'
+         ORDER BY u.created_at DESC
+       `).all();
+       const ranked=(result.results||[]).sort((a,b)=>Number(b.lifetime_value||0)-Number(a.lifetime_value||0));
+       const customers=ranked.map((customer,index)=>({
+         ...customer,
+         loyalty_points:Number(customer.loyalty_points||0),
+         points_earned:Number(customer.points_earned||0),
+         points_redeemed:Number(customer.points_redeemed||0),
+         lifetime_value:Number(customer.lifetime_value||0),
+         delivered_orders:Number(customer.delivered_orders||0),
+         repeat_customer:Number(customer.delivered_orders||0)>=2,
+         customer_rank:index+1,
+         membership_level:loyaltyLevel(customer.lifetime_value)
+       }));
+       const membership_summary={Starter:0,Silver:0,Gold:0,Platinum:0};
+       for(const customer of customers)membership_summary[customer.membership_level]=(membership_summary[customer.membership_level]||0)+1;
+       const summary={
+         total_customers:customers.length,
+         repeat_customers:customers.filter(c=>c.repeat_customer).length,
+         total_points_earned:customers.reduce((sum,c)=>sum+c.points_earned,0),
+         total_points_redeemed:customers.reduce((sum,c)=>sum+c.points_redeemed,0),
+         membership_summary
+       };
+       return json({customers,loyalty_summary:summary},200,origin);
     }
 
     // ADMIN ORDERS
