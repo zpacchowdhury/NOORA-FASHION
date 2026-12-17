@@ -2290,6 +2290,70 @@ async function handle(request, env) {
       return json({ monthly_reports: result.results || [] }, 200, origin);
     }
 
+    // ADMIN DASHBOARD PERFORMANCE OVERVIEW
+    if (path === "/api/admin/performance" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin access required" }, 403, origin);
+
+      const [periods, daily, monthly, topProducts, recentOrders] = await Promise.all([
+        env.DB.prepare(`
+          SELECT
+            COALESCE(SUM(CASE WHEN date(created_at)=date('now') AND LOWER(status)!='cancelled' THEN total ELSE 0 END),0) AS today,
+            COALESCE(SUM(CASE WHEN date(created_at)>=date('now','-6 days') AND LOWER(status)!='cancelled' THEN total ELSE 0 END),0) AS last_7_days,
+            COALESCE(SUM(CASE WHEN strftime('%Y-%m',created_at)=strftime('%Y-%m','now') AND LOWER(status)!='cancelled' THEN total ELSE 0 END),0) AS this_month
+          FROM orders
+        `).first(),
+        env.DB.prepare(`
+          WITH RECURSIVE days(day,n) AS (
+            SELECT date('now','-6 days'),0
+            UNION ALL SELECT date(day,'+1 day'),n+1 FROM days WHERE n<6
+          )
+          SELECT days.day,
+            COALESCE(SUM(CASE WHEN LOWER(orders.status)!='cancelled' THEN orders.total ELSE 0 END),0) AS revenue,
+            COUNT(orders.id) AS order_count
+          FROM days LEFT JOIN orders ON date(orders.created_at)=days.day
+          GROUP BY days.day ORDER BY days.day
+        `).all(),
+        env.DB.prepare(`
+          WITH RECURSIVE months(month,n) AS (
+            SELECT strftime('%Y-%m',date('now','start of month','-5 months')),0
+            UNION ALL SELECT strftime('%Y-%m',date(month||'-01','+1 month')),n+1 FROM months WHERE n<5
+          )
+          SELECT months.month,
+            COALESCE(SUM(CASE WHEN LOWER(orders.status)!='cancelled' THEN orders.total ELSE 0 END),0) AS revenue,
+            COUNT(orders.id) AS order_count
+          FROM months LEFT JOIN orders ON strftime('%Y-%m',orders.created_at)=months.month
+          GROUP BY months.month ORDER BY months.month
+        `).all(),
+        env.DB.prepare(`
+          SELECT oi.product_name,
+            COALESCE(SUM(oi.quantity),0) AS units_sold,
+            COALESCE(SUM(oi.unit_price*oi.quantity),0) AS sales
+          FROM order_items oi
+          INNER JOIN orders o ON o.id=oi.order_id
+          WHERE LOWER(o.status)!='cancelled'
+          GROUP BY oi.product_id,oi.product_name
+          ORDER BY units_sold DESC,sales DESC
+          LIMIT 5
+        `).all(),
+        env.DB.prepare(`
+          SELECT o.id,o.order_code,o.customer_name,o.total,o.status,o.created_at
+          FROM orders o
+          LEFT JOIN order_archives oa ON oa.order_id=o.id
+          WHERE oa.order_id IS NULL
+          ORDER BY o.created_at DESC LIMIT 5
+        `).all()
+      ]);
+
+      return json({
+        periods: periods || {today:0,last_7_days:0,this_month:0},
+        daily_sales: daily.results || [],
+        monthly_sales: monthly.results || [],
+        top_products: topProducts.results || [],
+        recent_orders: recentOrders.results || []
+      }, 200, origin);
+    }
+
     // ADMIN PRODUCTS LIST
     if (path === "/api/admin/products" && method === "GET") {
       const admin = await requireAdmin(request, env);
