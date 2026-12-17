@@ -118,3 +118,6 @@ table th,table td{padding:10px 12px!important}
   .customer-welcome{padding:17px!important}
   .empty,.loading{padding:17px 10px!important}
 }
+
+/* Keep dashboard grid cards aligned without artificial bottom gaps */
+.stats-grid>.stat-card,.stats>.stat,.quick-grid>.quick-card{margin-bottom:0!important}
