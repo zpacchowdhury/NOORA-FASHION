@@ -226,24 +226,37 @@
     <h2 data-en="Delivery Details" data-bn="ডেলিভারির তথ্য">Delivery Details</h2>
     <p class="checkout-note" data-en="Please enter the details for your order." data-bn="অর্ডারের জন্য আপনার তথ্য দিন।">Please enter the details for your order.</p>
     <form id="checkoutForm">
-      <label for="checkoutName" data-en="Full Name" data-bn="সম্পূর্ণ নাম">Full Name</label>
-      <input id="checkoutName" type="text" autocomplete="name" required>
-      <label for="checkoutPhone" data-en="Phone Number" data-bn="ফোন নম্বর">Phone Number</label>
-      <input id="checkoutPhone" type="tel" autocomplete="tel" required>
-      <label for="checkoutAddress" data-en="Full Delivery Address" data-bn="সম্পূর্ণ ঠিকানা">Full Delivery Address</label>
-      <textarea id="checkoutAddress" required rows="3"></textarea>
-      <label for="checkoutDistrict" data-en="City / District" data-bn="শহর / জেলা">City / District</label>
-      <input id="checkoutDistrict" type="text" autocomplete="address-level2">
-      <label for="checkoutPayment" data-en="Payment Method" data-bn="পেমেন্ট পদ্ধতি">Payment Method</label>
-      <select id="checkoutPayment" required>
-        <option value="cod">Cash on Delivery</option>
-        <option value="bkash">bKash (manual payment)</option>
-        <option value="nagad">Nagad (manual payment)</option>
-      </select>
-      <p class="checkout-note" data-en="Online payment gateway is not connected yet. bKash/Nagad selections are recorded as manual payment methods." data-bn="অনলাইন পেমেন্ট গেটওয়ে এখনো যুক্ত হয়নি। bKash/Nagad ম্যানুয়াল পেমেন্ট হিসেবে নথিভুক্ত হবে।">Online payment gateway is not connected yet. bKash/Nagad selections are recorded as manual payment methods.</p>
-      <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
-      <button class="primary-btn full-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button>
-    </form>
+      <div class="checkout-progress"><span id="checkoutStepLabel">STEP 1 OF 3</span><div class="checkout-progress-track"><i id="checkoutProgressBar"></i></div></div>
+      <section class="checkout-step" data-checkout-step="1">
+        <h3 class="checkout-step-title">Contact Details</h3>
+        <label for="checkoutName" data-en="Full Name" data-bn="সম্পূর্ণ নাম">Full Name</label>
+        <input id="checkoutName" type="text" autocomplete="name" required>
+        <label for="checkoutPhone" data-en="Phone Number" data-bn="ফোন নম্বর">Phone Number</label>
+        <input id="checkoutPhone" type="tel" autocomplete="tel" required>
+        <button class="primary-btn full-btn checkout-next" type="button" data-next-step="2">CONTINUE TO ADDRESS</button>
+      </section>
+      <section class="checkout-step" data-checkout-step="2" hidden>
+        <h3 class="checkout-step-title">Delivery Address</h3>
+        <label for="checkoutAddress" data-en="Street / Building / Zone" data-bn="রাস্তা / বিল্ডিং / জোন">Street / Building / Zone</label>
+        <textarea id="checkoutAddress" required rows="3"></textarea>
+        <label for="checkoutDistrict" data-en="City / Area" data-bn="শহর / এলাকা">City / Area</label>
+        <input id="checkoutDistrict" type="text" required autocomplete="address-level2">
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="1">BACK</button><button class="primary-btn checkout-next" type="button" data-next-step="3">CONTINUE TO PAYMENT</button></div>
+      </section>
+      <section class="checkout-step" data-checkout-step="3" hidden>
+        <h3 class="checkout-step-title">Payment & Review</h3>
+        <label for="checkoutPayment" data-en="Payment Method" data-bn="পেমেন্ট পদ্ধতি">Payment Method</label>
+        <select id="checkoutPayment" required>
+          <option value="cod">Cash on Delivery</option>
+          <option value="bkash">bKash (manual payment)</option>
+          <option value="nagad">Nagad (manual payment)</option>
+        </select>
+        <p class="checkout-note" data-en="Online payment gateway is not connected yet. bKash/Nagad are recorded as manual payment methods." data-bn="অনলাইন পেমেন্ট গেটওয়ে এখনো যুক্ত হয়নি। bKash/Nagad ম্যানুয়াল পেমেন্ট হিসেবে নথিভুক্ত হবে।">Online payment gateway is not connected yet. bKash/Nagad are manual payment methods.</p>
+        <div class="checkout-review" id="checkoutReview"></div>
+        <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="2">BACK</button><button class="primary-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button></div>
+      </section>
+    </form>orm>
   </div>
 </div>
 
