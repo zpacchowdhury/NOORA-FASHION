@@ -1568,7 +1568,59 @@ async function handle(request, env) {
         total
       }, 201, origin);
     }
-        // CUSTOMER ORDER HISTORY
+        // CUSTOMER NOTIFICATIONS — derived from the signed-in customer's own order history
+    if (path === "/api/my-notifications" && method === "GET") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_notification_reads (
+        user_id TEXT NOT NULL, history_id TEXT NOT NULL, read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,history_id)
+      )`).run();
+      const result = await env.DB.prepare(`
+        SELECT h.id,h.order_id,h.old_status,h.new_status,h.note,h.created_at,o.order_code,
+               CASE WHEN r.history_id IS NULL THEN 0 ELSE 1 END AS is_read
+        FROM order_status_history h JOIN orders o ON o.id=h.order_id
+        LEFT JOIN customer_notification_reads r ON r.history_id=h.id AND r.user_id=?
+        WHERE o.user_id=? ORDER BY h.created_at DESC LIMIT 100
+      `).bind(user.id,user.id).all();
+      const notifications=result.results||[];
+      return json({notifications,unread_count:notifications.filter(item=>!item.is_read).length},200,origin);
+    }
+
+    if (path === "/api/my-notifications/read-all" && method === "PATCH") {
+      const user = await requireUser(request, env);
+      if (!user) return json({error:"Unauthorized"},401,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_notification_reads (
+        user_id TEXT NOT NULL, history_id TEXT NOT NULL, read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,history_id)
+      )`).run();
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO customer_notification_reads(user_id,history_id,read_at)
+        SELECT ?,h.id,? FROM order_status_history h JOIN orders o ON o.id=h.order_id WHERE o.user_id=?
+      `).bind(user.id,now(),user.id).run();
+      return json({ok:true},200,origin);
+    }
+
+    const customerNotificationReadMatch=path.match(/^\/api\/my-notifications\/([^/]+)\/read$/);
+    if (customerNotificationReadMatch && method === "PATCH") {
+      const user=await requireUser(request,env);
+      if(!user)return json({error:"Unauthorized"},401,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_notification_reads (
+        user_id TEXT NOT NULL, history_id TEXT NOT NULL, read_at TEXT NOT NULL,
+        PRIMARY KEY(user_id,history_id)
+      )`).run();
+      const history=await env.DB.prepare(`
+        SELECT h.id FROM order_status_history h JOIN orders o ON o.id=h.order_id
+        WHERE h.id=? AND o.user_id=?
+      `).bind(customerNotificationReadMatch[1],user.id).first();
+      if(!history)return json({error:"Notification not found"},404,origin);
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO customer_notification_reads(user_id,history_id,read_at) VALUES(?,?,?)
+      `).bind(user.id,history.id,now()).run();
+      return json({ok:true},200,origin);
+    }
+
+    // CUSTOMER ORDER HISTORY
     if (path === "/api/my-orders" && method === "GET") {
       const user = await requireUser(request, env);
 
