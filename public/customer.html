@@ -498,7 +498,7 @@ function renderCustomerWishlist(products){
  if(!products.length){grid.innerHTML='<div class="order-list-empty customer-wishlist-empty"><div style="font-size:34px;color:#b69a62">♡</div><strong>Your wishlist is waiting</strong><p>Save the pieces you love and find them here anytime.</p><a href="index.html">EXPLORE COLLECTION →</a></div>';return;}
  grid.innerHTML=products.map(p=>{
   const name=p.name_en||p.name_bn||"NOORAA Product",image=p.image_url||((Array.isArray(p.images)&&p.images[0])||"");
-  return '<article class="customer-wishlist-card"><div class="customer-wishlist-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(name)+'" loading="lazy">':'<div class="wishlist-no-image">NOORAA</div>')+'<span class="wishlist-heart">♥ SAVED</span></div><div class="customer-wishlist-info"><small>'+escapeHTML(p.category_name||p.brand||"NOORAA COLLECTION")+'</small><h3>'+escapeHTML(name)+'</h3><div class="wishlist-prices"><strong>৳'+Number(p.price||0).toLocaleString()+'</strong>'+(Number(p.compare_price)>Number(p.price)?'<del>৳'+Number(p.compare_price).toLocaleString()+'</del>':"")+'</div><div class="customer-wishlist-actions"><button type="button" data-wishlist-view="'+escapeHTML(p.id)+'">VIEW PRODUCT</button><button type="button" class="wishlist-remove" data-wishlist-remove="'+escapeHTML(p.id)+'">REMOVE</button></div></div></article>';
+  return '<article class="customer-wishlist-card"><div class="customer-wishlist-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(name)+'" loading="lazy">':'<div class="wishlist-no-image">NOORAA</div>')+'<span class="wishlist-heart">♥ SAVED</span></div><div class="customer-wishlist-info"><small>'+escapeHTML(p.category_name||p.brand||"NOORAA COLLECTION")+'</small><h3>'+escapeHTML(name)+'</h3><div class="wishlist-prices"><strong>৳'+Number(p.price||0).toLocaleString()+'</strong>'+(Number(p.compare_price)>Number(p.price)?'<del>৳'+Number(p.compare_price).toLocaleString()+'</del>':"")+'</div><div class="customer-wishlist-actions"><button type="button" data-wishlist-view="'+escapeHTML(p.id)+'">SHOP COLLECTION</button><button type="button" class="wishlist-remove" data-wishlist-remove="'+escapeHTML(p.id)+'">REMOVE</button></div></div></article>';
  }).join("");
 }
 async function loadCustomerWishlist(){
@@ -511,7 +511,7 @@ $("refreshWishlist")?.addEventListener("click",loadCustomerWishlist);
 $("customerWishlistGrid")?.addEventListener("click",async event=>{
  const remove=event.target.closest("[data-wishlist-remove]"),view=event.target.closest("[data-wishlist-view]");
  if(remove){const id=remove.dataset.wishlistRemove;remove.disabled=true;try{await api("/api/wishlist/"+encodeURIComponent(id),{method:"DELETE"});customerWishlist=customerWishlist.filter(p=>String(p.id)!==String(id));renderCustomerWishlist(customerWishlist);await NooraaPopups.success("This product was removed from your wishlist.");}catch(error){remove.disabled=false;await NooraaPopups.error(error.message||"Could not remove this item.");}return;}
- if(view){window.location.href="index.html?product="+encodeURIComponent(view.dataset.wishlistView);}
+ if(view){window.location.href="index.html";}
 });
 
 let currentCancelOrderId=null;
