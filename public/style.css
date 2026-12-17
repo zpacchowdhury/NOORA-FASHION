@@ -2154,3 +2154,49 @@ body{
   letter-spacing:.35px!important;
   white-space:nowrap!important;
 }
+
+
+/* NOORAA — MINIMAL, BOX-FREE ADD TO CART FEEDBACK */
+.product-added-popup{
+  left:50%!important;
+  right:auto!important;
+  bottom:10px!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:max-content!important;
+  max-width:calc(100% - 12px)!important;
+  padding:3px 5px!important;
+  color:#c5aa7a!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  animation:productPopupIn .16s ease-out!important;
+  pointer-events:none!important;
+}
+.product-added-check{
+  display:inline-flex!important;
+  place-items:center!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  padding:0!important;
+  color:#c5aa7a!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  font-size:11px!important;
+  line-height:1!important;
+  font-weight:700!important;
+}
+.product-added-popup strong{
+  color:#c5aa7a!important;
+  font:600 8px/1.2 Arial,sans-serif!important;
+  letter-spacing:.7px!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+}
