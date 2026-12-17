@@ -296,6 +296,25 @@ main{max-width:1180px}
 .nooraa-pending-note{font-size:11px;color:#8a692b;background:#fbf5e7;border-radius:7px;padding:9px 11px}
 .status-delivered{background:#eaf5ec;color:#34704a}.status-cancelled{background:#fff0ed;color:#a34b3e}
 @media(max-width:560px){.customer-order-tools{grid-template-columns:1fr 1fr}.customer-order-tools input{grid-column:1/-1}.customer-order-tools button{min-height:40px}#recentOrders .order,#allOrders .order{padding:15px}.nooraa-order-thumbs img,.nooraa-order-thumbs .order-thumb-fallback{width:40px;height:47px}.nooraa-order-total{font-size:19px}.nooraa-order-progress-labels{font-size:7px}}
+
+/* NOORAA customer wishlist studio */
+.customer-wishlist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.customer-wishlist-card{overflow:hidden;border:1px solid #e7ddca;border-radius:13px;background:#fff;box-shadow:0 7px 20px #3028190a;transition:transform .2s,box-shadow .2s}
+.customer-wishlist-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #30281914}
+.customer-wishlist-image{height:205px;position:relative;background:#f3f0e9;overflow:hidden}
+.customer-wishlist-image img{width:100%;height:100%;object-fit:cover;display:block}
+.wishlist-no-image{height:100%;display:grid;place-items:center;color:#a58a54;font:normal 20px Georgia,serif;letter-spacing:3px}
+.wishlist-heart{position:absolute;top:10px;left:10px;background:#fffdf7;color:#97783e;border:1px solid #e6d7b7;border-radius:20px;padding:6px 9px;font-size:9px;letter-spacing:1px}
+.customer-wishlist-info{padding:13px}.customer-wishlist-info>small{color:#a58a54;font-size:9px;letter-spacing:1.2px;text-transform:uppercase}
+.customer-wishlist-info h3{font:normal 16px Georgia,serif;color:#302b22;margin:7px 0 9px;min-height:38px}
+.wishlist-prices{display:flex;align-items:center;gap:9px;margin-bottom:12px}.wishlist-prices strong{font:normal 18px Georgia,serif;color:#302b22}.wishlist-prices del{font-size:11px;color:#a49b8b}
+.customer-wishlist-actions{display:flex;gap:7px}.customer-wishlist-actions button{flex:1;min-width:0;border:1px solid #b99a5b;border-radius:7px;background:#29261f;color:#e6cb8d;padding:10px 7px;font-size:9px;letter-spacing:.5px;font-weight:700}
+.customer-wishlist-actions button.wishlist-remove{background:#fff;color:#8b7650;border-color:#e6dcc9}
+.wishlist-toolbar{display:flex;justify-content:space-between;align-items:center;margin:-3px 0 14px;color:#9a8d76;font-size:9px;letter-spacing:1.3px}.wishlist-toolbar button{border:1px solid #dfd1b5;background:#faf7f0;color:#856b3c;border-radius:7px;padding:8px 11px;font-size:9px}
+.customer-wishlist-empty strong{display:block;color:#3a3328;font:normal 20px Georgia,serif;margin:8px}.customer-wishlist-empty p{font-size:12px}.customer-wishlist-empty a{display:inline-block;margin-top:8px;color:#967940;font-size:10px;letter-spacing:1px;font-weight:700;text-decoration:none}
+@media(max-width:760px){.customer-wishlist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-wishlist-image{height:175px}}
+@media(max-width:380px){.customer-wishlist-grid{grid-template-columns:1fr}.customer-wishlist-image{height:230px}}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -325,6 +344,7 @@ main{max-width:1180px}
 <button data-section="profile"><span class="menu-icon">♙</span><span>My Profile</span></button>
 <button data-section="addresses"><span class="menu-icon">⌖</span><span>My Addresses</span></button>
 <button data-section="orders"><span class="menu-icon">▤</span><span>My Orders</span></button>
+<button data-section="wishlist"><span class="menu-icon">♡</span><span>My Wishlist</span></button>
 </div>
 </div>
 </aside>
@@ -380,6 +400,7 @@ main{max-width:1180px}
 </div>
 </section>
 
+<section id="wishlist" class="dashboard-section hidden"><div class="card"><div class="order-list-heading"><h2 class="section-title" style="margin:0">My Wishlist</h2><small>YOUR SAVED FAVOURITES</small></div><div class="wishlist-toolbar"><span id="wishlistCount">0 SAVED ITEMS</span><button type="button" id="refreshWishlist">↻ REFRESH</button></div><div id="customerWishlistGrid"><div class="order-list-empty">Loading your wishlist...</div></div></div></section>
 <section id="orders" class="dashboard-section hidden">
 <div class="card">
 <div class="order-list-heading"><h2 class="section-title" style="margin:0">My Orders</h2><small>ALL ORDERS · LATEST FIRST</small></div>
@@ -462,12 +483,37 @@ document.querySelectorAll("[data-section]").forEach(button=>{
   button.classList.add("active");
   $(button.dataset.section).classList.remove("hidden");
   if(button.dataset.section==="addresses")loadAddresses();
+  if(button.dataset.section==="wishlist")loadCustomerWishlist();
  });
 });
 
 $("orderSearch")?.addEventListener("input",()=>renderOrders(customerOrders));
 $("orderStatusFilter")?.addEventListener("change",()=>renderOrders(customerOrders));
 $("clearOrderFilters")?.addEventListener("click",()=>{$("orderSearch").value="";$("orderStatusFilter").value="all";renderOrders(customerOrders);});
+
+let customerWishlist=[];
+function renderCustomerWishlist(products){
+ const grid=$("customerWishlistGrid");
+ $("wishlistCount").textContent=products.length+" SAVED ITEM"+(products.length===1?"":"S");
+ if(!products.length){grid.innerHTML='<div class="order-list-empty customer-wishlist-empty"><div style="font-size:34px;color:#b69a62">♡</div><strong>Your wishlist is waiting</strong><p>Save the pieces you love and find them here anytime.</p><a href="index.html">EXPLORE COLLECTION →</a></div>';return;}
+ grid.innerHTML=products.map(p=>{
+  const name=p.name_en||p.name_bn||"NOORAA Product",image=p.image_url||((Array.isArray(p.images)&&p.images[0])||"");
+  return '<article class="customer-wishlist-card"><div class="customer-wishlist-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(name)+'" loading="lazy">':'<div class="wishlist-no-image">NOORAA</div>')+'<span class="wishlist-heart">♥ SAVED</span></div><div class="customer-wishlist-info"><small>'+escapeHTML(p.category_name||p.brand||"NOORAA COLLECTION")+'</small><h3>'+escapeHTML(name)+'</h3><div class="wishlist-prices"><strong>৳'+Number(p.price||0).toLocaleString()+'</strong>'+(Number(p.compare_price)>Number(p.price)?'<del>৳'+Number(p.compare_price).toLocaleString()+'</del>':"")+'</div><div class="customer-wishlist-actions"><button type="button" data-wishlist-view="'+escapeHTML(p.id)+'">VIEW PRODUCT</button><button type="button" class="wishlist-remove" data-wishlist-remove="'+escapeHTML(p.id)+'">REMOVE</button></div></div></article>';
+ }).join("");
+}
+async function loadCustomerWishlist(){
+ const grid=$("customerWishlistGrid");if(!grid)return;
+ grid.innerHTML='<div class="order-list-empty">Loading your saved items...</div>';
+ try{const data=await api("/api/wishlist");customerWishlist=Array.isArray(data.products)?data.products:[];renderCustomerWishlist(customerWishlist);}
+ catch(error){grid.innerHTML='<div class="order-list-empty">Could not load wishlist. <button type="button" id="retryWishlist">TRY AGAIN</button></div>';$("retryWishlist")?.addEventListener("click",loadCustomerWishlist);}
+}
+$("refreshWishlist")?.addEventListener("click",loadCustomerWishlist);
+$("customerWishlistGrid")?.addEventListener("click",async event=>{
+ const remove=event.target.closest("[data-wishlist-remove]"),view=event.target.closest("[data-wishlist-view]");
+ if(remove){const id=remove.dataset.wishlistRemove;remove.disabled=true;try{await api("/api/wishlist/"+encodeURIComponent(id),{method:"DELETE"});customerWishlist=customerWishlist.filter(p=>String(p.id)!==String(id));renderCustomerWishlist(customerWishlist);await NooraaPopups.success("This product was removed from your wishlist.");}catch(error){remove.disabled=false;await NooraaPopups.error(error.message||"Could not remove this item.");}return;}
+ if(view){window.location.href="index.html?product="+encodeURIComponent(view.dataset.wishlistView);}
+});
+
 let currentCancelOrderId=null;
 let customerOrders=[];
 
