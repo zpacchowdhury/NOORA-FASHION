@@ -2528,6 +2528,30 @@ async function handle(request, env) {
         }, 400, origin);
       }
 
+      const nextStatus = ({
+        accepted: "processing",
+        processing: "shipped",
+        shipped: "delivered"
+      })[String(order.status || "").toLowerCase()];
+
+      if (!nextStatus || status !== nextStatus) {
+        return json({
+          error: "Order status must follow Accepted → Processing → Shipped → Delivered."
+        }, 409, origin);
+      }
+
+      const pendingCancellation = await env.DB.prepare(`
+        SELECT id FROM cancellation_requests
+        WHERE order_id=? AND status='pending'
+        LIMIT 1
+      `).bind(order.id).first();
+
+      if (pendingCancellation) {
+        return json({
+          error: "A cancellation request is pending. Review it before changing the order status."
+        }, 409, origin);
+      }
+
       const result = await env.DB.prepare(`
         UPDATE orders
         SET status=?
