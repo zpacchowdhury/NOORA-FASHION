@@ -508,6 +508,36 @@ async function ensureOrderReviewsTable(env) {
   `).run();
 }
 
+async function ensureLoyaltyTables(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS loyalty_transactions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      order_id TEXT NOT NULL UNIQUE,
+      points INTEGER NOT NULL DEFAULT 0,
+      order_total REAL NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )
+  `).run();
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO loyalty_transactions
+      (id,user_id,order_id,points,order_total,created_at)
+    SELECT lower(hex(randomblob(16))),o.user_id,o.id,
+      CAST(MAX(0,CAST(o.total AS REAL))/100 AS INTEGER),
+      MAX(0,CAST(o.total AS REAL)),o.created_at
+    FROM orders o
+    WHERE LOWER(o.status)='delivered' AND o.user_id IS NOT NULL
+      AND CAST(o.total AS REAL)>=100
+  `).run();
+}
+const loyaltyLevel = (amount) => {
+  const value=Number(amount||0);
+  if(value>=75000)return "Platinum";
+  if(value>=25000)return "Gold";
+  if(value>=5000)return "Silver";
+  return "Starter";
+};
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -791,6 +821,29 @@ async function handle(request, env) {
         "UPDATE users SET password_hash=?,password_salt=? WHERE id=?"
       ).bind(newHash, newSalt, user.id).run();
       return json({ ok: true, message: "Password updated successfully" }, 200, origin);
+    }
+
+    // CUSTOMER LOYALTY WALLET
+    if (path === "/api/loyalty/me" && method === "GET") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      await ensureLoyaltyTables(env);
+      const summary = await env.DB.prepare(`
+        SELECT COALESCE(SUM(lt.points),0) AS points
+        FROM loyalty_transactions lt WHERE lt.user_id=?
+      `).bind(user.id).first();
+      const lifetime = await env.DB.prepare(`
+        SELECT COALESCE(SUM(total),0) AS lifetime_value,COUNT(*) AS delivered_orders
+        FROM orders WHERE user_id=? AND LOWER(status)='delivered'
+      `).bind(user.id).first();
+      const value=Number(lifetime?.lifetime_value||0);
+      return json({
+        points:Number(summary?.points||0),
+        lifetime_value:value,
+        delivered_orders:Number(lifetime?.delivered_orders||0),
+        membership_level:loyaltyLevel(value),
+        points_rule:"1 point for every ৳100 in a delivered order"
+      },200,origin);
     }
 
     // CURRENT USER
@@ -2821,6 +2874,31 @@ async function handle(request, env) {
       return json({ ok: true }, 200, origin);
     }
 
+    // ADMIN LOYALTY OVERVIEW
+    if (path === "/api/admin/loyalty" && method === "GET") {
+      const admin=await requireAdmin(request,env);
+      if(!admin)return json({error:"Admin access required"},403,origin);
+      await ensureLoyaltyTables(env);
+      const result=await env.DB.prepare(`
+        SELECT u.id,u.name,u.email,
+          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS loyalty_points,
+          COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
+          COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
+        FROM users u WHERE u.role='customer'
+        ORDER BY lifetime_value DESC
+      `).all();
+      return json({
+        customers:(result.results||[]).map(customer=>({
+          ...customer,
+          loyalty_points:Number(customer.loyalty_points||0),
+          lifetime_value:Number(customer.lifetime_value||0),
+          delivered_orders:Number(customer.delivered_orders||0),
+          membership_level:loyaltyLevel(customer.lifetime_value)
+        })),
+        rules:{points_per_100:1,silver:5000,gold:25000,platinum:75000}
+      },200,origin);
+    }
+
     // ADMIN CUSTOMERS
     if (path === "/api/admin/customers" && method === "GET") {
       const admin = await requireAdmin(request, env);
@@ -2831,15 +2909,24 @@ async function handle(request, env) {
         }, 403, origin);
       }
 
+      await ensureLoyaltyTables(env);
       const result = await env.DB.prepare(`
-        SELECT id,name,email,phone,created_at
-        FROM users
-        WHERE role='customer'
-        ORDER BY created_at DESC
+        SELECT u.id,u.name,u.email,u.phone,u.created_at,
+          COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_orders,
+          COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)!='cancelled'),0) AS total_spent,
+          COALESCE((SELECT SUM(lt.points) FROM loyalty_transactions lt WHERE lt.user_id=u.id),0) AS loyalty_points,
+          COALESCE((SELECT SUM(o.total) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS lifetime_value,
+          COALESCE((SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id AND LOWER(o.status)='delivered'),0) AS delivered_orders
+        FROM users u WHERE u.role='customer'
+        ORDER BY u.created_at DESC
       `).all();
+      const customers=(result.results||[]).map(customer=>({
+        ...customer,
+        membership_level:loyaltyLevel(customer.lifetime_value)
+      }));
 
       return json({
-        customers: result.results
+        customers
       }, 200, origin);
     }
 
@@ -3195,6 +3282,22 @@ async function handle(request, env) {
         return json({
           error: "Order status changed. Refresh and try again."
         }, 409, origin);
+      }
+
+      if (String(status).toLowerCase()==="delivered" && order.user_id) {
+        try {
+          await ensureLoyaltyTables(env);
+          const points=Math.floor(Math.max(0,Number(order.total||0))/100);
+          if(points>0){
+            await env.DB.prepare(`
+              INSERT OR IGNORE INTO loyalty_transactions
+                (id,user_id,order_id,points,order_total,created_at)
+              VALUES(?,?,?,?,?,?)
+            `).bind(randomId(),order.user_id,order.id,points,Number(order.total||0),now()).run();
+          }
+        } catch(loyaltyError) {
+          console.error("Loyalty points award failed:",loyaltyError);
+        }
       }
 
       try {
