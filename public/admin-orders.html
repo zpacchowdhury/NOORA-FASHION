@@ -353,7 +353,9 @@ async function api(path, options={}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || "Request failed");
+    const error = new Error(data.error || data.message || "Request failed");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
@@ -373,15 +375,28 @@ async function checkAdmin() {
     }
     return true;
   } catch(error) {
-    localStorage.removeItem("nooraa-token");
-    location.href = "index.html";
+    if (error.status === 401) {
+      localStorage.removeItem("nooraa-token");
+      localStorage.removeItem("nooraa-user");
+      location.href = "index.html";
+    } else if (error.status === 403) {
+      location.href = "index.html";
+    } else {
+      NooraaPopups.error("সার্ভারের সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।", "সংযোগ সমস্যা");
+    }
     return false;
   }
 }
 
-function logout() {
+async function logout() {
+  const confirmed = await NooraaPopups.confirm(
+    "আপনি কি নিশ্চিতভাবে Admin Panel থেকে লগআউট করতে চান?",
+    "লগআউট নিশ্চিত করুন"
+  );
+  if (!confirmed) return;
   if (pollingTimer) clearInterval(pollingTimer);
   localStorage.removeItem("nooraa-token");
+  localStorage.removeItem("nooraa-user");
   location.href = "index.html";
 }
 
@@ -774,9 +789,7 @@ function viewOrder(id) {
       <div class="full">
         <label style="display:block;font-size:12px;color:#88795f;margin-bottom:8px">CHANGE ORDER STATUS</label>
         <select id="detailStatus" style="width:100%">
-          ${["accepted","processing","shipped","delivered"].map(s =>
-            `<option value="${s}" ${s === status ? "selected" : ""}>${s.toUpperCase()}</option>`
-          ).join("")}
+          <option value="${escapeHTML(nextOrderStatus(status))}">${escapeHTML(nextOrderStatus(status).toUpperCase())}</option>
         </select>
         <button class="btn primary" style="width:100%;margin-top:10px" onclick="saveStatus('${escapeHTML(orderId(o))}')">Update Order Status</button>
         <div id="detailMessage" class="message"></div>
@@ -820,28 +833,28 @@ function viewOrder(id) {
   $("detailsModal").classList.add("show");
 }
 
+async function nextOrderStatus(current) {
+  return ({
+    accepted: "processing",
+    processing: "shipped",
+    shipped: "delivered"
+  })[String(current || "").toLowerCase()] || "";
+}
+
 async function changeStatus(id) {
   const order = orders.find(o => orderId(o) === String(id));
   if (!order) return;
 
-  const current = getStatus(order);
-  if (["cancelled","delivered","new"].includes(current)) return;
+  const next = nextOrderStatus(getStatus(order));
+  if (!next) return;
 
-  const next = await NooraaPopups.prompt(
-    "Enter new status: accepted / processing / shipped / delivered",
-    "Update Order Status",
-    current,
-    "accepted / processing / shipped / delivered"
+  const confirmed = await NooraaPopups.confirm(
+    "Order status কি " + next.toUpperCase() + " করতে চান?",
+    "পরবর্তী ধাপ নিশ্চিত করুন"
   );
-  if (next === null) return;
+  if (!confirmed) return;
 
-  const status = next.trim().toLowerCase();
-  if (!["accepted","processing","shipped","delivered"].includes(status)) {
-    showMessage("Invalid status.");
-    return;
-  }
-
-  await updateOrderStatus(id, status);
+  await updateOrderStatus(id, next);
 }
 
 async function saveStatus(id) {
@@ -855,8 +868,11 @@ async function saveStatus(id) {
 }
 
 async function updateOrderStatus(id, status) {
-  const allowed = ["accepted","processing","shipped","delivered"];
-  if (!allowed.includes(status)) throw new Error("Invalid order status.");
+  const order = orders.find(o => orderId(o) === String(id));
+  const expected = order ? nextOrderStatus(getStatus(order)) : "";
+  if (!expected || status !== expected) {
+    throw new Error("Order status must move one step at a time.");
+  }
 
   try {
     await api("/api/admin/orders/" + encodeURIComponent(id), {
