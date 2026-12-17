@@ -77,3 +77,31 @@ body.nooraa-popup-open{overflow:hidden}
  .nooraa-global-actions button{width:auto!important;min-width:120px!important;min-height:46px!important;padding:13px 18px!important}
  .nooraa-global-actions .nooraa-single-action{width:100%!important;max-width:220px!important}
 }
+
+/* One centered lightbox system for legacy page dialogs */
+.modal.show,.overlay.show,.modal-bg.show,.modal-backdrop.show,.order-overlay.show,.order-detail-overlay.show,.cancel-overlay.show{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:rgba(18,17,15,.66)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+ padding:16px!important;
+}
+.modal .modal-box,.overlay .modal,.modal-bg .modal,.modal-backdrop .modal,
+.order-overlay .order-popup,.order-detail-overlay .order-detail-box,
+.cancel-overlay>div,.modal .modal-content{
+ max-height:88dvh!important;overflow:auto!important;
+ border:1px solid #d8c49d!important;border-radius:24px!important;
+ background:linear-gradient(145deg,#fff 0%,#faf8f2 65%,#f2ecdf 100%)!important;
+ box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px #fff!important;
+}
+@media(max-width:600px){
+ .modal.show,.overlay.show,.modal-bg.show,.modal-backdrop.show,
+ .order-overlay.show,.order-detail-overlay.show,.cancel-overlay.show{
+  align-items:center!important;justify-content:center!important;padding:14px!important;
+ }
+ .modal .modal-box,.overlay .modal,.modal-bg .modal,.modal-backdrop .modal,
+ .order-overlay .order-popup,.order-detail-overlay .order-detail-box,
+ .cancel-overlay>div,.modal .modal-content{
+  width:min(100%,460px)!important;max-width:460px!important;
+  max-height:88dvh!important;margin:auto!important;border-radius:23px!important;
+ }
+}
