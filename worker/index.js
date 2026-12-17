@@ -155,7 +155,7 @@ async function requireUser(request, env) {
   if (!payload) return null;
 
   return await env.DB.prepare(`
-    SELECT id,name,email,phone,role,created_at,profile_image
+    SELECT id,name,email,phone,role,created_at,profile_image,cover_image
     FROM users
     WHERE id=?
   `).bind(payload.sub).first();
@@ -550,6 +550,12 @@ async function handle(request, env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN profile_image TEXT").run();
     }
 
+    // PROFILE COVER COLUMN (safe one-time D1 migration)
+    const coverColumns = await env.DB.prepare("PRAGMA table_info(users)").all();
+    if (!(coverColumns.results || []).some(column => column.name === "cover_image")) {
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN cover_image TEXT").run();
+    }
+
     // HEALTH
     if (path === "/api/health" && method === "GET") {
       return json({ ok: true, service: "NOORAA API" }, 200, origin);
@@ -787,6 +793,19 @@ async function handle(request, env) {
         return json({ error: "Invalid photo. Please choose a smaller JPG, PNG or WebP image." }, 400, origin);
       }
       await env.DB.prepare("UPDATE users SET profile_image=? WHERE id=?").bind(photo || null, user.id).run();
+      return json({ ok: true }, 200, origin);
+    }
+
+    // PROFILE COVER
+    if (path === "/api/profile/cover" && method === "PATCH") {
+      const user = await requireUser(request, env);
+      if (!user) return json({ error: "Unauthorized" }, 401, origin);
+      const data = await body(request);
+      const cover = String(data.cover_image || "");
+      if (cover && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(cover) || cover.length > 240000)) {
+        return json({ error: "Invalid cover photo. Please choose a smaller JPG, PNG or WebP image." }, 400, origin);
+      }
+      await env.DB.prepare("UPDATE users SET cover_image=? WHERE id=?").bind(cover || null, user.id).run();
       return json({ ok: true }, 200, origin);
     }
 
