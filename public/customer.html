@@ -373,6 +373,14 @@ main{max-width:1180px}
 .security-password-form button:disabled{opacity:.55;cursor:wait}
 .security-footnote{font-size:10px;color:#9a8d76;margin:14px 0 0}
 
+/* Customer notification centre */
+.customer-notification-badge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#c5a15c;color:#211e18;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}.customer-notification-badge[hidden]{display:none}
+.customer-notifications-card{border:1px solid #e7dece}.customer-notification-markall,.customer-notification-summary button{border:1px solid #dfd3bd;border-radius:7px;background:#fbf8f1;color:#75603a;padding:9px 11px;font-size:9px;font-weight:700;letter-spacing:.5px}.customer-notification-markall:disabled{opacity:.45}
+.customer-notification-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee7dc;color:#8d806a;font-size:10px;letter-spacing:.6px}
+.customer-notification-item{display:flex;align-items:flex-start;gap:12px;padding:16px 4px;border-bottom:1px solid #eee8de}.customer-notification-item:last-child{border-bottom:0}.customer-notification-item.is-unread{background:linear-gradient(90deg,#faf6ed,transparent);margin:0 -8px;padding-left:12px;padding-right:12px}
+.customer-notification-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#eee5d3;color:#927440;font-size:15px}.customer-notification-copy{min-width:0;flex:1}.customer-notification-title{font:normal 15px Georgia,serif;color:#393329}.customer-notification-copy p{margin:5px 0;color:#766e60;font-size:12px;line-height:1.5}.customer-notification-copy small{font-size:9px;color:#a09582;letter-spacing:.3px;overflow-wrap:anywhere}
+.customer-notification-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.customer-notification-actions button{border:1px solid #e4dac8;border-radius:6px;background:#fffdf9;color:#81683c;padding:7px 8px;font-size:8px;font-weight:700;white-space:nowrap}.customer-notification-item.is-read .customer-notification-icon{background:#f0efeb;color:#9a958b}
+@media(max-width:600px){.customer-notification-item{gap:9px;flex-wrap:wrap}.customer-notification-actions{width:100%;justify-content:flex-start;margin-top:6px;padding-left:43px}.customer-notification-copy{flex:1 1 calc(100% - 48px)}.customer-notification-markall{padding:8px;font-size:8px}}
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -403,6 +411,7 @@ main{max-width:1180px}
 <button data-section="addresses"><span class="menu-icon">⌖</span><span>My Addresses</span></button>
 <button data-section="orders"><span class="menu-icon">▤</span><span>My Orders</span></button>
 <button data-section="wishlist"><span class="menu-icon">♡</span><span>My Wishlist</span></button>
+<button data-section="notifications"><span class="menu-icon">♧</span><span>Notifications</span><span id="customerNotificationBadge" class="customer-notification-badge" hidden>0</span></button>
 </div>
 </div>
 </aside>
@@ -471,7 +480,10 @@ main{max-width:1180px}
 </section>
 
 <section id="wishlist" class="dashboard-section hidden"><div class="card"><div class="order-list-heading"><h2 class="section-title" style="margin:0">My Wishlist</h2><small>YOUR SAVED FAVOURITES</small></div><div class="wishlist-toolbar"><span id="wishlistCount">0 SAVED ITEMS</span><button type="button" id="refreshWishlist">↻ REFRESH</button></div><div id="customerWishlistGrid"><div class="order-list-empty">Loading your wishlist...</div></div></div></section>
-<section id="orders" class="dashboard-section hidden">
+<section id="notifications" class="dashboard-section hidden"><div class="card customer-notifications-card">
+<div class="order-list-heading"><div><span class="address-kicker">YOUR ACCOUNT UPDATES</span><h2 class="section-title" style="margin:5px 0 0">Notification Centre</h2></div><button type="button" id="markAllCustomerNotifications" class="customer-notification-markall">MARK ALL AS READ</button></div>
+<div class="customer-notification-summary"><span id="customerNotificationCount">Loading notifications...</span><button type="button" id="refreshCustomerNotifications">↻ REFRESH</button></div>
+<div id="customerNotificationList"><div class="order-list-empty">Loading your notifications...</div></div></div></section><section id="orders" class="dashboard-section hidden">
 <div class="card">
 <div class="order-list-heading"><h2 class="section-title" style="margin:0">My Orders</h2><small>ALL ORDERS · LATEST FIRST</small></div>
 <div class="customer-order-tools">
@@ -554,7 +566,41 @@ document.querySelectorAll("[data-section]").forEach(button=>{
   $(button.dataset.section).classList.remove("hidden");
   if(button.dataset.section==="addresses")loadAddresses();
   if(button.dataset.section==="wishlist")loadCustomerWishlist();
+  if(button.dataset.section==="notifications")loadCustomerNotifications();
  });
+});
+
+async function loadCustomerNotifications(){
+ const list=$("customerNotificationList");if(!list)return;
+ list.innerHTML='<div class="order-list-empty">Loading notifications...</div>';
+ try{
+  const data=await api("/api/my-notifications"),items=Array.isArray(data.notifications)?data.notifications:[];
+  const unread=Number(data.unread_count||0),badge=$("customerNotificationBadge");
+  badge.textContent=unread>99?"99+":String(unread);badge.hidden=unread===0;
+  $("customerNotificationCount").textContent=items.length+" UPDATES · "+unread+" UNREAD";
+  $("markAllCustomerNotifications").disabled=unread===0;
+  if(!items.length){list.innerHTML='<div class="order-list-empty">You are all caught up. New order updates will appear here.</div>';return;}
+  list.innerHTML=items.map(item=>{
+   const status=String(item.new_status||"").toLowerCase();let title="Order update",message="There is an update to your order.";
+   if(status==="new"){title="Order received";message="Your order has been successfully placed.";}
+   else if(status==="accepted"){title="Order accepted";message="NOORAA has accepted your order.";}
+   else if(status==="processing"){title="Order processing";message="Your order is being prepared.";}
+   else if(status==="shipped"){title="Order shipped";message="Your order is on its way.";}
+   else if(status==="delivered"){title="Order delivered";message="Your order has been marked as delivered.";}
+   else if(status==="cancelled"){title="Order cancelled";message="Your order has been cancelled. Check order details for more information.";}
+   else if(item.note){title="Cancellation request update";message=item.note;}
+   const date=item.created_at?new Date(item.created_at).toLocaleString():"";
+   return '<article class="customer-notification-item '+(item.is_read?'is-read':'is-unread')+'"><span class="customer-notification-icon">'+(item.is_read?'✓':'✦')+'</span><div class="customer-notification-copy"><div class="customer-notification-title">'+escapeHTML(title)+'</div><p>'+escapeHTML(message)+'</p><small>ORDER '+escapeHTML(item.order_code||item.order_id||"")+' · '+escapeHTML(date)+'</small></div><div class="customer-notification-actions">'+(item.is_read?'':'<button type="button" data-read-customer-notification="'+escapeHTML(item.id)+'">MARK READ</button>')+'<button type="button" data-view-customer-order="'+escapeHTML(item.order_id)+'">VIEW ORDER</button></div></article>';
+  }).join("");
+ }catch(error){list.innerHTML='<div class="order-list-empty">Could not load notifications. <button type="button" id="retryCustomerNotifications">Try again</button></div>';$("customerNotificationCount").textContent="NOTIFICATIONS UNAVAILABLE";$("customerNotificationBadge").hidden=true;}
+}
+$("refreshCustomerNotifications")?.addEventListener("click",loadCustomerNotifications);
+$("markAllCustomerNotifications")?.addEventListener("click",async()=>{const button=$("markAllCustomerNotifications");button.disabled=true;try{await api("/api/my-notifications/read-all",{method:"PATCH"});await loadCustomerNotifications();}catch(error){button.disabled=false;await NooraaPopups.error(error.message||"Could not update notifications.");}});
+$("customerNotificationList")?.addEventListener("click",async event=>{
+ const readButton=event.target.closest("[data-read-customer-notification]"),orderButton=event.target.closest("[data-view-customer-order]");
+ if(readButton){readButton.disabled=true;try{await api("/api/my-notifications/"+encodeURIComponent(readButton.dataset.readCustomerNotification)+"/read",{method:"PATCH"});await loadCustomerNotifications();}catch(error){readButton.disabled=false;await NooraaPopups.error(error.message||"Could not mark notification as read.");}}
+ if(orderButton){document.querySelector('[data-section="orders"]')?.click();const order=customerOrders.find(item=>String(item.id)===String(orderButton.dataset.viewCustomerOrder));if(order)openOrderDetails(order.id);}
+ if(event.target.id==="retryCustomerNotifications")loadCustomerNotifications();
 });
 
 $("orderSearch")?.addEventListener("input",()=>renderOrders(customerOrders));
@@ -918,6 +964,7 @@ $("profileForm")?.addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Save Profile";}
 });
 loadDashboard();
+loadCustomerNotifications().catch(()=>{});
 </script>
 </body>
 </html>
