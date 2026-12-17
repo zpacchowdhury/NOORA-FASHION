@@ -173,6 +173,19 @@ tbody tr:hover{background:#faf8f3}
   </section>
 
   <section class="panel">
+    <h2>Monthly Sales Report · Last 12 Months</h2>
+    <div class="sub" style="margin:-9px 0 14px">Monthly revenue excludes cancelled orders. Order counts include every order.</div>
+    <div id="monthlyChart" class="chart"><div class="empty">Loading monthly report...</div></div>
+    <div class="table-wrap" style="margin-top:18px">
+      <table style="min-width:560px">
+        <thead><tr><th>MONTH</th><th>ORDERS</th><th>DELIVERED</th><th>CANCELLED</th><th>REVENUE</th></tr></thead>
+        <tbody id="monthlyRows"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="note">The report includes the current month and the previous 11 months. Archived orders are included.</div>
+  </section>
+
+  <section class="panel">
     <h2>Recent Order Activity</h2>
     <div class="chart" id="chart"><div class="empty">Loading report...</div></div>
     <div class="note">Number of orders by date, based on orders returned by the server.</div>
@@ -302,6 +315,42 @@ function showChart(orders){
   `).join("");
 }
 
+function monthLabel(value){
+  const parts=String(value || "").split("-");
+  if(parts.length!==2) return value || "—";
+  const date=new Date(Number(parts[0]),Number(parts[1])-1,1);
+  return date.toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
+}
+
+function showMonthlyReport(rows){
+  const chart=$("monthlyChart");
+  const body=$("monthlyRows");
+  if(!Array.isArray(rows) || !rows.length){
+    chart.innerHTML='<div class="empty">No monthly sales data available.</div>';
+    body.innerHTML='<tr><td colspan="5" class="empty">No monthly data.</td></tr>';
+    return;
+  }
+
+  const max=Math.max(...rows.map(row=>Number(row.revenue || 0)),1);
+  chart.innerHTML=rows.map(row=>{
+    const revenue=Number(row.revenue || 0);
+    const label=monthLabel(row.month);
+    const height=Math.max(3,revenue/max*125);
+    return '<div class="barbox" title="'+escapeHTML(label)+': '+escapeHTML(money(revenue))+'">'+
+      '<small>'+escapeHTML(money(revenue))+'</small>'+
+      '<div class="bar" style="height:'+height+'px"></div>'+
+      '<small>'+escapeHTML(label)+'</small></div>';
+  }).join("");
+
+  body.innerHTML=rows.map(row=>'<tr>'+
+    '<td><strong>'+escapeHTML(monthLabel(row.month))+'</strong></td>'+
+    '<td>'+Number(row.order_count || 0).toLocaleString("en-BD")+'</td>'+
+    '<td>'+Number(row.delivered_count || 0).toLocaleString("en-BD")+'</td>'+
+    '<td>'+Number(row.cancelled_count || 0).toLocaleString("en-BD")+'</td>'+
+    '<td><strong>'+escapeHTML(money(row.revenue))+'</strong></td>'+
+    '</tr>').join("");
+}
+
 function showOrders(orders){
   const body = $("orderRows");
   if(!orders.length){
@@ -405,9 +454,10 @@ async function loadReports(){
       throw new Error("Admin access required. Please login as Admin.");
     }
 
-    const [summaryData,orderData] = await Promise.all([
+    const [summaryData,orderData,monthlyData] = await Promise.all([
       api("/api/admin/summary"),
-      api("/api/admin/orders")
+      api("/api/admin/orders"),
+      api("/api/admin/monthly-report")
     ]);
 
     const summary = summaryData.summary || summaryData;
@@ -437,6 +487,7 @@ async function loadReports(){
     $("delivered").textContent = counts.delivered;
     $("cancelled").textContent = counts.cancelled;
 
+    showMonthlyReport(monthlyData.monthly_reports || []);
     showChart(reportOrders);
     showOrders(reportOrders);
     showToast("Reports updated successfully.");
