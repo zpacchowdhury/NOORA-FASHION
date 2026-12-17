@@ -313,7 +313,8 @@ async function loadDashboard(){
   $("pendingCount").textContent=orders.filter(o=>["new","accepted","processing"].includes(String(o.status).toLowerCase())).length;
   $("completedCount").textContent=orders.filter(o=>String(o.status).toLowerCase()==="delivered").length;
 
-  customerOrders=orders;\n  renderOrders(orders);
+  customerOrders=orders;
+  renderOrders(orders);
 
  }catch(error){
   console.error(error);
