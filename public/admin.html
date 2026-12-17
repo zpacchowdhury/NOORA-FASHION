@@ -347,7 +347,9 @@ async function api(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || "Request failed");
+    const error = new Error(data.error || data.message || "Request failed");
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -676,10 +678,16 @@ async function checkAdmin() {
     setInterval(loadSummary, 30000);
 
   } catch (error) {
-    localStorage.removeItem("nooraa-token");
-    token = null;
-    NooraaPopups.error("Session expired. Please log in again.");
-    window.location.replace("admin-login.html");
+    if (error.status === 401) {
+      localStorage.removeItem("nooraa-token");
+      localStorage.removeItem("nooraa-user");
+      token = null;
+      NooraaPopups.error("Your admin session has expired. Please log in again.");
+      window.location.replace("admin-login.html");
+      return;
+    }
+    // A temporary server/network failure must not erase a valid saved login.
+    NooraaPopups.error("The server is temporarily unavailable. Your login has been kept. Please refresh and try again.");
   }
 }
 
@@ -688,6 +696,7 @@ async function logout() {
   const approved = await NooraaPopups.confirm("Are you sure you want to log out?", "Log out");
   if (!approved) return;
   localStorage.removeItem("nooraa-token");
+  localStorage.removeItem("nooraa-user");
   token = null;
   window.location.replace("admin-login.html");
 }
