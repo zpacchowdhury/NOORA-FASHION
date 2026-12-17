@@ -353,9 +353,7 @@ async function api(path, options = {}) {
 }
 
 function showMessage(message) {
-  const box = $("adminMessage");
-  box.textContent = message;
-  box.classList.add("show");
+  return NooraaPopups.toast(message,"info",4200);
 }
 
 function money(value) {
