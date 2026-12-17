@@ -2054,3 +2054,56 @@ body{
   .product-card .choice-chip{min-width:21px!important;height:20px!important;min-height:20px!important;padding:2px 3px!important}
   .product-card .color-chip{width:18px!important;min-width:18px!important;height:18px!important;min-height:18px!important}
 }
+
+
+/* NOORAA — SIZE AND COLOR ON SEPARATE ROWS */
+.product-card-options{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  gap:6px!important;
+  margin:7px 0!important;
+}
+.product-card-options .choice-group{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:7px!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+.product-card-options .size-choice-group:before{
+  content:"সাইজ";
+  display:block;
+  flex:0 0 34px;
+  color:#746b5d;
+  font-size:10px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.product-card-options .color-choice-group:before{
+  content:"কালার";
+  display:block;
+  flex:0 0 34px;
+  color:#746b5d;
+  font-size:10px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.product-card-options .choice-buttons{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  flex-wrap:nowrap!important;
+  scrollbar-width:none!important;
+}
+.product-card-options .choice-buttons::-webkit-scrollbar{display:none!important}
+@media(max-width:650px){
+  .product-card-options{gap:5px!important;margin:5px 0!important}
+  .product-card-options .choice-group{gap:5px!important}
+  .product-card-options .size-choice-group:before,
+  .product-card-options .color-choice-group:before{flex-basis:32px;font-size:9px}
+}
