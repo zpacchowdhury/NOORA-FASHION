@@ -225,6 +225,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="stat-card gold"><span>Total Products</span><strong id="totalProducts">—</strong></div>
     <div class="stat-card"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
     <div class="stat-card"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
+    <div class="stat-card gold"><span>Delivered Orders</span><strong id="deliveredOrders">—</strong></div>
+    <div class="stat-card"><span>Cancelled Orders</span><strong id="cancelledOrders">—</strong></div>
     <div class="stat-card gold"><span>Total Revenue</span><strong id="totalRevenue">—</strong></div>
     <div class="stat-card"><span>New Orders</span><strong id="newOrders">—</strong></div>
     <div class="stat-card"><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
@@ -382,6 +384,8 @@ async function loadSummary() {
     $("totalProducts").textContent = Number(data.products || 0).toLocaleString();
     $("totalCustomers").textContent = Number(data.customers || 0).toLocaleString();
     $("totalOrders").textContent = Number(data.orders || 0).toLocaleString();
+    $("deliveredOrders").textContent = Number(data.delivered_orders || 0).toLocaleString();
+    $("cancelledOrders").textContent = Number(data.cancelled_orders || 0).toLocaleString();
     $("totalRevenue").textContent = money(data.revenue || 0);
     $("newOrders").textContent = Number(data.new_orders || 0).toLocaleString();
     $("pendingCancellations").textContent =
