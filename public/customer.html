@@ -505,6 +505,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.customer-wishlist-image img{transition:none}}
 
+
+/* Customer password visibility controls */
+.security-password-form .password-input-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+.security-password-form .password-input-wrap input{padding-right:68px}
+.password-visibility-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:1px solid #e5dac4;border-radius:20px;background:#faf7f0;color:#80683f;padding:6px 9px;font-size:8px;font-weight:700;letter-spacing:.7px;cursor:pointer}
+.password-visibility-toggle:focus-visible{outline:2px solid #b99a5b;outline-offset:2px}
+#passwordStrength[data-strength="1"]{color:#a27a37}
+#passwordStrength[data-strength="2"]{color:#6f8051}
+#passwordStrength[data-strength="3"]{color:#39734d}
+
 </style>
  <link rel="stylesheet" href="admin-popups.css">
  <script src="admin-popups.js"></script>
@@ -675,6 +685,70 @@ async function api(path,options={}){
  const data = await response.json().catch(()=>({}));
  if(!response.ok) throw new Error(data.error||data.message||"Request failed");
  return data;
+}
+
+ 
+// NOORAA CUSTOMER PASSWORD CONTROLS
+function initCustomerPasswordControls(){
+ const fields=["currentPassword","newPassword","confirmNewPassword"];
+ fields.forEach(id=>{
+  const input=$(id);if(!input||input.dataset.visibilityReady)return;
+  input.dataset.visibilityReady="1";
+  const wrap=document.createElement("div");wrap.className="password-input-wrap";
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="password-visibility-toggle";
+  toggle.textContent="SHOW";toggle.setAttribute("aria-label","Show password");
+  toggle.addEventListener("click",()=>{
+   const visible=input.type==="password";input.type=visible?"text":"password";
+   toggle.textContent=visible?"HIDE":"SHOW";
+   toggle.setAttribute("aria-label",visible?"Hide password":"Show password");
+  });
+  wrap.appendChild(toggle);
+ });
+}
+initCustomerPasswordControls();
+
+function updatePasswordGuidance(){
+ const input=$("newPassword"),hint=$("passwordStrength"),confirm=$("confirmNewPassword");
+ if(!input||!hint)return;
+ const value=input.value;let score=0;
+ if(value.length>=8)score++;
+ if(/[A-Za-z]/.test(value)&&/[0-9]/.test(value))score++;
+ if(/[^A-Za-z0-9]/.test(value))score++;
+ if(!value)hint.textContent="Use at least 8 characters.";
+ else if(value.length<8)hint.textContent="Add "+(8-value.length)+" more character(s).";
+ else if(score===1)hint.textContent="Good length. Add numbers or symbols for extra strength.";
+ else if(score===2)hint.textContent="Good password.";
+ else hint.textContent="Strong password.";
+ hint.dataset.strength=String(score);
+ if(confirm&&confirm.value){
+  confirm.setCustomValidity(confirm.value===value?"":"Passwords do not match.");
+ }else if(confirm){confirm.setCustomValidity("");}
+}
+$("newPassword")?.addEventListener("input",updatePasswordGuidance);
+$("confirmNewPassword")?.addEventListener("input",updatePasswordGuidance);
+$("changePasswordForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const current=$("currentPassword").value,newPassword=$("newPassword").value,confirm=$("confirmNewPassword").value;
+ if(newPassword.length<8){await NooraaPopups.warning("New password must contain at least 8 characters.");$("newPassword").focus();return;}
+ if(newPassword!==confirm){await NooraaPopups.warning("New password and confirmation do not match.");$("confirmNewPassword").focus();return;}
+ if(current===newPassword){await NooraaPopups.warning("Please choose a password different from your current password.");return;}
+ const button=$("changePasswordBtn");button.disabled=true;button.textContent="UPDATING...";
+ try{
+  await api("/api/change-password",{method:"POST",body:JSON.stringify({current_password:current,new_password:newPassword})});
+  $("changePasswordForm").reset();updatePasswordGuidance();
+  fieldsResetPasswordVisibility();
+  await NooraaPopups.success("Your NOORAA account password has been updated successfully.","Password Updated");
+ }catch(error){
+  await NooraaPopups.error(error.message||"Could not update your password.");
+ }finally{button.disabled=false;button.textContent="UPDATE PASSWORD";}
+});
+function fieldsResetPasswordVisibility(){
+ ["currentPassword","newPassword","confirmNewPassword"].forEach(id=>{
+  const input=$(id),toggle=input?.parentElement?.querySelector(".password-visibility-toggle");
+  if(input){input.type="password";}
+  if(toggle){toggle.textContent="SHOW";toggle.setAttribute("aria-label","Show password");}
+ });
 }
 
 async function logout(){
