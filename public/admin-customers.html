@@ -741,7 +741,8 @@ function renderCustomers(list) {
         </div>
         <div class="customer-loyalty-strip">
           <span class="loyalty-level loyalty-${escapeHTML(String(customer.membership_level||"Starter").toLowerCase())}">${escapeHTML(customer.membership_level||"Starter")}</span>
-          <span>✦ ${Number(customer.loyalty_points||0).toLocaleString()} points</span>
+          <span>✦ ${Number(customer.loyalty_points||0).toLocaleString()} pts</span>
+          <span class="customer-card-rank">#${Number(customer.customer_rank||0)}</span>
         </div>
         <div class="customer-card-footer">
           <span class="customer-card-tag">${orderCount>0?"Returning customer":"Registered customer"}</span>
@@ -854,7 +855,12 @@ function showCustomer(id) {
         <div><small>Customer Lifetime Value</small><strong>${money(customer.lifetime_value)}</strong></div>
         <div><small>Delivered Orders</small><strong>${Number(customer.delivered_orders||0).toLocaleString()}</strong></div>
       </div>
-      <p>Earn 1 point for every ৳100 in a delivered order. Membership is based on delivered-order lifetime value.</p>
+      <div class="loyalty-detail-extra">
+        <div><small>Points Earned</small><strong>${Number(customer.points_earned||0).toLocaleString()}</strong></div>
+        <div><small>Points Redeemed</small><strong>${Number(customer.points_redeemed||0).toLocaleString()}</strong></div>
+        <div><small>Customer Ranking</small><strong>#${Number(customer.customer_rank||0)} of ${customers.length}</strong></div>
+      </div>
+      <p>${customer.repeat_customer?"✦ Repeat Customer · 2 or more delivered orders.":"Not yet a repeat customer · requires 2 delivered orders."} Membership is based on delivered-order lifetime value.</p>
     </div>
 
     <h3 class="modal-section-title">Order History (${orders.length})</h3>
@@ -892,16 +898,32 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeModal();
 });
 
-$("search").addEventListener("input", event => {
-  const q = event.target.value.toLowerCase().trim();
-
-  const filtered = customers.filter(c =>
-    [c.name, c.email, c.phone]
-      .some(value => String(value || "").toLowerCase().includes(q))
-  );
-
+function applyCustomerFilters(){
+  const q=$("search").value.toLowerCase().trim();
+  const tier=$("loyaltyTierFilter").value;
+  const repeat=$("loyaltyRepeatFilter").value;
+  const filtered=customers.filter(c=>{
+    const matchesText=[c.name,c.email,c.phone].some(value=>String(value||"").toLowerCase().includes(q));
+    const matchesTier=!tier||String(c.membership_level||"Starter")===tier;
+    const matchesRepeat=!repeat||(repeat==="repeat"?!!c.repeat_customer:!c.repeat_customer);
+    return matchesText&&matchesTier&&matchesRepeat;
+  });
   renderCustomers(filtered);
-});
+}
+$("search").addEventListener("input",applyCustomerFilters);
+$("loyaltyTierFilter").addEventListener("change",applyCustomerFilters);
+$("loyaltyRepeatFilter").addEventListener("change",applyCustomerFilters);
+
+function renderLoyaltySummary(summary){
+  const tiers=summary.membership_summary||{};
+  $("loyaltyRepeatCustomers").textContent=Number(summary.repeat_customers||0).toLocaleString();
+  $("loyaltyPointsIssued").textContent=Number(summary.total_points_earned||0).toLocaleString();
+  $("loyaltyPointsRedeemed").textContent=Number(summary.total_points_redeemed||0).toLocaleString();
+  $("loyaltyStarterCount").textContent=Number(tiers.Starter||0).toLocaleString();
+  $("loyaltySilverCount").textContent=Number(tiers.Silver||0).toLocaleString();
+  $("loyaltyGoldCount").textContent=Number(tiers.Gold||0).toLocaleString();
+  $("loyaltyPlatinumCount").textContent=Number(tiers.Platinum||0).toLocaleString();
+}
 
 async function loadCustomers() {
   if (!token) {
@@ -929,6 +951,7 @@ async function loadCustomers() {
     customers = Array.isArray(data.customers)
       ? data.customers
       : [];
+    renderLoyaltySummary(data.loyalty_summary||{});
 
     // Order history is loaded separately.
     // If this request fails, the customer list remains available.
@@ -957,7 +980,7 @@ async function loadCustomers() {
 
     $("totalSpent").textContent = money(total);
 
-    renderCustomers(customers);
+    applyCustomerFilters();
 
     $("message").innerHTML = "";
 
