@@ -1325,8 +1325,23 @@ async function handle(request, env) {
 
       if (!["cod", "bkash", "nagad"].includes(payment)) {
         return json({
-          error: "Invalid payment method"
+          error: "Invalid payment method. Card gateway is not connected yet."
         }, 400, origin);
+      }
+
+      if (payment !== "cod") {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS payment_settings (
+          id INTEGER PRIMARY KEY CHECK(id=1),
+          config_json TEXT NOT NULL DEFAULT '{}',
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )`).run();
+        const paymentRow = await env.DB.prepare("SELECT config_json FROM payment_settings WHERE id=1").first();
+        let paymentConfig = {};
+        try { paymentConfig = JSON.parse(paymentRow?.config_json || "{}"); } catch {}
+        const selected = paymentConfig[payment] || {};
+        if (selected.enabled !== true || !String(selected.account || "").trim()) {
+          return json({error:"This payment method is not configured yet. Please choose Cash on Delivery."},400,origin);
+        }
       }
 
       const itemMap = new Map();
@@ -2179,7 +2194,7 @@ async function handle(request, env) {
           enabled:key === "cod" ? true : key === "card" ? false : item.enabled === true,
           label,account,instructions,
           mode:key === "card" ? "gateway" : "manual",
-          ...(key === "card" ? {provider:"sslcommerz"} : {})
+          ...(key === "card" ? {provider:["sslcommerz","stripe"].includes(String(item.provider||"").toLowerCase()) ? String(item.provider).toLowerCase() : "sslcommerz"} : {})
         };
       }
       await env.DB.prepare("INSERT INTO payment_settings (id,config_json,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET config_json=excluded.config_json,updated_at=excluded.updated_at")
