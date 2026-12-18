@@ -272,10 +272,19 @@
           <select id="checkoutSavedAddress"><option value="">Enter a new address</option></select>
           <p style="font-size:11px;color:#8a806f;margin:5px 0">Manage saved addresses from My Account → My Addresses.</p>
         </div>
-        <label for="checkoutAddress" data-en="Street / Building / Zone" data-bn="রাস্তা / বিল্ডিং / জোন">Street / Building / Zone</label>
-        <textarea id="checkoutAddress" required rows="3"></textarea>
-        <label for="checkoutDistrict" data-en="City / Area" data-bn="শহর / এলাকা">City / Area</label>
-        <input id="checkoutDistrict" type="text" required autocomplete="address-level2">
+        <label for="checkoutDivision" data-en="Division" data-bn="বিভাগ">Division</label>
+        <select id="checkoutDivision" required>
+          <option value="">বিভাগ নির্বাচন করুন / Select Division</option>
+          <option value="Barishal">বরিশাল / Barishal</option><option value="Chattogram">চট্টগ্রাম / Chattogram</option><option value="Dhaka">ঢাকা / Dhaka</option><option value="Khulna">খুলনা / Khulna</option><option value="Mymensingh">ময়মনসিংহ / Mymensingh</option><option value="Rajshahi">রাজশাহী / Rajshahi</option><option value="Rangpur">রংপুর / Rangpur</option><option value="Sylhet">সিলেট / Sylhet</option>
+        </select>
+        <label for="checkoutDistrict" data-en="District" data-bn="জেলা">District</label>
+        <select id="checkoutDistrict" required disabled><option value="">আগে বিভাগ নির্বাচন করুন / Select division first</option></select>
+        <label for="checkoutThana" data-en="Thana / Upazila" data-bn="থানা / উপজেলা">Thana / Upazila</label>
+        <input id="checkoutThana" type="text" required autocomplete="address-level3" placeholder="থানা / উপজেলা লিখুন">
+        <label for="checkoutAddress" data-en="Detailed Address" data-bn="বিস্তারিত ঠিকানা">Detailed Address</label>
+        <textarea id="checkoutAddress" required rows="3" placeholder="গ্রাম/ওয়ার্ড, রোড, বাড়ি ও ফ্ল্যাট নম্বর"></textarea>
+        <label for="checkoutLandmark" data-en="Landmark (Optional)" data-bn="ল্যান্ডমার্ক (ঐচ্ছিক)">Landmark (Optional)</label>
+        <input id="checkoutLandmark" type="text" autocomplete="off" placeholder="পরিচিত বাজার, স্কুল, মসজিদ বা মোড়ের নাম">
         <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="1">BACK</button><button class="primary-btn checkout-next" type="button" data-next-step="3">CONTINUE TO PAYMENT</button></div>
       </section>
       <section class="checkout-step" data-checkout-step="3" hidden>
