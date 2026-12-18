@@ -551,7 +551,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .support-customer-reply-form textarea{flex:1;min-width:0;resize:vertical;border:1px solid #ddd2bf;border-radius:9px;padding:9px;background:#fffefa;font:inherit;font-size:12px}
 .support-customer-reply-form button{border:0;border-radius:9px;padding:10px 12px;background:#29261f;color:#e6cb8d;font-size:9px;font-weight:bold}
 @media(max-width:520px){.support-customer-reply-form{display:grid}.support-customer-reply-form button{justify-self:start}}
-</style></head>
+</style>
+<style>
+/* Customer account: remove excess top whitespace and restore compact brand bar */
+body>header{
+  min-height:56px!important;height:56px!important;padding:7px 22px!important;
+  margin:0!important;background:#211f1a!important;color:#f8f4e9!important;
+  border-bottom:1px solid #b99a5b55!important;box-shadow:none!important;
+}
+body>header .logo{
+  display:inline-flex!important;align-items:center!important;
+  padding:0!important;margin:0!important;color:#f8f4e9!important;
+  font-size:20px!important;line-height:1!important;
+}
+body>header .logo span{color:#c5a45b!important}
+body>main{margin-top:12px!important}
+@media(max-width:650px){
+  body>header{height:54px!important;min-height:54px!important;padding:6px 18px!important}
+  body>main{margin-top:9px!important}
+}
+</style>
+</head>
 <body>
 
 <header>
