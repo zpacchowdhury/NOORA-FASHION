@@ -86,7 +86,16 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </style>
 <link rel="stylesheet" href="admin-popups.css">
 <script src="admin-popups.js"></script>
-<script src="admin-back-navigation.js" defer></script></head>
+<script src="admin-back-navigation.js" defer></script>
+<style>
+#paymentSettingsPanel .payment-setting-card{border:1px solid #e7e0d1;border-radius:16px;padding:16px;margin:14px 0;background:#fffdf8}
+#paymentSettingsPanel .payment-setting-card h3{margin:0 0 12px;color:#302b20}
+#paymentSettingsPanel .payment-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+#paymentSettingsPanel .payment-setting-row input[type=checkbox]{width:20px;height:20px;accent-color:#a88b4d}
+#paymentSettingsPanel textarea,#paymentSettingsPanel select{width:100%;padding:12px;border:1px solid #ddd5c5;border-radius:10px;background:#fff;font:inherit}
+#paymentSettingsPanel .field{margin:12px 0}
+</style>
+</head>
 
 <body>
 
@@ -208,6 +217,43 @@ button:disabled{opacity:.6;cursor:not-allowed}
     <p class="hint">
       Store information is saved to the NOORAA database and is available across devices.
     </p>
+  </section>
+
+  <section class="panel" id="paymentSettingsPanel">
+    <div class="setting-icon">💳</div>
+    <h2>Payment Methods</h2>
+    <p class="hint">Manage the payment methods customers can see at checkout. Public account details and instructions only — never enter passwords, API secrets, PINs or OTPs here.</p>
+
+    <div class="payment-setting-row">
+      <label><input type="checkbox" id="payCodEnabled" checked disabled> Cash on Delivery</label>
+      <span class="tag">Always available</span>
+    </div>
+
+    <div class="payment-setting-card">
+      <h3>bKash</h3>
+      <label class="payment-setting-row"><span>Enable bKash manual payment</span><input type="checkbox" id="payBkashEnabled"></label>
+      <div class="field"><label for="payBkashLabel">Checkout display name</label><input id="payBkashLabel" maxlength="60" value="bKash"></div>
+      <div class="field"><label for="payBkashAccount">Merchant / payment account number</label><input id="payBkashAccount" maxlength="100" placeholder="Add when your merchant account is ready"></div>
+      <div class="field"><label for="payBkashInstructions">Customer instructions</label><textarea id="payBkashInstructions" maxlength="500" rows="3" placeholder="Payment instructions shown at checkout"></textarea></div>
+    </div>
+
+    <div class="payment-setting-card">
+      <h3>Nagad</h3>
+      <label class="payment-setting-row"><span>Enable Nagad manual payment</span><input type="checkbox" id="payNagadEnabled"></label>
+      <div class="field"><label for="payNagadLabel">Checkout display name</label><input id="payNagadLabel" maxlength="60" value="Nagad"></div>
+      <div class="field"><label for="payNagadAccount">Merchant / payment account number</label><input id="payNagadAccount" maxlength="100" placeholder="Add when your merchant account is ready"></div>
+      <div class="field"><label for="payNagadInstructions">Customer instructions</label><textarea id="payNagadInstructions" maxlength="500" rows="3" placeholder="Payment instructions shown at checkout"></textarea></div>
+    </div>
+
+    <div class="payment-setting-card">
+      <h3>Debit / Credit Card</h3>
+      <div class="payment-setting-row"><strong>Card gateway</strong><span class="tag">Not connected</span></div>
+      <div class="field"><label for="payCardProvider">Gateway provider</label><select id="payCardProvider"><option value="sslcommerz">SSLCOMMERZ</option><option value="stripe">Stripe</option></select></div>
+      <p class="hint">Card payments stay disabled until a merchant gateway is connected and server-side payment verification is implemented. Card numbers and CVV must be handled by the gateway checkout, never stored by NOORAA.</p>
+    </div>
+
+    <button type="button" id="savePaymentSettingsBtn" onclick="savePaymentSettings()">Save Payment Settings</button>
+    <p class="hint" id="paymentSettingsMessage" aria-live="polite">Payment settings are private to administrators.</p>
   </section>
 
   <section class="panel">
@@ -383,6 +429,44 @@ $("changePasswordForm").addEventListener("submit",async event=>{
   }catch(error){await NooraaPopups.error(error.message||"Password update failed.");}
   finally{button.disabled=false;button.textContent="Update Password";}
 });
+async function loadPaymentSettings(){
+  try{
+    const data=await api("/api/admin/payment-settings");
+    const m=data.methods||{};
+    $("payBkashEnabled").checked=!!m.bkash?.enabled;
+    $("payBkashLabel").value=m.bkash?.label||"bKash";
+    $("payBkashAccount").value=m.bkash?.account||"";
+    $("payBkashInstructions").value=m.bkash?.instructions||"";
+    $("payNagadEnabled").checked=!!m.nagad?.enabled;
+    $("payNagadLabel").value=m.nagad?.label||"Nagad";
+    $("payNagadAccount").value=m.nagad?.account||"";
+    $("payNagadInstructions").value=m.nagad?.instructions||"";
+    $("payCardProvider").value=m.card?.provider||"sslcommerz";
+    $("paymentSettingsMessage").textContent="Loaded. Card gateway is not connected yet and cannot be enabled.";
+  }catch(error){
+    $("paymentSettingsMessage").textContent=error.message||"Could not load payment settings.";
+  }
+}
+
+async function savePaymentSettings(){
+  const button=$("savePaymentSettingsBtn");
+  button.disabled=true;button.textContent="Saving...";
+  const methods={
+    cod:{enabled:true,label:"Cash on Delivery"},
+    bkash:{enabled:$("payBkashEnabled").checked,label:$("payBkashLabel").value.trim(),account:$("payBkashAccount").value.trim(),instructions:$("payBkashInstructions").value.trim()},
+    nagad:{enabled:$("payNagadEnabled").checked,label:$("payNagadLabel").value.trim(),account:$("payNagadAccount").value.trim(),instructions:$("payNagadInstructions").value.trim()},
+    card:{enabled:false,label:"Card Payment",provider:$("payCardProvider").value}
+  };
+  try{
+    await api("/api/admin/payment-settings",{method:"PATCH",body:JSON.stringify({methods})});
+    $("paymentSettingsMessage").textContent="Payment settings saved securely. Card payment remains disabled until gateway integration.";
+    showToast("Payment settings saved.");
+  }catch(error){
+    $("paymentSettingsMessage").textContent=error.message||"Could not save payment settings.";
+    showToast(error.message||"Could not save payment settings.");
+  }finally{button.disabled=false;button.textContent="Save Payment Settings";}
+}
+
 async function loadStore(){
   try{
     const data=await api("/api/admin/settings");
@@ -453,6 +537,7 @@ document.addEventListener("keydown",event=>{
 });
 
 loadStore();
+loadPaymentSettings();
 init();
 </script>
 </body>
