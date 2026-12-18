@@ -956,6 +956,8 @@ function viewOrder(id) {
   ` : "";
 
   let statusControl = "";
+  const paymentNeedsVerification = ["bkash","nagad"].includes(String(o.payment_method||"").toLowerCase()) && o.payment_status !== "paid" && !!String(o.payment_transaction_id||"").trim();
+  const paymentVerifyHTML = paymentNeedsVerification ? '<div class="full" style="padding:14px;border:1px solid #e7d8b8;border-radius:12px;background:#fffaf0;margin-bottom:12px"><strong style="display:block;margin-bottom:8px">Manual payment awaiting verification</strong><button class="btn primary" style="width:100%" onclick="verifyManualPayment(\''+escapeHTML(orderId(o))+'\')">✓ Verify Payment</button></div>' : "";
 
   if (status === "cancelled" || status === "delivered") {
     statusControl = `<div class="detail full"><small>ORDER STATUS</small><strong>${escapeHTML(status.toUpperCase())}</strong></div>`;
@@ -987,6 +989,10 @@ function viewOrder(id) {
       <div class="detail"><small>Email</small><strong>${escapeHTML(o.customer_email || "—")}</strong></div>
       <div class="detail"><small>Phone</small><strong>${escapeHTML(o.phone || "—")}</strong></div>
       <div class="detail"><small>Payment Method</small><strong>${escapeHTML(o.payment_method || "—")}</strong></div>
+      <div class="detail"><small>Payment Status</small><strong>${escapeHTML(o.payment_status || (o.payment_method==="cod"?"not_required":"pending"))}</strong></div>
+      ${o.payment_transaction_id ? `<div class="detail full"><small>Transaction ID</small><strong style="font-family:monospace;letter-spacing:.5px">${escapeHTML(o.payment_transaction_id)}</strong></div>` : ""}
+      ${o.payment_account ? `<div class="detail full"><small>Payment Sent To</small><strong>${escapeHTML(o.payment_account)}</strong></div>` : ""}
+      ${o.payment_verified_at ? `<div class="detail full"><small>Verified At</small><strong>${escapeHTML(formatDate(o.payment_verified_at,true))}</strong></div>` : ""}
       <div class="detail full"><small>Delivery Address</small><strong>${escapeHTML([o.address,o.district].filter(Boolean).join(", ") || "—")}</strong></div>
       <div class="detail full"><small>Order Date</small><strong>${escapeHTML(formatDate(o.created_at,true))}</strong></div>
       ${cancellationHTML}
@@ -1009,7 +1015,7 @@ function viewOrder(id) {
 
     ${trackingHTML}
     ${historyHTML}
-    <div class="detail-grid" style="margin-top:18px">${statusControl}</div>
+    <div class="detail-grid" style="margin-top:18px">${paymentVerifyHTML}${statusControl}</div>
   `;
 
   closeModal("newOrderModal");
@@ -1024,7 +1030,20 @@ function nextOrderStatus(current) {
   })[String(current || "").toLowerCase()] || "";
 }
 
-async function changeStatus(id) {
+async async function verifyManualPayment(id){
+  const order=orders.find(item=>orderId(item)===String(id));
+  if(!order)return;
+  const confirmed=await NooraaPopups.confirm("Transaction ID: "+String(order.payment_transaction_id||"")+"\n\nআপনি কি bKash/Nagad অ্যাপ বা স্টেটমেন্টে টাকা পেয়েছেন এবং যাচাই করেছেন?","Verify Manual Payment");
+  if(!confirmed)return;
+  try{
+    await api("/api/admin/orders/"+encodeURIComponent(id)+"/verify-payment",{method:"POST",body:JSON.stringify({})});
+    showMessage("Payment verified successfully.","success");
+    await loadOrders(true);
+    viewOrder(id);
+  }catch(error){showMessage(error.message||"Payment verification failed.");}
+}
+
+function changeStatus(id) {
   const order = orders.find(o => orderId(o) === String(id));
   if (!order) {
     showMessage("অর্ডারটি তালিকায় পাওয়া যায়নি। Refresh করে আবার চেষ্টা করুন।");
