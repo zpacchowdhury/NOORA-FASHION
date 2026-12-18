@@ -1446,6 +1446,29 @@ async function handle(request, env) {
 
       const statements = [];
 
+      // Create the parent order record first so order items and history
+      // always reference a real order. Keep compatibility with older D1
+      // schemas that may not yet contain the optional coupon columns.
+      const orderColumns = [
+        "id","user_id","order_code","customer_name","phone","address",
+        "district","payment_method","subtotal","delivery_fee","total",
+        "status","created_at"
+      ];
+      const orderValues = [
+        orderId,user.id,orderCode,customerName,phone,address,district,
+        payment,subtotal,deliveryFee,total,"new",now()
+      ];
+      if (supportsCouponFields) {
+        orderColumns.push("coupon_code","discount_amount");
+        orderValues.push(couponCode || null,discountAmount);
+      }
+      statements.push(
+        env.DB.prepare(
+          `INSERT INTO orders (${orderColumns.join(",")})
+           VALUES (${orderColumns.map(() => "?").join(",")})`
+        ).bind(...orderValues)
+      );
+
       // Only the total product stock is decremented, regardless of size/color.
       for (const entry of stockTotals.values()) {
         statements.push(env.DB.prepare(`
@@ -1487,7 +1510,7 @@ async function handle(request, env) {
         .map((entry, index) => ({
           entry,
           index,
-          changes: Number(batchResults[index]?.meta?.changes || 0)
+          changes: Number(batchResults[index + 1]?.meta?.changes || 0)
         }))
         .filter(result => result.changes !== 1);
 
@@ -1497,7 +1520,7 @@ async function handle(request, env) {
         const compensation = [];
 
         for (let index = 0; index < stockEntries.length; index++) {
-          if (Number(batchResults[index]?.meta?.changes || 0) !== 1) continue;
+          if (Number(batchResults[index + 1]?.meta?.changes || 0) !== 1) continue;
           const entry = stockEntries[index];
           compensation.push(
             env.DB.prepare(`
