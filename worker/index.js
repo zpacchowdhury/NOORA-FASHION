@@ -563,6 +563,13 @@ async function handle(request, env) {
       if (!orderPaymentColumnNames.has(column)) await env.DB.prepare("ALTER TABLE orders ADD COLUMN " + column + " " + definition).run();
     }
 
+    // ORDER ITEM SKU / VARIANT COLUMNS (safe additive migration)
+    const orderItemColumns = await env.DB.prepare("PRAGMA table_info(order_items)").all();
+    const orderItemColumnNames = new Set((orderItemColumns.results || []).map(column => column.name));
+    for (const [column, definition] of [["variant_id", "TEXT"], ["sku", "TEXT"]]) {
+      if (!orderItemColumnNames.has(column)) await env.DB.prepare("ALTER TABLE order_items ADD COLUMN " + column + " " + definition).run();
+    }
+
 
     // HEALTH
     if (path === "/api/health" && method === "GET") {
