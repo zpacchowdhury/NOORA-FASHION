@@ -287,6 +287,11 @@
           <option value="nagad">Nagad (manual payment)</option>
         </select>
         <p class="checkout-note" data-en="Online payment gateway is not connected yet. bKash/Nagad are recorded as manual payment methods." data-bn="অনলাইন পেমেন্ট গেটওয়ে এখনো যুক্ত হয়নি। bKash/Nagad ম্যানুয়াল পেমেন্ট হিসেবে নথিভুক্ত হবে।">Online payment gateway is not connected yet. bKash/Nagad are manual payment methods.</p>
+        <div id="manualPaymentFields" hidden style="margin:12px 0;padding:14px;border:1px solid #e6ddcd;border-radius:12px;background:#fffdf8">
+          <label for="checkoutTransactionId" data-en="Transaction ID" data-bn="ট্রানজেকশন আইডি">Transaction ID</label>
+          <input id="checkoutTransactionId" type="text" maxlength="40" autocomplete="off" placeholder="Enter bKash / Nagad Transaction ID" pattern="[A-Za-z0-9-]{6,40}" style="width:100%;text-transform:uppercase">
+          <p style="font-size:11px;color:#88795f;margin:7px 0 0" data-en="Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually." data-bn="দেখানো নম্বরে অর্ডারের সঠিক টাকা পাঠিয়ে Transaction ID লিখুন। Admin ম্যানুয়ালি যাচাই করবেন।">Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually.</p>
+        </div>
         <div class="checkout-coupon">
           <label for="checkoutCouponCode" data-en="Discount Coupon" data-bn="ডিসকাউন্ট কুপন">Discount Coupon</label>
           <div class="checkout-coupon-controls">
