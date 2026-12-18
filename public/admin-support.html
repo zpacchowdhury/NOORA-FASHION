@@ -110,4 +110,5 @@ document.addEventListener("visibilitychange",()=>{
 $("refreshBtn").addEventListener("click",loadRequests);$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("categoryFilter").addEventListener("change",render);
 $("logoutBtn").addEventListener("click",async e=>{e.preventDefault();if(!await NooraaPopups.confirm("Are you sure you want to log out?","Log out"))return;localStorage.removeItem("nooraa-token");localStorage.removeItem("nooraa-user");location.replace("admin-login.html");});
 (async()=>{if(await checkAdmin())await loadRequests();})();
-</script></body></html>
+</script><script src="admin-global-nav.js" defer></script>
+</body></html>
