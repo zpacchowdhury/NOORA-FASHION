@@ -487,6 +487,17 @@ function categoryPhoto(cat,index){
  return images[type];
 }
 
+function renderCategorySidebar(){
+ const list=$("categorySidebarList");if(!list)return;
+ const active=String($("categoryFilter")?.value||"");
+ const allLabel=language==="bn"?"সব পণ্য":"All Products";
+ list.innerHTML='<button type="button" class="category-sidebar-link '+(!active?"active":"")+'" data-sidebar-category="">'+allLabel+'<span>'+products.length+'</span></button>'+categories.map(cat=>{
+  const id=String(cat.id),label=language==="bn"?(cat.name_bn||cat.name_en):(cat.name_en||cat.name_bn);
+  const count=products.filter(p=>String(p.category_id||"")===id).length;
+  return '<button type="button" class="category-sidebar-link '+(active===id?"active":"")+'" data-sidebar-category="'+escapeHTML(id)+'">'+escapeHTML(label)+'<span>'+count+'</span></button>';
+ }).join("");
+}
+
 function renderCategoryCards(){
  const grid=$("categoryGrid");if(!grid)return;
  if(!categories.length){grid.innerHTML='<div class="empty-message">No categories available.</div>';return;}
@@ -521,7 +532,7 @@ async function loadProducts() {
     products = Array.isArray(data)
       ? data
       : data.products || [];
-
+    renderCategorySidebar();
 
   } catch (error) {
     console.error("Products Error:", error);
@@ -550,6 +561,7 @@ async function loadCategories() {
     const select=$("categoryFilter");
     if(select){const current=select.value;select.innerHTML='<option value="">'+(language==="bn"?"সব ক্যাটাগরি":"All Categories")+'</option>'+categories.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML(language==="bn"?(x.name_bn||x.name_en):(x.name_en||x.name_bn))+'</option>').join("");if(categories.some(x=>String(x.id)===current))select.value=current;}
     renderCategoryCards();
+    renderCategorySidebar();
 
   } catch (error) {
     console.error("Categories Error:", error);
@@ -1072,6 +1084,16 @@ function bindEvents() {
     $("categoryFilter").value=categoryId;
     renderProducts(true);
     history.replaceState(null,"","#products");
+    $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  $("categorySidebarList")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-sidebar-category]");
+    if(!button)return;
+    const categoryId=String(button.dataset.sidebarCategory||"");
+    if($("categoryFilter"))$("categoryFilter").value=categoryId;
+    renderCategorySidebar();
+    renderProducts(true);
     $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
   });
 
