@@ -1009,8 +1009,8 @@ async function loadPaymentMethods(){
       if(accountBox){
         accountBox.style.display=manual?"block":"none";
         const digitBoxes=account.split("").map(char=>{
-          if(/[0-9]/.test(char))return '<span style="display:inline-flex;flex:0 0 22px;align-items:center;justify-content:center;width:22px;height:30px;padding:0;border:1px solid #dfcfad;border-radius:6px;background:linear-gradient(180deg,#fff 0%,#f6efdf 100%);box-shadow:0 1px 3px rgba(78,59,29,.06);font-size:14px;font-weight:800;color:#29251e">'+char+'</span>';
-          return '<span style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:6px;height:30px;font-size:13px;font-weight:700;color:#92784a">'+escapeHTML(char)+'</span>';
+          if(/[0-9]/.test(char))return '<span style="display:inline-flex;flex:1 1 0;min-width:0;align-items:center;justify-content:center;height:28px;padding:0 1px;border:1px solid #dfcfad;border-radius:5px;background:linear-gradient(180deg,#fff 0%,#f6efdf 100%);box-shadow:0 1px 3px rgba(78,59,29,.06);font-size:clamp(10px,3.2vw,13px);font-weight:800;color:#29251e">'+char+'</span>';
+          return '<span style="display:inline-flex;flex:0 0 4px;align-items:center;justify-content:center;min-width:4px;height:28px;font-size:11px;font-weight:700;color:#92784a">'+escapeHTML(char)+'</span>';
         }).join("");
         accountBox.innerHTML=manual
           ? (account
