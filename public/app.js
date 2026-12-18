@@ -271,34 +271,37 @@ function fillCheckoutAddress(address){
  const savedThana=readPart("Thana:");
  const divisionSelect=$("checkoutDivision"),districtSelect=$("checkoutDistrict"),thanaSelect=$("checkoutThana");
  divisionSelect.value=Object.prototype.hasOwnProperty.call(BD_LOCATIONS,division)?division:"";
- populateCheckoutDistricts(divisionSelect.value,district,savedThana);
- if(district&&!districtSelect.value){
-  districtSelect.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(district)+'">'+escapeHTML(district)+' (Saved)</option>');
-  districtSelect.disabled=false;districtSelect.value=district;
-  thanaSelect.innerHTML='<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>';
-  thanaSelect.disabled=false;
- }
  divisionSelect.dispatchEvent(new Event("change",{bubbles:true}));
- if(district&&!districtSelect.value){
+ if(district&&!Array.from(districtSelect.options).some(o=>o.value===district)){
   districtSelect.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(district)+'">'+escapeHTML(district)+' (Saved)</option>');
   districtSelect.disabled=false;
  }
  districtSelect.value=district;
- populateCheckoutThanas(district,savedThana);
- if(savedThana&&!thanaSelect.value){
-  thanaSelect.innerHTML='<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>';
-  thanaSelect.disabled=false;thanaSelect.value=savedThana;
- }
  districtSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ if(savedThana&&!Array.from(thanaSelect.options).some(o=>o.value===savedThana)){
+  thanaSelect.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>');
+  thanaSelect.disabled=false;
+ }
  thanaSelect.value=savedThana;
  thanaSelect.dispatchEvent(new Event("change",{bubbles:true}));
  $("checkoutAddress").value=readPart("Address:")||String(address.address||"");
  $("checkoutLandmark").value=readPart("Landmark:");
 }
+function resetCheckoutAddress(){
+ $("checkoutDivision").value="";
+ $("checkoutDivision").dispatchEvent(new Event("change",{bubbles:true}));
+ $("checkoutDistrict").value="";
+ $("checkoutDistrict").dispatchEvent(new Event("change",{bubbles:true}));
+ $("checkoutThana").value="";
+ $("checkoutThana").dispatchEvent(new Event("change",{bubbles:true}));
+ $("checkoutAddress").value="";
+ $("checkoutLandmark").value="";
+}
 $("checkoutSavedAddress")?.addEventListener("change",()=>{
- const address=checkoutAddresses.find(a=>String(a.id)===$("checkoutSavedAddress").value);
+ const selectedId=$("checkoutSavedAddress").value;
+ const address=checkoutAddresses.find(a=>String(a.id)===selectedId);
  if(address)fillCheckoutAddress(address);
- else{$("checkoutDivision").value="";populateCheckoutDistricts("");$("checkoutThana").value="";$("checkoutAddress").value="";$("checkoutLandmark").value="";}
+ else resetCheckoutAddress();
 });
 
 let checkoutStep=1;
