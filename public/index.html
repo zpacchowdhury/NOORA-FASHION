@@ -116,6 +116,40 @@
     </div>
   </section>
 
+  <section class="home-search-section" aria-label="Find products">
+    <div class="home-search-inner">
+      <div class="home-search-heading">
+        <span class="eyebrow" data-en="FIND YOUR STYLE" data-bn="আপনার পছন্দ খুঁজুন">FIND YOUR STYLE</span>
+        <h2 data-en="What are you looking for?" data-bn="আপনি কী খুঁজছেন?">What are you looking for?</h2>
+      </div>
+    <div class="shop-toolbar">
+      <input id="searchInput" type="search"
+        placeholder="Search products..."
+        data-en-placeholder="Search products..."
+        data-bn-placeholder="পণ্য খুঁজুন...">
+
+      <select id="categoryFilter">
+        <option value="" data-en="All Categories" data-bn="সব ক্যাটাগরি">All Categories</option>
+        <option value="Men">Men</option>
+        <option value="Women">Women</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Shirts">Shirts</option>
+        <option value="Dresses">Dresses</option>
+        <option value="Bags">Bags</option>
+        <option value="Jackets & Coats">Jackets & Coats</option>
+        <option value="Shoes">Shoes</option>
+        <option value="Tops">Tops</option>
+      </select>
+
+      <select id="sortFilter">
+        <option value="latest">Latest Products</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    </div>
+  </section>
+
   <section class="section categories-section" id="categories">
     <div class="section-heading">
       <span class="eyebrow"
@@ -147,31 +181,7 @@
       </p>
     </div>
 
-    <div class="shop-toolbar">
-      <input id="searchInput" type="search"
-        placeholder="Search products..."
-        data-en-placeholder="Search products..."
-        data-bn-placeholder="পণ্য খুঁজুন...">
 
-      <select id="categoryFilter">
-        <option value="" data-en="All Categories" data-bn="সব ক্যাটাগরি">All Categories</option>
-        <option value="Men">Men</option>
-        <option value="Women">Women</option>
-        <option value="Accessories">Accessories</option>
-        <option value="Shirts">Shirts</option>
-        <option value="Dresses">Dresses</option>
-        <option value="Bags">Bags</option>
-        <option value="Jackets & Coats">Jackets & Coats</option>
-        <option value="Shoes">Shoes</option>
-        <option value="Tops">Tops</option>
-      </select>
-
-      <select id="sortFilter">
-        <option value="latest">Latest Products</option>
-        <option value="low">Price: Low to High</option>
-        <option value="high">Price: High to Low</option>
-      </select>
-    </div>
 
     <div id="productDetailInline" class="product-detail-inline" hidden></div>
     <div class="product-grid" id="productGrid">
