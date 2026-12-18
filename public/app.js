@@ -975,28 +975,51 @@ async function loadPaymentMethods(){
   const transactionWrap=$("manualPaymentFields");
   const transactionInput=$("checkoutTransactionId");
   try{
-    const response=await fetch("/api/payment-methods");
-    if(!response.ok)throw new Error("Payment options unavailable");
+    const response=await fetch("/api/payment-methods",{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("Payment options unavailable ("+response.status+")");
     const data=await response.json();
     const methods=data.methods||{};
     const labels={cod:"Cash on Delivery",bkash:"bKash",nagad:"Nagad"};
-    const available=["cod","bkash","nagad"].filter(key=>methods[key]?.enabled);
+    const available=["cod","bkash","nagad"].filter(key=>methods[key]?.enabled===true);
+    const previous=select.value;
     select.innerHTML=available.map(key=>'<option value="'+key+'">'+escapeHTML(methods[key].label||labels[key])+'</option>').join("");
     if(!available.length)select.innerHTML='<option value="cod">Cash on Delivery</option>';
+    if(available.includes(previous))select.value=previous;
+
     const note=document.querySelector(".checkout-note");
+    let accountBox=$("checkoutPaymentAccount");
+    if(!accountBox&&note){
+      accountBox=document.createElement("div");
+      accountBox.id="checkoutPaymentAccount";
+      accountBox.style.cssText="display:none;margin:12px 0;padding:14px;border:1px solid #d9c9a9;border-radius:12px;background:#fffaf0;color:#302b20;font-weight:600;overflow-wrap:anywhere";
+      note.insertAdjacentElement("afterend",accountBox);
+    }
     const updateNote=()=>{
       const key=select.value,method=methods[key]||{};
       const manual=key==="bkash"||key==="nagad";
+      const account=String(method.account||"").trim();
       if(transactionWrap)transactionWrap.hidden=!manual;
-      if(transactionInput){transactionInput.required=manual;if(!manual)transactionInput.value="";}
+      if(transactionInput){
+        transactionInput.required=manual;
+        if(!manual)transactionInput.value="";
+      }
+      if(accountBox){
+        accountBox.style.display=manual?"block":"none";
+        accountBox.textContent=manual
+          ? (account
+              ? (language==="bn"?"পেমেন্ট পাঠানোর নম্বর: ":"Send payment to: ")+account
+              : (language==="bn"?"অ্যাকাউন্ট নম্বর পাওয়া যায়নি। Admin Settings পরীক্ষা করুন।":"Account number is unavailable. Please check Admin Settings."))
+          : "";
+      }
       if(note){
-        const text=key==="cod"
+        note.textContent=key==="cod"
           ? (language==="bn"?"পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।":"Pay when your order is delivered.")
-          : [method.account,method.instructions].filter(Boolean).join(" — ") ||
-            (language==="bn"?"পেমেন্ট নির্দেশনা জানতে দোকানের সাথে যোগাযোগ করুন।":"Contact the store for payment instructions.");
-        note.textContent=text;
+          : (String(method.instructions||"").trim() ||
+             (language==="bn"?"উপরের নম্বরে টাকা পাঠিয়ে Transaction ID লিখুন।":"Send the payment to the account shown above and enter the Transaction ID."));
       }
     };
+    select.removeEventListener("change",select._nooraaPaymentChange||(()=>{}));
+    select._nooraaPaymentChange=updateNote;
     select.addEventListener("change",updateNote);
     updateNote();
   }catch(error){
@@ -1004,6 +1027,10 @@ async function loadPaymentMethods(){
     select.innerHTML='<option value="cod">Cash on Delivery</option>';
     if(transactionWrap)transactionWrap.hidden=true;
     if(transactionInput)transactionInput.required=false;
+    const note=document.querySelector(".checkout-note");
+    if(note)note.textContent=language==="bn"?"পেমেন্ট অপশন লোড হয়নি। পেজটি রিফ্রেশ করুন।":"Payment options could not load. Please refresh the page.";
+    const accountBox=$("checkoutPaymentAccount");
+    if(accountBox)accountBox.style.display="none";
   }
 }
 
