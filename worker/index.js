@@ -3371,6 +3371,10 @@ async function handle(request, env) {
         }, 404, origin);
       }
 
+      if (["bkash","nagad"].includes(String(order.payment_method || "").toLowerCase()) && order.payment_status !== "paid") {
+        return json({error:"Verify the bKash/Nagad payment before accepting or processing this order."},409,origin);
+      }
+
       if (["cancelled", "delivered"].includes(order.status)) {
         return json({
           error: "This order cannot be updated"
