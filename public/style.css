@@ -2382,3 +2382,52 @@ body{
   .newsletter{padding:30px 13px!important}
   .site-footer{padding:28px 15px 22px!important}
 }
+
+
+/* NOORAA checkout: compact mobile layout to fit Review and Payment with minimal scrolling */
+.checkout-content{
+  width:min(540px,calc(100vw - 20px))!important;
+  max-height:96dvh!important;
+  padding:14px 18px!important;
+  line-height:1.38!important;
+  overscroll-behavior:contain!important;
+}
+.checkout-content h2{margin-bottom:5px!important}
+.checkout-progress{margin:5px 0 10px!important;padding:8px 10px!important}
+.checkout-progress-track{margin-top:5px!important}
+.checkout-step-title{margin:3px 0 7px!important;font-size:19px!important}
+.checkout-note{margin:5px 0 8px!important;line-height:1.4!important;font-size:11px!important}
+.checkout-content label{margin:7px 0 4px!important}
+.checkout-content input,.checkout-content select,.checkout-content textarea{
+  min-height:38px!important;padding:8px 10px!important;margin-bottom:2px!important
+}
+.checkout-total{padding:8px 0!important;margin-top:5px!important}
+.checkout-coupon{margin:8px 0!important;padding:9px!important}
+.checkout-coupon label{margin:0 0 5px!important}
+.checkout-coupon-controls{display:flex!important;flex-wrap:nowrap!important;gap:5px!important}
+.checkout-coupon-controls input{flex:1 1 auto!important;min-width:0!important;min-height:36px!important;padding:7px!important;font-size:11px!important}
+.checkout-coupon-controls button{flex:0 0 auto!important;min-height:36px!important;padding:0 9px!important;font-size:10px!important}
+.checkout-coupon-status{margin:4px 0 0!important;min-height:0!important}
+.checkout-review{margin-top:7px!important;padding-top:6px!important}
+.checkout-review-row{padding:4px 0!important;font-size:11px!important;line-height:1.3!important}
+.checkout-step-actions{margin-top:9px!important;gap:7px!important}
+.checkout-step-actions .primary-btn,.checkout-step-actions .checkout-back,.checkout-next{
+  min-height:38px!important;padding:8px 9px!important;font-size:9px!important;line-height:1.25!important
+}
+#manualPaymentFields{margin:6px 0!important;padding:8px!important}
+#manualPaymentFields label{margin:2px 0 4px!important}
+#manualPaymentFields p{margin-top:4px!important;line-height:1.35!important}
+@media(max-width:650px){
+  .checkout-content{max-height:96dvh!important;padding:12px 13px!important}
+  .checkout-content h2{font-size:19px!important}
+  .checkout-progress{margin:4px 0 8px!important;padding:7px 9px!important}
+  .checkout-step-title{font-size:18px!important;margin:2px 0 6px!important}
+  .checkout-note{font-size:10px!important;margin:4px 0 6px!important}
+  .checkout-coupon{margin:7px 0!important;padding:8px!important}
+  .checkout-coupon-controls{gap:4px!important}
+  .checkout-coupon-controls input{font-size:10px!important}
+  .checkout-coupon-controls button{padding:0 7px!important;font-size:9px!important}
+  .checkout-review-row{font-size:10px!important;padding:3px 0!important}
+  .checkout-step-actions{margin-top:7px!important}
+  .checkout-step-actions .primary-btn,.checkout-step-actions .checkout-back,.checkout-next{min-height:36px!important;font-size:8px!important}
+}
