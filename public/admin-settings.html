@@ -222,7 +222,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   <section class="panel" id="paymentSettingsPanel">
     <div class="setting-icon">💳</div>
     <h2>Payment Methods</h2>
-    <p class="hint">Manage the payment methods customers can see at checkout. Public account details and instructions only — never enter passwords, API secrets, PINs or OTPs here.</p>
+    <p class="hint">Use your personal bKash/Nagad account or a merchant account. Customers will pay manually and NOORAA must collect a Transaction ID for admin verification. Never enter passwords, API secrets, PINs or OTPs here.</p>
 
     <div class="payment-setting-row">
       <label><input type="checkbox" id="payCodEnabled" checked disabled> Cash on Delivery</label>
@@ -233,16 +233,16 @@ button:disabled{opacity:.6;cursor:not-allowed}
       <h3>bKash</h3>
       <label class="payment-setting-row"><span>Enable bKash manual payment</span><input type="checkbox" id="payBkashEnabled"></label>
       <div class="field"><label for="payBkashLabel">Checkout display name</label><input id="payBkashLabel" maxlength="60" value="bKash"></div>
-      <div class="field"><label for="payBkashAccount">Merchant / payment account number</label><input id="payBkashAccount" maxlength="100" placeholder="Add when your merchant account is ready"></div>
-      <div class="field"><label for="payBkashInstructions">Customer instructions</label><textarea id="payBkashInstructions" maxlength="500" rows="3" placeholder="Payment instructions shown at checkout"></textarea></div>
+      <div class="field"><label for="payBkashAccount">Personal / Merchant Account Number</label><input id="payBkashAccount" maxlength="100" placeholder="Enter your personal or merchant account number"></div>
+      <div class="field"><label for="payBkashInstructions">Customer instructions</label><textarea id="payBkashInstructions" maxlength="500" rows="3" placeholder="Example: Send Money to this number, then enter the Transaction ID at checkout"></textarea></div>
     </div>
 
     <div class="payment-setting-card">
       <h3>Nagad</h3>
       <label class="payment-setting-row"><span>Enable Nagad manual payment</span><input type="checkbox" id="payNagadEnabled"></label>
       <div class="field"><label for="payNagadLabel">Checkout display name</label><input id="payNagadLabel" maxlength="60" value="Nagad"></div>
-      <div class="field"><label for="payNagadAccount">Merchant / payment account number</label><input id="payNagadAccount" maxlength="100" placeholder="Add when your merchant account is ready"></div>
-      <div class="field"><label for="payNagadInstructions">Customer instructions</label><textarea id="payNagadInstructions" maxlength="500" rows="3" placeholder="Payment instructions shown at checkout"></textarea></div>
+      <div class="field"><label for="payNagadAccount">Personal / Merchant Account Number</label><input id="payNagadAccount" maxlength="100" placeholder="Enter your personal or merchant account number"></div>
+      <div class="field"><label for="payNagadInstructions">Customer instructions</label><textarea id="payNagadInstructions" maxlength="500" rows="3" placeholder="Example: Send Money to this number, then enter the Transaction ID at checkout"></textarea></div>
     </div>
 
     <div class="payment-setting-card">
