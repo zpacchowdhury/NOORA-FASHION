@@ -479,6 +479,27 @@ tr:hover td{background:#fcfaf6}
 @media(max-width:390px){.customer-summary-stats{gap:5px}.customer-summary-stats .summary-card{display:block;padding:9px 7px}.summary-icon{margin-bottom:6px}.customer-summary-stats .summary-copy h2{font-size:15px}}
 
 
+
+/* Customer page spacing and grid alignment fix */
+.customers-panel{margin-top:0!important;overflow:hidden}
+.customers-panel>.panel-head{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eee9df}
+.customers-panel>.panel-head h3{margin:0;font-size:16px}
+.customers-panel .panel-tools{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.customers-panel .search{width:min(420px,58vw);min-height:44px}
+.customers-panel .refresh-btn{white-space:nowrap;min-height:44px}
+.customers-panel .customer-results-bar{padding:10px 18px;min-height:0;line-height:1.4}
+.customers-panel .customer-grid{align-content:start;align-items:start;grid-auto-rows:max-content;min-height:0;height:auto;padding:12px 14px;gap:10px}
+.customers-panel .customer-grid:empty{display:none}
+.customers-panel .customer-card{height:auto;align-self:start}
+.customers-panel .customer-empty{min-height:0;padding:22px 12px}
+@media(max-width:600px){
+ .customers-panel>.panel-head{padding:13px 12px;gap:9px}
+ .customers-panel .panel-tools{width:100%;gap:7px}
+ .customers-panel .search{width:auto;min-width:0;flex:1;min-height:42px;padding:10px 12px}
+ .customers-panel .refresh-btn{min-height:42px;padding:9px 12px}
+ .customers-panel .customer-results-bar{padding:9px 12px;gap:3px}
+ .customers-panel .customer-grid{padding:10px;gap:8px;align-content:start}
+}
 </style>
 
 \n
@@ -544,14 +565,14 @@ tr:hover td{background:#fcfaf6}
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel customers-panel">
+    <div class="panel-head">
       <h3>All Customers</h3>
       <div class="panel-tools">
         <input class="search" id="search" type="search" placeholder="Search name, email or phone...">
         <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
       </div>
     </div>
-
     <div class="customer-results-bar">
       <span id="customerResultCount">Loading customers...</span>
       <span>Open a customer card to view full profile and order history</span>
