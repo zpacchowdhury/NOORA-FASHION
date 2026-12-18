@@ -327,6 +327,28 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
  .admin-top-icon small{font-size:6px}
  .topbar-actions .admin-user{display:none}
 }
+
+/* Dashboard top-right tools and clickable overview metrics */
+.topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.topbar-tools{display:flex;align-items:center;gap:7px}
+.admin-top-icon{width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #e8e2d6;border-radius:12px;background:#fffdf9;color:#806238;text-decoration:none;box-shadow:0 3px 10px #30291b08;transition:.18s}
+.admin-top-icon span{font-size:18px;line-height:1}
+.admin-top-icon small{font-size:8px;line-height:1.1}
+.admin-top-icon:hover{background:#f8f1e5;border-color:#d8c49f;transform:translateY(-2px)}
+.logout-icon-btn{width:48px;height:48px;min-width:48px;padding:0;border-radius:13px;display:grid;place-items:center;font-size:21px}
+.stat-card{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.stat-card:focus-visible{outline:3px solid #b99a65;outline-offset:3px}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #28272012;border-color:#d7c29b}
+@media(max-width:600px){
+ .admin-topbar{gap:7px}
+ .topbar-actions{gap:6px}
+ .topbar-tools{gap:5px}
+ .admin-top-icon{width:43px;height:43px;border-radius:11px}
+ .admin-top-icon span{font-size:17px}
+ .admin-top-icon small{font-size:7px}
+ .logout-icon-btn{width:43px;height:43px;min-width:43px;font-size:19px}
+ .admin-topbar h2{font-size:18px}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -379,13 +401,11 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   </div>
   <div class="topbar-actions">
     <span class="admin-user" id="adminEmail">Checking account...</span>
-    <a class="admin-top-icon" href="admin-notifications.html" aria-label="Open Notification Centre" title="Notification Centre">
-      <span aria-hidden="true">♧</span><small>Notifications</small>
-    </a>
-    <a class="admin-top-icon" href="admin-activity.html" aria-label="Open Live Activity Timeline" title="Live Activity Timeline">
-      <span aria-hidden="true">◷</span><small>Activity</small>
-    </a>
-    <button class="logout-btn" id="topLogout" type="button">Logout</button>
+    <div class="topbar-tools" aria-label="Admin quick tools">
+      <a class="admin-top-icon" href="admin-notifications.html" aria-label="Open Notification Centre" title="Notifications"><span aria-hidden="true">♧</span><small>Notifications</small></a>
+      <a class="admin-top-icon" href="admin-activity.html" aria-label="Open Live Activity Timeline" title="Activity"><span aria-hidden="true">◷</span><small>Activity</small></a>
+    </div>
+    <button class="logout-btn logout-icon-btn" id="topLogout" type="button" aria-label="Logout" title="Logout"><span aria-hidden="true">↪</span></button>
   </div>
 </header>
 
@@ -439,14 +459,14 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   </div>
 
   <div class="stats-grid">
-    <div class="stat-card gold"><div class="stat-icon">♧</div><span>Total Products</span><strong id="totalProducts">—</strong></div>
-    <div class="stat-card"><div class="stat-icon">♙</div><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
-    <div class="stat-card"><div class="stat-icon">▤</div><span>Total Orders</span><strong id="totalOrders">—</strong></div>
-    <div class="stat-card gold"><div class="stat-icon">✓</div><span>Delivered Orders</span><strong id="deliveredOrders">—</strong></div>
-    <div class="stat-card"><div class="stat-icon">×</div><span>Cancelled Orders</span><strong id="cancelledOrders">—</strong></div>
-    <div class="stat-card gold"><div class="stat-icon">৳</div><span>Total Revenue</span><strong id="totalRevenue">—</strong></div>
-    <div class="stat-card"><div class="stat-icon">✦</div><span>New Orders</span><strong id="newOrders">—</strong></div>
-    <div class="stat-card"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
+    <a href="admin-products.html" class="stat-card gold" aria-label="Open totalProducts details"><div class="stat-icon">♧</div><span>Total Products</span><strong id="totalProducts">—</strong></a>
+    <a href="admin-customers.html" class="stat-card" aria-label="Open totalCustomers details"><div class="stat-icon">♙</div><span>Total Customers</span><strong id="totalCustomers">—</strong></a>
+    <a href="admin-orders.html" class="stat-card" aria-label="Open totalOrders details"><div class="stat-icon">▤</div><span>Total Orders</span><strong id="totalOrders">—</strong></a>
+    <a href="admin-orders.html" class="stat-card gold" aria-label="Open deliveredOrders details"><div class="stat-icon">✓</div><span>Delivered Orders</span><strong id="deliveredOrders">—</strong></a>
+    <a href="admin-orders.html" class="stat-card" aria-label="Open cancelledOrders details"><div class="stat-icon">×</div><span>Cancelled Orders</span><strong id="cancelledOrders">—</strong></a>
+    <a href="admin-reports.html" class="stat-card gold" aria-label="Open totalRevenue details"><div class="stat-icon">৳</div><span>Total Revenue</span><strong id="totalRevenue">—</strong></a>
+    <a href="admin-orders.html" class="stat-card" aria-label="Open newOrders details"><div class="stat-icon">✦</div><span>New Orders</span><strong id="newOrders">—</strong></a>
+    <a href="admin-orders.html" class="stat-card" aria-label="Open pendingCancellations details"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></a>
   </div>
 
   <details class="dashboard-fold performance-fold">
