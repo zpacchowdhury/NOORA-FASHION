@@ -373,7 +373,7 @@ function renderProducts(resetPage = true) {
 function categoryPhoto(cat,index){
  const n=String(cat.name_en||cat.name_bn||cat.slug||"").toLowerCase().trim();
  const type=/women|female|ladies|মহিলা|নারী/.test(n)?"women":/men|male|মেন|পুরুষ/.test(n)?"men":/dress|ড্রেস/.test(n)?"dress":/shirt|শার্ট/.test(n)?"shirt":/jacket|coat|জ্যাকেট|কোট/.test(n)?"jacket":/shoe|footwear|জুতা/.test(n)?"shoes":/accessor|অ্যাক্সেসরিজ|এক্সেসরিজ/.test(n)?"accessories":/bag|ব্যাগ/.test(n)?"bag":/watch|ঘড়ি/.test(n)?"watch":/top|টপস/.test(n)?"tops":"other";
- const images={women:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop",men:"https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1400&auto=format&fit=crop",dress:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1400&auto=format&fit=crop",shirt:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1400&auto=format&fit=crop",tops:"https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=1400&auto=format&fit=crop",jacket:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=1400&auto=format&fit=crop",shoes:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop",accessories:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1400&auto=format&fit=crop",bag:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1400&auto=format&fit=crop",watch:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1400&auto=format&fit=crop",other:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&auto=format&fit=crop"};
+ const images={ women:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=720&auto=format&fit=crop",men:"https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=720&auto=format&fit=crop",dress:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=720&auto=format&fit=crop",shirt:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=720&auto=format&fit=crop",tops:"https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=720&auto=format&fit=crop",jacket:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=720&auto=format&fit=crop",shoes:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=720&auto=format&fit=crop",accessories:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=720&auto=format&fit=crop",bag:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=720&auto=format&fit=crop",watch:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=720&auto=format&fit=crop",other:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=720&auto=format&fit=crop"};
  return images[type];
 }
 
@@ -1106,13 +1106,17 @@ async function init() {
 
   await Promise.all([
     loadCategories(),
-    loadProducts(),
-    loadStoreSettings(),
-    loadPaymentMethods()
+    loadProducts()
   ]);
 
   renderProducts(true);
-  await checkLogin();
+
+  // Non-critical settings and account checks must not delay first product paint.
+  Promise.allSettled([
+    loadStoreSettings(),
+    loadPaymentMethods(),
+    checkLogin()
+  ]);
 }
 
 document.addEventListener("DOMContentLoaded", init);
