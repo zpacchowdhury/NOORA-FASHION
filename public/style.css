@@ -2676,3 +2676,16 @@ body{
  #checkoutModal .checkout-review-row strong{font-size:12px!important}
  #checkoutModal .checkout-review-row.checkout-grand-total{padding:9px 10px!important}
 }
+
+
+/* NOORAA performance: reduce off-screen layout and mobile GPU work */
+.product-card{content-visibility:auto;contain-intrinsic-size:420px 560px}
+.product-image,.category-photo-image,.category-split-image{background:#f1eee8}
+.nooraa-load-more{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;margin:22px auto 8px;padding:13px 22px;border:1px solid #c9b58b;background:#fff;color:#38342c;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.nooraa-load-more span{color:#9a8357;font-size:10px}
+@media(max-width:650px){
+ .site-header{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .category-photo-overlay,.category-card-mark{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .product-card{contain-intrinsic-size:380px 500px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
