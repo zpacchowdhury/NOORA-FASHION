@@ -556,6 +556,13 @@ async function handle(request, env) {
     if (!(coverColumns.results || []).some(column => column.name === "cover_image")) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN cover_image TEXT").run();
     }
+    // MANUAL PAYMENT VERIFICATION COLUMNS (safe additive migration)
+    const orderColumnsForPayment = await env.DB.prepare("PRAGMA table_info(orders)").all();
+    const orderPaymentColumnNames = new Set((orderColumnsForPayment.results || []).map(column => column.name));
+    for (const [column, definition] of [["payment_status", "TEXT NOT NULL DEFAULT 'not_required'"], ["payment_transaction_id", "TEXT NOT NULL DEFAULT ''"], ["payment_account", "TEXT NOT NULL DEFAULT ''"], ["payment_verified_at", "TEXT"], ["payment_verified_by", "TEXT"]]) {
+      if (!orderPaymentColumnNames.has(column)) await env.DB.prepare("ALTER TABLE orders ADD COLUMN " + column + " " + definition).run();
+    }
+
 
     // HEALTH
     if (path === "/api/health" && method === "GET") {
@@ -1349,6 +1356,8 @@ async function handle(request, env) {
         }, 400, origin);
       }
 
+      let paymentAccount = "";
+      let paymentTransactionId = "";
       if (payment !== "cod") {
         await env.DB.prepare(`CREATE TABLE IF NOT EXISTS payment_settings (
           id INTEGER PRIMARY KEY CHECK(id=1),
@@ -1359,9 +1368,10 @@ async function handle(request, env) {
         let paymentConfig = {};
         try { paymentConfig = JSON.parse(paymentRow?.config_json || "{}"); } catch {}
         const selected = paymentConfig[payment] || {};
-        if (selected.enabled !== true || !String(selected.account || "").trim()) {
-          return json({error:"This payment method is not configured yet. Please choose Cash on Delivery."},400,origin);
-        }
+        paymentAccount = String(selected.account || "").trim();
+        if (selected.enabled !== true || !paymentAccount) return json({error:"This payment method is not configured yet. Please choose Cash on Delivery."},400,origin);
+        paymentTransactionId = String(data.payment_transaction_id || "").trim().toUpperCase();
+        if (!/^[A-Z0-9-]{6,40}$/.test(paymentTransactionId)) return json({error:"Enter a valid bKash/Nagad Transaction ID (6–40 letters or numbers)."},400,origin);
       }
 
       const itemMap = new Map();
@@ -1486,12 +1496,13 @@ async function handle(request, env) {
       // schemas that may not yet contain the optional coupon columns.
       const orderColumns = [
         "id","user_id","order_code","customer_name","phone","address",
-        "district","payment_method","subtotal","delivery_fee","total",
-        "status","created_at"
+        "district","payment_method","payment_status","payment_transaction_id","payment_account",
+        "subtotal","delivery_fee","total","status","created_at"
       ];
       const orderValues = [
         orderId,user.id,orderCode,customerName,phone,address,district,
-        payment,subtotal,deliveryFee,total,"new",now()
+        payment,payment === "cod" ? "not_required" : "pending",paymentTransactionId,paymentAccount,
+        subtotal,deliveryFee,total,"new",now()
       ];
       if (supportsCouponFields) {
         orderColumns.push("coupon_code","discount_amount");
@@ -3034,6 +3045,23 @@ async function handle(request, env) {
          ORDER BY u.created_at DESC
        `).all();
        return json({customers:result.results||[]},200,origin);
+    }
+
+    // ADMIN VERIFY MANUAL bKASH/NAGAD PAYMENT
+    const verifyManualPaymentMatch = path.match(/^\/api\/admin\/orders\/([^/]+)\/verify-payment$/);
+    if (verifyManualPaymentMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({error:"Admin access required"},403,origin);
+      const orderId = verifyManualPaymentMatch[1];
+      const order = await env.DB.prepare("SELECT id,order_code,payment_method,payment_status,payment_transaction_id FROM orders WHERE id=?").bind(orderId).first();
+      if (!order) return json({error:"Order not found"},404,origin);
+      if (!["bkash","nagad"].includes(String(order.payment_method || "").toLowerCase())) return json({error:"This order does not use manual mobile payment."},400,origin);
+      if (!String(order.payment_transaction_id || "").trim()) return json({error:"No Transaction ID was submitted for this order."},409,origin);
+      if (order.payment_status === "paid") return json({error:"Payment is already verified."},409,origin);
+      const verifiedAt = now();
+      const result = await env.DB.prepare("UPDATE orders SET payment_status='paid',payment_verified_at=?,payment_verified_by=?,updated_at=? WHERE id=? AND payment_status='pending' AND payment_transaction_id=?").bind(verifiedAt,admin.id,verifiedAt,orderId,order.payment_transaction_id).run();
+      if (!result.meta.changes) return json({error:"Payment status changed. Refresh the order and try again."},409,origin);
+      return json({ok:true,payment_status:"paid",verified_at:verifiedAt},200,origin);
     }
 
     // ADMIN ORDERS
