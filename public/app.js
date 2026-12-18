@@ -228,6 +228,7 @@ function renderCheckoutTotals(){
    +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
  }
  if($("checkoutTotal"))$("checkoutTotal").textContent=money(total);
+ if($("checkoutTotalPayment"))$("checkoutTotalPayment").textContent=money(total);
 }
 function showCheckoutStep(step){
  checkoutStep=step;
