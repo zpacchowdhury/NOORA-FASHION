@@ -1199,14 +1199,16 @@ function attachNooraaAnimatedPicker(select){
   const backdrop=document.createElement("div");backdrop.className="nooraa-picker-backdrop";
   const sheet=document.createElement("section");sheet.className="nooraa-picker-sheet";sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
   const title=select.labels?.[0]?.textContent||"Select an option";
-  sheet.innerHTML='<div class="nooraa-picker-grip"></div><div class="nooraa-picker-head"><div><small>NOORAA · DELIVERY</small><h3></h3></div><button type="button" class="nooraa-picker-close" aria-label="Close">×</button></div><div class="nooraa-picker-search"><span>⌕</span><input type="search" placeholder="খুঁজুন / Search..."></div><div class="nooraa-picker-options"></div>';
+  sheet.innerHTML='<div class="nooraa-picker-head"><div><small>NOORAA · DELIVERY</small><h3></h3></div><button type="button" class="nooraa-picker-close" aria-label="Close">×</button></div><div class="nooraa-picker-search"><span>⌕</span><input type="search" placeholder="খুঁজুন / Search..." readonly><button type="button" class="nooraa-picker-search-btn">SEARCH</button></div><div class="nooraa-picker-options"></div>';
   sheet.querySelector("h3").textContent=title;backdrop.appendChild(sheet);document.body.appendChild(backdrop);document.body.classList.add("nooraa-picker-open");
-  const options=sheet.querySelector(".nooraa-picker-options"),search=sheet.querySelector("input");
+  const options=sheet.querySelector(".nooraa-picker-options"),search=sheet.querySelector("input"),searchBtn=sheet.querySelector(".nooraa-picker-search-btn");
   const render=()=>{const q=search.value.trim().toLocaleLowerCase();const items=[...select.options].filter(o=>o.value&&(!q||o.textContent.toLocaleLowerCase().includes(q)||o.value.toLocaleLowerCase().includes(q)));options.innerHTML=items.length?items.map(o=>'<button type="button" class="nooraa-picker-option '+(o.value===select.value?"selected":"")+'" data-value="'+escapeHTML(o.value)+'"><span>'+escapeHTML(o.textContent)+'</span><i>'+(o.value===select.value?"✓":"")+'</i></button>').join(""):'<p class="nooraa-picker-empty">কোনো ফলাফল পাওয়া যায়নি / No results</p>';};
-  const close=()=>{backdrop.classList.add("closing");document.body.classList.remove("nooraa-picker-open");setTimeout(()=>backdrop.remove(),180);document.removeEventListener("keydown",onKey);};
-  const onKey=e=>{if(e.key==="Escape")close();};document.addEventListener("keydown",onKey);render();search.addEventListener("input",render);
+  const close=()=>{backdrop.classList.add("closing");document.body.classList.remove("nooraa-picker-open");setTimeout(()=>backdrop.remove(),140);document.removeEventListener("keydown",onKey);};
+  const onKey=e=>{if(e.key==="Escape")close();};document.addEventListener("keydown",onKey);render();
+  searchBtn.addEventListener("click",()=>{search.readOnly=false;search.focus();searchBtn.classList.add("active");});
+  search.addEventListener("input",render);
   options.addEventListener("click",e=>{const item=e.target.closest("[data-value]");if(!item)return;select.value=item.dataset.value;select.dispatchEvent(new Event("change",{bubbles:true}));sync();close();});
-  sheet.querySelector(".nooraa-picker-close").addEventListener("click",close);backdrop.addEventListener("click",e=>{if(e.target===backdrop)close();});setTimeout(()=>search.focus(),100);
+  sheet.querySelector(".nooraa-picker-close").addEventListener("click",close);backdrop.addEventListener("click",e=>{if(e.target===backdrop)close();});
  });
 }
 
