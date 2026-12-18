@@ -279,31 +279,24 @@
         <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="1">BACK</button><button class="primary-btn checkout-next" type="button" data-next-step="3">CONTINUE TO PAYMENT</button></div>
       </section>
       <section class="checkout-step" data-checkout-step="3" hidden>
-        <h3 class="checkout-step-title">Payment & Review</h3>
+        <h3 class="checkout-step-title" data-en="Review Your Order" data-bn="অর্ডার পর্যালোচনা">Review Your Order</h3>
+        <p class="checkout-note" data-en="Please check your items, delivery details and total before continuing to payment." data-bn="পেমেন্টে যাওয়ার আগে পণ্য, ডেলিভারির তথ্য ও মোট টাকা ভালোভাবে দেখে নিন।">Please check your items, delivery details and total before continuing to payment.</p>
+        <div id="checkoutReview" class="checkout-review"></div>
+        <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="2">BACK</button><button class="primary-btn checkout-next" type="button" data-next-step="4" data-en="CONFIRM & CONTINUE TO PAYMENT" data-bn="ঠিক আছে, পেমেন্টে যান">CONFIRM & CONTINUE TO PAYMENT</button></div>
+      </section>
+      <section class="checkout-step" data-checkout-step="4" hidden>
+        <h3 class="checkout-step-title" data-en="Payment" data-bn="পেমেন্ট">Payment</h3>
+        <div class="checkout-total"><span data-en="Payable Amount" data-bn="পরিশোধযোগ্য টাকা">Payable Amount</span><strong id="checkoutTotalPayment">৳0</strong></div>
         <label for="checkoutPayment" data-en="Payment Method" data-bn="পেমেন্ট পদ্ধতি">Payment Method</label>
-        <select id="checkoutPayment" required>
-          <option value="cod">Cash on Delivery</option>
-          <option value="bkash">bKash (manual payment)</option>
-          <option value="nagad">Nagad (manual payment)</option>
-        </select>
-        <p class="checkout-note" data-en="Online payment gateway is not connected yet. bKash/Nagad are recorded as manual payment methods." data-bn="অনলাইন পেমেন্ট গেটওয়ে এখনো যুক্ত হয়নি। bKash/Nagad ম্যানুয়াল পেমেন্ট হিসেবে নথিভুক্ত হবে।">Online payment gateway is not connected yet. bKash/Nagad are manual payment methods.</p>
+        <select id="checkoutPayment" required><option value="cod">Cash on Delivery</option><option value="bkash">bKash (manual payment)</option><option value="nagad">Nagad (manual payment)</option></select>
+        <p class="checkout-note" data-en="Choose how you want to pay. bKash/Nagad payments are verified manually." data-bn="কীভাবে পেমেন্ট করবেন তা নির্বাচন করুন। bKash/Nagad পেমেন্ট ম্যানুয়ালি যাচাই করা হবে।">Choose how you want to pay. bKash/Nagad payments are verified manually.</p>
         <div id="manualPaymentFields" hidden style="margin:12px 0;padding:14px;border:1px solid #e6ddcd;border-radius:12px;background:#fffdf8">
           <label for="checkoutTransactionId" data-en="Transaction ID" data-bn="ট্রানজেকশন আইডি">Transaction ID</label>
           <input id="checkoutTransactionId" type="text" maxlength="40" autocomplete="off" placeholder="Enter bKash / Nagad Transaction ID" pattern="[A-Za-z0-9-]{6,40}" style="width:100%;text-transform:uppercase">
           <p style="font-size:11px;color:#88795f;margin:7px 0 0" data-en="Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually." data-bn="দেখানো নম্বরে অর্ডারের সঠিক টাকা পাঠিয়ে Transaction ID লিখুন। Admin ম্যানুয়ালি যাচাই করবেন।">Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually.</p>
         </div>
-        <div class="checkout-coupon">
-          <label for="checkoutCouponCode" data-en="Discount Coupon" data-bn="ডিসকাউন্ট কুপন">Discount Coupon</label>
-          <div class="checkout-coupon-controls">
-            <input id="checkoutCouponCode" type="text" maxlength="40" autocomplete="off" placeholder="Enter coupon code" data-en-placeholder="Enter coupon code" data-bn-placeholder="কুপন কোড লিখুন">
-            <button type="button" id="applyCheckoutCoupon" class="checkout-coupon-apply" data-en="Apply" data-bn="প্রয়োগ করুন">Apply</button>
-            <button type="button" id="removeCheckoutCoupon" class="checkout-coupon-remove" data-en="Remove" data-bn="সরান">Remove</button>
-          </div>
-          <p id="checkoutCouponStatus" class="checkout-coupon-status" aria-live="polite"></p>
-        </div>
-        <div class="checkout-review" id="checkoutReview"></div>
-        <div class="checkout-total"><span data-en="Order Total" data-bn="অর্ডারের মোট">Order Total</span><strong id="checkoutTotal">৳0</strong></div>
-        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="2">BACK</button><button class="primary-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button></div>
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="3">BACK TO REVIEW</button><button class="primary-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button></div>
       </section>
     </form>
   </div>
