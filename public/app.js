@@ -991,8 +991,11 @@ async function loadPaymentMethods(){
     if(!accountBox&&note){
       accountBox=document.createElement("div");
       accountBox.id="checkoutPaymentAccount";
-      accountBox.style.cssText="display:none;margin:12px 0;padding:14px;border:1px solid #d9c9a9;border-radius:12px;background:#fffaf0;color:#302b20;font-weight:600;overflow-wrap:anywhere";
-      note.insertAdjacentElement("afterend",accountBox);
+      accountBox.style.cssText="display:none;position:relative;margin:12px 0 14px;padding:15px 16px;border:1px solid #d8c49b;border-radius:16px;background:linear-gradient(135deg,#fffdf7 0%,#f7efdf 100%);color:#302b20;box-shadow:0 8px 22px rgba(91,68,31,.08);overflow:hidden";
+      accountBox.setAttribute("aria-live","polite");
+      const paymentFields=$("manualPaymentFields");
+      if(paymentFields)paymentFields.insertAdjacentElement("beforebegin",accountBox);
+      else note.insertAdjacentElement("afterend",accountBox);
     }
     const updateNote=()=>{
       const key=select.value,method=methods[key]||{};
@@ -1005,10 +1008,10 @@ async function loadPaymentMethods(){
       }
       if(accountBox){
         accountBox.style.display=manual?"block":"none";
-        accountBox.textContent=manual
+        accountBox.innerHTML=manual
           ? (account
-              ? (language==="bn"?"পেমেন্ট পাঠানোর নম্বর: ":"Send payment to: ")+account
-              : (language==="bn"?"অ্যাকাউন্ট নম্বর পাওয়া যায়নি। Admin Settings পরীক্ষা করুন।":"Account number is unavailable. Please check Admin Settings."))
+              ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#8a7042;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#eadfc8;font-size:14px">৳</span>'+ (language==="bn"?"এখানে পেমেন্ট পাঠান":"SEND PAYMENT TO") +'</div><div style="font-size:clamp(20px,5vw,25px);font-weight:800;letter-spacing:1px;line-height:1.35;color:#29251e;overflow-wrap:anywhere">'+escapeHTML(account)+'</div><div style="margin-top:7px;color:#81745e;font-size:11px;font-weight:500">'+escapeHTML(method.label||labels[key])+' · '+(language==="bn"?"পেমেন্ট অ্যাকাউন্ট":"Payment account")+'</div>'
+              : '<div style="font-size:13px;font-weight:600;color:#8b3e32">'+(language==="bn"?"অ্যাকাউন্ট নম্বর পাওয়া যায়নি। Admin Settings পরীক্ষা করুন।":"Account number is unavailable. Please check Admin Settings.")+'</div>')
           : "";
       }
       if(note){
