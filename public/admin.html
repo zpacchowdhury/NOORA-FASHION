@@ -349,6 +349,17 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
  .logout-icon-btn{width:43px;height:43px;min-width:43px;font-size:19px}
  .admin-topbar h2{font-size:18px}
 }
+
+/* Put the logout icon in the mobile admin menu header; keep quick links in dashboard bar */
+.admin-sidebar-logout-icon{width:42px;height:42px;min-width:42px;display:flex!important;align-items:center;justify-content:center;padding:0!important;margin-left:auto;border:1px solid #c5a36b66!important;border-radius:12px!important;background:#37342d!important;color:#f6e8cc!important;font-size:21px!important}
+.admin-sidebar-logout-icon:hover{background:#514633!important;color:#fff!important}
+.topbar-actions{justify-content:flex-end}
+.topbar-tools{margin-left:auto}
+@media(max-width:600px){
+ .sidebar-bottom{display:flex;justify-content:flex-end;align-items:center;margin-top:0!important;padding-top:0!important;border-top:0!important}
+ .admin-sidebar-logout-icon{width:42px;height:42px;min-width:42px;margin-top:-48px;margin-bottom:6px}
+ .topbar-tools{margin-left:auto;gap:7px}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -390,7 +401,7 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   </nav>
 
   <div class="sidebar-bottom">
-    <a href="#" id="logoutBtn" class="side-link">⇥ Logout</a>
+    <a href="#" id="logoutBtn" class="side-link admin-sidebar-logout-icon" aria-label="Logout" title="Logout"><span aria-hidden="true">↪</span></a>
   </div>
 </aside>
 
@@ -405,7 +416,6 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
       <a class="admin-top-icon" href="admin-notifications.html" aria-label="Open Notification Centre" title="Notifications"><span aria-hidden="true">♧</span><small>Notifications</small></a>
       <a class="admin-top-icon" href="admin-activity.html" aria-label="Open Live Activity Timeline" title="Activity"><span aria-hidden="true">◷</span><small>Activity</small></a>
     </div>
-    <button class="logout-btn logout-icon-btn" id="topLogout" type="button" aria-label="Logout" title="Logout"><span aria-hidden="true">↪</span></button>
   </div>
 </header>
 
@@ -1149,7 +1159,6 @@ $("logoutBtn").addEventListener("click", event => {
   logout();
 });
 
-$("topLogout").addEventListener("click", logout);
 
 /* START */
 checkAdmin();
