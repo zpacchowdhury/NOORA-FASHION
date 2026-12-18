@@ -1030,7 +1030,7 @@ function nextOrderStatus(current) {
   })[String(current || "").toLowerCase()] || "";
 }
 
-async async function verifyManualPayment(id){
+async function verifyManualPayment(id){
   const order=orders.find(item=>orderId(item)===String(id));
   if(!order)return;
   const confirmed=await NooraaPopups.confirm("Transaction ID: "+String(order.payment_transaction_id||"")+"\n\nআপনি কি bKash/Nagad অ্যাপ বা স্টেটমেন্টে টাকা পেয়েছেন এবং যাচাই করেছেন?","Verify Manual Payment");
