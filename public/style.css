@@ -2749,3 +2749,12 @@ body.nooraa-picker-open .nooraa-picker-backdrop,
 body.nooraa-picker-open .nooraa-picker-backdrop *{
  pointer-events:auto!important;
 }
+
+
+/* NOORAA wishlist controls */
+.product-card{position:relative}
+.wishlist-toggle{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;border:1px solid #e7ddca;border-radius:50%;background:rgba(255,255,255,.96);color:#8b7650;font-size:23px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 12px rgba(30,25,15,.12);cursor:pointer;padding:0}
+.wishlist-toggle.is-saved{background:#29261f;color:#e6cb8d;border-color:#c5aa7a}
+.inline-detail-info .wishlist-toggle{position:static;margin:0 0 12px auto}
+.wishlist-toggle:disabled{opacity:.55;cursor:wait}
+@media(max-width:650px){.wishlist-toggle{width:30px;height:30px;top:7px;right:7px;font-size:20px}}
