@@ -1042,6 +1042,7 @@ async function loadDashboard(){
   // Order API connection is added after confirming the backend route.
   const ordersData=await api("/api/my-orders");
   const orders=Array.isArray(ordersData)?ordersData:(ordersData.orders||[]);
+  customerOrders=orders;
 
   $("orderCount").textContent=orders.length;
   $("pendingCount").textContent=orders.filter(o=>["new","accepted","processing"].includes(String(o.status).toLowerCase())).length;
