@@ -1008,11 +1008,36 @@ async function loadPaymentMethods(){
       }
       if(accountBox){
         accountBox.style.display=manual?"block":"none";
+        const digitBoxes=account.split("").map(char=>{
+          if(/[0-9]/.test(char))return '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:29px;height:39px;padding:0 5px;border:1px solid #dfcfad;border-radius:9px;background:linear-gradient(180deg,#fff 0%,#f6efdf 100%);box-shadow:0 2px 5px rgba(78,59,29,.07);font-size:19px;font-weight:800;color:#29251e">'+char+'</span>';
+          return '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:10px;height:39px;font-size:18px;font-weight:700;color:#92784a">'+escapeHTML(char)+'</span>';
+        }).join("");
         accountBox.innerHTML=manual
           ? (account
-              ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#8a7042;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#eadfc8;font-size:14px">৳</span>'+ (language==="bn"?"এখানে পেমেন্ট পাঠান":"SEND PAYMENT TO") +'</div><div style="font-size:clamp(20px,5vw,25px);font-weight:800;letter-spacing:1px;line-height:1.35;color:#29251e;overflow-wrap:anywhere">'+escapeHTML(account)+'</div><div style="margin-top:7px;color:#81745e;font-size:11px;font-weight:500">'+escapeHTML(method.label||labels[key])+' · '+(language==="bn"?"পেমেন্ট অ্যাকাউন্ট":"Payment account")+'</div>'
+              ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;color:#8a7042;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#eadfc8;font-size:14px">৳</span>'+ (language==="bn"?"এখানে পেমেন্ট পাঠান":"SEND PAYMENT TO") +'</div><div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:12px">'+digitBoxes+'</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="color:#81745e;font-size:11px;font-weight:600">'+escapeHTML(method.label||labels[key])+' · '+(language==="bn"?"পেমেন্ট অ্যাকাউন্ট":"Payment account")+'</div><button type="button" id="copyPaymentAccount" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #c9b17f;border-radius:10px;background:#302b20;color:#fff;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(48,43,32,.12)"><span aria-hidden="true">▣</span>'+(language==="bn"?"নম্বর কপি করুন":"COPY NUMBER")+'</button></div>'
               : '<div style="font-size:13px;font-weight:600;color:#8b3e32">'+(language==="bn"?"অ্যাকাউন্ট নম্বর পাওয়া যায়নি। Admin Settings পরীক্ষা করুন।":"Account number is unavailable. Please check Admin Settings.")+'</div>')
           : "";
+        const copyButton=$("copyPaymentAccount");
+        if(copyButton){
+          copyButton.addEventListener("click",async()=>{
+            try{
+              if(navigator.clipboard&&window.isSecureContext){
+                await navigator.clipboard.writeText(account);
+              }else{
+                const temp=document.createElement("textarea");
+                temp.value=account;temp.setAttribute("readonly","");
+                temp.style.position="fixed";temp.style.opacity="0";
+                document.body.appendChild(temp);temp.select();
+                const copied=document.execCommand("copy");temp.remove();
+                if(!copied)throw new Error("Copy unavailable");
+              }
+              copyButton.innerHTML='<span aria-hidden="true">✓</span>'+(language==="bn"?"কপি হয়েছে":"COPIED");
+              showToast(language==="bn"?"অ্যাকাউন্ট নম্বর কপি হয়েছে।":"Account number copied.","success",2200);
+            }catch(error){
+              showToast(language==="bn"?"কপি করা যায়নি। নম্বরটি হাতে কপি করুন।":"Could not copy. Please copy the number manually.","warning",3000);
+            }
+          });
+        }
       }
       if(note){
         note.textContent=key==="cod"
