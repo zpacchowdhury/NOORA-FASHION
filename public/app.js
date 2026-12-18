@@ -1009,8 +1009,8 @@ async function loadPaymentMethods(){
       if(accountBox){
         accountBox.style.display=manual?"block":"none";
         const digitBoxes=account.split("").map(char=>{
-          if(/[0-9]/.test(char))return '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:29px;height:39px;padding:0 5px;border:1px solid #dfcfad;border-radius:9px;background:linear-gradient(180deg,#fff 0%,#f6efdf 100%);box-shadow:0 2px 5px rgba(78,59,29,.07);font-size:19px;font-weight:800;color:#29251e">'+char+'</span>';
-          return '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:10px;height:39px;font-size:18px;font-weight:700;color:#92784a">'+escapeHTML(char)+'</span>';
+          if(/[0-9]/.test(char))return '<span style="display:inline-flex;flex:0 0 22px;align-items:center;justify-content:center;width:22px;height:30px;padding:0;border:1px solid #dfcfad;border-radius:6px;background:linear-gradient(180deg,#fff 0%,#f6efdf 100%);box-shadow:0 1px 3px rgba(78,59,29,.06);font-size:14px;font-weight:800;color:#29251e">'+char+'</span>';
+          return '<span style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:6px;height:30px;font-size:13px;font-weight:700;color:#92784a">'+escapeHTML(char)+'</span>';
         }).join("");
         accountBox.innerHTML=manual
           ? (account
@@ -1031,7 +1031,9 @@ async function loadPaymentMethods(){
                 const copied=document.execCommand("copy");temp.remove();
                 if(!copied)throw new Error("Copy unavailable");
               }
-              copyButton.innerHTML='<span aria-hidden="true">✓</span>'+(language==="bn"?"কপি হয়েছে":"COPIED");
+              copyButton.innerHTML='<span aria-hidden="true">✓</span>';
+              copyButton.setAttribute("aria-label",language==="bn"?"কপি হয়েছে":"Copied");
+              copyButton.title=language==="bn"?"কপি হয়েছে":"Copied";
               showToast(language==="bn"?"অ্যাকাউন্ট নম্বর কপি হয়েছে।":"Account number copied.","success",2200);
             }catch(error){
               showToast(language==="bn"?"কপি করা যায়নি। নম্বরটি হাতে কপি করুন।":"Could not copy. Please copy the number manually.","warning",3000);
