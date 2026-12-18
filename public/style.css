@@ -2431,3 +2431,149 @@ body{
   .checkout-step-actions{margin-top:7px!important}
   .checkout-step-actions .primary-btn,.checkout-step-actions .checkout-back,.checkout-next{min-height:36px!important;font-size:8px!important}
 }
+
+
+/* NOORAA — larger, editorial checkout review presentation */
+#checkoutModal .checkout-content{
+  width:min(620px,96vw)!important;
+  max-width:620px!important;
+  max-height:94dvh!important;
+  padding:22px 24px!important;
+  border-radius:18px!important;
+  box-shadow:0 26px 90px rgba(0,0,0,.30),0 0 0 1px rgba(197,170,122,.18)!important;
+}
+#checkoutModal .checkout-step-title{
+  font-size:clamp(21px,4vw,26px)!important;
+  letter-spacing:.1px!important;
+  margin:7px 0 10px!important;
+}
+#checkoutModal .checkout-note{
+  font-size:13px!important;
+  line-height:1.55!important;
+  color:#777064!important;
+  margin:7px 0 12px!important;
+}
+#checkoutModal .checkout-progress{
+  padding:11px 14px!important;
+  border-radius:10px!important;
+  background:linear-gradient(135deg,#f8f4eb,#f1eadb)!important;
+  border:1px solid #e5dac5!important;
+}
+#checkoutModal .checkout-coupon{
+  padding:13px!important;
+  border:1px solid #e7dfd1!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,#fbfaf6,#f5f1e8)!important;
+  box-shadow:0 4px 14px rgba(52,43,28,.035)!important;
+}
+#checkoutModal .checkout-coupon label{
+  font-size:12px!important;
+  letter-spacing:.4px!important;
+  font-weight:800!important;
+}
+#checkoutModal .checkout-coupon-controls input{
+  min-height:46px!important;
+  font-size:13px!important;
+}
+#checkoutModal .checkout-coupon-controls button{
+  min-height:44px!important;
+  border-radius:24px!important;
+  padding:0 16px!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+#checkoutModal .checkout-review{
+  margin-top:12px!important;
+  padding:10px 12px!important;
+  border:1px solid #e9e2d6!important;
+  border-radius:12px!important;
+  background:#fffefa!important;
+}
+#checkoutModal .checkout-review-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:10px 2px!important;
+  font-size:13px!important;
+  line-height:1.45!important;
+  border-bottom:1px solid #f0ece4!important;
+}
+#checkoutModal .checkout-review-row span{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:#625d53!important;
+}
+#checkoutModal .checkout-review-row strong{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  color:#292720!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#checkoutModal .checkout-review-row.coupon-discount-row span,
+#checkoutModal .checkout-review-row.coupon-discount-row strong{
+  color:#397354!important;
+}
+#checkoutModal .checkout-review-row.checkout-grand-total{
+  border:0!important;
+  margin-top:5px!important;
+  padding:12px 10px!important;
+  border-radius:9px!important;
+  background:linear-gradient(100deg,#f5efdf,#eee3cc)!important;
+}
+#checkoutModal .checkout-review-row.checkout-grand-total span{
+  color:#665334!important;
+  font-weight:800!important;
+  font-size:13px!important;
+}
+#checkoutModal .checkout-review-row.checkout-grand-total strong{
+  color:#6e5125!important;
+  font-size:18px!important;
+}
+#checkoutModal .checkout-total{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  padding:13px 12px!important;
+  margin-top:10px!important;
+  border:1px solid #e6dcc9!important;
+  border-radius:10px!important;
+  background:#f7f3ea!important;
+  font-size:13px!important;
+}
+#checkoutModal .checkout-total strong{
+  color:#785d31!important;
+  font-size:19px!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#checkoutModal .checkout-step-actions{
+  margin-top:14px!important;
+}
+#checkoutModal .checkout-step-actions button{
+  min-height:46px!important;
+  border-radius:28px!important;
+  font-size:10px!important;
+  letter-spacing:1px!important;
+}
+@media(max-width:700px){
+  #checkoutModal .checkout-content{
+    width:calc(100vw - 18px)!important;
+    max-width:none!important;
+    max-height:94dvh!important;
+    padding:17px 16px!important;
+    border-radius:17px!important;
+  }
+  #checkoutModal .checkout-step-title{font-size:22px!important}
+  #checkoutModal .checkout-note{font-size:12px!important}
+  #checkoutModal .checkout-review{padding:8px 10px!important}
+  #checkoutModal .checkout-review-row{font-size:12px!important;padding:9px 1px!important}
+  #checkoutModal .checkout-review-row strong{font-size:13px!important}
+  #checkoutModal .checkout-review-row.checkout-grand-total strong{font-size:17px!important}
+  #checkoutModal .checkout-total strong{font-size:18px!important}
+  #checkoutModal .checkout-coupon{padding:10px!important}
+  #checkoutModal .checkout-coupon-controls input{min-height:42px!important}
+  #checkoutModal .checkout-coupon-controls button{min-height:42px!important;padding:0 12px!important}
+}
