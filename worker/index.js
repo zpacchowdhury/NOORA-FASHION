@@ -726,11 +726,29 @@ async function handle(request, env) {
       const email = String(data.email || "").trim().toLowerCase();
       const password = String(data.password || "");
 
+      // D1-backed login throttling: 8 failed attempts per email/IP pair per 15 minutes.
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS auth_login_attempts (
+        fingerprint TEXT NOT NULL, attempted_at INTEGER NOT NULL
+      )`).run();
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const fingerprint = b64(await crypto.subtle.digest(
+        "SHA-256", enc.encode(email + "|" + clientIp)
+      ));
+      const cutoff = Date.now() - 15 * 60 * 1000;
+      await env.DB.prepare("DELETE FROM auth_login_attempts WHERE attempted_at < ?").bind(cutoff).run();
+      const attempts = await env.DB.prepare(
+        "SELECT COUNT(*) AS total FROM auth_login_attempts WHERE fingerprint=? AND attempted_at>=?"
+      ).bind(fingerprint,cutoff).first();
+      if (Number(attempts?.total || 0) >= 8) {
+        return json({error:"Too many login attempts. Please wait 15 minutes and try again."},429,origin);
+      }
+
       const user = await env.DB.prepare(`
         SELECT * FROM users WHERE email=?
       `).bind(email).first();
 
       if (!user) {
+        await env.DB.prepare("INSERT INTO auth_login_attempts (fingerprint,attempted_at) VALUES(?,?)").bind(fingerprint,Date.now()).run();
         return json({
           error: "Invalid email or password"
         }, 401, origin);
@@ -742,10 +760,12 @@ async function handle(request, env) {
       );
 
       if (!safeEqual(passwordHash, user.password_hash)) {
+        await env.DB.prepare("INSERT INTO auth_login_attempts (fingerprint,attempted_at) VALUES(?,?)").bind(fingerprint,Date.now()).run();
         return json({
           error: "Invalid email or password"
         }, 401, origin);
       }
+      await env.DB.prepare("DELETE FROM auth_login_attempts WHERE fingerprint=?").bind(fingerprint).run();
 
       const publicUser = {
         id: user.id,
