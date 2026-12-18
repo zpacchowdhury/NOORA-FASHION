@@ -281,6 +281,7 @@ button.disabled=true;button.textContent=language==="bn"?"অর্ডার প�
    customer_name:$("checkoutName").value.trim(),phone:$("checkoutPhone").value.trim(),
    address:$("checkoutAddress").value.trim(),district:$("checkoutDistrict").value.trim(),
    payment_method:$("checkoutPayment").value,
+   payment_transaction_id:$("checkoutTransactionId")?.value.trim().toUpperCase()||"",
    coupon_code:appliedCoupon?.code||"",
    items:cart.map(item=>({product_id:item.id,quantity:Number(item.quantity),selected_size:item.size||"",selected_color:item.color||""}))
   })});
@@ -971,6 +972,8 @@ function bindEvents() {
 async function loadPaymentMethods(){
   const select=$("checkoutPayment");
   if(!select)return;
+  const transactionWrap=$("manualPaymentFields");
+  const transactionInput=$("checkoutTransactionId");
   try{
     const response=await fetch("/api/payment-methods");
     if(!response.ok)throw new Error("Payment options unavailable");
@@ -979,17 +982,18 @@ async function loadPaymentMethods(){
     const labels={cod:"Cash on Delivery",bkash:"bKash",nagad:"Nagad"};
     const available=["cod","bkash","nagad"].filter(key=>methods[key]?.enabled);
     select.innerHTML=available.map(key=>'<option value="'+key+'">'+escapeHTML(methods[key].label||labels[key])+'</option>').join("");
-    if(!available.length){
-      select.innerHTML='<option value="cod">Cash on Delivery</option>';
-    }
+    if(!available.length)select.innerHTML='<option value="cod">Cash on Delivery</option>';
     const note=document.querySelector(".checkout-note");
     const updateNote=()=>{
       const key=select.value,method=methods[key]||{};
+      const manual=key==="bkash"||key==="nagad";
+      if(transactionWrap)transactionWrap.hidden=!manual;
+      if(transactionInput){transactionInput.required=manual;if(!manual)transactionInput.value="";}
       if(note){
         const text=key==="cod"
           ? (language==="bn"?"পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।":"Pay when your order is delivered.")
           : [method.account,method.instructions].filter(Boolean).join(" — ") ||
-            (language==="bn"?"এই পেমেন্ট পদ্ধতির নির্দেশনা জানতে দোকানের সাথে যোগাযোগ করুন।":"Contact the store for payment instructions.");
+            (language==="bn"?"পেমেন্ট নির্দেশনা জানতে দোকানের সাথে যোগাযোগ করুন।":"Contact the store for payment instructions.");
         note.textContent=text;
       }
     };
@@ -998,6 +1002,8 @@ async function loadPaymentMethods(){
   }catch(error){
     console.warn("Payment options unavailable:",error);
     select.innerHTML='<option value="cod">Cash on Delivery</option>';
+    if(transactionWrap)transactionWrap.hidden=true;
+    if(transactionInput)transactionInput.required=false;
   }
 }
 
