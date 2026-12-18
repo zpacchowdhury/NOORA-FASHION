@@ -381,6 +381,8 @@ async function openCheckout() {
 }
 async function submitCheckout(event){
  event.preventDefault();
+ const button=$("placeOrderBtn");
+ if(!button)return;
  if(!validateCheckoutStep(5))return;
  if(!cart.length){showToast("Your cart is empty.","warning");return;}
 button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
