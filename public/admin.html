@@ -360,6 +360,16 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
  .admin-sidebar-logout-icon{width:42px;height:42px;min-width:42px;margin-top:-48px;margin-bottom:6px}
  .topbar-tools{margin-left:auto;gap:7px}
 }
+
+/* Always-visible logout control beside NOORAA brand */
+.admin-brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding-right:5px}
+.admin-brand-row>.logo{margin:0!important;flex:1;min-width:0}
+.admin-header-logout{width:42px;height:42px;min-width:42px;display:grid;place-items:center;border:1px solid rgba(210,183,127,.48);border-radius:12px;background:rgba(210,183,127,.10);color:#f2dfbd;font-size:23px;line-height:1;cursor:pointer}
+.admin-header-logout:hover{background:rgba(210,183,127,.24);color:#fff}
+@media(max-width:760px){
+ .admin-brand-row{padding-right:2px;margin-bottom:8px}
+ .admin-header-logout{width:42px;height:42px;min-width:42px}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -370,7 +380,10 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 <div class="admin-layout">
 
 <aside class="sidebar" id="sidebar">
-  <a href="index.html" class="logo">NOORAA<span>.</span></a>
+  <div class="admin-brand-row">
+    <a href="index.html" class="logo">NOORAA<span>.</span></a>
+    <button type="button" id="logoutBtn" class="admin-header-logout" aria-label="Logout" title="Logout">↪</button>
+  </div>
 
   <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">
     ☰ Admin Menu
@@ -400,9 +413,7 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     <a href="index.html" class="side-link">↗ View Website</a>
   </nav>
 
-  <div class="sidebar-bottom">
-    <a href="#" id="logoutBtn" class="side-link admin-sidebar-logout-icon" aria-label="Logout" title="Logout"><span aria-hidden="true">↪</span></a>
-  </div>
+
 </aside>
 
 <main class="admin-main">
