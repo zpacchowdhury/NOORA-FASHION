@@ -233,8 +233,8 @@ function showCheckoutStep(step){
  checkoutStep=step;
  document.querySelectorAll("[data-checkout-step]").forEach(el=>{el.hidden=Number(el.dataset.checkoutStep)!==step;});
  const label=$("checkoutStepLabel"),bar=$("checkoutProgressBar");
- if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৩":" OF 3");
- if(bar)bar.style.width=(step/3*100)+"%";
+ if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৪":" OF 4");
+ if(bar)bar.style.width=(step/4*100)+"%";
  if(step===3)renderCheckoutTotals();
 }
 async function applyCheckoutCoupon(){
@@ -273,7 +273,7 @@ async function openCheckout() {
 }
 async function submitCheckout(event){
  event.preventDefault();
- if(!validateCheckoutStep(3))return;
+ if(!validateCheckoutStep(4))return;
  if(!cart.length){showToast("Your cart is empty.","warning");return;}
 button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
  try{
