@@ -2117,6 +2117,76 @@ async function handle(request, env) {
       return json({ settings }, 200, origin);
     }
 
+    // PUBLIC PAYMENT OPTIONS — only non-secret display settings are exposed.
+    if (path === "/api/payment-methods" && method === "GET") {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS payment_settings (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        config_json TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const row = await env.DB.prepare("SELECT config_json FROM payment_settings WHERE id=1").first();
+      let config = {};
+      try { config = JSON.parse(row?.config_json || "{}"); } catch {}
+      const defaults = {
+        cod:{enabled:true,label:"Cash on Delivery",mode:"manual",account:"",instructions:"Pay when your order is delivered."},
+        bkash:{enabled:false,label:"bKash",mode:"manual",account:"",instructions:""},
+        nagad:{enabled:false,label:"Nagad",mode:"manual",account:"",instructions:""},
+        card:{enabled:false,label:"Card Payment",mode:"gateway",provider:"sslcommerz",account:"",instructions:""}
+      };
+      const methods = {};
+      for (const key of Object.keys(defaults)) {
+        const saved = config[key] || {};
+        methods[key] = {...defaults[key],...saved};
+        if (key === "card") methods[key].enabled = false;
+      }
+      return json({methods},200,origin);
+    }
+
+    // ADMIN PAYMENT SETTINGS — secrets are deliberately not accepted or returned here.
+    if (path === "/api/admin/payment-settings" && (method === "GET" || method === "PATCH")) {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({error:"Admin access required"},403,origin);
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS payment_settings (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        config_json TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const defaults = {
+        cod:{enabled:true,label:"Cash on Delivery",mode:"manual",account:"",instructions:"Pay when your order is delivered."},
+        bkash:{enabled:false,label:"bKash",mode:"manual",account:"",instructions:""},
+        nagad:{enabled:false,label:"Nagad",mode:"manual",account:"",instructions:""},
+        card:{enabled:false,label:"Card Payment",mode:"gateway",provider:"sslcommerz",account:"",instructions:""}
+      };
+      if (method === "GET") {
+        const row = await env.DB.prepare("SELECT config_json FROM payment_settings WHERE id=1").first();
+        let saved = {};
+        try { saved = JSON.parse(row?.config_json || "{}"); } catch {}
+        const methods = {};
+        for (const key of Object.keys(defaults)) methods[key] = {...defaults[key],...(saved[key]||{})};
+        methods.card.enabled = false;
+        return json({methods,card_gateway_ready:false,secret_storage:"Cloudflare Worker Secrets"},200,origin);
+      }
+      const data = await body(request);
+      const incoming = data.methods && typeof data.methods === "object" ? data.methods : {};
+      const methods = {};
+      for (const key of Object.keys(defaults)) {
+        const item = incoming[key] && typeof incoming[key] === "object" ? incoming[key] : {};
+        const label = String(item.label ?? defaults[key].label).trim().slice(0,60);
+        const account = String(item.account ?? "").trim().slice(0,100);
+        const instructions = String(item.instructions ?? "").trim().slice(0,500);
+        if (!label) return json({error:"Payment method name is required"},400,origin);
+        methods[key] = {
+          enabled:key === "cod" ? true : key === "card" ? false : item.enabled === true,
+          label,account,instructions,
+          mode:key === "card" ? "gateway" : "manual",
+          ...(key === "card" ? {provider:"sslcommerz"} : {})
+        };
+      }
+      await env.DB.prepare("INSERT INTO payment_settings (id,config_json,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET config_json=excluded.config_json,updated_at=excluded.updated_at")
+        .bind(JSON.stringify(methods),now()).run();
+      return json({ok:true,methods,card_gateway_ready:false},200,origin);
+    }
+
     if (path === "/api/admin/settings" && method === "GET") {
       const admin = await requireAdmin(request, env);
       if (!admin) return json({ error: "Admin access required" }, 403, origin);
