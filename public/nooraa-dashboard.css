@@ -358,3 +358,14 @@ body:has(.nooraa-creative-sidebar) .modal{border-radius:18px}
 @keyframes nooraaPickerFadeFast{from{opacity:0}to{opacity:1}}
 @keyframes nooraaPickerPop{from{opacity:.75;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.nooraa-picker-backdrop,.nooraa-picker-sheet{animation:none!important}}
+
+
+/* Centered picker dialog and deliberate search activation */
+.nooraa-picker-backdrop{align-items:center!important;justify-content:center!important;padding:16px!important;}
+.nooraa-picker-sheet{width:min(100%,500px)!important;max-height:76dvh!important;height:auto!important;border-radius:22px!important;}
+.nooraa-picker-options{max-height:calc(76dvh - 175px)!important;}
+.nooraa-picker-search{gap:8px!important;}
+.nooraa-picker-search input{min-width:0!important;}
+.nooraa-picker-search-btn{flex:0 0 auto;border:0;border-radius:9px;background:#29251e;color:#fff;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.6px;}
+.nooraa-picker-search-btn.active{background:#a47c3d;}
+@media(max-width:480px){.nooraa-picker-sheet{width:calc(100vw - 28px)!important;padding:14px!important}.nooraa-picker-head h3{font-size:18px!important}}
