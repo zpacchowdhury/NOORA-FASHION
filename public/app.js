@@ -968,6 +968,39 @@ function bindEvents() {
   $("saveCartEdit")?.addEventListener("click",saveCartEditor);
 }
 
+async function loadPaymentMethods(){
+  const select=$("checkoutPayment");
+  if(!select)return;
+  try{
+    const response=await fetch("/api/payment-methods");
+    if(!response.ok)throw new Error("Payment options unavailable");
+    const data=await response.json();
+    const methods=data.methods||{};
+    const labels={cod:"Cash on Delivery",bkash:"bKash",nagad:"Nagad"};
+    const available=["cod","bkash","nagad"].filter(key=>methods[key]?.enabled);
+    select.innerHTML=available.map(key=>'<option value="'+key+'">'+escapeHTML(methods[key].label||labels[key])+'</option>').join("");
+    if(!available.length){
+      select.innerHTML='<option value="cod">Cash on Delivery</option>';
+    }
+    const note=document.querySelector(".checkout-note");
+    const updateNote=()=>{
+      const key=select.value,method=methods[key]||{};
+      if(note){
+        const text=key==="cod"
+          ? (language==="bn"?"পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।":"Pay when your order is delivered.")
+          : [method.account,method.instructions].filter(Boolean).join(" — ") ||
+            (language==="bn"?"এই পেমেন্ট পদ্ধতির নির্দেশনা জানতে দোকানের সাথে যোগাযোগ করুন।":"Contact the store for payment instructions.");
+        note.textContent=text;
+      }
+    };
+    select.addEventListener("change",updateNote);
+    updateNote();
+  }catch(error){
+    console.warn("Payment options unavailable:",error);
+    select.innerHTML='<option value="cod">Cash on Delivery</option>';
+  }
+}
+
 async function loadStoreSettings(){
   try{
     const data=await api("/api/store-settings");
@@ -995,7 +1028,8 @@ async function init() {
   await Promise.all([
     loadCategories(),
     loadProducts(),
-    loadStoreSettings()
+    loadStoreSettings(),
+    loadPaymentMethods()
   ]);
 
   await checkLogin();
