@@ -265,18 +265,33 @@ function fillCheckoutAddress(address){
  const districtText=String(address.district||"");
  const parts=districtText.split(" / ");
  const division=parts.length>1?parts[0]:"";
- const district=parts.length>1?parts.slice(1).join(" / "):"";
+ const district=parts.length>1?parts.slice(1).join(" / "):districtText;
  const addressParts=String(address.address||"").split(" | ");
  const readPart=prefix=>{const found=addressParts.find(part=>part.toLowerCase().startsWith(prefix.toLowerCase()));return found?found.slice(prefix.length).trim():"";};
  const savedThana=readPart("Thana:");
- $("checkoutDivision").value=Object.prototype.hasOwnProperty.call(BD_LOCATIONS,division)?division:"";
- populateCheckoutDistricts($("checkoutDivision").value,district,savedThana);
- if(district&&!$("checkoutDistrict").value){
-  $("checkoutDistrict").insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(district)+'">'+escapeHTML(district)+' (Saved)</option>');
-  $("checkoutDistrict").disabled=false;$("checkoutDistrict").value=district;
-  $("checkoutThana").innerHTML='<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>';
-  $("checkoutThana").disabled=false;
+ const divisionSelect=$("checkoutDivision"),districtSelect=$("checkoutDistrict"),thanaSelect=$("checkoutThana");
+ divisionSelect.value=Object.prototype.hasOwnProperty.call(BD_LOCATIONS,division)?division:"";
+ populateCheckoutDistricts(divisionSelect.value,district,savedThana);
+ if(district&&!districtSelect.value){
+  districtSelect.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(district)+'">'+escapeHTML(district)+' (Saved)</option>');
+  districtSelect.disabled=false;districtSelect.value=district;
+  thanaSelect.innerHTML='<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>';
+  thanaSelect.disabled=false;
  }
+ divisionSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ if(district&&!districtSelect.value){
+  districtSelect.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(district)+'">'+escapeHTML(district)+' (Saved)</option>');
+  districtSelect.disabled=false;
+ }
+ districtSelect.value=district;
+ populateCheckoutThanas(district,savedThana);
+ if(savedThana&&!thanaSelect.value){
+  thanaSelect.innerHTML='<option value="'+escapeHTML(savedThana)+'">'+escapeHTML(savedThana)+' (Saved)</option>';
+  thanaSelect.disabled=false;thanaSelect.value=savedThana;
+ }
+ districtSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ thanaSelect.value=savedThana;
+ thanaSelect.dispatchEvent(new Event("change",{bubbles:true}));
  $("checkoutAddress").value=readPart("Address:")||String(address.address||"");
  $("checkoutLandmark").value=readPart("Landmark:");
 }
@@ -339,7 +354,10 @@ async function openCheckout() {
  if(!cart.length){showToast(language==="bn"?"আপনার কার্ট খালি।":"Your shopping bag is empty.","warning");return;}
  if(!token||!currentUser){closeCart();setAuthMode("login");openLogin();showToast(language==="bn"?"অর্ডার করতে প্রথমে লগইন করুন।":"Please log in before checkout.","warning");return;}
  $("checkoutName").value=currentUser.name||currentUser.full_name||"";
- $("checkoutPhone").value=currentUser.phone||"";$("checkoutModal").classList.add("show");renderCheckoutTotals();
+ $("checkoutPhone").value=currentUser.phone||"";
+ $("checkoutModal").classList.add("show");
+ renderCheckoutTotals();
+ await loadCheckoutAddresses();
 }
 async function submitCheckout(event){
  event.preventDefault();
