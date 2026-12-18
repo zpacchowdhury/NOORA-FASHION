@@ -5,41 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOORAA | Live Activity Timeline</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f5f0;color:#292720;font-family:Arial,sans-serif}
-header{background:#211f1a;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0;font-size:19px;letter-spacing:2px}
-button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
-.primary{background:#292720;color:white}
-.secondary{background:#e8e4da;color:#292720}
-.wrap{max-width:950px;margin:25px auto;padding:0 15px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.panel{background:white;border:1px solid #e8e4da;border-radius:13px;padding:18px;margin-top:18px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-.filters button.selected{background:#292720;color:white}
-.notification{padding:15px;border:1px solid #eee9df;border-radius:11px;margin:10px 0;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:.2s}
-.notification:hover{transform:translateY(-2px);box-shadow:0 5px 15px #0000000d}
-.notification.unread{background:#fbf8ef;border-color:#e9dfc8}
-.dot{width:9px;height:9px;border-radius:50%;background:#b28b43;flex-shrink:0;margin-top:6px}
-.dot.read{background:#ccc}
-.note-content{flex:1;min-width:0}
-.note-content h3{font-size:15px;margin:0 0 6px}
-.note-content p{font-size:13px;color:#666;margin:0;line-height:1.5;overflow-wrap:anywhere}
-.note-content small{display:block;color:#999;margin-top:8px;font-size:11px}
-.badge{font-size:11px;background:#eee9df;padding:5px 8px;border-radius:15px;white-space:nowrap}
-.empty{text-align:center;padding:35px;color:#777}
-.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
-.overlay.show{display:flex}
-.modal{background:white;width:100%;max-width:460px;border-radius:16px;padding:22px;animation:pop .25s ease;max-height:90vh;overflow:auto}
-@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.modal h3{margin-top:0}
-.modal-buttons{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:13px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:20;max-width:90%;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.muted{color:#777;font-size:13px}
-@media(max-width:600px){header{padding:15px}header h2{font-size:16px}.panel{padding:13px}.top button{font-size:12px}}
- .pref-option{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #eee9df;border-radius:9px;background:#fcfbf8;font-size:13px;color:#514936}.pref-option input{accent-color:#a78345;width:17px;height:17px;flex-shrink:0}.filters select{border:1px solid #e5ddcf;background:#fff;color:#514936;border-radius:8px;padding:10px 12px;font-size:12px}.notification.unread{border-color:#d9c49b;box-shadow:inset 3px 0 #b18a4c}.notification .badge{background:#f2eee5;color:#78623e}.notification.unread .badge{background:#ead9b8;color:#674c23}@media(max-width:600px){.filters select{width:100%}}</style>
+<style>*{box-sizing:border-box}:root{--ink:#292720;--muted:#858176;--gold:#a78345;--line:#e9e2d6;--paper:#f7f5f0}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif}header{background:#211f1a;color:#fff;padding:15px max(18px,calc((100% - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header h2{margin:0;font-size:17px;letter-spacing:2px}button{border:0;padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:700;font-size:12px}.primary{background:var(--ink);color:#fff}.secondary{background:#ebe7dc;color:#39352d}.wrap{max-width:900px;margin:22px auto;padding:0 16px 35px}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}.page-title{margin:0;font-size:25px}.page-subtitle{margin:6px 0 0;color:var(--muted);font-size:12px}.head-actions{display:flex;gap:7px;flex-wrap:wrap}.summary-strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px}.summary-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:11px;color:#615b4e}.summary-chip strong{font-size:14px;color:var(--ink)}.live-dot{width:7px;height:7px;border-radius:50%;background:#5c9a70}.feed-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px 16px;box-shadow:0 5px 20px #30291b08}.feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #f0ece4}.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}.filters button{padding:8px 11px;background:#f4f1e9;color:#625b4e;border:1px solid transparent}.filters button.selected{background:#292720;color:#fff}.filters select{border:1px solid var(--line);background:#fff;color:#514936;border-radius:8px;padding:8px 10px;font-size:11px;max-width:155px}.live-label{font-size:9px;letter-spacing:1px;color:#64805b;font-weight:800}.notification{position:relative;display:flex;gap:12px;align-items:flex-start;padding:13px;margin:0 0 9px;border:1px solid #eee9df;border-radius:11px;background:#fff;cursor:pointer}.notification:hover{border-color:#d8c59f;background:#fdfbf7}.notification.unread{background:#fcf8ef;border-color:#e8dcc4}.notification.unread:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 4px 4px 0;background:var(--gold)}.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}.dot.read{background:#c9c6bf}.note-content{flex:1;min-width:0}.note-content h3{font-size:13px;margin:0 0 5px}.note-content p{font-size:11px;color:#706c63;margin:0;line-height:1.5;overflow-wrap:anywhere}.note-content small{display:block;color:#999;margin-top:7px;font-size:9px}.badge{font-size:9px;background:#eee9df;color:#78623e;padding:5px 8px;border-radius:20px;white-space:nowrap}.notification.unread .badge{background:#ead9b8;color:#674c23}.empty{text-align:center;padding:35px 12px;color:#888;font-size:12px}.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}.overlay.show{display:flex}.modal{background:white;width:100%;max-width:460px;border-radius:16px;padding:22px;max-height:90vh;overflow:auto}.modal h3{margin-top:0}.modal-buttons{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#25231e;color:white;padding:12px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:20;max-width:90%;text-align:center;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}.muted{color:#777;font-size:12px}@media(max-width:600px){header{padding:13px 15px}header h2{font-size:14px}.wrap{margin:17px auto;padding:0 12px 25px}.page-title{font-size:21px}.page-subtitle{font-size:11px}.feed-panel{padding:10px;border-radius:12px}.feed-toolbar{align-items:flex-start}.filters{width:100%;gap:5px}.filters button{padding:7px 9px;font-size:10px}.filters select{flex:1;min-width:110px;max-width:none}.live-label{margin-left:2px}.notification{padding:11px 10px 11px 13px;gap:9px;margin-bottom:7px}.note-content h3{font-size:12px}.note-content p{font-size:10px}.badge{font-size:8px;padding:4px 6px}.summary-chip{padding:7px 9px;font-size:10px}.summary-chip strong{font-size:12px}.head-actions button{padding:9px 11px;font-size:10px}}</style>
 
 \n
 \n<link rel="stylesheet" href="admin-popups.css">
@@ -52,47 +18,17 @@ button{border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:b
 </header>
 
 <main class="wrap">
-<div class="top">
-<div>
-<h2 style="margin:0">Live Activity Timeline</h2>
-<p class="muted" id="summary">Loading recent store activity...</p>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="loadNotifications()">Refresh</button>
-<button class="primary" onclick="markAllRead()">Mark All Read</button>
-</div>
-</div>
+<div class="page-head"><div><h1 class="page-title">Live Activity Timeline</h1><p class="page-subtitle">A clear timeline of everything happening in your NOORAA store.</p></div><div class="head-actions"><button class="secondary" onclick="loadNotifications()">↻ Refresh</button><button class="primary" onclick="markAllRead()">Mark All Read</button></div></div>
+<div class="summary-strip"><span class="summary-chip"><i class="live-dot"></i> LIVE ACTIVITY</span><span class="summary-chip"><strong id="eventCount">—</strong> Total events</span><span class="summary-chip"><strong id="unreadCount">—</strong> Unread</span></div>
 
 
-<div class="panel" id="notificationSettings">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-  <div><h3 style="margin:0 0 5px">Activity Feed Preferences</h3><p class="muted" style="margin:0">Choose which store events appear in your live activity feed.</p></div>
-  <button class="secondary" type="button" onclick="resetPreferences()">Reset preferences</button>
- </div>
- <div id="preferenceOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:16px">
-  <label class="pref-option"><input type="checkbox" data-pref="new_order" checked> New Orders</label>
-  <label class="pref-option"><input type="checkbox" data-pref="new_customer" checked> New Customers</label>
-  <label class="pref-option"><input type="checkbox" data-pref="support_request" checked> Support Requests</label>
-  <label class="pref-option"><input type="checkbox" data-pref="support_reply" checked> Customer Messages</label>
-  <label class="pref-option"><input type="checkbox" data-pref="cancellation" checked> Cancellations</label>
-  <label class="pref-option"><input type="checkbox" data-pref="order_review" checked> Ratings & Feedback</label>
-  <label class="pref-option"><input type="checkbox" data-pref="help_report" checked> Help Reports</label>
- </div>
- <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #eee9df">
-  <label class="pref-option" style="font-weight:bold"><input id="soundPreference" type="checkbox" checked> Sound alert for new notifications</label>
-  <button class="secondary" type="button" onclick="testNotificationSound()">Test sound</button>
- </div>
- <p class="muted" id="preferenceStatus" style="margin:10px 0 0">Preferences saved automatically.</p>
-</div>
-
-<div class="panel">
-<div class="filters">
+<div class="feed-panel">
+<div class="feed-toolbar"><div class="filters">
 <button class="secondary selected" data-filter="all" onclick="setFilter('all',this)">All</button>
 <button class="secondary" data-filter="unread" onclick="setFilter('unread',this)">Unread</button>
 <button class="secondary" data-filter="read" onclick="setFilter('read',this)">Read</button>
 <select id="typeFilter" onchange="render()" aria-label="Filter category"><option value="all">All categories</option><option value="new_order">Orders</option><option value="new_customer">New Customers</option><option value="support_request">Support Requests</option><option value="support_reply">Customer Messages</option><option value="cancellation">Cancellations</option><option value="order_review">Ratings & Feedback</option><option value="help_report">Help Reports</option></select>
-<span style="font-size:10px;color:#64805b;font-weight:bold">● LIVE · 30 SEC</span>
-</div>
+<span class="live-label">● AUTO UPDATE · 30 SEC</span></div>
 <div id="notificationList">
 <div class="empty">Loading...</div>
 </div>
@@ -118,18 +54,8 @@ const token=localStorage.getItem("nooraa-token");
 let notifications=[];
 let filter="all";
 let currentNotification=null;
-const PREF_KEY="nooraa-admin-notification-preferences-v1";
-const DEFAULT_PREFS={new_order:true,new_customer:true,support_request:true,support_reply:true,cancellation:true,order_review:true,help_report:true,sound:true};
-let preferences=loadPreferences();
 let knownUnreadIds=new Set();
 let firstNotificationLoad=true;
-function loadPreferences(){try{return {...DEFAULT_PREFS,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")};}catch{return {...DEFAULT_PREFS};}}
-function savePreferences(){localStorage.setItem(PREF_KEY,JSON.stringify(preferences));document.getElementById("preferenceStatus").textContent="Saved on this device.";render();}
-function initPreferenceControls(){document.querySelectorAll("[data-pref]").forEach(el=>{el.checked=preferences[el.dataset.pref]!==false;el.addEventListener("change",()=>{preferences[el.dataset.pref]=el.checked;savePreferences();});});const sound=document.getElementById("soundPreference");sound.checked=preferences.sound!==false;sound.addEventListener("change",()=>{preferences.sound=sound.checked;savePreferences();if(sound.checked)testNotificationSound();});}
-function resetPreferences(){preferences={...DEFAULT_PREFS};localStorage.setItem(PREF_KEY,JSON.stringify(preferences));initPreferenceControls();savePreferences();toast("Preferences reset");}
-function playNotificationSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[660,880].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=hz;osc.type="sine";gain.gain.setValueAtTime(.0001,ctx.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.16+.13);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+i*.16);osc.stop(ctx.currentTime+i*.16+.14);});setTimeout(()=>ctx.close(),700);}catch{}}
-function testNotificationSound(){playNotificationSound();toast("Sound test");}
-
 function headers(){
  return {Authorization:"Bearer "+token,"Content-Type":"application/json"};
 }
@@ -168,10 +94,7 @@ async function loadNotifications(){
  try{
   const d=await api("/api/admin/notifications");
   notifications=Array.isArray(d)?d:(d.notifications||d.data||[]);
-  const unreadNow=notifications.filter(n=>!isRead(n)&&preferences[n.type]!==false);
-  const currentIds=new Set(unreadNow.map(n=>String(n.id)));
-  if(!firstNotificationLoad&&preferences.sound!==false&&unreadNow.some(n=>!knownUnreadIds.has(String(n.id))))playNotificationSound();
-  knownUnreadIds=currentIds;firstNotificationLoad=false;
+  firstNotificationLoad=false;
   render();
  }catch(e){toast(e.message);}
 }
@@ -183,9 +106,9 @@ function setFilter(value,button){
 }
 function render(){
  const unread=notifications.filter(n=>!isRead(n)).length;
- document.getElementById("summary").textContent=
- notifications.length+" store events · "+unread+" unread";
- let list=notifications.filter(n=>preferences[n.type]!==false);
+ document.getElementById("eventCount").textContent=notifications.length;
+ document.getElementById("unreadCount").textContent=unread;
+ let list=notifications.slice();
  if(filter==="unread")list=list.filter(n=>!isRead(n));
  if(filter==="read")list=list.filter(n=>isRead(n));
  const type=document.getElementById("typeFilter")?.value||"all";
@@ -233,7 +156,6 @@ async function markAllRead(){
   render();toast("All notifications marked as read");
  }catch(e){toast(e.message);}
 }
-initPreferenceControls();
 init();
 setInterval(()=>{if(document.visibilityState==="visible")loadNotifications();},30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadNotifications();});
