@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="admin-popups.css">
   <script src="admin-popups.js"></script>
 <link rel="stylesheet" href="nooraa-dusty-blue.css?v=2">
+<link rel="stylesheet" href="nooraa-storefront-v2.css?v=1">
 </head>
 <body>
 
@@ -183,12 +184,21 @@
 
 
 
-    <div id="productDetailInline" class="product-detail-inline" hidden></div>
-    <div class="product-grid" id="productGrid">
-      <div class="loading-message"
-        data-en="Loading collection..."
-        data-bn="পণ্য লোড হচ্ছে...">
-        Loading collection...
+    <div class="shop-layout">
+      <aside class="category-sidebar" aria-label="Product categories">
+        <div class="category-sidebar-heading">
+          <span class="eyebrow" data-en="REFINE YOUR SEARCH" data-bn="পণ্য বাছাই করুন">REFINE YOUR SEARCH</span>
+          <h3 data-en="Categories" data-bn="ক্যাটাগরি">Categories</h3>
+        </div>
+        <div id="categorySidebarList" class="category-sidebar-list">
+          <button type="button" class="category-sidebar-link active" data-sidebar-category="">All Products</button>
+        </div>
+      </aside>
+      <div class="shop-products-area">
+        <div id="productDetailInline" class="product-detail-inline" hidden></div>
+        <div class="product-grid" id="productGrid">
+          <div class="loading-message" data-en="Loading collection..." data-bn="পণ্য লোড হচ্ছে...">Loading collection...</div>
+        </div>
       </div>
     </div>
   </section>
