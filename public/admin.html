@@ -312,6 +312,21 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
  .dashboard-fold>.quick-section-heading{padding:9px 11px 6px}
  .dashboard-fold>.quick-grid{padding:0 10px 11px}
 }
+
+/* Compact top-right notification and activity shortcuts */
+.topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.admin-top-icon{width:42px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #e8dfd0;border-radius:10px;background:linear-gradient(145deg,#fff,#f8f2e7);color:#806238;text-decoration:none;box-shadow:0 2px 7px #30291b08;transition:.2s}
+.admin-top-icon>span{font-size:19px;line-height:1}
+.admin-top-icon small{font-size:7px;line-height:1.1;font-weight:700;letter-spacing:.2px}
+.admin-top-icon:hover{background:#292720;color:#f2dfbd;border-color:#292720;transform:translateY(-1px)}
+.notification-fold,.activity-fold{display:none!important}
+@media(max-width:600px){
+ .topbar-actions{gap:6px}
+ .admin-top-icon{width:34px;height:34px;border-radius:8px}
+ .admin-top-icon>span{font-size:16px}
+ .admin-top-icon small{font-size:6px}
+ .topbar-actions .admin-user{display:none}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -362,8 +377,14 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   <div class="topbar-left">
     <h2>Admin Dashboard</h2>
   </div>
-  <div>
+  <div class="topbar-actions">
     <span class="admin-user" id="adminEmail">Checking account...</span>
+    <a class="admin-top-icon" href="admin-notifications.html" aria-label="Open Notification Centre" title="Notification Centre">
+      <span aria-hidden="true">♧</span><small>Notifications</small>
+    </a>
+    <a class="admin-top-icon" href="admin-notifications.html#notificationList" aria-label="Open Live Activity Timeline" title="Live Activity Timeline">
+      <span aria-hidden="true">◷</span><small>Activity</small>
+    </a>
     <button class="logout-btn" id="topLogout" type="button">Logout</button>
   </div>
 </header>
