@@ -1043,7 +1043,7 @@ async function verifyManualPayment(id){
   }catch(error){showMessage(error.message||"Payment verification failed.");}
 }
 
-function changeStatus(id) {
+async function changeStatus(id) {
   const order = orders.find(o => orderId(o) === String(id));
   if (!order) {
     showMessage("অর্ডারটি তালিকায় পাওয়া যায়নি। Refresh করে আবার চেষ্টা করুন।");
