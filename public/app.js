@@ -234,8 +234,8 @@ function showCheckoutStep(step){
  checkoutStep=step;
  document.querySelectorAll("[data-checkout-step]").forEach(el=>{el.hidden=Number(el.dataset.checkoutStep)!==step;});
  const label=$("checkoutStepLabel"),bar=$("checkoutProgressBar");
- if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৪":" OF 4");
- if(bar)bar.style.width=(step/4*100)+"%";
+ if(label)label.textContent=(language==="bn"?"ধাপ ":"STEP ")+step+(language==="bn"?" / ৫":" OF 5");
+ if(bar)bar.style.width=(step/5*100)+"%";
  if(step===3)renderCheckoutTotals();
 }
 async function applyCheckoutCoupon(){
@@ -274,7 +274,7 @@ async function openCheckout() {
 }
 async function submitCheckout(event){
  event.preventDefault();
- if(!validateCheckoutStep(4))return;
+ if(!validateCheckoutStep(5))return;
  if(!cart.length){showToast("Your cart is empty.","warning");return;}
 button.disabled=true;button.textContent=language==="bn"?"অর্ডার পাঠানো হচ্ছে...":"PLACING ORDER...";
  try{
@@ -1041,6 +1041,13 @@ async function loadPaymentMethods(){
             }
           });
         }
+      }
+      const summary=$("paymentMethodSummary");
+      if(summary){
+        const title=method.label||labels[key]||key;
+        summary.textContent=key==="cod"
+          ? (language==="bn"?"নির্বাচিত পদ্ধতি: ক্যাশ অন ডেলিভারি":"Selected method: Cash on Delivery")
+          : (language==="bn"?"নির্বাচিত পদ্ধতি: "+title:"Selected method: "+title);
       }
       if(note){
         note.textContent=key==="cod"
