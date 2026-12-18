@@ -515,6 +515,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #passwordStrength[data-strength="2"]{color:#6f8051}
 #passwordStrength[data-strength="3"]{color:#39734d}
 
+
+/* Keep the customer logout control beside the account title */
+.heading-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.heading-title-copy{min-width:0}
+.heading-title-copy h1{margin:10px 0!important}
+.heading-logout{flex:0 0 auto;background:#29261f!important;color:#e6cb8d!important;border:1px solid #c5a45b!important;padding:10px 16px!important;border-radius:30px!important;font-size:9px!important;font-weight:700!important;letter-spacing:1.2px!important}
+.heading-logout:hover{background:#d4b56f!important;color:#211f1a!important}
+@media(max-width:650px){
+ .heading{align-items:flex-start!important}
+ .heading-title-row{align-items:center}
+ .heading-title-copy h1{font-size:25px!important}
+ .heading-logout{padding:8px 12px!important;font-size:8px!important}
+}
 </style>
  
 <link rel="stylesheet" href="nooraa-dashboard.css">
@@ -543,13 +556,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <header>
 <a class="logo" href="index.html">NOORAA<span>.</span></a>
-<button class="logout" id="logoutBtn">LOGOUT</button>
 </header>
 
 <main>
 <div class="heading">
-<small>NOORAA CUSTOMER ACCOUNT</small>
-<h1>The NOORAA Suite</h1>
+<div class="heading-title-row">
+  <div class="heading-title-copy">
+    <small>NOORAA CUSTOMER ACCOUNT</small>
+    <h1>The NOORAA Suite</h1>
+  </div>
+  <button class="logout heading-logout" id="logoutBtn" type="button">LOGOUT</button>
+</div>
 <a href="index.html" class="back">← Continue Shopping</a>
 </div>
 
