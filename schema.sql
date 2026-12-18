@@ -94,7 +94,9 @@ CREATE TABLE IF NOT EXISTS order_items (
   unit_price REAL NOT NULL,
   quantity INTEGER NOT NULL CHECK(quantity > 0),
   selected_size TEXT DEFAULT '',
-  selected_color TEXT DEFAULT ''
+  selected_color TEXT DEFAULT '',
+  variant_id TEXT,
+  sku TEXT
 );
 
 -- 7. ORDER STATUS HISTORY
