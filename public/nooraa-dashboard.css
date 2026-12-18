@@ -171,3 +171,163 @@ table th,table td{padding:10px 12px!important}
   .nooraa-global-brand{font-size:16px;letter-spacing:1.5px}
   .nooraa-global-right button{padding:7px 8px}
 }
+
+
+/* =========================================================
+   NOORAA CREATIVE CONTROL STUDIO — complete admin visual layer
+   Shared styling only; existing page markup, forms and API logic are preserved.
+   ========================================================= */
+:root{
+ --nca-ink:#182236;--nca-muted:#788398;--nca-paper:#f4f6fb;--nca-card:#fff;
+ --nca-line:#e6eaf2;--nca-violet:#665cf6;--nca-violet-soft:#eeedff;
+ --nca-coral:#ff806b;--nca-teal:#31b8a4;--nca-shadow:0 12px 34px rgba(28,39,67,.07)
+}
+html{background:var(--nca-paper)!important}
+body:has(.nooraa-creative-sidebar){
+ background:
+  radial-gradient(ellipse at 88% 0%,rgba(102,92,246,.075),transparent 31%),
+  radial-gradient(ellipse at 8% 92%,rgba(49,184,164,.055),transparent 28%),
+  var(--nca-paper)!important;color:var(--nca-ink)!important;
+ padding-left:264px!important;min-height:100vh
+}
+.nooraa-creative-sidebar{
+ position:fixed!important;z-index:1400!important;left:0!important;top:0!important;bottom:0!important;
+ width:264px!important;min-height:100vh!important;height:100dvh!important;overflow-y:auto!important;
+ display:flex!important;flex-direction:column!important;padding:20px 15px 15px!important;
+ color:#eef1ff!important;background:
+  radial-gradient(circle at 10% 0%,rgba(102,92,246,.24),transparent 30%),
+  linear-gradient(165deg,#182236 0%,#202d47 58%,#172338 100%)!important;
+ border-right:1px solid rgba(255,255,255,.08)!important;box-shadow:12px 0 40px rgba(21,31,52,.10)!important;
+ scrollbar-width:thin;scrollbar-color:#52617e transparent
+}
+.nca-brand-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 5px 19px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nca-brand{display:flex;align-items:center;gap:11px;color:#fff!important;text-decoration:none!important;font:700 16px Arial,sans-serif;letter-spacing:2px}
+.nca-brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#a79fff,#665cf6);color:white;font:normal 24px Georgia,serif;box-shadow:0 7px 18px #665cf655}
+.nca-brand small{display:block;margin-top:4px;color:#aeb8d0;font:700 8px Arial,sans-serif;letter-spacing:1.8px}
+.nca-collapse{width:28px;height:28px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff0b;color:#dce2f5;font-size:20px;cursor:pointer}
+.nca-workspace-badge{display:flex;align-items:center;gap:8px;margin:18px 6px 12px;padding:10px 11px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff08;color:#aebbd4;font-size:9px;font-weight:700;letter-spacing:1.3px}
+.nca-workspace-badge>span{width:7px;height:7px;border-radius:50%;background:#42d6ad;box-shadow:0 0 0 4px #42d6ad20}
+.nca-nav{display:flex;flex-direction:column;gap:12px;flex:1}
+.nca-nav-group{display:flex;flex-direction:column;gap:3px}
+.nca-group-label{padding:8px 11px 5px;color:#8492ae;font-size:9px;font-weight:800;letter-spacing:1.7px}
+.nca-nav-link{position:relative;display:flex;align-items:center;gap:12px;min-height:41px;padding:9px 11px;border:1px solid transparent;border-radius:10px;color:#c1cbe0!important;text-decoration:none!important;font-size:12px;font-weight:600;transition:background .18s,color .18s,transform .18s}
+.nca-nav-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#ffffff0c;color:#aeb7ff;font-size:15px;flex:none}
+.nca-nav-link:hover{background:#ffffff0d;color:#fff!important;transform:translateX(2px)}
+.nca-nav-link.active{background:linear-gradient(100deg,#665cf6 0%,#7770ff 100%);color:#fff!important;box-shadow:0 8px 18px #665cf64a}
+.nca-nav-link.active:after{content:"";position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:#fff}
+.nca-nav-link.active .nca-nav-icon{background:#ffffff22;color:#fff}
+.nca-sidebar-foot{padding-top:14px;margin-top:15px;border-top:1px solid #ffffff15}
+.nca-help-card{display:flex;align-items:center;gap:9px;padding:10px;margin-bottom:12px;border:1px solid #ffffff14;border-radius:11px;background:linear-gradient(110deg,#ffffff10,#ffffff05);color:#fff!important;text-decoration:none!important}
+.nca-help-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#ff806b24;color:#ff9c8c}
+.nca-help-card b,.nca-account b{display:block;font-size:10px}.nca-help-card small,.nca-account small{display:block;margin-top:3px;color:#9eabc4;font-size:9px}
+.nca-help-arrow,.nca-account-arrow{margin-left:auto;color:#9eabc4}
+.nca-account{display:flex;align-items:center;gap:9px;padding:11px 8px;border-top:1px solid #ffffff12;color:#fff!important;text-decoration:none!important}
+.nca-avatar{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#ffb19e,#ff806b);color:#372638;font-weight:800;font-size:12px}
+.nca-logout{width:100%;display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff09;color:#d7ddef;font-size:11px;text-align:left;cursor:pointer}
+.nca-logout:hover{background:#ff806b22;color:#ffb2a5}
+.nca-mobile-toggle,.nca-backdrop{display:none}
+body.nca-sidebar-collapsed{padding-left:82px!important}
+body.nca-sidebar-collapsed .nooraa-creative-sidebar{width:82px!important;padding:20px 10px 14px!important}
+body.nca-sidebar-collapsed .nca-brand{gap:0;font-size:0}
+body.nca-sidebar-collapsed .nca-brand>span:last-child,
+body.nca-sidebar-collapsed .nca-group-label,
+body.nca-sidebar-collapsed .nca-nav-text,
+body.nca-sidebar-collapsed .nca-workspace-badge,
+body.nca-sidebar-collapsed .nca-help-card,
+body.nca-sidebar-collapsed .nca-account>span:not(.nca-avatar),
+body.nca-sidebar-collapsed .nca-logout{display:none}
+body.nca-sidebar-collapsed .nca-nav-link{justify-content:center;padding:9px 4px}
+body.nca-sidebar-collapsed .nca-nav-icon{width:34px;height:34px;font-size:17px}
+body.nca-sidebar-collapsed .nca-brand-mark{width:38px}
+body.nca-sidebar-collapsed .nca-brand-wrap{justify-content:center;flex-wrap:wrap}
+body.nca-sidebar-collapsed .nca-collapse{transform:rotate(180deg)}
+body.nca-sidebar-collapsed .nca-account{justify-content:center}
+body:has(.nooraa-creative-sidebar) .admin-layout,
+body:has(.nooraa-creative-sidebar) .layout{min-height:100vh}
+body:has(.nooraa-creative-sidebar) .admin-layout>.sidebar,
+body:has(.nooraa-creative-sidebar) .layout>.sidebar,
+body:has(.nooraa-creative-sidebar) aside.sidebar,
+body:has(.nooraa-creative-sidebar) .admin-layout>aside{display:none!important}
+body:has(.nooraa-creative-sidebar) .admin-main,
+body:has(.nooraa-creative-sidebar) .main{width:100%;min-width:0;flex:1}
+body:has(.nooraa-creative-sidebar) .admin-topbar,
+body:has(.nooraa-creative-sidebar) .topbar,
+body:has(.nooraa-creative-sidebar) body>header{
+ background:rgba(255,255,255,.82)!important;border-bottom:1px solid var(--nca-line)!important;
+ box-shadow:0 5px 25px rgba(27,39,67,.035)!important;backdrop-filter:blur(18px)
+}
+body:has(.nooraa-creative-sidebar) .admin-topbar h2,
+body:has(.nooraa-creative-sidebar) .topbar h2{font-family:Georgia,serif!important;color:var(--nca-ink)!important}
+body:has(.nooraa-creative-sidebar) .admin-content,
+body:has(.nooraa-creative-sidebar) .content,
+body:has(.nooraa-creative-sidebar) .wrap,
+body:has(.nooraa-creative-sidebar) main{color:var(--nca-ink)}
+body:has(.nooraa-creative-sidebar) .welcome-box,
+body:has(.nooraa-creative-sidebar) .hero{border-radius:22px!important;box-shadow:0 18px 45px rgba(34,43,79,.13)!important}
+body:has(.nooraa-creative-sidebar) .stat-card,
+body:has(.nooraa-creative-sidebar) .stat,
+body:has(.nooraa-creative-sidebar) .card,
+body:has(.nooraa-creative-sidebar) .panel,
+body:has(.nooraa-creative-sidebar) .quick-card,
+body:has(.nooraa-creative-sidebar) .section-card,
+body:has(.nooraa-creative-sidebar) .table-card{
+ background:rgba(255,255,255,.92)!important;border:1px solid var(--nca-line)!important;
+ border-radius:16px!important;box-shadow:var(--nca-shadow)!important
+}
+body:has(.nooraa-creative-sidebar) .stat-card{border-top:3px solid var(--nca-violet)!important}
+body:has(.nooraa-creative-sidebar) .stat-card:nth-child(3n+2){border-top-color:var(--nca-coral)!important}
+body:has(.nooraa-creative-sidebar) .stat-card:nth-child(3n){border-top-color:var(--nca-teal)!important}
+body:has(.nooraa-creative-sidebar) .quick-card:before{background:var(--nca-violet)!important}
+body:has(.nooraa-creative-sidebar) button,
+body:has(.nooraa-creative-sidebar) .btn,
+body:has(.nooraa-creative-sidebar) .primary,
+body:has(.nooraa-creative-sidebar) .primary-btn{
+ border-radius:10px!important;transition:transform .18s,box-shadow .18s,filter .18s
+}
+body:has(.nooraa-creative-sidebar) .btn.primary,
+body:has(.nooraa-creative-sidebar) .primary,
+body:has(.nooraa-creative-sidebar) .primary-btn,
+body:has(.nooraa-creative-sidebar) .add-btn,
+body:has(.nooraa-creative-sidebar) .save-btn{
+ background:linear-gradient(120deg,#665cf6,#847aff)!important;color:#fff!important;border:0!important;
+ box-shadow:0 7px 16px #665cf62b!important
+}
+body:has(.nooraa-creative-sidebar) button:hover,
+body:has(.nooraa-creative-sidebar) .btn:hover{transform:translateY(-1px)}
+body:has(.nooraa-creative-sidebar) input,
+body:has(.nooraa-creative-sidebar) select,
+body:has(.nooraa-creative-sidebar) textarea{
+ border:1px solid #e1e6f0!important;border-radius:10px!important;background:#fbfcff!important;color:var(--nca-ink)!important
+}
+body:has(.nooraa-creative-sidebar) input:focus,
+body:has(.nooraa-creative-sidebar) select:focus,
+body:has(.nooraa-creative-sidebar) textarea:focus{
+ border-color:var(--nca-violet)!important;box-shadow:0 0 0 3px #665cf61c!important
+}
+body:has(.nooraa-creative-sidebar) table{border-collapse:separate!important;border-spacing:0!important}
+body:has(.nooraa-creative-sidebar) thead th{background:#f0f1ff!important;color:#4c4a87!important;border-bottom:1px solid #e3e4f5!important}
+body:has(.nooraa-creative-sidebar) tbody td{border-bottom:1px solid #edf0f6!important}
+body:has(.nooraa-creative-sidebar) tbody tr:hover{background:#f8f8ff!important}
+body:has(.nooraa-creative-sidebar) .modal-box,
+body:has(.nooraa-creative-sidebar) .popup-box,
+body:has(.nooraa-creative-sidebar) .modal{border-radius:18px}
+@media(max-width:760px){
+ body:has(.nooraa-creative-sidebar){padding-left:0!important;padding-top:58px!important}
+ .nooraa-creative-sidebar{width:min(286px,86vw)!important;top:0!important;bottom:0!important;height:100dvh!important;transform:translateX(-110%);transition:transform .24s ease}
+ body.nca-menu-open .nooraa-creative-sidebar{transform:translateX(0)}
+ .nca-collapse{display:none}
+ .nca-mobile-toggle{display:grid!important;place-items:center;position:fixed;top:10px;left:12px;z-index:1500;width:38px;height:38px;border:1px solid #dfe3f0;border-radius:11px;background:#fff;color:#252b43;font-size:18px;box-shadow:0 5px 16px #1b274311}
+ .nca-backdrop{position:fixed;inset:0;z-index:1350;border:0;background:#10182b80}
+ body.nca-menu-open .nca-backdrop{display:block}
+ body.nca-sidebar-collapsed{padding-left:0!important}
+ body.nca-sidebar-collapsed .nooraa-creative-sidebar{width:min(286px,86vw)!important}
+ body:has(.nooraa-creative-sidebar) .admin-content,
+ body:has(.nooraa-creative-sidebar) .content,
+ body:has(.nooraa-creative-sidebar) .wrap,
+ body:has(.nooraa-creative-sidebar) main{padding-left:14px!important;padding-right:14px!important}
+}
+@media(min-width:761px) and (max-width:1050px){
+ body:has(.nooraa-creative-sidebar){padding-left:238px!important}
+ .nooraa-creative-sidebar{width:238px!important}
+ body.nca-sidebar-collapsed{padding-left:78px!important}
+}
