@@ -559,7 +559,7 @@ async function handle(request, env) {
     // MANUAL PAYMENT VERIFICATION COLUMNS (safe additive migration)
     const orderColumnsForPayment = await env.DB.prepare("PRAGMA table_info(orders)").all();
     const orderPaymentColumnNames = new Set((orderColumnsForPayment.results || []).map(column => column.name));
-    for (const [column, definition] of [["payment_status", "TEXT NOT NULL DEFAULT 'not_required'"], ["payment_transaction_id", "TEXT NOT NULL DEFAULT ''"], ["payment_account", "TEXT NOT NULL DEFAULT ''"], ["payment_verified_at", "TEXT"], ["payment_verified_by", "TEXT"]]) {
+    for (const [column, definition] of [["payment_status", "TEXT NOT NULL DEFAULT 'not_required'"], ["payment_transaction_id", "TEXT NOT NULL DEFAULT ''"], ["payment_account", "TEXT NOT NULL DEFAULT ''"], ["payment_verified_at", "TEXT"], ["payment_verified_by", "TEXT"], ["coupon_code", "TEXT"], ["discount_amount", "REAL NOT NULL DEFAULT 0"]]) {
       if (!orderPaymentColumnNames.has(column)) await env.DB.prepare("ALTER TABLE orders ADD COLUMN " + column + " " + definition).run();
     }
 
