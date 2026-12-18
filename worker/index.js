@@ -563,6 +563,12 @@ async function handle(request, env) {
       if (!orderPaymentColumnNames.has(column)) await env.DB.prepare("ALTER TABLE orders ADD COLUMN " + column + " " + definition).run();
     }
 
+    // PRODUCT SKU COLUMN (safe additive migration)
+    const productColumns = await env.DB.prepare("PRAGMA table_info(products)").all();
+    if (!(productColumns.results || []).some(column => column.name === "sku")) {
+      await env.DB.prepare("ALTER TABLE products ADD COLUMN sku TEXT").run();
+    }
+
     // ORDER ITEM SKU / VARIANT COLUMNS (safe additive migration)
     const orderItemColumns = await env.DB.prepare("PRAGMA table_info(order_items)").all();
     const orderItemColumnNames = new Set((orderItemColumns.results || []).map(column => column.name));
