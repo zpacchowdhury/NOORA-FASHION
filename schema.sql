@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS categories (
 -- 4. PRODUCTS
 CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
+  sku TEXT,
   category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
   name_en TEXT NOT NULL,
   name_bn TEXT NOT NULL DEFAULT '',
