@@ -207,17 +207,48 @@ async function loadCheckoutAddresses(){
   console.warn("Saved addresses unavailable:",error);
  }
 }
+const BD_DISTRICTS={
+ Barishal:["Barguna","Barishal","Bhola","Jhalokati","Patuakhali","Pirojpur"],
+ Chattogram:["Bandarban","Brahmanbaria","Chandpur","Chattogram","Cumilla","Cox's Bazar","Feni","Khagrachhari","Lakshmipur","Noakhali","Rangamati"],
+ Dhaka:["Dhaka","Faridpur","Gazipur","Gopalganj","Kishoreganj","Madaripur","Manikganj","Munshiganj","Narayanganj","Narsingdi","Rajbari","Shariatpur","Tangail"],
+ Khulna:["Bagerhat","Chuadanga","Jashore","Jhenaidah","Khulna","Kushtia","Magura","Meherpur","Narail","Satkhira"],
+ Mymensingh:["Jamalpur","Mymensingh","Netrokona","Sherpur"],
+ Rajshahi:["Bogura","Joypurhat","Naogaon","Natore","Chapainawabganj","Pabna","Rajshahi","Sirajganj"],
+ Rangpur:["Dinajpur","Gaibandha","Kurigram","Lalmonirhat","Nilphamari","Panchagarh","Rangpur","Thakurgaon"],
+ Sylhet:["Habiganj","Moulvibazar","Sunamganj","Sylhet"]
+};
+function populateCheckoutDistricts(division,selected=""){
+ const select=$("checkoutDistrict");if(!select)return;
+ const districts=BD_DISTRICTS[division]||[];
+ select.innerHTML='<option value="">জেলা নির্বাচন করুন / Select District</option>'+districts.map(d=>'<option value="'+escapeHTML(d)+'">'+escapeHTML(d)+'</option>').join("");
+ select.disabled=!districts.length;
+ if(selected&&districts.includes(selected))select.value=selected;
+}
+$("checkoutDivision")?.addEventListener("change",()=>populateCheckoutDistricts($("checkoutDivision").value));
 function fillCheckoutAddress(address){
  if(!address)return;
  $("checkoutName").value=address.customer_name||$("checkoutName").value;
  $("checkoutPhone").value=address.phone||$("checkoutPhone").value;
- $("checkoutAddress").value=address.address||"";
- $("checkoutDistrict").value=address.district||"";
+ const districtText=String(address.district||"");
+ const parts=districtText.split(" / ");
+ const division=parts.length>1?parts[0]:"";
+ const district=parts.length>1?parts.slice(1).join(" / "):"";
+ $("checkoutDivision").value=Object.prototype.hasOwnProperty.call(BD_DISTRICTS,division)?division:"";
+ populateCheckoutDistricts($("checkoutDivision").value,district);
+ if(!districtText.includes(" / ")&&districtText){
+  $("checkoutDistrict").insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(districtText)+'">'+escapeHTML(districtText)+' (Saved)</option>');
+  $("checkoutDistrict").disabled=false;$("checkoutDistrict").value=districtText;
+ }
+ const addressParts=String(address.address||"").split(" | ");
+ const readPart=prefix=>{const found=addressParts.find(part=>part.toLowerCase().startsWith(prefix.toLowerCase()));return found?found.slice(prefix.length).trim():"";};
+ $("checkoutThana").value=readPart("Thana:");
+ $("checkoutAddress").value=readPart("Address:")||String(address.address||"");
+ $("checkoutLandmark").value=readPart("Landmark:");
 }
 $("checkoutSavedAddress")?.addEventListener("change",()=>{
  const address=checkoutAddresses.find(a=>String(a.id)===$("checkoutSavedAddress").value);
  if(address)fillCheckoutAddress(address);
- else{$("checkoutAddress").value="";$("checkoutDistrict").value="";}
+ else{$("checkoutDivision").value="";populateCheckoutDistricts("");$("checkoutThana").value="";$("checkoutAddress").value="";$("checkoutLandmark").value="";}
 });
 
 let checkoutStep=1;
@@ -283,7 +314,8 @@ button.disabled=true;button.textContent=language==="bn"?"অর্ডার প�
  try{
   const result=await api("/api/orders",{method:"POST",body:JSON.stringify({
    customer_name:$("checkoutName").value.trim(),phone:$("checkoutPhone").value.trim(),
-   address:$("checkoutAddress").value.trim(),district:$("checkoutDistrict").value.trim(),
+   address:"Thana: "+$("checkoutThana").value.trim()+" | Address: "+$("checkoutAddress").value.trim()+($("checkoutLandmark").value.trim()?" | Landmark: "+$("checkoutLandmark").value.trim():""),
+   district:$("checkoutDivision").value+" / "+$("checkoutDistrict").value,
    payment_method:$("checkoutPayment").value,
    payment_transaction_id:$("checkoutTransactionId")?.value.trim().toUpperCase()||"",
    coupon_code:appliedCoupon?.code||"",
