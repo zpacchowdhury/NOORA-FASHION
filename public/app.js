@@ -288,12 +288,29 @@ function fillCheckoutAddress(address){
  $("checkoutLandmark").value=readPart("Landmark:");
 }
 function resetCheckoutAddress(){
- $("checkoutDivision").value="";
- $("checkoutDivision").dispatchEvent(new Event("change",{bubbles:true}));
- $("checkoutDistrict").value="";
- $("checkoutDistrict").dispatchEvent(new Event("change",{bubbles:true}));
- $("checkoutThana").value="";
- $("checkoutThana").dispatchEvent(new Event("change",{bubbles:true}));
+ // Close any previously opened location picker and restore the first selector.
+ document.querySelector(".nooraa-picker-backdrop")?.remove();
+ document.body.classList.remove("nooraa-picker-open");
+ const divisionSelect=$("checkoutDivision");
+ const districtSelect=$("checkoutDistrict");
+ const thanaSelect=$("checkoutThana");
+ if(!divisionSelect||!districtSelect||!thanaSelect)return;
+ divisionSelect.disabled=false;
+ divisionSelect.value="";
+ divisionSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ districtSelect.value="";
+ districtSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ thanaSelect.value="";
+ thanaSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ // Keep the visible custom picker buttons in sync with the native selects.
+ [divisionSelect,districtSelect,thanaSelect].forEach(select=>{
+  select.dispatchEvent(new Event("change",{bubbles:true}));
+  const trigger=select.nextElementSibling;
+  if(trigger?.classList.contains("nooraa-picker-trigger")){
+   trigger.disabled=select.disabled;
+   trigger.classList.toggle("is-placeholder",!select.value);
+  }
+ });
  $("checkoutAddress").value="";
  $("checkoutLandmark").value="";
 }
