@@ -172,21 +172,6 @@ function addProductToCart(product, size, color, sourceCard=null) {
   }
 }
 
-function openCheckout() {
-  if (!cart.length) { showToast(language === "bn" ? "আপনার কার্ট খালি।" : "Your shopping bag is empty.", "warning"); return; }
-  if (!token || !currentUser) {
-    closeCart(); setAuthMode("login"); openLogin();
-    showToast(language === "bn" ? "অর্ডার করতে প্রথমে লগইন করুন।" : "Please log in before checkout.", "warning");
-    return;
-  }
-  $("checkoutName").value = currentUser.name || currentUser.full_name || "";
-  $("checkoutPhone").value = currentUser.phone || "";
-  $("checkoutTotal").textContent = money(cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.quantity||1),0));
-  closeCart();
-  $("checkoutModal").classList.add("show");
-  loadCheckoutAddresses();
-}
-
 let checkoutAddresses=[];
 async function loadCheckoutAddresses(){
  const wrap=$("checkoutSavedAddressWrap"),select=$("checkoutSavedAddress");
@@ -372,6 +357,7 @@ function validateCheckoutStep(step){
 }
 async function openCheckout() {
  if(!cart.length){showToast(language==="bn"?"আপনার কার্ট খালি।":"Your shopping bag is empty.","warning");return;}
+ showCheckoutStep(1);
  if(!token||!currentUser){closeCart();setAuthMode("login");openLogin();showToast(language==="bn"?"অর্ডার করতে প্রথমে লগইন করুন।":"Please log in before checkout.","warning");return;}
  $("checkoutName").value=currentUser.name||currentUser.full_name||"";
  $("checkoutPhone").value=currentUser.phone||"";
