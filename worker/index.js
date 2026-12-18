@@ -513,7 +513,7 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
-  const origin = env.ALLOWED_ORIGIN || "*";
+  const origin = env.ALLOWED_ORIGIN || new URL(request.url).origin;
 
   if (method === "OPTIONS") {
     return new Response(null, {
