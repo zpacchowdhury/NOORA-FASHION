@@ -281,6 +281,37 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
   .quick-card strong{font-size:11px!important;margin-bottom:3px!important}
   .quick-card span{font-size:8px!important}
 }
+ 
+/* Click-to-open dashboard sections */
+.dashboard-fold{margin:12px 0 14px;border:1px solid #e8dfd0;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);box-shadow:0 5px 18px #30291b08;overflow:hidden}
+.dashboard-fold-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;user-select:none}
+.dashboard-fold-summary::-webkit-details-marker{display:none}
+.dashboard-fold-summary::marker{content:""}
+.dashboard-fold-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dashboard-fold-copy small{font-size:8px;letter-spacing:1.7px;font-weight:800;color:#9b7b4b}
+.dashboard-fold-copy strong{font:normal 19px Georgia,serif;color:#302d26}
+.dashboard-fold-copy em{font-style:normal;font-size:10px;line-height:1.4;color:#827d72}
+.dashboard-fold-arrow{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:50%;background:#f3ecdf;color:#806238;font-size:19px;transition:transform .2s,background .2s}
+.dashboard-fold[open]>.dashboard-fold-summary{border-bottom:1px solid #eee7db;background:#fffdf9}
+.dashboard-fold[open]>.dashboard-fold-summary .dashboard-fold-arrow{transform:rotate(180deg);background:#292720;color:#f2dfbd}
+.dashboard-fold-summary:focus-visible{outline:3px solid #c5a36b;outline-offset:-3px}
+.dashboard-fold>.notification-summary,.dashboard-fold>.activity-panel,.dashboard-fold>.performance-panel,.dashboard-fold>.advanced-analytics{margin:0;border:0;border-radius:0;box-shadow:none}
+.dashboard-fold>.notification-summary{padding:14px 16px 12px}
+.dashboard-fold>.activity-panel,.dashboard-fold>.performance-panel,.dashboard-fold>.advanced-analytics{padding:16px}
+.dashboard-fold>.quick-section-heading{margin:0;padding:12px 16px 8px}
+.dashboard-fold>.quick-grid{padding:0 16px 16px}
+@media(max-width:600px){
+ .dashboard-fold{margin:8px 0 10px;border-radius:12px}
+ .dashboard-fold-summary{padding:11px 12px;gap:8px}
+ .dashboard-fold-copy small{font-size:7px;letter-spacing:1.3px}
+ .dashboard-fold-copy strong{font-size:16px}
+ .dashboard-fold-copy em{font-size:9px}
+ .dashboard-fold-arrow{width:25px;height:25px;flex-basis:25px;font-size:17px}
+ .dashboard-fold>.notification-summary{padding:10px 10px 9px}
+ .dashboard-fold>.activity-panel,.dashboard-fold>.performance-panel,.dashboard-fold>.advanced-analytics{padding:11px 10px}
+ .dashboard-fold>.quick-section-heading{padding:9px 11px 6px}
+ .dashboard-fold>.quick-grid{padding:0 10px 11px}
+}
 </style>
 
 <link rel="stylesheet" href="admin-popups.css">
@@ -346,7 +377,12 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
 
   <div id="adminMessage" class="admin-message"></div>
 
-  <div id="notificationSummary" class="notification-summary" aria-live="polite">
+  <details class="dashboard-fold notification-fold">
+    <summary class="dashboard-fold-summary">
+      <span class="dashboard-fold-copy"><small>LIVE STORE ACTIVITY</small><strong>Notification Centre</strong><em>Important updates from your store, all in one place.</em></span>
+      <span class="dashboard-fold-arrow" aria-hidden="true">⌄</span>
+    </summary>
+    <div id="notificationSummary" class="notification-summary" aria-live="polite">
     <div class="notification-summary-head">
       <div><span class="notification-kicker">LIVE STORE ACTIVITY</span><h2>Notification Centre</h2><p>Important updates from your store, all in one place.</p></div>
       <a href="admin-notifications.html">View all notifications <span>↗</span></a>
@@ -358,8 +394,14 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
       <div class="notification-mini notification-mini-total"><span class="notification-mini-icon">♢</span><div><small>TOTAL UNREAD</small><strong id="noticeTotalUnread">—</strong></div></div>
     </div>
     <div class="notification-summary-foot"><span id="notificationSummaryStatus">Updating automatically</span><a href="admin-notifications.html">Open Notification Centre →</a></div>
-  </div>
+    </div>
+  </details>
 
+  <details class="dashboard-fold activity-fold">
+    <summary class="dashboard-fold-summary">
+      <span class="dashboard-fold-copy"><small>RECENT STORE EVENTS</small><strong>Live Activity Timeline</strong><em>Recent activity across your NOORAA store.</em></span>
+      <span class="dashboard-fold-arrow" aria-hidden="true">⌄</span>
+    </summary>
   <section class="activity-panel" aria-live="polite">
     <div class="activity-head">
       <div><span class="notification-kicker">RECENT STORE EVENTS</span><h2>Live Activity Timeline</h2><p>Recent activity across your NOORAA store.</p></div>
@@ -368,6 +410,7 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     <div id="activityTimeline" class="activity-timeline"><div class="activity-empty">Loading recent activity...</div></div>
     <div class="activity-foot"><span id="activityTimelineStatus">Updates every 30 seconds</span><a href="admin-notifications.html">Open Notification Centre →</a></div>
   </section>
+  </details>
 
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap">
     <h2 class="admin-section-title" style="margin:0">Store Overview</h2>
@@ -385,6 +428,11 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     <div class="stat-card"><div class="stat-icon">◷</div><span>Pending Cancellations</span><strong id="pendingCancellations">—</strong></div>
   </div>
 
+  <details class="dashboard-fold performance-fold">
+    <summary class="dashboard-fold-summary">
+      <span class="dashboard-fold-copy"><small>STORE ANALYTICS</small><strong>Performance Overview</strong><em>Live sales and product performance from your NOORAA database.</em></span>
+      <span class="dashboard-fold-arrow" aria-hidden="true">⌄</span>
+    </summary>
   <section class="performance-panel" aria-labelledby="performanceTitle">
     <div class="performance-head">
       <div><span class="notification-kicker">STORE ANALYTICS</span><h2 id="performanceTitle">Performance Overview</h2><p>Live sales and product performance from your NOORAA database.</p></div>
@@ -405,7 +453,13 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     </div>
     <div class="performance-foot"><span id="performanceUpdated">Waiting for live data…</span><span>Cancelled orders are excluded from sales.</span></div>
   </section>
+  </details>
 
+  <details class="dashboard-fold advanced-fold">
+    <summary class="dashboard-fold-summary">
+      <span class="dashboard-fold-copy"><small>BUSINESS INTELLIGENCE</small><strong>Advanced Sales Analytics</strong><em>Monthly growth, average order value, category and customer insights.</em></span>
+      <span class="dashboard-fold-arrow" aria-hidden="true">⌄</span>
+    </summary>
   <section class="advanced-analytics" aria-labelledby="advancedAnalyticsTitle">
     <div class="performance-head">
       <div><span class="notification-kicker">BUSINESS INTELLIGENCE</span><h2 id="advancedAnalyticsTitle">Advanced Sales Analytics</h2><p>Monthly growth, average order value, category performance and customer purchasing insights.</p></div>
@@ -426,7 +480,13 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
     </div>
     <div class="advanced-foot"><span id="advancedAnalyticsStatus">Waiting for live data…</span><span>All sales calculations exclude cancelled orders.</span></div>
   </section>
+  </details>
 
+  <details class="dashboard-fold quick-fold">
+    <summary class="dashboard-fold-summary">
+      <span class="dashboard-fold-copy"><small>SHORTCUTS & TOOLS</small><strong>Quick Action Panel</strong><em>Reach your most-used store tools in one tap · 12 management tools.</em></span>
+      <span class="dashboard-fold-arrow" aria-hidden="true">⌄</span>
+    </summary>
   <div class="quick-section-heading">
     <div><span class="notification-kicker">SHORTCUTS & TOOLS</span><h2 class="admin-section-title">Quick Action Panel</h2><p>Reach your most-used store tools in one tap.</p></div>
     <span class="quick-section-count">12 MANAGEMENT TOOLS</span>
@@ -470,6 +530,7 @@ a{text-decoration:none}button{font-family:inherit}.admin-layout{display:flex;min
       <div class="quick-icon">♙</div><strong>Admin Profile</strong><span>View your administrator profile</span>
     </a>
   </div>
+  </details>
 
 </section>
 </main>
