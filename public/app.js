@@ -223,7 +223,7 @@ function checkoutDiscount(){return appliedCoupon?Math.round(checkoutSubtotal()*N
 function renderCheckoutTotals(){
  const subtotal=checkoutSubtotal(),discount=checkoutDiscount(),total=Math.max(0,subtotal-discount),review=$("checkoutReview");
  if(review){
-  review.innerHTML=cart.map(item=>'<div class="checkout-review-row checkout-product-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("")
+  review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("")
    +'<div class="checkout-review-row"><span>'+(language==="bn"?"সাবটোটাল":"Subtotal")+'</span><strong>'+money(subtotal)+'</strong></div>'
    +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
  }
