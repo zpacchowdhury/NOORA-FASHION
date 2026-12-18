@@ -2727,3 +2727,25 @@ body{
 .nooraa-picker-search-btn{flex:0 0 auto;border:0;border-radius:9px;background:#29251e;color:#fff;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.6px;}
 .nooraa-picker-search-btn.active{background:#a47c3d;}
 @media(max-width:480px){.nooraa-picker-sheet{width:calc(100vw - 28px)!important;padding:14px!important}.nooraa-picker-head h3{font-size:18px!important}}
+
+/* NOORAA FIX — keep location selector above checkout and every modal */
+.nooraa-picker-backdrop{
+ position:fixed!important;
+ inset:0!important;
+ z-index:2147483647!important;
+ isolation:isolate!important;
+ pointer-events:auto!important;
+}
+.nooraa-picker-sheet{
+ position:relative!important;
+ z-index:1!important;
+ pointer-events:auto!important;
+}
+body.nooraa-picker-open #checkoutModal,
+body.nooraa-picker-open .modal{
+ pointer-events:none!important;
+}
+body.nooraa-picker-open .nooraa-picker-backdrop,
+body.nooraa-picker-open .nooraa-picker-backdrop *{
+ pointer-events:auto!important;
+}
