@@ -295,17 +295,22 @@
         <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="2">BACK</button><button class="primary-btn checkout-next" type="button" data-next-step="4" data-en="CONFIRM & CONTINUE TO PAYMENT" data-bn="ঠিক আছে, পেমেন্টে যান">CONFIRM & CONTINUE TO PAYMENT</button></div>
       </section>
       <section class="checkout-step" data-checkout-step="4" hidden>
-        <h3 class="checkout-step-title" data-en="Payment" data-bn="পেমেন্ট">Payment</h3>
-        <div class="checkout-total"><span data-en="Payable Amount" data-bn="পরিশোধযোগ্য টাকা">Payable Amount</span><strong id="checkoutTotalPayment">৳0</strong></div>
+        <h3 class="checkout-step-title" data-en="Choose Payment Method" data-bn="পেমেন্ট পদ্ধতি বেছে নিন">Choose Payment Method</h3>
+        <div class="checkout-total"><span data-en="Order Amount" data-bn="অর্ডারের মোট">Order Amount</span><strong id="checkoutTotalPayment">৳0</strong></div>
         <label for="checkoutPayment" data-en="Payment Method" data-bn="পেমেন্ট পদ্ধতি">Payment Method</label>
         <select id="checkoutPayment" required><option value="cod">Cash on Delivery</option><option value="bkash">bKash (manual payment)</option><option value="nagad">Nagad (manual payment)</option></select>
-        <p class="checkout-note" data-en="Choose how you want to pay. bKash/Nagad payments are verified manually." data-bn="কীভাবে পেমেন্ট করবেন তা নির্বাচন করুন। bKash/Nagad পেমেন্ট ম্যানুয়ালি যাচাই করা হবে।">Choose how you want to pay. bKash/Nagad payments are verified manually.</p>
+        <p class="checkout-note" data-en="Select your preferred payment method, then continue." data-bn="আপনার পছন্দের পেমেন্ট পদ্ধতি নির্বাচন করে পরবর্তী ধাপে যান।">Select your preferred payment method, then continue.</p>
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="3">BACK TO REVIEW</button><button class="primary-btn checkout-next" type="button" data-next-step="5" data-en="CONTINUE" data-bn="পরবর্তী ধাপ">CONTINUE</button></div>
+      </section>
+      <section class="checkout-step" data-checkout-step="5" hidden>
+        <h3 class="checkout-step-title" data-en="Payment Details" data-bn="পেমেন্টের বিস্তারিত">Payment Details</h3>
+        <div id="paymentMethodSummary" style="margin:8px 0 12px;padding:12px 14px;border:1px solid #e8dfce;border-radius:12px;background:#f8f4eb;color:#665334;font-size:13px;font-weight:700"></div>
         <div id="manualPaymentFields" hidden style="margin:12px 0;padding:14px;border:1px solid #e6ddcd;border-radius:12px;background:#fffdf8">
           <label for="checkoutTransactionId" data-en="Transaction ID" data-bn="ট্রানজেকশন আইডি">Transaction ID</label>
           <input id="checkoutTransactionId" type="text" maxlength="40" autocomplete="off" placeholder="Enter bKash / Nagad Transaction ID" pattern="[A-Za-z0-9-]{6,40}" style="width:100%;text-transform:uppercase">
           <p style="font-size:11px;color:#88795f;margin:7px 0 0" data-en="Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually." data-bn="দেখানো নম্বরে অর্ডারের সঠিক টাকা পাঠিয়ে Transaction ID লিখুন। Admin ম্যানুয়ালি যাচাই করবেন।">Send the exact order amount to the displayed account, then enter the Transaction ID. Admin will verify it manually.</p>
         </div>
-        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="3">BACK TO REVIEW</button><button class="primary-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button></div>
+        <div class="checkout-step-actions"><button class="checkout-back" type="button" data-prev-step="4" data-en="CHANGE METHOD" data-bn="পদ্ধতি পরিবর্তন">CHANGE METHOD</button><button class="primary-btn" id="placeOrderBtn" type="submit" data-en="PLACE ORDER" data-bn="অর্ডার নিশ্চিত করুন">PLACE ORDER</button></div>
       </section>
     </form>
   </div>
