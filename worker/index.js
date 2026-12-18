@@ -2190,6 +2190,9 @@ async function handle(request, env) {
         const account = String(item.account ?? "").trim().slice(0,100);
         const instructions = String(item.instructions ?? "").trim().slice(0,500);
         if (!label) return json({error:"Payment method name is required"},400,origin);
+        if ((key === "bkash" || key === "nagad") && item.enabled === true && !account) {
+          return json({error:"Add the merchant/payment account number before enabling " + key},400,origin);
+        }
         methods[key] = {
           enabled:key === "cod" ? true : key === "card" ? false : item.enabled === true,
           label,account,instructions,
