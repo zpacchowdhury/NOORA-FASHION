@@ -14,6 +14,7 @@ let authMode = "login";
 let pendingProduct = null;
 let appliedCoupon = null;
 let couponBusy = false;
+let wishlistIds = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -426,6 +427,22 @@ function openProductDetails(id){
  const panel=$("productDetailInline");
  if(panel){panel.scrollIntoView({behavior:"smooth",block:"start"});}
 }
+async function loadWishlistIds(){
+  if(!token || String(currentUser?.role||"").toLowerCase()==="admin"){wishlistIds=new Set();return;}
+  try{const data=await api("/api/wishlist");wishlistIds=new Set((data.products||[]).map(p=>String(p.id)));}
+  catch(error){console.warn("Wishlist could not be loaded:",error.message);}
+}
+async function toggleWishlist(productId,button){
+  if(!token || !currentUser){showToast(language==="bn"?"Wishlist ব্যবহার করতে আগে লগইন করুন।":"Please log in to use your wishlist.","warning");openLogin();return;}
+  const id=String(productId),saved=wishlistIds.has(id);
+  if(button)button.disabled=true;
+  try{
+    if(saved){await api("/api/wishlist/"+encodeURIComponent(id),{method:"DELETE"});wishlistIds.delete(id);}
+    else{await api("/api/wishlist",{method:"POST",body:JSON.stringify({product_id:id})});wishlistIds.add(id);}
+    renderProducts(false);
+    showToast(saved?(language==="bn"?"Wishlist থেকে সরানো হয়েছে।":"Removed from wishlist."):(language==="bn"?"Wishlist-এ যোগ হয়েছে।":"Added to wishlist."),"success");
+  }catch(error){showToast(error.message||"Could not update wishlist.","error");if(button)button.disabled=false;}
+}
 function renderProductDetail(product){
  const panel=$("productDetailInline");if(!panel)return;
  if(!product){panel.innerHTML="";panel.hidden=true;return;}
@@ -459,7 +476,7 @@ function renderProducts(resetPage = true) {
   const name=productName(p),price=productPrice(p),old=Number(p.compare_price||0),img=p.image_url||"",sizes=Array.isArray(p.sizes)?p.sizes:[],colors=Array.isArray(p.colors)?p.colors:[];
   const sizeField=optionButtons("cardSize_"+p.id,language==="bn"?"সাইজ":"Size",sizes,"size");
   const colorField=optionButtons("cardColor_"+p.id,language==="bn"?"রং":"Color",colors,"color");
-  return '<article class="product-card" data-view="'+escapeHTML(p.id)+'" role="button" tabindex="0" aria-label="View details of '+escapeHTML(name)+'"><img class="product-image" src="'+escapeHTML(img)+'" alt="'+escapeHTML(name)+'" loading="lazy"><div class="product-info"><h3>'+escapeHTML(name)+'</h3><div><span class="product-price">'+money(price)+'</span>'+(old>price?'<span class="product-old-price">'+money(old)+'</span>':'')+'</div><div class="product-card-options">'+sizeField+colorField+'</div><button class="primary-btn" type="button" data-add="'+escapeHTML(p.id)+'" '+(Number(p.stock)<=0?"disabled":"")+'>'+(language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG")+'</button></div></article>';
+  return '<article class="product-card" data-view="'+escapeHTML(p.id)+'" role="button" tabindex="0" aria-label="View details of '+escapeHTML(name)+'"><img class="product-image" src="'+escapeHTML(img)+'" alt="'+escapeHTML(name)+'" loading="lazy"><button type="button" class="wishlist-toggle '+(wishlistIds.has(String(p.id))?'is-saved':'')+'" data-wishlist-toggle="'+escapeHTML(p.id)+'" aria-label="Toggle wishlist" aria-pressed="'+(wishlistIds.has(String(p.id))?'true':'false')+'">'+(wishlistIds.has(String(p.id))?'♥':'♡')+'</button><div class="product-info"><h3>'+escapeHTML(name)+'</h3><div><span class="product-price">'+money(price)+'</span>'+(old>price?'<span class="product-old-price">'+money(old)+'</span>':'')+'</div><div class="product-card-options">'+sizeField+colorField+'</div><button class="primary-btn" type="button" data-add="'+escapeHTML(p.id)+'" '+(Number(p.stock)<=0?"disabled":"")+'>'+(language==="bn"?"কার্টে যোগ করুন":"ADD TO BAG")+'</button></div></article>';
  }).join("") + (filtered.length > productsVisibleCount ? '<button type="button" class="nooraa-load-more" data-load-more>LOAD MORE PRODUCTS <span>'+productsVisibleCount+' / '+filtered.length+'</span></button>' : "");
 }
 
@@ -685,6 +702,7 @@ async function handleAuth(event) {
       throw new Error("User information could not be verified.");
     }
     localStorage.setItem("nooraa-user", JSON.stringify(currentUser));
+    await loadWishlistIds();
 
     closeLogin();
     updateLoginButton();
@@ -763,6 +781,8 @@ async function checkLogin() {
 
     localStorage.setItem("nooraa-user", JSON.stringify(currentUser));
     updateLoginButton();
+    await loadWishlistIds();
+    renderProducts(false);
 
   } catch (error) {
     console.error("Session Check Error:", error);
@@ -855,7 +875,8 @@ function openProfileMenu() {
 
           localStorage.removeItem("nooraa-token");
           localStorage.removeItem("nooraa-user");
-
+          wishlistIds=new Set();
+          renderProducts(false);
           updateLoginButton();
 
           showToast(
@@ -1011,6 +1032,7 @@ function bindEvents() {
 
   // PRODUCT ADD TO CART
   $("productGrid")?.addEventListener("click",event=>{
+    const wish=event.target.closest("[data-wishlist-toggle]");if(wish){event.stopPropagation();toggleWishlist(wish.dataset.wishlistToggle,wish);return;}
     if(event.target.closest("[data-load-more]")){productsVisibleCount+=PRODUCT_PAGE_SIZE;renderProducts(false);return;}
     const add=event.target.closest("[data-add]");
     if(add){const id=add.dataset.add,card=add.closest(".product-card");addToCart(id,selectedChoice(card,"size"),selectedChoice(card,"color"),card);return;}
@@ -1025,6 +1047,7 @@ function bindEvents() {
     if((event.key==="Enter"||event.key===" ")&&event.target.matches(".product-card[data-view]")){event.preventDefault();openProductDetails(event.target.dataset.view);}
   });
   $("productDetailInline")?.addEventListener("click",event=>{
+    const wish=event.target.closest("[data-wishlist-toggle]");if(wish){toggleWishlist(wish.dataset.wishlistToggle,wish);return;}
     if(event.target.closest("#closeInlineDetail")){selectedProductId=null;renderProducts();return;}
     const choice=event.target.closest("[data-option-value]");if(choice){const group=choice.closest(".choice-group");group?.querySelectorAll("[data-option-value]").forEach(btn=>{const active=btn===choice;btn.classList.toggle("selected",active);btn.setAttribute("aria-pressed",active?"true":"false");});return;}
     const thumb=event.target.closest("[data-detail-image]");
