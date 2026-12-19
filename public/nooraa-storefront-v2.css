@@ -400,3 +400,16 @@ body{background:#f5f8fb!important;color:#203449!important}
  .navbar .nav-links a{padding:0 13px!important;font-size:9px!important}
  .hero{min-height:300px!important;padding:32px 20px!important}
 }
+
+/* Final specificity guard against previous mobile menu overrides */
+@media(max-width:760px){
+ body .site-header .navbar .logo{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+ body .site-header .navbar .nav-links,
+ body .site-header .navbar .nav-links.open{
+  position:static!important;display:flex!important;flex-direction:row!important;
+  align-items:stretch!important;max-height:none!important;overflow-x:auto!important;
+  overflow-y:hidden!important;left:auto!important;right:auto!important;top:auto!important;
+  background:linear-gradient(105deg,#173650,#234765)!important;
+  border:0!important;border-radius:0!important;box-shadow:0 5px 14px rgba(23,54,80,.13)!important;
+ }
+}
