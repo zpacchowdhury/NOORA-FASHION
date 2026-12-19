@@ -987,6 +987,15 @@ function bindEvents() {
     $("navLinks")?.classList.toggle("open");
   });
 
+  $("navSearchToggle")?.addEventListener("click", () => {
+    const panel = $("navSearchPanel");
+    if (!panel) return;
+    const willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    $("navSearchToggle")?.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) setTimeout(() => $("searchInput")?.focus(), 40);
+  });
+
   $("navLinks")?.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       $("navLinks")?.classList.remove("open");
