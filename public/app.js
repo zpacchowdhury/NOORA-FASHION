@@ -117,6 +117,7 @@ function saveCart() {
 function renderCart(){
  const count=cart.reduce((s,x)=>s+Number(x.quantity||1),0),total=cart.reduce((s,x)=>s+Number(x.price||0)*Number(x.quantity||1),0);
  if($("cartCount"))$("cartCount").textContent=count;
+ if($("cartSubtotal"))$("cartSubtotal").textContent=money(total);
  if($("cartTotal"))$("cartTotal").textContent=money(total);
  const box=$("cartItems");if(!box)return;
  if(!cart.length){box.innerHTML='<div class="empty-message"><span class="cart-empty-icon">♧</span><strong>Your bag is waiting</strong><small>Discover something beautiful.</small></div>';return;}
@@ -316,6 +317,7 @@ function renderCheckoutTotals(){
  if(review){
   review.innerHTML=cart.map(item=>'<div class="checkout-review-row"><span>'+escapeHTML(item.name)+' × '+Number(item.quantity||1)+'</span><strong>'+money(Number(item.price||0)*Number(item.quantity||1))+'</strong></div>').join("")
    +'<div class="checkout-review-row"><span>'+(language==="bn"?"সাবটোটাল":"Subtotal")+'</span><strong>'+money(subtotal)+'</strong></div>'
+   +'<div class="checkout-review-row checkout-delivery-row"><span>'+(language==="bn"?"ডেলিভারি চার্জ":"Delivery fee")+'</span><strong>'+(language==="bn"?"ফ্রি":"Free")+'</strong></div>'
    +(discount>0?'<div class="checkout-review-row coupon-discount-row"><span>'+(language==="bn"?"কুপন ছাড়":"Coupon discount")+' ('+escapeHTML(appliedCoupon.code)+' · '+Number(appliedCoupon.discount_percent)+'%)</span><strong>−'+money(discount)+'</strong></div>':'')   +'<div class="checkout-review-row checkout-grand-total"><span>'+(language==="bn"?"সর্বমোট":"Total")+'</span><strong>'+money(total)+'</strong></div>';
  }
  if($("checkoutTotal"))$("checkoutTotal").textContent=money(total);
