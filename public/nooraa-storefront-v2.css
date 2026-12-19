@@ -478,3 +478,21 @@ body{background:#f5f8fb!important;color:#203449!important}
  body .site-header .navbar .nav-search-panel input,
  body .site-header .navbar .nav-search-panel select{height:40px!important;font-size:12px!important}
 }
+
+
+/* Category browser is opened only from the navigation category icon */
+.nav-category-panel{position:absolute;top:calc(100% + 8px);left:22px;right:22px;z-index:151;padding:18px 20px 20px;background:#fff;border:1px solid #dce7f0;border-radius:17px;box-shadow:0 16px 34px rgba(23,54,80,.16)}
+.nav-category-panel[hidden]{display:none!important}
+.nav-category-heading{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:13px;border-bottom:1px solid #e4ebf1;color:#234765;font:800 11px Arial,sans-serif;letter-spacing:1.5px}
+.nav-category-heading button{width:32px;height:32px;border:1px solid #dce7f0;border-radius:50%;background:#f7fafc;color:#234765;font-size:21px;cursor:pointer}
+.nav-category-panel .category-sidebar-list{display:flex;flex-wrap:wrap;gap:9px}
+.nav-category-panel .category-sidebar-link{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 16px;border:1px solid #dce7f0;border-radius:999px;background:#fff;color:#40586b;font:600 13px Arial,sans-serif;cursor:pointer}
+.nav-category-panel .category-sidebar-link.active{background:#eaf2f8;border-color:#cbdce9;color:#234765}
+.nav-category-panel .category-sidebar-link span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#edf3f7;color:#58748b;font-size:10px}
+@media(max-width:760px){
+ body .site-header .navbar .nav-category-panel{position:static!important;grid-column:1/-1!important;grid-row:3!important;width:calc(100% + 24px)!important;margin:0 -12px!important;padding:13px!important;border:0!important;border-top:1px solid #dce7f0!important;border-radius:0!important;box-shadow:0 9px 18px rgba(23,54,80,.10)!important}
+ body .site-header .navbar .nav-category-panel .category-sidebar-list{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+ body .site-header .navbar .nav-category-panel .category-sidebar-link{min-height:36px!important;padding:0 11px!important;font-size:11px!important}
+ body .site-header .navbar .nav-search-panel{grid-row:4!important}
+ body .site-header .navbar:has(.nav-category-panel:not([hidden])){grid-template-rows:58px 52px auto!important}
+}
