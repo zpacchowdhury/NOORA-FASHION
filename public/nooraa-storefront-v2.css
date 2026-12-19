@@ -496,3 +496,28 @@ body{background:#f5f8fb!important;color:#203449!important}
  body .site-header .navbar .nav-search-panel{grid-row:4!important}
  body .site-header .navbar:has(.nav-category-panel:not([hidden])){grid-template-rows:58px 52px auto!important}
 }
+
+
+/* Consistent line icons and aligned navigation labels */
+.site-header .navbar .nav-links .nav-item-icon{
+ display:inline-block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;
+ margin:0 7px 0 0!important;color:#d7c18a!important;stroke:currentColor!important;
+ fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+ vertical-align:middle!important;overflow:visible!important;font-size:initial!important;
+}
+.site-header .navbar .nav-links a,
+.site-header .navbar .nav-links button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:0!important;white-space:nowrap!important;text-decoration:none!important;
+}
+.site-header .navbar .nav-links a>span:not(.nav-item-icon),
+.site-header .navbar .nav-links button>span:not(.nav-item-icon){
+ display:inline-block!important;line-height:1.15!important;visibility:visible!important;opacity:1!important;
+}
+.site-header .navbar .nav-links a:hover .nav-item-icon,
+.site-header .navbar .nav-links button:hover .nav-item-icon{color:#f0d99d!important}
+@media(max-width:760px){
+ .site-header .navbar .nav-links .nav-item-icon{flex-basis:16px!important;width:16px!important;height:16px!important;margin-right:5px!important;stroke-width:1.9!important}
+ .site-header .navbar .nav-links a,
+ .site-header .navbar .nav-links button{letter-spacing:.7px!important}
+}
