@@ -332,3 +332,71 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
  body .site-header .menu-btn{position:relative!important;z-index:65!important;color:#294b65!important}
  body .site-header .nav-actions{position:relative!important;z-index:34!important}
 }
+
+
+/* NOORAA unified customer-style storefront system */
+:root{
+ --n-blue:#234765;--n-blue-dark:#173650;--n-blue-soft:#eaf2f8;
+ --n-ink:#203449;--n-muted:#718294;--n-line:#dce7f0;
+ --n-paper:#f5f8fb;--n-gold:#d7c18a;
+}
+body{background:#f5f8fb!important;color:#203449!important}
+.site-header{background:#fff!important;border-bottom:1px solid #dce7f0!important;box-shadow:0 5px 22px rgba(23,54,80,.07)!important}
+.topbar{background:#173650!important;color:#eaf2f8!important;min-height:34px!important;letter-spacing:1px!important}
+.navbar{min-height:76px!important;max-width:1240px!important;padding:10px 22px!important;gap:16px!important}
+.logo{display:inline-flex!important;align-items:center!important;color:#173650!important;font:800 27px/1 Arial,sans-serif!important;letter-spacing:.16em!important}
+.logo span{color:#8eabc0!important}
+.nav-links a{font:700 11px/1.2 Arial,sans-serif!important;letter-spacing:1.2px!important;color:#dce9f2!important}
+.nav-links a:hover{color:#fff!important}
+.nav-links a:after{background:#d7c18a!important}
+.icon-btn{border:1px solid #dce7f0!important;border-radius:12px!important;background:#fff!important;color:#234765!important;min-width:42px!important;min-height:42px!important}
+#cartCount{background:#6d91ad!important}
+.hero{background-image:linear-gradient(105deg,rgba(23,54,80,.82),rgba(35,71,101,.38)),url("https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1800&auto=format&fit=crop")!important}
+.hero h1{font-family:Arial,"DM Sans",sans-serif!important;font-weight:750!important;letter-spacing:-.035em!important}
+.hero .eyebrow{color:#d7e6f0!important}
+.home-search-inner,.home-search-section,.product-section,.shop-layout{border-color:#dce7f0!important}
+.home-search-inner{box-shadow:0 10px 30px rgba(23,54,80,.06)!important}
+.home-search-heading h2,.section-title,.products-heading h2{font-family:Arial,"DM Sans",sans-serif!important;font-weight:750!important;color:#203449!important;letter-spacing:-.025em!important}
+.product-card,.product-detail-card,.cart-panel,.modal-content{border-color:#dce7f0!important;box-shadow:0 10px 28px rgba(23,54,80,.07)!important}
+.product-card button,.add-to-cart,.checkout-btn{border-radius:10px!important}
+@media(max-width:760px){
+ .site-header{position:sticky!important;top:0!important;z-index:100!important}
+ .navbar{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;grid-template-rows:54px auto!important;align-items:center!important;gap:0 9px!important;padding:5px 13px 0!important;min-height:auto!important}
+ .menu-btn{display:none!important}
+ .logo{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;font-size:23px!important;letter-spacing:.14em!important}
+ .nav-actions{grid-column:3!important;grid-row:1!important;gap:6px!important;justify-self:end!important}
+ .nav-actions .icon-btn{min-width:38px!important;min-height:38px!important;width:38px!important;height:38px!important;font-size:17px!important;padding:0!important}
+ .navbar .nav-links,.navbar .nav-links.open{
+  grid-column:1/-1!important;grid-row:2!important;position:static!important;
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;
+  gap:7px!important;width:calc(100% + 26px)!important;margin:0 -13px!important;
+  padding:10px 13px 12px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;scrollbar-width:none!important;
+  background:linear-gradient(105deg,#173650,#234765)!important;
+  border:0!important;border-radius:0!important;box-shadow:0 5px 14px rgba(23,54,80,.13)!important;
+  max-height:none!important;z-index:3!important;
+ }
+ .navbar .nav-links::-webkit-scrollbar{display:none!important}
+ .navbar .nav-links a{
+  flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  min-height:38px!important;padding:0 16px!important;border:1px solid rgba(255,255,255,.15)!important;
+  border-radius:11px!important;background:rgba(255,255,255,.08)!important;
+  color:#edf5fa!important;font:700 10px/1 Arial,sans-serif!important;letter-spacing:1px!important;
+ }
+ .navbar .nav-links a:hover,.navbar .nav-links a:focus{background:rgba(255,255,255,.18)!important;color:#fff!important}
+ .hero{margin:16px 13px 0!important;min-height:330px!important;padding:38px 25px!important;border-radius:21px!important}
+ .hero h1{font-size:clamp(31px,8vw,43px)!important;line-height:1.08!important}
+ .hero p{font-size:14px!important;line-height:1.55!important}
+ .home-search-section{margin-top:16px!important;padding:0 13px!important}
+ .home-search-inner{padding:18px!important;border-radius:17px!important}
+ .home-search-heading h2{font-size:22px!important}
+}
+@media(max-width:390px){
+ .navbar{grid-template-columns:30px minmax(0,1fr) auto!important;padding-left:10px!important;padding-right:10px!important}
+ .logo{font-size:20px!important}
+ .nav-actions{gap:4px!important}
+ .nav-actions .icon-btn{width:35px!important;height:35px!important;min-width:35px!important;min-height:35px!important}
+ .navbar .nav-links{width:calc(100% + 20px)!important;margin-left:-10px!important;margin-right:-10px!important;padding-left:10px!important;padding-right:10px!important}
+ .navbar .nav-links a{padding:0 13px!important;font-size:9px!important}
+ .hero{min-height:300px!important;padding:32px 20px!important}
+}
