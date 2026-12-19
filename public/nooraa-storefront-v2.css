@@ -558,3 +558,27 @@ body{background:#f5f8fb!important;color:#203449!important}
  }
  .site-header .navbar .nav-links .nav-item-icon{width:23px!important;height:23px!important;flex-basis:23px!important}
 }
+
+
+/* Harmonized icon set: clear silhouettes, consistent stroke and button proportions */
+.site-header .navbar .nav-links>a,
+.site-header .navbar .nav-links>button{
+ background:linear-gradient(155deg,#315875 0%,#1d3d58 100%)!important;
+ border:1px solid rgba(226,203,145,.52)!important;
+ border-radius:15px!important;
+ box-shadow:0 4px 11px rgba(13,37,58,.18),inset 0 1px 0 rgba(255,255,255,.17)!important;
+}
+.site-header .navbar .nav-links .nav-item-icon{
+ width:26px!important;height:26px!important;flex-basis:26px!important;
+ stroke:#f0dca9!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+ fill:none!important;overflow:visible!important;
+}
+@media(max-width:760px){
+ .site-header .navbar .nav-links{gap:11px!important}
+ .site-header .navbar .nav-links>a,
+ .site-header .navbar .nav-links>button{
+  width:48px!important;min-width:48px!important;flex-basis:48px!important;
+  height:48px!important;min-height:48px!important;border-radius:15px!important;
+ }
+ .site-header .navbar .nav-links .nav-item-icon{width:25px!important;height:25px!important;flex-basis:25px!important}
+}
