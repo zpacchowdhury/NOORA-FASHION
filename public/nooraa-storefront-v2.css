@@ -521,3 +521,40 @@ body{background:#f5f8fb!important;color:#203449!important}
  .site-header .navbar .nav-links a,
  .site-header .navbar .nav-links button{letter-spacing:.7px!important}
 }
+
+
+/* Icon-only primary navigation */
+.site-header .navbar .nav-links{align-items:center!important;justify-content:center!important;gap:12px!important}
+.site-header .navbar .nav-links>a,
+.site-header .navbar .nav-links>button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 52px!important;width:52px!important;min-width:52px!important;height:52px!important;
+ min-height:52px!important;padding:0!important;margin:0!important;
+ border:1px solid rgba(215,193,138,.45)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;
+ color:#f3e5bd!important;box-shadow:0 5px 14px rgba(7,25,42,.14),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ text-decoration:none!important;transition:transform .18s ease,background .18s ease,border-color .18s ease!important;
+}
+.site-header .navbar .nav-links>a:active,
+.site-header .navbar .nav-links>button:active{transform:translateY(1px) scale(.96)!important}
+.site-header .navbar .nav-links .nav-item-icon{
+ display:block!important;flex:0 0 25px!important;width:25px!important;height:25px!important;
+ margin:0!important;color:#e2cb91!important;stroke:currentColor!important;fill:none!important;
+ stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.site-header .navbar .nav-links>a:hover,
+.site-header .navbar .nav-links>button:hover,
+.site-header .navbar .nav-links>a:focus-visible,
+.site-header .navbar .nav-links>button:focus-visible{
+ background:linear-gradient(145deg,rgba(215,193,138,.27),rgba(255,255,255,.12))!important;
+ border-color:#e4d19e!important;outline:none!important;box-shadow:0 0 0 3px rgba(215,193,138,.16),0 7px 18px rgba(7,25,42,.18)!important;
+}
+@media(max-width:760px){
+ .site-header .navbar .nav-links{gap:9px!important;justify-content:space-around!important}
+ .site-header .navbar .nav-links>a,
+ .site-header .navbar .nav-links>button{
+  flex:0 0 45px!important;width:45px!important;min-width:45px!important;
+  height:45px!important;min-height:45px!important;border-radius:14px!important;
+ }
+ .site-header .navbar .nav-links .nav-item-icon{width:23px!important;height:23px!important;flex-basis:23px!important}
+}
