@@ -306,3 +306,29 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
  .checkout-content>h2{font-size:20px!important}
  .checkout-review-row{font-size:11px!important}
 }
+
+
+/* Mobile navigation: compact, readable and never covers the hero */
+@media(max-width:760px){
+ body .site-header{position:relative!important;z-index:30!important}
+ body .site-header .navbar{position:relative!important;z-index:32!important}
+ body .site-header .navbar .nav-links,
+ body .site-header .navbar .nav-links.open{
+  position:absolute!important;top:100%!important;left:12px!important;right:12px!important;
+  display:none!important;flex-direction:column!important;align-items:stretch!important;
+  gap:0!important;padding:8px!important;max-height:calc(100dvh - 170px)!important;overflow-y:auto!important;
+  background:#fff!important;border:1px solid #dce7ef!important;border-radius:0 0 15px 15px!important;
+  box-shadow:0 14px 28px rgba(28,59,83,.16)!important;z-index:60!important;
+ }
+ body .site-header .navbar .nav-links.open{display:flex!important}
+ body .site-header .navbar .nav-links a{
+  display:flex!important;align-items:center!important;min-height:43px!important;
+  padding:10px 13px!important;border-bottom:1px solid #edf1f4!important;
+  color:#294b65!important;font-size:11px!important;font-weight:700!important;
+  letter-spacing:1.2px!important;text-decoration:none!important;
+ }
+ body .site-header .navbar .nav-links a:last-child{border-bottom:0!important}
+ body .site-header .navbar .nav-links a:after{display:none!important}
+ body .site-header .menu-btn{position:relative!important;z-index:65!important;color:#294b65!important}
+ body .site-header .nav-actions{position:relative!important;z-index:34!important}
+}
