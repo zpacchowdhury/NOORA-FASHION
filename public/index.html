@@ -342,9 +342,11 @@
   </div>
 
   <div id="cartItems"></div>
-  <div class="cart-total">
-    <strong data-en="Subtotal" data-bn="সর্বমোট">Subtotal</strong>
-    <strong id="cartTotal">৳0</strong>
+  <div class="cart-summary">
+    <div class="cart-summary-row"><span data-en="Subtotal" data-bn="সাবটোটাল">Subtotal</span><strong id="cartSubtotal">৳0</strong></div>
+    <div class="cart-summary-row"><span data-en="Delivery fee" data-bn="ডেলিভারি চার্জ">Delivery fee</span><strong class="cart-free-delivery" data-en="FREE" data-bn="ফ্রি">FREE</strong></div>
+    <div class="cart-summary-row cart-summary-grand"><span data-en="Total" data-bn="সর্বমোট">Total</span><strong id="cartTotal">৳0</strong></div>
+    <p class="cart-delivery-note" data-en="Delivery fee is currently free across Bangladesh." data-bn="বর্তমানে বাংলাদেশজুড়ে ডেলিভারি চার্জ ফ্রি।">Delivery fee is currently free across Bangladesh.</p>
   </div>
 
   <button id="checkoutBtn" class="primary-btn full-btn"
