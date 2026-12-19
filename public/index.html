@@ -70,10 +70,21 @@
     <a href="index.html" class="logo">NOORAA<span>.</span></a>
 
     <div class="nav-links" id="navLinks">
-      <a href="#home" data-en="Home" data-bn="হোম">Home</a>
-      <a href="#categories" data-en="Categories" data-bn="ক্যাটাগরি">Categories</a>
-      <a href="#products" data-en="Shop" data-bn="শপ">Shop</a>
-      <a href="#about" data-en="About" data-bn="আমাদের সম্পর্কে">About</a>
+      <a href="#home" class="nav-item-home"><span class="nav-item-icon" aria-hidden="true">⌂</span><span data-en="Home" data-bn="হোম">Home</span></a>
+      <a href="#products" class="nav-item-categories"><span class="nav-item-icon" aria-hidden="true">▦</span><span data-en="Categories" data-bn="ক্যাটাগরি">Categories</span></a>
+      <a href="#products" class="nav-item-shop"><span class="nav-item-icon" aria-hidden="true">♧</span><span data-en="Shop" data-bn="শপ">Shop</span></a>
+      <a href="#about" class="nav-item-about"><span class="nav-item-icon" aria-hidden="true">ⓘ</span><span data-en="About" data-bn="আমাদের সম্পর্কে">About</span></a>
+      <button type="button" id="navSearchToggle" class="nav-search-toggle" aria-expanded="false"><span class="nav-item-icon" aria-hidden="true">⌕</span><span data-en="Search" data-bn="খুঁজুন">Search</span></button>
+    </div>
+    <div class="nav-search-panel" id="navSearchPanel" hidden>
+      <input id="searchInput" type="search" placeholder="Search products..." data-en-placeholder="Search products..." data-bn-placeholder="পণ্য খুঁজুন...">
+      <select id="categoryFilter">
+        <option value="" data-en="All Categories" data-bn="সব ক্যাটাগরি">All Categories</option>
+        <option value="Men">Men</option><option value="Women">Women</option><option value="Accessories">Accessories</option><option value="Shirts">Shirts</option><option value="Dresses">Dresses</option><option value="Bags">Bags</option><option value="Jackets & Coats">Jackets & Coats</option><option value="Shoes">Shoes</option><option value="Tops">Tops</option>
+      </select>
+      <select id="sortFilter">
+        <option value="latest">Latest Products</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option>
+      </select>
     </div>
 
     <div class="nav-actions">
@@ -117,39 +128,7 @@
     </div>
   </section>
 
-  <section class="home-search-section" aria-label="Find products">
-    <div class="home-search-inner">
-      <div class="home-search-heading">
-        <span class="eyebrow" data-en="FIND YOUR STYLE" data-bn="আপনার পছন্দ খুঁজুন">FIND YOUR STYLE</span>
-        <h2 data-en="What are you looking for?" data-bn="আপনি কী খুঁজছেন?">What are you looking for?</h2>
-      </div>
-    <div class="shop-toolbar">
-      <input id="searchInput" type="search"
-        placeholder="Search products..."
-        data-en-placeholder="Search products..."
-        data-bn-placeholder="পণ্য খুঁজুন...">
-
-      <select id="categoryFilter">
-        <option value="" data-en="All Categories" data-bn="সব ক্যাটাগরি">All Categories</option>
-        <option value="Men">Men</option>
-        <option value="Women">Women</option>
-        <option value="Accessories">Accessories</option>
-        <option value="Shirts">Shirts</option>
-        <option value="Dresses">Dresses</option>
-        <option value="Bags">Bags</option>
-        <option value="Jackets & Coats">Jackets & Coats</option>
-        <option value="Shoes">Shoes</option>
-        <option value="Tops">Tops</option>
-      </select>
-
-      <select id="sortFilter">
-        <option value="latest">Latest Products</option>
-        <option value="low">Price: Low to High</option>
-        <option value="high">Price: High to Low</option>
-      </select>
-    </div>
-    </div>
-  </section>
+  
 
   <section class="section products-section" id="products">
     <div class="section-heading">
