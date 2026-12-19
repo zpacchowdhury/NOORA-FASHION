@@ -71,10 +71,16 @@
 
     <div class="nav-links" id="navLinks">
       <a href="#home" class="nav-item-home"><span class="nav-item-icon" aria-hidden="true">⌂</span><span data-en="Home" data-bn="হোম">Home</span></a>
-      <a href="#products" class="nav-item-categories"><span class="nav-item-icon" aria-hidden="true">▦</span><span data-en="Categories" data-bn="ক্যাটাগরি">Categories</span></a>
+      <button type="button" id="navCategoriesToggle" class="nav-search-toggle nav-categories-toggle" aria-expanded="false"><span class="nav-item-icon" aria-hidden="true">▦</span><span data-en="Categories" data-bn="ক্যাটাগরি">Categories</span></button>
       <a href="#products" class="nav-item-shop"><span class="nav-item-icon" aria-hidden="true">♧</span><span data-en="Shop" data-bn="শপ">Shop</span></a>
       <a href="#about" class="nav-item-about"><span class="nav-item-icon" aria-hidden="true">ⓘ</span><span data-en="About" data-bn="আমাদের সম্পর্কে">About</span></a>
       <button type="button" id="navSearchToggle" class="nav-search-toggle" aria-expanded="false"><span class="nav-item-icon" aria-hidden="true">⌕</span><span data-en="Search" data-bn="খুঁজুন">Search</span></button>
+    </div>
+    <div class="nav-category-panel" id="navCategoryPanel" hidden>
+      <div class="nav-category-heading"><span data-en="BROWSE CATEGORIES" data-bn="ক্যাটাগরি বেছে নিন">BROWSE CATEGORIES</span><button type="button" id="closeNavCategories" aria-label="Close categories">×</button></div>
+      <div id="categorySidebarList" class="category-sidebar-list">
+        <button type="button" class="category-sidebar-link active" data-sidebar-category="">All Products</button>
+      </div>
     </div>
     <div class="nav-search-panel" id="navSearchPanel" hidden>
       <input id="searchInput" type="search" placeholder="Search products..." data-en-placeholder="Search products..." data-bn-placeholder="পণ্য খুঁজুন...">
@@ -149,15 +155,6 @@
 
 
     <div class="shop-layout">
-      <aside class="category-sidebar" aria-label="Product categories">
-        <div class="category-sidebar-heading">
-          <span class="eyebrow" data-en="REFINE YOUR SEARCH" data-bn="পণ্য বাছাই করুন">REFINE YOUR SEARCH</span>
-          <h3 data-en="Categories" data-bn="ক্যাটাগরি">Categories</h3>
-        </div>
-        <div id="categorySidebarList" class="category-sidebar-list">
-          <button type="button" class="category-sidebar-link active" data-sidebar-category="">All Products</button>
-        </div>
-      </aside>
       <div class="shop-products-area">
         <div id="productDetailInline" class="product-detail-inline" hidden></div>
         <div class="product-grid" id="productGrid">
