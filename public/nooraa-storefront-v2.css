@@ -225,3 +225,23 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
   .products-section #productGrid .product-info{padding:4px!important}
   .products-section #productGrid .product-info h3{font-size:8px!important}
 }
+
+
+/* Product detail quantity + wishlist action layout */
+.detail-quantity-wrap{margin:18px 0 14px}
+.detail-quantity-wrap>label{display:block;margin-bottom:8px;color:var(--n-muted);font-size:11px;font-weight:800;letter-spacing:.1em}
+.detail-quantity-control{display:inline-flex;align-items:center;gap:0;border:1px solid var(--n-line);border-radius:12px;overflow:hidden;background:#fff}
+.detail-quantity-control button{width:43px;height:43px;border:0;background:var(--n-blue-soft);color:var(--n-blue-dark);font-size:22px;font-weight:600}
+.detail-quantity-control input{width:54px;height:43px;border:0!important;border-radius:0!important;text-align:center;font:inherit;font-weight:700;color:var(--n-ink);background:#fff!important;padding:0!important;appearance:textfield;-moz-appearance:textfield}
+.detail-quantity-control input::-webkit-inner-spin-button,.detail-quantity-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.detail-action-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.detail-action-row .detail-wishlist{position:static;flex:0 0 48px;width:48px;height:48px;font-size:24px}
+.detail-action-row .full-btn{flex:1;min-width:0;min-height:48px}
+@media(max-width:640px){
+ .product-detail-inline{padding:16px!important}
+ .inline-detail-main-image{width:100%;max-height:58vh;object-fit:contain;background:#f1f4f5}
+ .detail-quantity-control button{width:39px;height:39px}
+ .detail-quantity-control input{height:39px}
+ .detail-action-row .detail-wishlist{width:43px;height:43px;flex-basis:43px}
+ .detail-action-row .full-btn{min-height:43px}
+}
