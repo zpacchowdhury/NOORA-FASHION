@@ -142,3 +142,52 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
     font-size:8px!important;
   }
 }
+
+
+/* FINAL MOBILE GRID FIX — three equal product cards across tablet and phone widths */
+@media(max-width:900px){
+  .products-section .shop-layout,
+  .products-section .shop-products-area,
+  .products-section #productGrid{
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  .products-section #productGrid.product-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:10px 8px!important;
+  }
+  .products-section #productGrid .product-card{
+    min-width:0!important;
+    max-width:100%!important;
+    width:100%!important;
+  }
+  .products-section #productGrid .product-image{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    aspect-ratio:3/3.8!important;
+    object-fit:cover!important;
+  }
+  .products-section #productGrid .product-info{
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+  }
+}
+@media(max-width:900px){
+  .products-section #productGrid .product-info h3{
+    font-size:clamp(9px,1.7vw,12px)!important;
+    line-height:1.3!important;
+    overflow-wrap:anywhere!important;
+  }
+  .products-section #productGrid .product-card .primary-btn{
+    width:100%!important;
+    min-width:0!important;
+    white-space:normal!important;
+    font-size:clamp(7px,1.3vw,9px)!important;
+    padding:5px 2px!important;
+  }
+}
