@@ -1,0 +1,103 @@
+
+/* NOORAA customer dashboard — Dusty Blue + White visual refresh */
+:root{
+ --cust-blue:#234765;--cust-deep:#173650;--cust-soft:#eaf2f8;
+ --cust-pale:#f5f9fc;--cust-ink:#203449;--cust-muted:#718294;
+ --cust-line:#dce7f0;
+}
+body{background:#f5f8fb!important;color:var(--cust-ink)!important}
+body>header{background:var(--cust-deep)!important;box-shadow:0 5px 22px rgba(23,54,80,.13)!important}
+body>main{max-width:1240px!important;margin:25px auto!important;padding:0 22px!important}
+.heading{margin-bottom:20px!important}
+.heading-title-row{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.heading small{color:#6f91b2!important;letter-spacing:2px!important;font-size:10px!important;font-weight:800}
+.heading h1{font:600 clamp(27px,3.2vw,38px)/1.15 Arial,sans-serif!important;color:var(--cust-deep)!important;margin:8px 0 12px!important}
+.back{color:#527795!important;font-size:13px!important;text-decoration:none!important}
+.logout{border:1px solid #9bb6cd!important;color:#fff!important;background:rgba(255,255,255,.08)!important;border-radius:10px!important;padding:10px 15px!important}
+.grid{grid-template-columns:265px minmax(0,1fr)!important;gap:22px!important;align-items:start!important}
+.grid>aside{min-width:0}
+.grid>aside>.card.profile{position:sticky;top:76px;background:linear-gradient(165deg,#234765,#173650)!important;border:0!important;border-radius:18px!important;padding:22px 17px!important;color:#fff!important;box-shadow:0 12px 30px rgba(23,54,80,.15)!important}
+.nooraa-dashboard-avatar .avatar,.profile .avatar{background:#fff!important;color:#234765!important;border:3px solid #b9d0e3!important;box-shadow:none!important}
+.grid>aside .profile h2{color:#fff!important;font:600 18px Arial,sans-serif!important}
+.grid>aside .profile p{color:#d7e5f0!important}
+.menu{gap:6px!important;margin-top:22px!important}
+.menu button{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:43px!important;padding:10px 12px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#eaf2f8!important;font-size:12px!important;text-align:left!important}
+.menu button .menu-icon{width:21px!important;color:#c4d9e9!important}
+.menu button:hover{background:rgba(255,255,255,.09)!important;transform:none!important}
+.menu button.active{background:#fff!important;color:#234765!important;border-color:#fff!important;box-shadow:0 5px 15px rgba(0,0,0,.09)!important;font-weight:700!important}
+.menu button.active .menu-icon{color:#234765!important}
+.customer-notification-badge{margin-left:auto!important;background:#dbeaf5!important;color:#234765!important;border-radius:99px!important;padding:2px 7px!important;font-size:10px!important}
+.grid>div{min-width:0}
+.dashboard-section>.card,.dashboard-section .card,.dashboard-section .profile-studio,.dashboard-section .support-hero{
+ background:#fff!important;border:1px solid var(--cust-line)!important;border-radius:17px!important;
+ box-shadow:0 8px 25px rgba(35,71,101,.055)!important;
+}
+.customer-welcome{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:22px!important;padding:clamp(22px,3vw,34px)!important;margin-bottom:18px!important;border:1px solid #d6e4ef!important;border-radius:18px!important;background:linear-gradient(125deg,#fff 0%,#eef5fa 65%,#dce9f3 100%)!important;box-shadow:0 9px 25px rgba(35,71,101,.06)!important}
+.customer-welcome-kicker{color:#6f91b2!important;font-size:9px!important;font-weight:800!important;letter-spacing:2px!important}
+.customer-welcome-copy h2{color:#203f5c!important;font-size:clamp(22px,2.7vw,30px)!important;line-height:1.2!important;margin:9px 0!important}
+.customer-welcome-copy p{color:#718294!important;font-size:13px!important;line-height:1.7!important;max-width:520px!important}
+.customer-welcome-actions{display:flex!important;flex-wrap:wrap!important;gap:9px!important}
+.customer-welcome-actions button{min-height:40px!important;padding:10px 13px!important;border:1px solid #234765!important;border-radius:9px!important;background:#234765!important;color:#fff!important;font-size:10px!important;font-weight:700!important;letter-spacing:.4px!important}
+.customer-welcome-actions button.secondary{background:#fff!important;color:#234765!important;border-color:#cbdce9!important}
+.stats{gap:12px!important;margin-bottom:18px!important}
+.stat{min-width:0!important;border:1px solid #dce7f0!important;border-radius:14px!important;background:#fff!important;color:#203449!important;box-shadow:0 6px 18px rgba(35,71,101,.045)!important;padding:18px!important;text-align:left!important}
+.stat strong{color:#234765!important;font-size:27px!important;font-weight:750!important}
+.stat span{color:#718294!important;font-size:11px!important}
+.stat:before{display:none!important}
+.section-title{color:#203f5c!important;font:650 20px Arial,sans-serif!important}
+.dashboard-section .card{padding:22px!important;margin-bottom:17px!important}
+.order-list-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:15px!important}
+.order-list-heading small,.address-list-toolbar span{color:#7890a4!important;letter-spacing:1px!important;font-size:9px!important;font-weight:800!important}
+.order,.customer-wishlist-card,.address-card{border:1px solid var(--cust-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+.order:hover,.address-card:hover{border-color:#abc2d6!important;box-shadow:0 6px 16px rgba(35,71,101,.06)!important}
+.status{background:#eaf2f8!important;color:#234765!important}
+.profile-studio{overflow:hidden!important}
+.profile-cover{background:linear-gradient(120deg,#234765,#6f91b2)!important}
+.profile-studio-name{color:#203f5c!important}
+.profile-studio-tag{background:#eaf2f8!important;color:#234765!important}
+.profile-info-tile{background:#f5f9fc!important;border:1px solid #e1eaf1!important;border-radius:11px!important}
+.profile-info-tile span,.address-kicker{color:#6f91b2!important}
+.profile-edit-btn,.security-card button,.address-card-actions button,.address-list-toolbar button,.wishlist-toolbar button,.customer-notification-summary button{border-radius:9px!important}
+.customer-order-tools{display:grid!important;grid-template-columns:minmax(0,1fr) 180px auto!important;gap:9px!important}
+.customer-order-tools input,.customer-order-tools select{min-width:0!important;min-height:42px!important;border:1px solid var(--cust-line)!important;border-radius:9px!important;padding:9px 11px!important;background:#fff!important}
+.customer-order-tools button{border:1px solid var(--cust-line)!important;border-radius:9px!important;background:#eaf2f8!important;color:#234765!important;padding:9px 13px!important}
+.address-editor-card input,.address-editor-card select,.customer-support-form input,.customer-support-form select,.customer-support-form textarea{border:1px solid var(--cust-line)!important;border-radius:9px!important;background:#fff!important;min-height:43px}
+.address-book-heading,.address-editor-heading{color:#203449!important}
+.address-card.default{border-color:#9eb9d0!important;background:#f6fafe!important}
+.order-detail-box,.cancel-box{border-color:var(--cust-line)!important;border-radius:17px!important}
+.order-detail-head h2{color:#234765!important;font-family:Arial,sans-serif!important;font-weight:700!important}
+@media(max-width:760px){
+ body>main{padding:0 13px!important;margin:16px auto!important}
+ .grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ .grid>aside>.card.profile{position:static!important;padding:12px!important;border-radius:14px!important;margin-bottom:0!important}
+ .nooraa-dashboard-avatar,.grid>aside .profile h2,.grid>aside .profile>p{display:none!important}
+ .menu{display:flex!important;gap:6px!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 1px 5px!important;scrollbar-width:thin!important}
+ .menu button{flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:8px 11px!important;white-space:nowrap!important;font-size:11px!important}
+ .menu button .menu-icon{width:auto!important;font-size:14px!important}
+ .customer-notification-badge{margin-left:0!important}
+ .customer-welcome{display:block!important;padding:20px!important}
+ .customer-welcome-actions{margin-top:15px!important}
+ .customer-welcome-actions button{flex:1 1 auto!important}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .stat{padding:12px 9px!important;border-radius:11px!important}
+ .stat strong{font-size:22px!important}
+ .stat span{font-size:9px!important;line-height:1.3!important}
+ .dashboard-section .card{padding:16px!important;border-radius:14px!important}
+ .customer-order-tools{grid-template-columns:1fr 1fr!important}
+ .customer-order-tools input{grid-column:1/-1!important}
+ .customer-order-tools button{min-height:40px!important}
+ .profile-info-grid{grid-template-columns:1fr!important}
+ .profile-info-tile[style*="grid-column"]{grid-column:auto!important}
+}
+@media(max-width:390px){
+ .heading h1{font-size:25px!important}
+ .heading-title-row{align-items:flex-start!important}
+ .logout{padding:8px 10px!important;font-size:10px!important}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .stat strong{font-size:19px!important}
+ .stat span{font-size:8px!important}
+ .menu button{padding:8px 9px!important;font-size:10px!important}
+ .customer-welcome-copy h2{font-size:21px!important}
+ .customer-order-tools{grid-template-columns:1fr!important}
+ .customer-order-tools input{grid-column:auto!important}
+}
