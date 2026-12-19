@@ -413,3 +413,42 @@ body{background:#f5f8fb!important;color:#203449!important}
   border:0!important;border-radius:0!important;box-shadow:0 5px 14px rgba(23,54,80,.13)!important;
  }
 }
+
+
+/* Header visibility repair: force logo and all nav labels to render clearly */
+@media(max-width:760px){
+ body .site-header .navbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:58px 52px!important;min-height:110px!important;padding:4px 12px 0!important;align-items:center!important}
+ body .site-header .navbar .logo{
+  grid-column:1!important;grid-row:1!important;justify-self:start!important;
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;height:auto!important;min-width:0!important;
+  color:#173650!important;-webkit-text-fill-color:#173650!important;
+  font-family:Arial,sans-serif!important;font-size:25px!important;font-weight:900!important;
+  line-height:1!important;letter-spacing:3px!important;text-indent:0!important;
+  overflow:visible!important;clip:auto!important;white-space:nowrap!important;
+ }
+ body .site-header .navbar .logo span{color:#7898b1!important;-webkit-text-fill-color:#7898b1!important}
+ body .site-header .navbar .nav-actions{grid-column:2!important;grid-row:1!important;display:flex!important;align-items:center!important}
+ body .site-header .navbar .nav-links,
+ body .site-header .navbar .nav-links.open{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  width:calc(100% + 24px)!important;height:52px!important;min-height:52px!important;
+  margin:0 -12px!important;padding:7px 12px!important;gap:8px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  background:#234765!important;
+ }
+ body .site-header .navbar .nav-links a{
+  flex:0 0 auto!important;width:auto!important;min-width:78px!important;height:36px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0 15px!important;margin:0!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-family:Arial,sans-serif!important;font-size:11px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:1px!important;text-indent:0!important;
+  text-transform:uppercase!important;white-space:nowrap!important;
+  visibility:visible!important;opacity:1!important;
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.28)!important;border-radius:11px!important;
+ }
+ body .site-header .navbar .nav-links a:after{display:none!important}
+}
