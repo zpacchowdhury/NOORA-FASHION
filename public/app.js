@@ -996,6 +996,21 @@ function bindEvents() {
     if (willOpen) setTimeout(() => $("searchInput")?.focus(), 40);
   });
 
+  const toggleCategoryPanel = (forceOpen) => {
+    const panel = $("navCategoryPanel");
+    if (!panel) return;
+    const open = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+    panel.hidden = !open;
+    $("navCategoriesToggle")?.setAttribute("aria-expanded", String(open));
+    if (open) {
+      $("navSearchPanel")?.setAttribute("hidden", "");
+      $("navSearchToggle")?.setAttribute("aria-expanded", "false");
+      renderCategorySidebar();
+    }
+  };
+  $("navCategoriesToggle")?.addEventListener("click", () => toggleCategoryPanel());
+  $("closeNavCategories")?.addEventListener("click", () => toggleCategoryPanel(false));
+
   $("navLinks")?.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       $("navLinks")?.classList.remove("open");
@@ -1107,6 +1122,8 @@ function bindEvents() {
     if($("categoryFilter"))$("categoryFilter").value=categoryId;
     renderCategorySidebar();
     renderProducts(true);
+    $("navCategoryPanel")?.setAttribute("hidden", "");
+    $("navCategoriesToggle")?.setAttribute("aria-expanded", "false");
     $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
   });
 
