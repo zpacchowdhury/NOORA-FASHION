@@ -582,3 +582,24 @@ body{background:#f5f8fb!important;color:#203449!important}
  }
  .site-header .navbar .nav-links .nav-item-icon{width:25px!important;height:25px!important;flex-basis:25px!important}
 }
+
+
+/* Homepage spacing correction: remove oversized gaps between hero, products and footer */
+main{padding-bottom:0!important;margin-bottom:0!important}
+main>.hero{margin-bottom:0!important}
+main>.products-section{
+ margin-top:26px!important;
+ margin-bottom:34px!important;
+ padding-top:0!important;
+ padding-bottom:0!important;
+}
+main>.products-section .section-heading{margin-top:0!important;margin-bottom:18px!important}
+main>.newsletter{margin-top:28px!important;margin-bottom:28px!important}
+.site-footer{margin-top:0!important}
+@media(max-width:640px){
+ main>.hero{margin-top:10px!important;margin-bottom:0!important}
+ main>.products-section{margin-top:22px!important;margin-bottom:24px!important}
+ main>.products-section .section-heading{margin-bottom:14px!important}
+ main>.newsletter{margin:22px 12px!important}
+ main>.products-section #productGrid{margin-top:0!important}
+}
