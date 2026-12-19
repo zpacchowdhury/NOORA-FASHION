@@ -64,3 +64,92 @@ tbody tr:hover{background:#f5f9fc!important}
  .welcome-box h1{font-size:22px!important}
  .top h1,.top h2{font-size:21px!important}
 }
+
+
+/* Admin overview screenshot refinements: fix stat icon overlap and typography */
+.admin-section-title,
+.performance-fold .dashboard-fold-summary strong,
+.advanced-fold .dashboard-fold-summary strong,
+.quick-card strong,
+.performance-head h2,
+.performance-card-head h3,
+.order-popup h2{
+  font-family:Inter,"DM Sans",Arial,sans-serif!important;
+  font-weight:700!important;
+  letter-spacing:-.02em!important;
+}
+.admin-section-title{font-size:clamp(21px,2.2vw,26px)!important;color:var(--ad-deep)!important;margin:25px 0 16px!important}
+.stat-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  min-height:112px!important;
+  padding:17px 18px!important;
+  padding-right:62px!important;
+}
+.stat-card .stat-icon{
+  position:absolute!important;
+  top:15px!important;
+  right:15px!important;
+  left:auto!important;
+  bottom:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:34px!important;
+  height:34px!important;
+  margin:0!important;
+  border-radius:50%!important;
+  background:#edf4f8!important;
+  color:var(--ad-blue)!important;
+  font-size:16px!important;
+  line-height:1!important;
+  box-shadow:none!important;
+  z-index:2!important;
+}
+.stat-card span{
+  display:block!important;
+  max-width:100%!important;
+  line-height:1.35!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  letter-spacing:.055em!important;
+  text-transform:uppercase!important;
+  color:#718496!important;
+}
+.stat-card strong{
+  display:block!important;
+  position:relative!important;
+  margin:13px 0 0!important;
+  padding:0!important;
+  line-height:1.12!important;
+  font-family:Inter,"DM Sans",Arial,sans-serif!important;
+  font-size:clamp(23px,2.4vw,30px)!important;
+  font-weight:750!important;
+  color:#203f58!important;
+  z-index:1!important;
+}
+.performance-fold .dashboard-fold-summary,
+.advanced-fold .dashboard-fold-summary,
+.quick-card{
+  font-family:Inter,"DM Sans",Arial,sans-serif!important;
+}
+.performance-fold .dashboard-fold-summary strong,
+.advanced-fold .dashboard-fold-summary strong{
+  display:block!important;font-size:18px!important;color:var(--ad-deep)!important;
+}
+.performance-fold .dashboard-fold-summary em,
+.advanced-fold .dashboard-fold-summary em{font-style:normal!important;color:var(--ad-muted)!important;font-size:11px!important}
+.quick-card strong{font-size:16px!important}
+.admin-topbar h2{font-family:Inter,"DM Sans",Arial,sans-serif!important;font-size:21px!important;font-weight:750!important}
+.welcome-box h1{font-family:Inter,"DM Sans",Arial,sans-serif!important;font-weight:750!important;letter-spacing:-.025em!important}
+@media(max-width:600px){
+ .stat-card{min-height:98px!important;padding:13px!important;padding-right:48px!important}
+ .stat-card .stat-icon{width:28px!important;height:28px!important;top:12px!important;right:11px!important;font-size:13px!important}
+ .stat-card span{font-size:9px!important;line-height:1.3!important}
+ .stat-card strong{font-size:22px!important;margin-top:12px!important}
+ .admin-section-title{font-size:22px!important;margin:24px 0 14px!important}
+ .performance-fold .dashboard-fold-summary strong,.advanced-fold .dashboard-fold-summary strong{font-size:16px!important}
+ .welcome-box h1{font-size:27px!important}
+}
