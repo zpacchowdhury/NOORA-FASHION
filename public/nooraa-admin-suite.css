@@ -153,3 +153,21 @@ tbody tr:hover{background:#f5f9fc!important}
  .performance-fold .dashboard-fold-summary strong,.advanced-fold .dashboard-fold-summary strong{font-size:16px!important}
  .welcome-box h1{font-size:27px!important}
 }
+
+
+/* Strong mobile dashboard overrides */
+body .stats-grid .stat-card{position:relative!important;display:block!important;min-height:100px!important;padding:14px 14px 12px 14px!important}
+body .stats-grid .stat-card .stat-icon{position:absolute!important;left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;width:29px!important;height:29px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#edf4f8!important;color:#294b65!important;font-size:14px!important;box-shadow:none!important;margin:0!important}
+body .stats-grid .stat-card span{display:block!important;min-height:0!important;padding-right:32px!important;font:700 9px/1.35 Inter,Arial,sans-serif!important;letter-spacing:.04em!important;color:#718496!important}
+body .stats-grid .stat-card strong{display:block!important;margin:13px 0 0!important;padding:0!important;font:700 23px/1.1 Inter,Arial,sans-serif!important;color:#203f58!important}
+body .admin-section-title{font:700 23px/1.2 Inter,Arial,sans-serif!important;letter-spacing:-.02em!important;color:#203f58!important}
+body .dashboard-fold-summary strong{font:700 16px/1.25 Inter,Arial,sans-serif!important;color:#203f58!important}
+body .welcome-box h1{font:700 28px/1.15 Inter,Arial,sans-serif!important;letter-spacing:-.02em!important}
+@media(max-width:600px){
+ body .stats-grid .stat-card{min-height:96px!important;padding:13px!important}
+ body .stats-grid .stat-card .stat-icon{right:10px!important;top:11px!important;width:26px!important;height:26px!important}
+ body .stats-grid .stat-card span{font-size:8px!important;padding-right:26px!important}
+ body .stats-grid .stat-card strong{font-size:21px!important;margin-top:12px!important}
+ body .admin-section-title{font-size:21px!important}
+ body .welcome-box h1{font-size:25px!important}
+}
